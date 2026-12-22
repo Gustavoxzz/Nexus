@@ -158,6 +158,20 @@ public sealed class MainWindow : Window
     {
         "Sistema" => "System", "Computador" => "Computer", "Placa-mãe" => "Motherboard", "Memória" => "Memory", "Discos físicos" => "Physical disks", "Volumes" => "Volumes", "Rede" => "Network", _ => category
     } : category;
+    private static readonly Dictionary<string, (string Pt, string En)> WmiNames = new(StringComparer.Ordinal)
+    {
+        ["Caption"] = ("Edição", "Edition"), ["Version"] = ("Versão", "Version"), ["BuildNumber"] = ("Build", "Build"),
+        ["OSArchitecture"] = ("Arquitetura do SO", "OS architecture"), ["Name"] = ("Nome", "Name"),
+        ["Manufacturer"] = ("Fabricante", "Manufacturer"), ["Model"] = ("Modelo", "Model"), ["Product"] = ("Produto", "Product"),
+        ["NumberOfCores"] = ("Núcleos", "Cores"), ["NumberOfLogicalProcessors"] = ("Processadores lógicos", "Logical processors"),
+        ["MaxClockSpeed"] = ("Frequência máxima (MHz)", "Maximum frequency (MHz)"), ["L2CacheSize"] = ("Cache L2 (KiB)", "L2 cache (KiB)"), ["L3CacheSize"] = ("Cache L3 (KiB)", "L3 cache (KiB)"),
+        ["AdapterRAM · bytes (WMI uint32, pode ser truncado)"] = ("VRAM WMI em bytes (uint32; pode ser truncado)", "WMI VRAM in bytes (uint32; may be truncated)"),
+        ["DriverVersion"] = ("Versão do driver", "Driver version"), ["PNPDeviceID"] = ("ID PnP", "PnP ID"), ["ConfigManagerErrorCode"] = ("Código do dispositivo", "Device error code"),
+        ["SMBIOSBIOSVersion"] = ("Versão BIOS", "BIOS version"), ["PartNumber"] = ("Número da peça", "Part number"),
+        ["Capacity"] = ("Capacidade (bytes)", "Capacity (bytes)"), ["Size"] = ("Tamanho (bytes)", "Size (bytes)"),
+        ["Speed"] = ("Velocidade nominal", "Rated speed"), ["ConfiguredClockSpeed"] = ("Velocidade configurada", "Configured speed"),
+        ["FormFactor"] = ("Formato SMBIOS", "SMBIOS form factor"), ["SMBIOSMemoryType"] = ("Tipo SMBIOS", "SMBIOS type"), ["InterfaceType"] = ("Interface", "Interface")
+    };
     private string HardwareName(HardwareFact fact)
     {
         string name = fact.Name;
@@ -166,21 +180,7 @@ public sealed class MainWindow : Window
             int split = name.IndexOf(" · ", StringComparison.Ordinal);
             if (split < 0) return name;
             string prefix = name[..(split + 3)], field = name[(split + 3)..];
-            var names = new Dictionary<string, (string Pt, string En)>(StringComparer.Ordinal)
-            {
-                ["Caption"] = ("Edição", "Edition"), ["Version"] = ("Versão", "Version"), ["BuildNumber"] = ("Build", "Build"),
-                ["OSArchitecture"] = ("Arquitetura do SO", "OS architecture"), ["Name"] = ("Nome", "Name"),
-                ["Manufacturer"] = ("Fabricante", "Manufacturer"), ["Model"] = ("Modelo", "Model"), ["Product"] = ("Produto", "Product"),
-                ["NumberOfCores"] = ("Núcleos", "Cores"), ["NumberOfLogicalProcessors"] = ("Processadores lógicos", "Logical processors"),
-                ["MaxClockSpeed"] = ("Frequência máxima (MHz)", "Maximum frequency (MHz)"), ["L2CacheSize"] = ("Cache L2 (KiB)", "L2 cache (KiB)"), ["L3CacheSize"] = ("Cache L3 (KiB)", "L3 cache (KiB)"),
-                ["AdapterRAM · bytes (WMI uint32, pode ser truncado)"] = ("VRAM WMI em bytes (uint32; pode ser truncado)", "WMI VRAM in bytes (uint32; may be truncated)"),
-                ["DriverVersion"] = ("Versão do driver", "Driver version"), ["PNPDeviceID"] = ("ID PnP", "PnP ID"), ["ConfigManagerErrorCode"] = ("Código do dispositivo", "Device error code"),
-                ["SMBIOSBIOSVersion"] = ("Versão BIOS", "BIOS version"), ["PartNumber"] = ("Número da peça", "Part number"),
-                ["Capacity"] = ("Capacidade (bytes)", "Capacity (bytes)"), ["Size"] = ("Tamanho (bytes)", "Size (bytes)"),
-                ["Speed"] = ("Velocidade nominal", "Rated speed"), ["ConfiguredClockSpeed"] = ("Velocidade configurada", "Configured speed"),
-                ["FormFactor"] = ("Formato SMBIOS", "SMBIOS form factor"), ["SMBIOSMemoryType"] = ("Tipo SMBIOS", "SMBIOS type"), ["InterfaceType"] = ("Interface", "Interface")
-            };
-            return names.TryGetValue(field, out var labels) ? prefix + (En ? labels.En : labels.Pt) : name;
+            return WmiNames.TryGetValue(field, out var labels) ? prefix + (En ? labels.En : labels.Pt) : name;
         }
         if (!En || fact.Category == "Rede") return name;
         return name.Replace("Tempo ligado (aproximado)", "Uptime (approximate)", StringComparison.Ordinal).Replace("Fabricante", "Manufacturer", StringComparison.Ordinal).Replace("Modelo", "Model", StringComparison.Ordinal).Replace("Núcleos por pacote relatados", "Reported cores per package", StringComparison.Ordinal).Replace("Cache relatado", "Reported cache", StringComparison.Ordinal).Replace("Dispositivos", "Devices", StringComparison.Ordinal).Replace("Módulos individuais", "Individual modules", StringComparison.Ordinal).Replace("setores de 512 bytes", "512-byte sectors", StringComparison.Ordinal).Replace("produto ID", "product ID", StringComparison.Ordinal).Replace("fabricante ID", "vendor ID", StringComparison.Ordinal);
