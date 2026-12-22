@@ -5,7 +5,14 @@ namespace Nexus.Platform;
 public sealed class SystemInventory : IHardwareInventory
 {
     private (ulong Idle, ulong Total)? _previous;
+    private readonly SemaphoreSlim _gate = new(1, 1);
     public async Task<Snapshot> CollectAsync(CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try { return await CollectCoreAsync(cancellationToken); }
+        finally { _gate.Release(); }
+    }
+    private async Task<Snapshot> CollectCoreAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var at = DateTimeOffset.UtcNow;

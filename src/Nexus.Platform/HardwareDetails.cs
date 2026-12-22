@@ -6,6 +6,7 @@ namespace Nexus.Platform;
 public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSensorProvider
 {
     private readonly Dictionary<string, (ulong Idle, ulong Total)> _previousCores = new(StringComparer.Ordinal);
+    private readonly SemaphoreSlim _sensorGate = new(1, 1);
     public Task<HardwareInventory> ReadAsync(CancellationToken ct) => Task.Run(() => Read(ct), ct);
     private static HardwareInventory Read(CancellationToken ct)
     {
@@ -158,7 +159,12 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         catch (UnauthorizedAccessException) { return new(category, name, null, path, "Sem permissão"); }
         catch (IOException) { return new(category, name, null, path, "Falha de leitura"); }
     }
-    public Task<IReadOnlyList<SensorSample>> ReadSensorsAsync(CancellationToken ct) => Task.Run<IReadOnlyList<SensorSample>>(() => ReadSensors(ct), ct);
+    public async Task<IReadOnlyList<SensorSample>> ReadSensorsAsync(CancellationToken ct)
+    {
+        await _sensorGate.WaitAsync(ct);
+        try { return await Task.Run<IReadOnlyList<SensorSample>>(() => ReadSensors(ct), ct); }
+        finally { _sensorGate.Release(); }
+    }
     public static (double? Value, string Status) ParseTemperature(string? input, string inputStatus, string? fault, string? faultStatus)
     {
         if (faultStatus is not null && faultStatus != "Disponível") return (null, faultStatus);

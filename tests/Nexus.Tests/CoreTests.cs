@@ -142,6 +142,12 @@ public sealed class CoreTests
         Assert.True(sample.TotalMemoryBytes.Value > 0);
         Assert.True(sample.AvailableMemoryBytes.Value <= sample.TotalMemoryBytes.Value);
     }
+    [Fact] public async Task ConcurrentCpuSamplesRemainWithinValidBounds()
+    {
+        var inventory = new SystemInventory();
+        var snapshots = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => inventory.CollectAsync(CancellationToken.None)));
+        Assert.All(snapshots, s => Assert.True(s.CpuPercent.Value is null or >= 0 and <= 100));
+    }
     [Fact] public async Task LinuxPerCoreReadingsUseTwoRealSamples()
     {
         if (!OperatingSystem.IsLinux()) return;
