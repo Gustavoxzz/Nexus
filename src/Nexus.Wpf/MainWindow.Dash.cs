@@ -20,7 +20,7 @@ public partial class MainWindow
     public sealed record DashRingItem(Brush Swatch, string Label, string Value);
     public sealed record DashCheck(string Title, string Detail, bool Ok);
 
-    private readonly record struct DashSample(float? CpuT, float? GpuT, float? CpuL, float? GpuL, float? CpuW, float? GpuW);
+    internal readonly record struct DashSample(DateTimeOffset At, long Tick, float? CpuT, float? GpuT, float? CpuL, float? GpuL, float? CpuW, float? GpuW);
 
     private const int DashMax = 900; // 15 min a 1 amostra/s
     private readonly List<DashSample> _dash = new();
@@ -60,7 +60,7 @@ public partial class MainWindow
 
     private void CollectDashSample()
     {
-        _dash.Add(new DashSample(_monitor.CpuTemperature, MainGpuTemp(), _monitor.CpuLoad, MainGpuLoad(), _monitor.CpuPower, MainGpuPower()));
+        _dash.Add(new DashSample(DateTimeOffset.Now, Environment.TickCount64, _monitor.CpuTemperature, MainGpuTemp(), _monitor.CpuLoad, MainGpuLoad(), _monitor.CpuPower, MainGpuPower()));
         if (_dash.Count > DashMax) _dash.RemoveAt(0);
         if (PageDash.IsVisible) UpdateDashboard(full: false);
     }
@@ -122,6 +122,7 @@ public partial class MainWindow
 
     private void UpdateDashboard(bool full = true)
     {
+        UpdateTiles();
         DrawDashChart();
         UpdateDashComponents();
         UpdateDashRings();
@@ -157,7 +158,7 @@ public partial class MainWindow
             rows.Add(new("", "Memória RAM", $"{total / 1073741824.0:0} GB instalados", "—", $"{used / total:P0}", "—",
                          $"{used / 1073741824.0:0.0} GB", "PageSystem"));
         }
-        if (_drives.FirstOrDefault(d => d.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase)) is { } c0)
+        if (_drives.FirstOrDefault(d => IsSystemDisk(d) && d.Total > 0) is { } c0)
             rows.Add(new("", $"Disco {c0.Letter}", c0.Disk.Length > 0 ? c0.Disk : c0.Kind, "—", c0.UsedPercent, "—",
                          $"{DriveCard.Fmt(c0.Free)} livres", "PageDisks"));
         DashComponents.ItemsSource = rows;
@@ -205,20 +206,21 @@ public partial class MainWindow
         Func<DashSample, float?> gpu = metric switch { "load" => s => s.GpuL, "power" => s => s.GpuW, _ => s => s.GpuT };
         string unit = metric switch { "load" => " %", "power" => " W", _ => " °C" };
         string name = metric switch { "load" => "CARGA", "power" => "CONSUMO", _ => "TEMPERATURA" };
-        var data = _dash.Skip(Math.Max(0, _dash.Count - range)).ToList();
+        long now = Environment.TickCount64;
+        var data = WindowSamples(_dash, now, range);
+        if (DashStats != null)
+            DashStats.Text = $"Mín / média / máx ({unit.Trim()})   CPU  {Stats(data.Select(cpu))}     GPU  {Stats(data.Select(gpu))}";
 
         // Cabeçalho: valor atual grande + variação no período (como o par e a cotação da referência).
         float? cNow = data.Count > 0 ? cpu(data[^1]) : null, gNow = data.Count > 0 ? gpu(data[^1]) : null;
         DashChartLabel.Text = $"CPU · {name}";
         DashChartValue.Text = cNow is float cv ? $"{cv:0.#}{unit}" : "—";
         DashChartValue2.Text = gNow is float gv ? $"{gv:0.#}{unit}" : "—";
-        var firstC = data.Select(cpu).FirstOrDefault(v => v != null);
-        DashChartDelta.Text = cNow is float a && firstC is float b
-            ? $"{(a - b >= 0 ? "+" : "")}{a - b:0.#}{unit} em {(range >= 60 ? $"{range / 60} min" : $"{range} s")}"
-            : cNow == null && metric != "load" ? "sem leitura da CPU (veja o aviso no menu)" : "coletando…";
+        DashChartDelta.Text = data.Count == 0 ? "Aguardando amostras…" :
+            cNow == null ? "Leitura indisponível" : $"{data.Count(s => cpu(s).HasValue)} amostras válidas";
 
         var all = data.SelectMany(s => new[] { cpu(s), gpu(s) }).Where(v => v != null).Select(v => (double)v!.Value).ToList();
-        double yMin = metric == "temp" ? 20 : 0;
+        double yMin = metric == "temp" && all.Count > 0 ? Math.Min(20, all.Min()) : 0;
         double yMax = metric switch
         {
             "load" => 100,
@@ -227,10 +229,10 @@ public partial class MainWindow
         };
         const double left = 48, bottom = 22, top = 8;
         double plotW = w - left, plotH = h - top - bottom;
-        double X(int i) => left + plotW * i / Math.Max(1, range - 1) + plotW * (range - data.Count) / Math.Max(1, range - 1);
+        double X(int i) => left + (plotW - 5) * (1 - (now - data[i].Tick) / (range * 1000d));
         double Y(double v) => top + plotH * (1 - (Math.Clamp(v, yMin, yMax) - yMin) / (yMax - yMin));
 
-        var fg = (SolidColorBrush)FindResource("Fg");
+
         var faint = (Brush)FindResource("Faint");
         var mono = (FontFamily)FindResource("Mono");
 
@@ -254,45 +256,36 @@ public partial class MainWindow
             DashChart.Children.Add(t);
         }
 
-        if (data.Count < 2) return;
-
-        // GPU: linha tracejada discreta
-        var gLine = new Polyline { Stroke = (Brush)FindResource("Muted"), StrokeThickness = 1.5, StrokeDashArray = new DoubleCollection { 3, 2 }, StrokeLineJoin = PenLineJoin.Round };
-        for (int i = 0; i < data.Count; i++) if (gpu(data[i]) is float g) gLine.Points.Add(new Point(X(i), Y(g)));
-        DashChart.Children.Add(gLine);
-
-        // CPU: área com degradê monocromático + linha
-        var pts = new List<Point>();
-        for (int i = 0; i < data.Count; i++) if (cpu(data[i]) is float c) pts.Add(new Point(X(i), Y(c)));
-        if (pts.Count < 2) return;
-        var col = fg.Color;
-        var area = new Polygon
+        void Plot(Func<DashSample, float?> read, string brush, bool dashed)
         {
-            Fill = new LinearGradientBrush(Color.FromArgb(0x55, col.R, col.G, col.B), Color.FromArgb(0x00, col.R, col.G, col.B), 90)
-        };
-        foreach (var p in pts) area.Points.Add(p);
-        area.Points.Add(new Point(pts[^1].X, top + plotH));
-        area.Points.Add(new Point(pts[0].X, top + plotH));
-        DashChart.Children.Add(area);
-        var line = new Polyline { Stroke = fg, StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round };
-        foreach (var p in pts) line.Points.Add(p);
-        DashChart.Children.Add(line);
-
-        // Marcador do valor atual com balão (como o "76,000 B" da referência)
-        var last = pts[^1];
-        DashChart.Children.Add(new Line { X1 = last.X, X2 = last.X, Y1 = top, Y2 = top + plotH, Stroke = faint, StrokeDashArray = new DoubleCollection { 3, 3 } });
-        var dot = new Ellipse { Width = 11, Height = 11, Stroke = fg, StrokeThickness = 2, Fill = (Brush)FindResource("Card") };
-        Canvas.SetLeft(dot, last.X - 5.5); Canvas.SetTop(dot, last.Y - 5.5);
-        DashChart.Children.Add(dot);
-        var bubble = new Border
-        {
-            Background = (Brush)FindResource("Hover"), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 5, 10, 5),
-            Child = new TextBlock { Text = DashChartValue.Text, FontFamily = mono, FontWeight = FontWeights.SemiBold, Foreground = fg }
-        };
-        bubble.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        Canvas.SetLeft(bubble, Math.Max(left, last.X - bubble.DesiredSize.Width - 10));
-        Canvas.SetTop(bubble, Math.Clamp(last.Y - bubble.DesiredSize.Height - 10, 0, h - bubble.DesiredSize.Height));
-        DashChart.Children.Add(bubble);
+            var color = (SolidColorBrush)FindResource(brush);
+            var figure = new StreamGeometry();
+            Point? last = null;
+            using (var path = figure.Open())
+            {
+                for (int i = 0; i < data.Count; ++i)
+                {
+                    if (read(data[i]) is not float v) { last = null; continue; }
+                    var point = new Point(X(i), Y(v));
+                    if (last == null || data[i].Tick - data[i - 1].Tick > 2500)
+                        path.BeginFigure(point, false, false);
+                    else path.LineTo(point, true, false);
+                    last = point;
+                }
+            }
+            figure.Freeze();
+            var line = new Path { Data = figure, Stroke = color, StrokeThickness = 2 };
+            if (dashed) line.StrokeDashArray = new DoubleCollection { 3, 2 };
+            DashChart.Children.Add(line);
+            if (last is Point end)
+            {
+                var dot = new Ellipse { Width = 8, Height = 8, Fill = color };
+                Canvas.SetLeft(dot, end.X - 4); Canvas.SetTop(dot, end.Y - 4);
+                DashChart.Children.Add(dot);
+            }
+        }
+        Plot(cpu, "Accent", false);
+        Plot(gpu, "Cyan", true);
     }
 
     // ---------------- anéis concêntricos ----------------
@@ -304,13 +297,14 @@ public partial class MainWindow
         double? vram = null;
         if (_gpus.Count > 0 && _gpus[0].NvmlHandle != IntPtr.Zero && Nvml.MemoryInfo(_gpus[0].NvmlHandle) is Nvml.Memory m && m.Total > 0)
             vram = (double)m.Used / m.Total;
-        var c0 = _drives.FirstOrDefault(d => d.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase));
+        var c0 = _drives.FirstOrDefault(d => IsSystemDisk(d) && d.Total > 0);
 
         DashMemHero.Text = total > 0 ? $"{(total - avail) / 1073741824.0:0.0} GB" : "—";
         DashMemSub.Text = total > 0 ? $"de RAM em uso · {total / 1073741824.0:0} GB instalados" : "";
 
-        Brush fg = (Brush)FindResource("Fg"), muted = (Brush)FindResource("Muted"), faint = (Brush)FindResource("Faint");
-        var rings = new List<(double Frac, Brush Brush, string Label)> { (ram, fg, "RAM") };
+        Brush fg = (Brush)FindResource("Accent"), muted = (Brush)FindResource("Cyan"), faint = (Brush)FindResource("Faint");
+        var rings = new List<(double Frac, Brush Brush, string Label)>();
+        if (total > 0) rings.Add((ram, fg, "RAM"));
         if (vram is double v) rings.Add((v, muted, "VRAM"));
         if (c0 != null) rings.Add((c0.UsedFraction, faint, $"Disco {c0.Letter}"));
 
@@ -328,7 +322,7 @@ public partial class MainWindow
                                  StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
             DashRings.Children.Add(arc);
         }
-        var center = new TextBlock { Text = $"{ram:P0}", FontFamily = (FontFamily)FindResource("Mono"), FontSize = 16, FontWeight = FontWeights.SemiBold,
+        var center = new TextBlock { Text = total > 0 ? $"{ram:P0}" : "—", FontFamily = (FontFamily)FindResource("Mono"), FontSize = 16, FontWeight = FontWeights.SemiBold,
                                      Foreground = fg };
         center.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         Canvas.SetLeft(center, cx - center.DesiredSize.Width / 2); Canvas.SetTop(center, cy - center.DesiredSize.Height / 2);
@@ -351,8 +345,10 @@ public partial class MainWindow
 
     // ---------------- saúde do PC ----------------
 
-    private void UpdateDashHealth()
+    private int _healthRevision;
+    private async void UpdateDashHealth()
     {
+        int revision = ++_healthRevision;
         _healthAt = DateTime.Now;
         DashCheck Item(bool ok, string title, string okText, string badText) => new(title, ok ? okText : badText, ok);
 
@@ -364,27 +360,34 @@ public partial class MainWindow
                           _monitor.CpuPower.HasValue ? "Temperatura e consumo disponíveis." : "Temperatura disponível. Consumo indisponível.", SensorMonitor.Explain(sensors).Split('.')[0] + "."));
         }
 
-        var errs = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7));
-        list.Add(Item(errs.Error == null && errs.Total == 0, "Sem erros de hardware",
-                      "Nenhum WHEA ou reinício do driver de vídeo em 7 dias.",
-                      errs.Error != null ? "Não foi possível ler o registro do Windows."
-                                         : $"{errs.Whea} WHEA · {errs.GpuResets} reinícios do driver em 7 dias."));
-
         var gm = _tweaks.FirstOrDefault(t => t.Id == "gamemode");
         var dvr = _tweaks.FirstOrDefault(t => t.Id == "gamedvr");
-        try { gm?.Refresh(); dvr?.Refresh(); } catch { }
-        if (gm != null) list.Add(Item(gm.IsOn, "Modo de Jogo ligado", "O Windows prioriza o jogo.", "Desligado: ligue em NEXUS OTIMIZA."));
-        if (dvr != null) list.Add(Item(dvr.IsOn, "Gravação em segundo plano desligada", "O Game Bar não grava o tempo todo.",
-                                       "O Game DVR está gravando: custa FPS."));
-
         try
         {
-            var (reserved, inUse) = UsbCleaner.ComStatus();
-            int stuck = reserved.Except(inUse).Count();
-            list.Add(Item(stuck == 0, "Portas COM livres", "Nenhum número COM preso.",
-                          $"{stuck} números presos por dispositivos antigos."));
+            gm?.Refresh(); dvr?.Refresh();
+            if (gm != null) list.Add(Item(gm.IsOn, "Modo de Jogo", "Ativado.", "Desativado."));
+            if (dvr != null) list.Add(Item(dvr.IsOn, "Captura em segundo plano", "Desativada.", "Permitida pelo Windows. A atividade real não foi medida."));
         }
-        catch { }
+        catch { list.Add(new("Configurações de jogos", "Leitura indisponível.", false)); }
+        try
+        {
+            var errs = await Task.Run(() => OcCheck.ErrorsSince(DateTime.Now.AddDays(-7)));
+            if (_closing || revision != _healthRevision) return;
+            list.Add(Item(errs.Error == null && errs.Total == 0, "Registro de hardware",
+                "Nenhum WHEA ou reinício do driver de vídeo em 7 dias.",
+                errs.Error != null ? "Registro do Windows indisponível." :
+                $"{errs.Whea} WHEA · {errs.GpuResets} reinícios do driver em 7 dias."));
+            var (reserved, inUse) = await Task.Run(UsbCleaner.ComStatus);
+            if (_closing || revision != _healthRevision) return;
+            int unused = reserved.Except(inUse).Count();
+            list.Add(Item(unused == 0, "Reservas de portas COM", "Nenhuma reserva ociosa.",
+                $"{unused} reservas sem dispositivo ativo. Podem pertencer a periféricos desconectados."));
+        }
+        catch (Exception ex)
+        {
+            if (_closing || revision != _healthRevision) return;
+            list.Add(new("Verificação incompleta", ex.Message, false));
+        }
 
         _health = list;
         DashHealth.ItemsSource = _health;

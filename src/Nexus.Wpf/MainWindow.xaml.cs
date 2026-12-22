@@ -108,6 +108,7 @@ public partial class MainWindow : Window
         SnapshotUsb();
         RefreshDrives();
         TitlePage.Text = "Visão geral";
+        SetupTools();
         UpdateDashboard();
 
         // A janela aparece já; as coletas pesadas (WMI, sensores, GPU) rodam em paralelo fora da thread da janela.
@@ -305,6 +306,7 @@ public partial class MainWindow : Window
             name = $"{group.Content} · {name}";
         }
         TitlePage.Text = name;
+        UpdateTools();
 
         // Algumas páginas carregam dados só quando abertas.
         switch (page)
@@ -352,7 +354,14 @@ public partial class MainWindow : Window
 
     private async void RefreshDrives()
     {
-        _drives = await Task.Run(DriveMap.Read);
+        int revision = _volumeRevision;
+        try
+        {
+            var drives = await Task.Run(DriveMap.Read);
+            if (_closing || revision != _volumeRevision) return;
+            _drives = drives;
+        }
+        catch (Exception ex) { DrivesSummary.Text = $"Falha na leitura: {ex.Message}"; return; }
         DriveCards.ItemsSource = _drives;
         long total = _drives.Sum(d => d.Total), free = _drives.Sum(d => d.Free);
         DrivesSummary.Text = $"{_drives.Count} unidades · {DriveCard.Fmt(free)} livres de {DriveCard.Fmt(total)}";

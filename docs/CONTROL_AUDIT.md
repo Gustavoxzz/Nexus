@@ -4,13 +4,15 @@ Revisão estática da janela principal. A presença de um manipulador não compr
 
 ## Janela e navegação
 
+- Button PinTool · Click → PinTool_Click
 - Button SOBRE · Click → About_Click
 - Button ADMIN · Click → Elevate_Click
 - Button BtnTheme · Click → Theme_Click
 - Button  · Click → Min_Click
 - Button BtnMax · Click → Max_Click
 - Button  · Click → Close_Click
-- Button CORRIGIR · Click → BtnFixCpuSensors_Click
+- TextBox ToolSearch · TextChanged → ToolSearch_Changed, KeyDown → ToolSearch_KeyDown
+- Button VER OPÇÕES · Click → BtnFixCpuSensors_Click
 - RadioButton NavDash · Checked → Nav_Checked
 - ToggleButton GrpExplode · estado / associação
 - RadioButton NavSystem · Checked → Nav_Checked
@@ -40,11 +42,16 @@ Revisão estática da janela principal. A presença de um manipulador não compr
 
 ## PageDash
 
+- Button ExportMetrics · Click → ExportMetrics_Click
+- Button PageSensors · Click → DashGo_Click
+- Button PageGpu · Click → DashGo_Click
+- Button PageSystem · Click → DashGo_Click
+- Button PageDisks · Click → DashGo_Click
 - RadioButton 1 MIN · Checked → DashOption_Checked
 - RadioButton 5 MIN · Checked → DashOption_Checked
 - RadioButton 15 MIN · Checked → DashOption_Checked
-- RadioButton Temperatura · Checked → DashOption_Checked
-- RadioButton Carga · Checked → DashOption_Checked
+- RadioButton MetricTemp · Checked → DashOption_Checked
+- RadioButton MetricLoad · Checked → DashOption_Checked
 - RadioButton Consumo · Checked → DashOption_Checked
 - Canvas DashChart · SizeChanged → DashChart_SizeChanged
 - Button RODAR BENCHMARK · Click → DashBench_Click
