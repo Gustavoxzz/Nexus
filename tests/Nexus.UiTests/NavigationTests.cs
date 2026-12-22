@@ -29,7 +29,7 @@ public sealed class NavigationTests
             if (!string.IsNullOrWhiteSpace(preview))
             {
                 using var frame = window.CaptureRenderedFrame();
-                Assert.NotNull(frame); frame.Save(preview);
+                Assert.NotNull(frame); frame.Save(preview, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             }
             Click(window, "Relatórios");
             var exports = window.GetVisualDescendants().OfType<Button>().Where(x => x.Content?.ToString()?.StartsWith("Exportar", StringComparison.Ordinal) == true).ToArray();
