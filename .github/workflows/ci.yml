@@ -1,6 +1,9 @@
 name: CI
 on: [push, pull_request, workflow_dispatch]
 permissions: { contents: read }
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     strategy:
@@ -23,13 +26,6 @@ jobs:
         with:
           name: nexus-demo-preview
           path: ${{ runner.temp }}/nexus-demo.png
-          retention-days: 1
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: matrix.os == 'ubuntu-latest'
-        with:
-          name: dependency-lockfiles
-          path: '**/packages.lock.json'
           retention-days: 1
           if-no-files-found: error
   test-x86:
