@@ -8,6 +8,15 @@ public sealed record SensorSample(string Name, double? Value, string Unit, strin
 public interface IHardwareDetailsProvider { Task<HardwareInventory> ReadAsync(CancellationToken cancellationToken); }
 public interface IAdditionalSensorProvider { Task<IReadOnlyList<SensorSample>> ReadSensorsAsync(CancellationToken cancellationToken); }
 
+public static class SensorSearch
+{
+    public static bool Matches(SensorSample sensor, string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return true;
+        string term = query.Trim();
+        return sensor.Name.Contains(term, StringComparison.OrdinalIgnoreCase) || sensor.Source.Contains(term, StringComparison.OrdinalIgnoreCase) || sensor.Status.Contains(term, StringComparison.OrdinalIgnoreCase);
+    }
+}
 public static class ReadingFreshness
 {
     public static bool IsFresh(DateTimeOffset sample, DateTimeOffset now, int intervalSeconds)

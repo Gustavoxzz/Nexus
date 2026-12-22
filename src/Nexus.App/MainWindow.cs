@@ -29,6 +29,7 @@ public sealed class MainWindow : Window
     private UserSettings _settings = new();
     private DateTimeOffset _lastStored = DateTimeOffset.MinValue;
     private string _route = "overview";
+    private string _sensorFilter = "";
     private string? _diagnosis;
     private TextBlock? _contentText;
     private TextBlock? _secondaryText;
@@ -114,6 +115,11 @@ public sealed class MainWindow : Window
         else if (route == "reports") BuildReports(stack);
         else
         {
+            if (route == "sensors")
+            {
+                var search = new TextBox { Watermark = Tr("Filtrar sensores adicionais por nome ou fonte", "Filter additional sensors by name or source"), Text = _sensorFilter };
+                search.TextChanged += (_, _) => { _sensorFilter = search.Text ?? ""; UpdatePage(); }; stack.Children.Add(search);
+            }
             _contentText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
             stack.Children.Add(Card(route == "overview" ? Tr("ESTE COMPUTADOR", "THIS COMPUTER") : title.ToUpperInvariant(), _contentText));
             if (route == "overview")
@@ -190,10 +196,10 @@ public sealed class MainWindow : Window
         string cpu = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.CpuPercent.Value is { } c ? $"{c:F1}%" : Status(s.CpuPercent.Status);
         string temperatures = string.Join(" · ", _sensors.Where(x => x.Unit == "°C").Take(4).Select(x => FormatSensor(x, false)));
         string gpuSensors = string.Join(" · ", _sensors.Where(x => x.Source == "Linux DRM sysfs").Take(6).Select(x => FormatSensor(x, false)));
-        string sensorDetails = string.Join("\n", _sensors.Take(400).Select(x => FormatSensor(x, true)));
+        string sensorDetails = string.Join("\n", _sensors.Where(x => SensorSearch.Matches(x, _sensorFilter)).Take(400).Select(x => FormatSensor(x, true)));
         if (temperatures.Length == 0) temperatures = Tr("Indisponível", "Unavailable");
         if (gpuSensors.Length == 0) gpuSensors = Tr("Indisponível", "Unavailable");
-        if (sensorDetails.Length == 0) sensorDetails = Tr("Aguardando coleta", "Waiting for readings");
+        if (sensorDetails.Length == 0) sensorDetails = _sensors.Count > 0 && !string.IsNullOrWhiteSpace(_sensorFilter) ? Tr("Nenhum sensor corresponde ao filtro.", "No sensors match the filter.") : Tr("Aguardando coleta", "Waiting for readings");
         var stats = HistoryTrend.Statistics(_recent.Select(x => x.CpuPercent));
         string cpuStats = !IsFresh(s.CollectedAt) ? Tr("Dados anteriores obsoletos", "Previous data is stale") : stats is { } v ? $"{Tr("mín/média/máx", "min/mean/max")}: {v.Minimum:F1}% / {v.Mean:F1}% / {v.Maximum:F1}%" : Tr("Sem amostras recentes de CPU", "No recent CPU samples");
         string cpuName = _details?.Facts.FirstOrDefault(f => f.Category == "CPU" && (f.Name.Contains("Name", StringComparison.Ordinal) || f.Name == "Modelo"))?.Value ?? Tr("Desconhecido", "Unknown");
