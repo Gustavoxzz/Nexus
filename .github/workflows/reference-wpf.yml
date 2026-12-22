@@ -1,0 +1,27 @@
+name: Baseline ResetExplode v0.16 WPF
+on:
+  push:
+    branches: [feat/wpf-reset-v016]
+    paths: [.github/workflows/reference-wpf.yml]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  baseline:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: GustavoReset/ResetExplode
+          ref: ce1d9b30518bbe75bb5e6cb792d1b1e365aaddd6
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.428' }
+      - name: Pin original .NET SDK
+        shell: pwsh
+        run: |
+          '{"sdk":{"version":"8.0.428","rollForward":"disable"}}' | Set-Content -Encoding utf8 global.json
+          dotnet --version
+      - name: Compile original source without launching it
+        run: dotnet build ResetExplode.csproj -c Release -r win-x64 --self-contained true
+      - name: Inspect transitive vulnerabilities
+        run: dotnet list ResetExplode.csproj package --vulnerable --include-transitive
