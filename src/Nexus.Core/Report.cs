@@ -7,7 +7,14 @@ public record AnonymousReport(string Version, string OperatingSystem, string Arc
     DateTimeOffset CollectedAt, IReadOnlyList<Finding> Findings);
 public static class Report
 {
-    public static AnonymousReport Create(Snapshot s) => new("0.1.0-dev", s.OperatingSystem, s.Architecture,
+    // Free-form OS descriptions can contain build-user or host information. Export only a fixed family label.
+    public static string OperatingSystemFamily(string description)
+    {
+        if (description.StartsWith("Windows", StringComparison.OrdinalIgnoreCase)) return "Windows";
+        if (description.Contains("Linux", StringComparison.OrdinalIgnoreCase) || description.StartsWith("Ubuntu", StringComparison.OrdinalIgnoreCase) || description.StartsWith("Debian", StringComparison.OrdinalIgnoreCase)) return "Linux";
+        return "Other";
+    }
+    public static AnonymousReport Create(Snapshot s) => new("0.1.0-dev", OperatingSystemFamily(s.OperatingSystem), s.Architecture,
         s.LogicalProcessors, s.TotalMemoryBytes, s.AvailableMemoryBytes, s.CpuPercent, s.CollectedAt, Diagnosis.Evaluate(s));
     public static string Json(Snapshot s) => JsonSerializer.Serialize(Create(s), new JsonSerializerOptions { WriteIndented = true });
     public static async Task WriteAsync(Stream destination, Snapshot snapshot, bool html, CancellationToken cancellationToken = default)

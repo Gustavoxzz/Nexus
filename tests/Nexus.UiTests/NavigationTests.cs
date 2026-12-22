@@ -31,6 +31,19 @@ public sealed class NavigationTests
         }
         finally { window.Close(); }
     }
+    [AvaloniaFact]
+    public void LanguageSelectionUpdatesNavigation()
+    {
+        var window = new MainWindow(startBackground: false); window.Show();
+        try
+        {
+            Click(window, "Configurações");
+            var choices = window.GetVisualDescendants().OfType<ComboBox>().ToArray();
+            Assert.True(choices.Length >= 2); choices[1].SelectedIndex = 1;
+            Assert.Contains(window.GetVisualDescendants().OfType<Button>(), b => b.Content?.ToString()?.Contains("Overview", StringComparison.Ordinal) == true);
+        }
+        finally { window.Close(); }
+    }
     private static void Click(Window window, string text)
     {
         var button = Assert.Single(window.GetVisualDescendants().OfType<Button>(), x => x.Content?.ToString()?.Contains(text, StringComparison.Ordinal) == true);

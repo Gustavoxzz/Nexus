@@ -34,13 +34,19 @@ public sealed class CoreTests
         await Report.WriteAsync(stream, Sample(1024, 512), false);
         stream.Position = 0;
         using var document = await System.Text.Json.JsonDocument.ParseAsync(stream);
-        Assert.Equal("Test OS", document.RootElement.GetProperty("OperatingSystem").GetString());
+        Assert.Equal("Other", document.RootElement.GetProperty("OperatingSystem").GetString());
         Assert.False(document.RootElement.TryGetProperty("MachineName", out _));
+    }
+    [Fact] public void ReportDropsFreeFormOperatingSystemIdentifiers()
+    {
+        var json = Report.Json(Sample(1024, 512) with { OperatingSystem = "Linux secret-hostname" });
+        Assert.DoesNotContain("secret-hostname", json); Assert.Contains("Linux", json);
     }
     [Fact] public async Task ExportWritesEscapedHtmlAsUtf8()
     {
         await using var stream = new MemoryStream();
-        await Report.WriteAsync(stream, Sample(1024, 512) with { OperatingSystem = "<script>" }, true);
+        var s = Sample(1024, 512);
+        await Report.WriteAsync(stream, s with { CpuPercent = s.CpuPercent with { Source = "<script>" } }, true);
         string html = System.Text.Encoding.UTF8.GetString(stream.ToArray());
         Assert.DoesNotContain("<script>", html); Assert.Contains("script", html);
     }
