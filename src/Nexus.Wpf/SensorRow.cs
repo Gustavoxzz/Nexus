@@ -39,12 +39,15 @@ public class SensorRow : INotifyPropertyChanged
             if (Type == SensorType.Load && (n < 0 || n > 100)) return null;
             return n;
         }
-        _value = Valid(value);
-        _min = Valid(min);
-        _max = Valid(max);
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Min)));
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Max)));
+        void Set(ref float? field, float? next, string property)
+        {
+            if (field == next) return;
+            field = next;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+        }
+        Set(ref _value, Valid(value), nameof(Value));
+        Set(ref _min, Valid(min), nameof(Min));
+        Set(ref _max, Valid(max), nameof(Max));
     }
 
     private string Format(float? v)

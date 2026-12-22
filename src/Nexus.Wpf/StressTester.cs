@@ -50,6 +50,11 @@ public sealed class StressTester
         }
     }
 
+    internal void RequestStop()
+    {
+        try { _cts?.Cancel(); } catch (ObjectDisposedException) { }
+    }
+
     public void Stop()
     {
         if (_cts == null) return;
@@ -58,7 +63,7 @@ public sealed class StressTester
         _threads.Clear();
         _cts.Dispose();
         _cts = null;
-        GC.Collect();
+
     }
 
     private void StartThread(ThreadStart body, string name)
@@ -114,7 +119,7 @@ public sealed class StressTester
                 // Segue com o que conseguiu alocar.
             }
             MemoryAllocatedBytes = allocated;
-            if (chunks.Count == 0) return;
+            if (chunks.Count == 0) { Interlocked.Increment(ref _memErrors); return; }
 
             ulong pass = 0;
             while (!token.IsCancellationRequested)

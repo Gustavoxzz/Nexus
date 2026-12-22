@@ -43,7 +43,7 @@ public partial class MainWindow : Window
 
     // Gargalo + overlay
     public sealed record MeterItem(string Label, string Value, double Fraction);
-    private readonly FrameMonitor _frames = new();
+    private FrameMonitor _frames = new();
     private BottleneckSession? _bnSession;
     private double _balanceRatio = 1;
     private OverlayWindow? _overlay;
@@ -83,6 +83,12 @@ public partial class MainWindow : Window
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "Nexus · Falha ao salvar preferências"); }
     }
 
+    private bool _polling, _closing, _optimizing;
+    private int _volumeRevision;
+    private LoadGuard? _guard;
+    private LoadGuard? _stressGuard;
+    private LoadGuard Guard(Action stop) => _guard = new LoadGuard(stop);
+
     public MainWindow()
     {
         InitializeComponent();
@@ -112,9 +118,14 @@ public partial class MainWindow : Window
         };
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _timer.Tick += (_, _) =>
+        _timer.Tick += async (_, _) =>
         {
-            _monitor.Refresh();
+            if (_polling) return;
+            _polling = true;
+            try
+            {
+            await _monitor.RefreshAsync();
+            if (_closing) return;
             if (AnyBenchRunning && !ThermalReady(_watchCpu, _watchGpu))
             {
                 _thermalStop = "Interrompido por temperatura alta ou indisponível.";
@@ -128,6 +139,10 @@ public partial class MainWindow : Window
             UpdateBottleneck();
             if (PageBench.IsVisible) UpdateBenchLive();
             if (PageOptimize.IsVisible) UpdateRamStatus();
+            if (_monitor.Fresh && (TestRunning || AnyBenchRunning)) _guard?.Pulse();
+            }
+            catch (Exception ex) { StatusText.Text = $"Falha ao atualizar sensores: {ex.Message}"; }
+            finally { _polling = false; }
         };
         _timer.Start();
 
@@ -139,7 +154,7 @@ public partial class MainWindow : Window
         };
         Closing += (_, e) =>
         {
-            if (!AnyBenchRunning && !_makerBusy && !_appsBusy && !_drvBusy && _launchCts == null) return;
+            if (!_optimizing && !AnyBenchRunning && !_makerBusy && !_appsBusy && !_drvBusy && _launchCts == null) return;
             e.Cancel = true;
             CancelBenchmarks();
             _launchCts?.Cancel();
@@ -149,6 +164,7 @@ public partial class MainWindow : Window
         };
         Closed += (_, _) =>
         {
+            _closing = true; _usbDebounce?.Stop(); _stressGuard?.Dispose();
             _timer.Stop(); _overlayTimer?.Stop();
             _stress.Stop(); _burn.Stop(); _netCts?.Cancel(); _gameFetch?.Cancel();
             _overlay?.Close();
@@ -157,7 +173,7 @@ public partial class MainWindow : Window
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyId);
             ShutdownInteg();
             _launchCts?.Cancel();
-            _monitor.Dispose();
+            _ = Task.Run(_monitor.Dispose);
         };
     }
 
@@ -180,7 +196,7 @@ public partial class MainWindow : Window
         {
             try { await _monitor.OpenAsync(); }
             catch (Exception ex) { StatusText.Text = $"Sensores indisponíveis: {ex.Message}"; return; }
-            _monitor.Refresh();
+            await _monitor.RefreshAsync();
             UpdateCpuSensorWarning();
             AddChip("Todos", null, isChecked: true);
             foreach (var c in _monitor.Rows.Select(r => r.Category).Distinct().OrderBy(x => x))
@@ -354,7 +370,7 @@ public partial class MainWindow : Window
         try
         {
             var list = await Task.Run(UsbCleaner.List);
-            _usbPresent = list.Where(d => d.Present).GroupBy(d => d.InstanceId).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            _usbPresent = list.Where(d => d.Present).GroupBy(d => d.InstanceId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         }
         catch { }
     }
@@ -386,9 +402,13 @@ public partial class MainWindow : Window
 
     private async void OnVolumes(List<string> letters, bool arrived)
     {
+        int revision = ++_volumeRevision;
         if (arrived) await Task.Delay(800); // o sistema de arquivos leva um instante para montar
         var before = _drives;
-        var now = await Task.Run(DriveMap.Read);
+        List<DriveCard> now;
+        try { now = await Task.Run(DriveMap.Read); }
+        catch (Exception ex) { StatusText.Text = ex.Message; return; }
+        if (revision != _volumeRevision || _closing) return;
         foreach (var l in letters)
         {
             if (arrived && now.FirstOrDefault(d => d.Letter.Equals(l, StringComparison.OrdinalIgnoreCase)) is { } d)
@@ -405,7 +425,11 @@ public partial class MainWindow : Window
         // Discos físicos (lista abaixo dos cartões) também mudam com pendrive/HD externo.
         if (InfoCategories.ItemsSource is IEnumerable<InfoNode> cats && cats.FirstOrDefault(c => c.Header == "Armazenamento") is { } storage)
         {
-            await Task.Run(() => SystemInfoCollector.RefreshDisks(storage));
+            var snapshot = new InfoNode();
+            await Task.Run(() => SystemInfoCollector.RefreshDisks(snapshot));
+            if (revision != _volumeRevision || _closing) return;
+            storage.Children.Clear();
+            storage.Children.AddRange(snapshot.Children);
             if (InfoCategories.SelectedItem == storage) { InfoDetails.ItemsSource = null; InfoDetails.ItemsSource = storage.Children; }
         }
         if (DrivesPanel.IsVisible) RefreshDrives();
@@ -415,7 +439,7 @@ public partial class MainWindow : Window
     {
         List<UsbDevice> list;
         try { list = await Task.Run(UsbCleaner.List); } catch { return; }
-        var present = list.Where(d => d.Present).GroupBy(d => d.InstanceId)
+        var present = list.Where(d => d.Present).GroupBy(d => d.InstanceId, StringComparer.OrdinalIgnoreCase)
                           .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var added = present.Values.Where(d => !_usbPresent.ContainsKey(d.InstanceId)).ToList();
         var removed = _usbPresent.Values.Where(d => !present.ContainsKey(d.InstanceId)).ToList();
@@ -663,11 +687,19 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ReleaseFramesIfIdle()
+    {
+        if (_bnSession != null || ChkOverlay.IsChecked == true) return;
+        _frames.Dispose();
+        _frames = new FrameMonitor();
+    }
+
     private void BtnBnSession_Click(object sender, RoutedEventArgs e)
     {
         if (_bnSession != null)
         {
             _bnSession = null;
+            ReleaseFramesIfIdle();
             BtnBnSession.Content = "INICIAR ANÁLISE";
             BtnBnSession.Style = (Style)FindResource("PrimaryButton");
             BnSessionStatus.Text = "Análise cancelada.";
@@ -686,6 +718,7 @@ public partial class MainWindow : Window
     {
         var sess = _bnSession!;
         _bnSession = null;
+        ReleaseFramesIfIdle();
         BtnBnSession.Content = "INICIAR ANÁLISE";
         BtnBnSession.Style = (Style)FindResource("PrimaryButton");
         BnSessionStatus.Text = $"Análise concluída às {DateTime.Now:HH:mm} ({sess.Count} amostras).";
@@ -732,6 +765,7 @@ public partial class MainWindow : Window
 
         _benchCts = new CancellationTokenSource();
         var ct = _benchCts.Token;
+        using var guard = Guard(_benchCts.Cancel);
         BtnBench.Content = "PARAR";
         BtnBench.Style = (Style)FindResource("OutlineButton");
         BenchModePanel.IsEnabled = BenchDurationPanel.IsEnabled = BenchTestPanel.IsEnabled = false;
@@ -762,10 +796,13 @@ public partial class MainWindow : Window
             }
         }
         catch (OperationCanceledException) { }
+        catch (Exception ex) { _thermalStop = $"Falha no teste: {ex.Message}"; _benchCts.Cancel(); }
 
         _benchTimer.Stop();
         UpdateBenchView();
         bool cancelled = ct.IsCancellationRequested;
+        guard.Dispose();
+        _benchCts.Dispose();
         _benchCts = null;
         BtnBench.Content = "INICIAR";
         BtnBench.Style = (Style)FindResource("PrimaryButton");
@@ -775,7 +812,7 @@ public partial class MainWindow : Window
         var total = DateTime.Now - _benchStart;
         if (cancelled)
         {
-            BenchStatus.Text = _thermalStop ?? "Cancelado";
+            BenchStatus.Text = guard.Expired ? Stale : _thermalStop ?? "Cancelado";
             return;
         }
         BenchStatus.Text = $"Concluído em {total:m\\:ss}";
@@ -784,7 +821,7 @@ public partial class MainWindow : Window
                               $"({Environment.ProcessorCount / 2} núcleos com SMT costumam render 8–12x).";
 
         _settings.BenchRuns.Insert(0, new BenchRun(DateTime.Now, mt, st, sustained, GameCatalog.ShortCpuName(_cpuName)));
-        AddEvent("", "NEXUS BENCH", "Render de CPU", mt is double mte ? $"{mte:N0} pts" : st is double ste ? $"{ste:N0} pts" : "");
+        if (PageDash.IsVisible) ShowEvents();
         if (_settings.BenchRuns.Count > 10) _settings.BenchRuns.RemoveRange(10, _settings.BenchRuns.Count - 10);
         SavePreferences();
         UpdateBenchHistory();
@@ -897,10 +934,12 @@ public partial class MainWindow : Window
         BtnOptimize.IsEnabled = false;
         BtnOptimize.Content = "OTIMIZANDO…";
         OptResult.Text = "";
+        _optimizing = true;
+        try
+        {
         var closeResult = await Task.Run(() => Optimizer.CloseApps(toClose));
         var mem = await Task.Run(Optimizer.CleanMemory); // depois de fechar, para contar a memória liberada por eles também
-        BtnOptimize.IsEnabled = true;
-        BtnOptimize.Content = "NEXUS OTIMIZA";
+
 
         var parts = new List<string> { $"Memória liberada: {mem.FreedBytes / 1048576.0:N0} MB" };
         parts.Add(mem.StandbyPurged ? "memória em espera limpa" : $"memória em espera não limpa ({mem.StandbyError})");
@@ -909,6 +948,14 @@ public partial class MainWindow : Window
             parts.Add($"não fecharam (podem ter algo não salvo ou pedir confirmação): {string.Join(", ", closeResult.NotClosed)}");
         OptResult.Text = string.Join(" · ", parts) + ".";
         RefreshApps();
+        }
+        catch (Exception ex) { OptResult.Text = $"Operação incompleta: {ex.Message}"; }
+        finally
+        {
+            _optimizing = false;
+            BtnOptimize.IsEnabled = true;
+            BtnOptimize.Content = "NEXUS OTIMIZA";
+        }
         UpdateRamStatus();
     }
 
@@ -1069,6 +1116,7 @@ public partial class MainWindow : Window
     private GpuGameBench? _gpuBench;
     private bool _watchCpu, _watchGpu;
     private string? _thermalStop;
+    private const string Stale = "Inconclusivo. A atualização térmica foi interrompida.";
 
     private bool ThermalReady(bool cpu, bool gpu) =>
         (!cpu || SensorMonitor.SafeForLoad(_monitor.CpuTemperature, 95)) &&
@@ -1078,8 +1126,7 @@ public partial class MainWindow : Window
     {
         if (AnyBenchRunning || TestRunning) return false;
         if (!ConfirmChange(description + " Acompanhe o teste e interrompa-o se necessário. Iniciar?")) return false;
-        _monitor.Refresh();
-        if (!ThermalReady(cpu, gpu))
+        if (!_monitor.Fresh || !ThermalReady(cpu, gpu))
         {
             MessageBox.Show(this, "Temperatura necessária indisponível ou alta demais. Teste não iniciado.", "Nexus");
             return false;
@@ -1130,7 +1177,7 @@ public partial class MainWindow : Window
 
     private void SaveBenchRecord(string test, double score, string summary)
     {
-        AddEvent("", "Benchmark concluído", summary, "");
+
         _settings.BenchRecords.Insert(0, new BenchRecord(DateTime.Now, test, score, summary));
         // Mantém os 10 mais recentes de cada teste.
         _settings.BenchRecords = _settings.BenchRecords.GroupBy(r => r.Test).SelectMany(g => g.Take(10))
@@ -1185,6 +1232,7 @@ public partial class MainWindow : Window
         SetGameBenchRunning(BtnGpuBench, true);
         GbResult.ItemsSource = null;
         var bench = _gpuBench;
+        using var guard = Guard(bench.Cancel);
         var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) =>
         {
             GbFpsNow.Text = bench.CurrentFps > 0 ? $"{bench.CurrentFps:0}" : "—";
@@ -1205,6 +1253,7 @@ public partial class MainWindow : Window
         GbProgress.ScaleX = 0;
         GbFpsNow.Text = "—";
 
+        if (guard.Expired) { GbStatus.Text = Stale; return; }
         if (r == null)
         {
             GbStatus.Text = bench.Cancelled ? (_thermalStop ?? "Cancelado") : $"Falhou: {bench.Error}";
@@ -1239,6 +1288,7 @@ public partial class MainWindow : Window
         var sim = new GameSimBench();
         _gameBenchCts = new CancellationTokenSource();
         var ct = _gameBenchCts.Token;
+        using var guard = Guard(_gameBenchCts.Cancel);
         SetGameBenchRunning(BtnSimBench, true);
         SimResult.ItemsSource = null;
         SimStatus.Text = "Aquecendo (2 s)…";
@@ -1251,13 +1301,21 @@ public partial class MainWindow : Window
         }, Dispatcher);
         timer.Start();
 
-        var r = await Task.Run(() => sim.Run(TimeSpan.FromSeconds(secs), ct));
+        GameSimResult r;
+        try { r = await Task.Run(() => sim.Run(TimeSpan.FromSeconds(secs), ct)); }
+        catch (Exception ex)
+        {
+            timer.Stop();
+            SetGameBenchRunning(BtnSimBench, false);
+            SimStatus.Text = $"Falha na simulação: {ex.Message}";
+            return;
+        }
         timer.Stop();
         bool cancelled = ct.IsCancellationRequested;
         SetGameBenchRunning(BtnSimBench, false);
         SimProgress.ScaleX = 0;
         SimFpsNow.Text = "";
-        if (cancelled) { SimStatus.Text = _thermalStop ?? "Cancelado"; return; }
+        if (cancelled) { SimStatus.Text = guard.Expired ? Stale : _thermalStop ?? "Cancelado"; return; }
 
         SimStatus.Text = $"Concluído · {r.Frames:N0} frames em {r.Seconds:0} s";
         SimResult.ItemsSource = new[]
@@ -1296,6 +1354,7 @@ public partial class MainWindow : Window
         if (!ConfirmLoad(true, false, "O teste aplica carga à CPU e à RAM e grava cerca de 576 MB em arquivos temporários.")) return;
         _gameBenchCts = new CancellationTokenSource();
         var ct = _gameBenchCts.Token;
+        using var guard = Guard(_gameBenchCts.Cancel);
         SetGameBenchRunning(BtnMemBench, true);
         var rows = new List<MemRow>();
         void Show() => MemResult.ItemsSource = rows.ToList();
@@ -1323,7 +1382,8 @@ public partial class MainWindow : Window
             Show();
 
             var load = await Task.Run(() => MemoryBench.MeasureLoading((phase, f) => progress = (phase, 0.35 + f * 0.6), ct));
-            rows.Add(new MemRow($"SSD {load.Drive} · leitura sequencial", $"{load.SeqReadMBs:N0} MB/s", "Pacote de 512 MB, sem cache do Windows."));
+            ct.ThrowIfCancellationRequested();
+            rows.Add(new MemRow($"Unidade {load.Drive} · leitura sequencial", $"{load.SeqReadMBs:N0} MB/s", "Pacote de 512 MB, sem cache do Windows."));
             rows.Add(new MemRow("Assets pequenos", $"{load.FilesPerSec:N0} arq/s",
                                 $"Mil arquivos de 64 KB com 8 threads ({load.SmallFilesMBs:N0} MB/s), como engines modernas."));
             rows.Add(new MemRow("Carregamento do mapa", $"{load.MapLoadSeconds:0.00} s", "Pacote + assets: quanto menor, mais rápido o jogo carrega."));
@@ -1334,7 +1394,7 @@ public partial class MainWindow : Window
             SaveBenchRecord("mem", 1000 / lat + 10 / load.MapLoadSeconds,
                             $"{lat:0} ns · {bw.Read:0} GB/s · mapa {load.MapLoadSeconds:0.00} s");
         }
-        catch (OperationCanceledException) { MemStatus.Text = _thermalStop ?? "Cancelado"; }
+        catch (OperationCanceledException) { MemStatus.Text = guard.Expired ? Stale : _thermalStop ?? "Cancelado"; }
         catch (Exception ex) { MemStatus.Text = $"Falhou: {ex.Message}"; }
         finally
         {
@@ -1421,6 +1481,7 @@ public partial class MainWindow : Window
         {
             _overlayTimer?.Stop();
             _overlay?.Hide();
+            ReleaseFramesIfIdle();
         }
     }
 
@@ -1564,8 +1625,7 @@ public partial class MainWindow : Window
         }
         if (MessageBox.Show(this, "Este teste aplica carga intensa ao hardware. Acompanhe as temperaturas e interrompa se houver problemas. Deseja iniciar?", "Confirmar stress test", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
-        _monitor.Refresh();
-        if (((cpu || ram) && !SensorMonitor.SafeForLoad(_monitor.CpuTemperature, _tempLimit))
+        if (!_monitor.Fresh || ((cpu || ram) && !SensorMonitor.SafeForLoad(_monitor.CpuTemperature, _tempLimit))
             || (gpu && !SensorMonitor.SafeForLoad(MainGpuTemp(), _gpuTempLimit)))
         {
             StressHint.Text = "Temperatura indisponível ou no limite. Teste não iniciado.";
@@ -1580,7 +1640,9 @@ public partial class MainWindow : Window
         _tempHistory.Clear();
         _gpuTempHistory.Clear();
 
+        _stressGuard = Guard(() => { _stress.RequestStop(); _burn.RequestStop(); });
         if (cpu || ram) _stress.Start(cpu, ram, fraction);
+        if (_stressGuard.Expired) throw new InvalidOperationException(Stale);
 
         string gpuDesc = "não";
         if (gpu)
@@ -1597,6 +1659,7 @@ public partial class MainWindow : Window
                 AdapterName = _gpus.Count > 0 ? _gpus[0].Name : ""
             });
             _gpuBurnOn = true;
+            if (_stressGuard.Expired) throw new InvalidOperationException(Stale);
             gpuDesc = $"sim ({(full ? "tela cheia" : res)}, {(msaa > 1 ? $"MSAA {msaa}x" : "sem MSAA")}, " +
                       $"{GpuIntensityPanel.Children.OfType<RadioButton>().First(r => r.IsChecked == true).Content}, limite {_gpuTempLimit:0} °C)";
         }
@@ -1610,6 +1673,9 @@ public partial class MainWindow : Window
 
     private void StopStress(string reason)
     {
+        _stressGuard?.Dispose();
+        if (_stressGuard?.Expired == true) reason = "ABORTADO: " + Stale;
+        _stressGuard = null;
         if (TestRunning) AddEvent("", "Stress test", reason, reason.StartsWith("ABORTADO") ? "abortado" : "ok");
         if (!TestRunning) return;
         var errors = _stress.MemoryErrors;
@@ -1722,7 +1788,8 @@ public partial class MainWindow : Window
                 ? $"{_stress.MemoryPasses} / {_stress.MemoryErrors}"
                 : "—";
 
-            if (_stress.Running && temp == null)
+            if (_stressGuard?.Expired == true) StopStress("ABORTADO: " + Stale);
+            else if (_stress.Running && temp == null)
                 StopStress("ABORTADO: leitura térmica da CPU indisponível");
             else if (_gpuBurnOn && gTemp == null)
                 StopStress("ABORTADO: leitura térmica da GPU indisponível");

@@ -52,6 +52,8 @@ public sealed class GpuBurn
         _thread.Start();
     }
 
+    internal void RequestStop() => _stop = true;
+
     public void Stop()
     {
         _stop = true;

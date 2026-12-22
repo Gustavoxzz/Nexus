@@ -40,9 +40,10 @@ public sealed class FrameMonitor : IDisposable
             _session.EnableProvider(DxgiProvider, TraceEventLevel.Informational, ulong.MaxValue, null);
             _session.EnableProvider(D3D9Provider, TraceEventLevel.Informational, ulong.MaxValue, null);
             _session.Source.AllEvents += OnEvent;
+            var source = _session.Source;
             _thread = new Thread(() =>
             {
-                try { _session.Source.Process(); }
+                try { source.Process(); }
                 catch (Exception ex) { Error = ex.Message; }
             }) { IsBackground = true, Name = "ETW frames" };
             _thread.Start();
@@ -51,7 +52,7 @@ public sealed class FrameMonitor : IDisposable
         catch (Exception ex)
         {
             Error = ex.Message;
-            _session?.Dispose();
+            try { _session?.Dispose(); } catch (Exception ex) { Error = ex.Message; }
             _session = null;
         }
     }
@@ -114,14 +115,14 @@ public sealed class FrameMonitor : IDisposable
 
     private static string ProcessName(int pid)
     {
-        try { return Process.GetProcessById(pid).ProcessName; }
+        try { using var process = Process.GetProcessById(pid); return process.ProcessName; }
         catch { return $"PID {pid}"; }
     }
 
     public void Dispose()
     {
         try { _session?.Source.StopProcessing(); } catch { }
-        _session?.Dispose();
+        try { _session?.Dispose(); } catch (Exception ex) { Error = ex.Message; }
         _session = null;
     }
 

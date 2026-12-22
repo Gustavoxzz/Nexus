@@ -227,7 +227,7 @@ public static class GameLauncher
             foreach (var (proc, close) in helpers)
             {
                 if (!close) continue;
-                try { if (!proc.HasExited) { proc.CloseMainWindow(); if (!proc.WaitForExit(1500)) proc.Kill(); } } catch { }
+                try { if (!proc.HasExited) { proc.CloseMainWindow(); /* O programa decide se pode fechar sem perder dados. */ } } catch { }
             }
         }
     }

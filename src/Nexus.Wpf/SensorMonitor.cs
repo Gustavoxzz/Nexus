@@ -31,54 +31,74 @@ public sealed class SensorMonitor : IDisposable
     }
 
     /// <summary>Detecta o hardware (leva de 0,5 a alguns segundos) fora da thread da janela. Até terminar, Refresh não faz nada.</summary>
-    public Task OpenAsync() => Task.Run(() => { _computer.Open(); _open = true; });
+    private readonly object _gate = new();
+    private volatile bool _disposed;
+    private Task? _poll;
+    private long? _last;
+    internal bool Fresh => _last is long t && Environment.TickCount64 - t < 4000;
 
-    public void Refresh()
+    public Task OpenAsync() => Task.Run(() =>
     {
-        if (!_open) return;
-        var missing = new HashSet<string>(_index.Keys);
-        try
+        lock (_gate)
         {
-            foreach (var hw in _computer.Hardware)
-                Walk(hw, missing);
+            if (_disposed) return;
+            _computer.Open();
+            _open = true;
         }
-        catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Nexus: {0}", ex.Message); }
-        finally
-        {
-            // Uma desconexão ou exceção não deve manter leituras antigas na proteção térmica.
-            foreach (var id in missing) _index[id].Update(null, null, null);
-        }
-    }
+    });
 
-    private void Walk(IHardware hw, HashSet<string> missing)
+    private readonly record struct Reading(string Id, string Hardware, string Name, SensorType Type,
+        HardwareType Device, float? Value, float? Min, float? Max);
+
+    // Chamado pelo Dispatcher. Só a captura nativa roda no worker.
+    public Task RefreshAsync() => _poll is { IsCompleted: false } ? _poll : _poll = PollAsync();
+
+    private async Task PollAsync()
     {
-        try { hw.Update(); }
-        catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Nexus: {0}", ex.Message); return; }
-        foreach (var s in hw.Sensors)
+        if (!_open || _disposed) return;
+        long started = Environment.TickCount64;
+        var readings = new List<Reading>();
+        await Task.Run(() =>
         {
-            string id = s.Identifier.ToString();
-            if (!_index.TryGetValue(id, out var row))
+            lock (_gate)
             {
-                row = new SensorRow
-                {
-                    Id = id,
-                    Hardware = hw.Name,
-                    Category = SensorRow.CategoryName(s.SensorType),
-                    Name = s.Name,
-                    Type = s.SensorType,
-                    HardwareType = hw.HardwareType
-                };
-                _index[id] = row;
+                if (_disposed) return;
+                try { foreach (var hw in _computer.Hardware) Walk(hw, readings); }
+                catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Nexus: {0}", ex.Message); }
+            }
+        });
+        if (_disposed) return;
+        _last = started;
+        if (!Fresh) readings.Clear();
+        var missing = new HashSet<string>(_index.Keys);
+        foreach (var s in readings)
+        {
+            if (!_index.TryGetValue(s.Id, out var row))
+            {
+                row = new SensorRow { Id = s.Id, Hardware = s.Hardware, Name = s.Name,
+                    Category = SensorRow.CategoryName(s.Type), Type = s.Type, HardwareType = s.Device };
+                _index[s.Id] = row;
                 Rows.Add(row);
             }
             row.Update(s.Value, s.Min, s.Max);
-            missing.Remove(id);
+            missing.Remove(s.Id);
         }
-        foreach (var sub in hw.SubHardware)
-            Walk(sub, missing);
+        foreach (var id in missing) _index[id].Update(null, null, null);
     }
 
-    /// <summary>Temperatura principal da CPU: Package (Intel) / Tctl-Tdie (AMD), senão a maior entre os núcleos.</summary>
+    private static void Walk(IHardware hw, List<Reading> readings)
+    {
+        try
+        {
+            hw.Update();
+            foreach (var s in hw.Sensors)
+                readings.Add(new(s.Identifier.ToString(), hw.Name, s.Name, s.SensorType, hw.HardwareType, s.Value, s.Min, s.Max));
+            foreach (var sub in hw.SubHardware) Walk(sub, readings);
+        }
+        catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Nexus: {0}", ex.Message); }
+    }
+
+    /// <summary>Temperatura principal da CPU: maior leitura válida entre os sensores de CPU.</summary>
     public float? CpuTemperature
     {
         get
@@ -86,8 +106,7 @@ public sealed class SensorMonitor : IDisposable
             var temps = Rows.Where(r => r.HardwareType == HardwareType.Cpu
                                      && r.Type == SensorType.Temperature
                                      && r.RawValue is > 0).ToList();
-            var main = temps.FirstOrDefault(r => r.Name.Contains("Package") || r.Name.Contains("Tctl") || r.Name.Contains("Tdie"));
-            return main?.RawValue ?? temps.Max(r => r.RawValue);
+            return temps.Max(r => r.RawValue);
         }
     }
 
@@ -147,6 +166,13 @@ public sealed class SensorMonitor : IDisposable
 
     public void Dispose()
     {
-        if (_open) _computer.Close();
+        _disposed = true;
+        lock (_gate)
+        {
+            if (!_open) return;
+            _open = false;
+            try { _computer.Close(); }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Nexus: {0}", ex.Message); }
+        }
     }
 }

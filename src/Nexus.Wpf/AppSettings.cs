@@ -110,7 +110,14 @@ public sealed class AppSettings
                 settings.StartupRemoved is null || settings.TweakBackup is null ||
                 settings.GameProfiles is null || settings.CustomGames is null ||
                 settings.BenchRecords.Any(r => r?.Test == null || r.Summary == null) ||
-                settings.BenchRuns.Any(r => r == null))
+                settings.BenchRuns.Any(r => r?.Cpu == null) ||
+                settings.StartupRemoved.Any(b => b?.Name == null) ||
+                settings.CustomGames.Any(g => g?.Name == null || g.Exe == null || g.Args == null) ||
+                settings.GameProfiles.Values.Any(p => p?.Helpers == null || p.Extra == null ||
+                    p.Helpers.Any(h => h?.Path == null || h.Args == null)) ||
+                settings.OverlayCorner is not ("TL" or "TR" or "BL" or "BR") ||
+                settings.OverlayScale is not (0.85 or 1 or 1.3) ||
+                settings.OverlayItems?.Any(string.IsNullOrWhiteSpace) == true)
                 throw new InvalidDataException("Configurações incompletas.");
             return settings;
         }

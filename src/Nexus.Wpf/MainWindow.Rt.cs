@@ -38,6 +38,7 @@ public partial class MainWindow
             Warmup = TimeSpan.FromSeconds(quick ? 5 : 20), PassDuration = TimeSpan.FromSeconds(quick ? 10 : 30),
         };
         var bench = _rtBench;
+        using var guard = Guard(bench.Cancel);
         SetGameBenchRunning(BtnRtBench, true);
         RtResult.ItemsSource = null;
         RtVerdict.Text = "";
@@ -60,6 +61,7 @@ public partial class MainWindow
         RtFpsNow.Text = "—";
         RtPhase.Text = "—";
 
+        if (guard.Expired) { RtStatus.Text = Stale; return; }
         if (r == null)
         {
             RtStatus.Text = bench.Cancelled ? (_thermalStop ?? "Cancelado") : $"Falhou: {bench.Error}";

@@ -271,6 +271,7 @@ public partial class MainWindow
         string label = ((OcLabel.Text.Trim().Length > 0) ? OcLabel.Text.Trim() : "sem descrição");
         _ocCts = new CancellationTokenSource();
         CancellationToken ct = _ocCts.Token;
+        using var guard = Guard(_ocCts.Cancel);
         _ocRunning = true;
         BtnOcCheck.Content = "CANCELAR";
         BtnOcCheck.Style = (Style)FindResource("OutlineButton");
@@ -340,6 +341,8 @@ public partial class MainWindow
                         AdapterName = ((_gpus.Count > 0) ? _gpus[0].Name : "")
                     });
                 }
+                using var stopCpu = ct.Register(stress.RequestStop);
+                using var stopGpu = ct.Register(burn.RequestStop);
                 Stopwatch sw = Stopwatch.StartNew();
                 float cw = default(float);
                 float gw = default(float);
@@ -436,6 +439,9 @@ public partial class MainWindow
             stress.Stop();
             burn.Stop();
         }
+        guard.Dispose();
+        _ocCts.Dispose();
+        _ocCts = null;
         _ocRunning = false;
         BtnOcCheck.Content = "INICIAR VERIFICAÇÃO";
         BtnOcCheck.Style = (Style)FindResource("PrimaryButton");
@@ -443,6 +449,7 @@ public partial class MainWindow
         flag = (OcDurPanel.IsEnabled = true);
         ocTargetPanel2.IsEnabled = flag;
         OcProgress.ScaleX = 0.0;
+        if (guard.Expired) { OcStatus.Text = Stale; return; }
         if (ct.IsCancellationRequested && fail == null)
         {
             OcStatus.Text = _thermalStop ?? "Verificação cancelada.";

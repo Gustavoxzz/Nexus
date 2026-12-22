@@ -24,8 +24,18 @@ jobs:
         run: dotnet build src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --no-restore -warnaserror
       - name: Test WPF services and safety guards
         run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release
+      - name: Run existing core and legacy UI tests
+        run: |
+          dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release
       - name: Check package vulnerabilities
-        run: dotnet list src/Nexus.Wpf/Nexus.Wpf.csproj package --vulnerable --include-transitive
+        run: |
+          $json = dotnet list src/Nexus.Wpf/Nexus.Wpf.csproj package --vulnerable --include-transitive --format json --no-restore
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $json
+          $audit = $json | ConvertFrom-Json
+          if (!$audit.projects -or $audit.logs -or ($json -match '"vulnerabilities"')) { throw 'Falha na auditoria NuGet ou vulnerabilidade encontrada.' }
       - name: Publish self-contained WPF app
         run: dotnet publish src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -warnaserror -o artifacts/wpf-win-x64
       - name: Verify distribution, collect licenses and create ZIP
