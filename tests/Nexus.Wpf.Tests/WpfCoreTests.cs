@@ -45,6 +45,7 @@ public sealed class WpfCoreTests
             File.WriteAllText(original, "new"); File.WriteAllText(backup, "old");
             var item = new StartupBackup { Kind = "Folder", Original = original, Backup = backup };
             Assert.Throws<IOException>(() => StartupManager.Restore(item));
+            Assert.Throws<IOException>(() => StartupManager.RestoreFile(backup, original));
             Assert.Equal("new", File.ReadAllText(original)); Assert.Equal("old", File.ReadAllText(backup));
         }
         finally { Directory.Delete(dir, true); }

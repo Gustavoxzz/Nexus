@@ -144,7 +144,7 @@
                         <Border x:Name="CpuSensorWarn" Visibility="Collapsed" BorderBrush="{DynamicResource Fg}" BorderThickness="1"
                                 CornerRadius="12" Padding="12,10" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="Sem temperatura e consumo da CPU" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap"/>
+                                <TextBlock Text="Temperatura da CPU indisponível" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap"/>
                                 <TextBlock x:Name="CpuSensorWarnText" Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,8"/>
                                 <Button Style="{StaticResource PrimaryButton}" Content="CORRIGIR" Padding="10,5" FontSize="11"
                                         Click="BtnFixCpuSensors_Click"/>
@@ -353,18 +353,18 @@
                                                        Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"/>
                                         </StackPanel>
                                     </Grid>
-                                    <Grid Margin="0,16,0,8">
-                                        <StackPanel x:Name="DashRangePanel" Orientation="Horizontal">
+                                    <WrapPanel Margin="0,16,0,8">
+                                        <StackPanel x:Name="DashRangePanel" Orientation="Horizontal" Margin="0,0,10,5">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="DashRange" Content="1 MIN" Tag="60" Checked="DashOption_Checked"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="DashRange" Content="5 MIN" Tag="300" IsChecked="True" Checked="DashOption_Checked"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="DashRange" Content="15 MIN" Tag="900" Checked="DashOption_Checked"/>
                                         </StackPanel>
-                                        <StackPanel x:Name="DashMetricPanel" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <StackPanel x:Name="DashMetricPanel" Orientation="Horizontal" Margin="0,0,0,5">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Temperatura" Tag="temp" IsChecked="True" Checked="DashOption_Checked"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Carga" Tag="load" Checked="DashOption_Checked"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Consumo" Tag="power" Checked="DashOption_Checked"/>
                                         </StackPanel>
-                                    </Grid>
+                                    </WrapPanel>
                                     <Canvas x:Name="DashChart" Height="210" ClipToBounds="True" SizeChanged="DashChart_SizeChanged"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                         <Rectangle Width="14" Height="2" Fill="{DynamicResource Fg}" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -2577,9 +2577,9 @@
 
                                 <Grid>
                                     <TextBlock Text="LIMITE DE ENERGIA" Style="{StaticResource Label}"/>
-                                    <TextBlock x:Name="OcPowerValue" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/>
+                                    <TextBlock x:Name="OcPowerValue" Text="—" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/>
                                 </Grid>
-                                <Slider x:Name="OcPower" Minimum="175" Maximum="300" Value="250" TickFrequency="5"
+                                <Slider x:Name="OcPower" IsEnabled="False" TickFrequency="5"
                                         IsSnapToTickEnabled="True" ValueChanged="OcPower_Changed"/>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,16">
                                     Mais energia = clocks mais altos sustentados (e mais calor). Menos energia = PC mais frio e silencioso.
@@ -2593,9 +2593,9 @@
                                 </TextBlock>
 
                                 <WrapPanel>
-                                    <Button x:Name="BtnOcApply" Style="{StaticResource PrimaryButton}" Content="APLICAR"
+                                    <Button x:Name="BtnOcApply" IsEnabled="False" Style="{StaticResource PrimaryButton}" Content="APLICAR"
                                             Padding="20,9" Margin="0,0,10,8" Click="BtnOcApply_Click"/>
-                                    <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR PADRÃO"
+                                    <Button x:Name="BtnOcReset" IsEnabled="False" Style="{StaticResource OutlineButton}" Content="RESTAURAR PADRÃO"
                                             Padding="20,9" Margin="0,0,10,8" Click="BtnOcReset_Click"/>
                                 </WrapPanel>
                                 <TextBlock x:Name="OcGpuResult" TextWrapping="Wrap"/>

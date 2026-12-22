@@ -164,7 +164,7 @@ public static class StartupManager
             string target = Environment.GetFolderPath(b.Machine ? Environment.SpecialFolder.CommonStartup : Environment.SpecialFolder.Startup);
             if (!IsDirectChild(b.Original, target) || !IsDirectChild(b.Backup, BackupFolder))
                 throw new IOException("Caminho de restauração fora das pastas de inicialização e backup.");
-            File.Move(b.Backup, b.Original, overwrite: false);
+            RestoreFile(b.Backup, b.Original);
             return;
         }
         if (b.Kind is not ("Run" or "Run32") || string.IsNullOrWhiteSpace(b.Name) || string.IsNullOrWhiteSpace(b.Command))
@@ -175,6 +175,8 @@ public static class StartupManager
         if (key.GetValueNames().Any(n => string.Equals(n, b.Name, StringComparison.OrdinalIgnoreCase))) throw new InvalidOperationException("Já existe uma entrada com este nome; restauração não aplicada.");
         key.SetValue(b.Name, b.Command ?? "", RegistryValueKind.String);
     }
+
+    internal static void RestoreFile(string backup, string original) => File.Move(backup, original, overwrite: false);
 
     internal static bool IsDirectChild(string file, string folder) =>
         Path.IsPathFullyQualified(file) && Path.IsPathFullyQualified(folder)

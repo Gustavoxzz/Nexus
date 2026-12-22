@@ -34,26 +34,21 @@ public partial class MainWindow
         if (ocGpu == IntPtr.Zero)
         {
             OcGpuState.Text = "Ajustes disponíveis só para placas NVIDIA (via driver oficial).";
-            Slider ocPower = OcPower;
-            bool isEnabled = (BtnOcApply.IsEnabled = false);
-            ocPower.IsEnabled = isEnabled;
         }
         else
         {
-            (uint, uint)? tuple = Nvml.PowerConstraintsMw(ocGpu);
-            if (tuple.HasValue)
+            var limits = Nvml.PowerConstraintsMw(ocGpu);
+            var current = Nvml.PowerLimitMw(ocGpu);
+            if (limits is { } range && range.Item1 > 0 && range.Item1 <= range.Item2 &&
+                current is uint wattsMw && wattsMw >= range.Item1 && wattsMw <= range.Item2)
             {
-                (uint, uint) valueOrDefault = tuple.GetValueOrDefault();
-                OcPower.Minimum = (double)valueOrDefault.Item1 / 1000.0;
-                OcPower.Maximum = (double)valueOrDefault.Item2 / 1000.0;
+                OcPower.Maximum = range.Item2 / 1000.0;
+                OcPower.Minimum = range.Item1 / 1000.0;
+                OcPower.IsEnabled = BtnOcApply.IsEnabled = true;
+                OcPower.Value = wattsMw / 1000.0;
+                OcPowerValue.Text = $"{OcPower.Value:0} W";
             }
-            uint? num = Nvml.PowerLimitMw(ocGpu);
-            if (num.HasValue)
-            {
-                uint valueOrDefault2 = num.GetValueOrDefault();
-                OcPower.Value = (double)valueOrDefault2 / 1000.0;
-            }
-            BtnOcApply.IsEnabled = tuple.HasValue && num.HasValue;
+            BtnOcReset.IsEnabled = Nvml.PowerDefaultMw(ocGpu) is > 0;
             Chip("Sem teto", null, on: true);
             if (Nvml.MaxClock(ocGpu, 0) is uint maximum && maximum > 1010)
             {
@@ -123,7 +118,7 @@ public partial class MainWindow
             }
             else
             {
-                obj4 = "nenhum";
+                obj4 = "não definido pelo Nexus";
             }
             num = Nvml.Clock(ocGpu, 0);
             object obj5;
@@ -136,13 +131,13 @@ public partial class MainWindow
             {
                 obj5 = "—";
             }
-            ocGpuState.Text = obj3 + (string?)obj4 + " · clock máximo atual: " + (string?)obj5;
+            ocGpuState.Text = obj3 + (string?)obj4 + " · clock atual: " + (string?)obj5;
         }
     }
 
     private void OcPower_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (OcPowerValue != null)
+        if (OcPowerValue != null && OcPower.IsEnabled)
         {
             OcPowerValue.Text = $"{OcPower.Value:0} W";
         }

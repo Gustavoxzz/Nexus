@@ -48,6 +48,21 @@ try {
     try { $bmp.Save($Screenshot, [System.Drawing.Imaging.ImageFormat]::Png) } finally { $bmp.Dispose() }
     if ($p.MainWindowTitle -ne 'Nexus') { throw "Título inesperado: $($p.MainWindowTitle)" }
     OpenPage 'NavDash'
+    # Exercitar a gravação de preferências apenas no perfil descartável do CI.
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        $settings = Join-Path $env:APPDATA 'Nexus/Wpf/settings.json'
+        if (Test-Path $settings) { throw 'Perfil de teste não está limpo.' }
+        foreach ($expected in @($true, $false)) {
+            $theme = (Node 'BtnTheme').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+            $theme.Invoke()
+            for ($i=0; $i -lt 30; $i++) {
+                Start-Sleep -Milliseconds 200
+                if ((Test-Path $settings) -and (Get-Content -Raw $settings | ConvertFrom-Json).LightTheme -eq $expected) { break }
+            }
+            if ($i -eq 30) { throw "Preferência de tema não persistida: $expected" }
+            Write-Host "Tema persistido: LightTheme=$expected"
+        }
+    }
     OpenGroup 'GrpExplode'
     foreach ($id in @('NavSystem','NavSensors','NavGpu','NavDisks','NavEnergy','NavNet')) { OpenPage $id }
     OpenGroup 'GrpPerf'

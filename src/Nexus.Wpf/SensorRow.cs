@@ -34,6 +34,8 @@ public class SensorRow : INotifyPropertyChanged
             if (reading is not float n || !float.IsFinite(n)) return null;
             if (Type == SensorType.Temperature && n <= 0 && HardwareType is HardwareType.Cpu
                 or HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel) return null;
+            if (HardwareType == HardwareType.Cpu && Type == SensorType.Power &&
+                Name.Contains("Package", StringComparison.OrdinalIgnoreCase) && n <= 0) return null;
             if (Type == SensorType.Load && (n < 0 || n > 100)) return null;
             return n;
         }

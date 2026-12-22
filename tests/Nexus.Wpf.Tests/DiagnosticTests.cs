@@ -62,4 +62,16 @@ public sealed class DiagnosticTests
     [InlineData(91f, false)]
     public void ThermalGuardNeedsValidReadingBelowLimit(float? value, bool allowed)
         => Assert.Equal(allowed, SensorMonitor.SafeForLoad(value, 88));
+
+    [Fact]
+    public void CpuPackagePowerDoesNotShowMissingTelemetryAsZeroWatts()
+    {
+        var row = new SensorRow { Type = SensorType.Power, HardwareType = HardwareType.Cpu, Name = "CPU Package" };
+        row.Update(0, 0, 0);
+        Assert.Null(row.RawValue);
+        Assert.Equal("—", row.Value);
+        row.Update(12, 0, 19);
+        Assert.Equal(12f, row.RawValue);
+        Assert.Equal("—", row.Min);
+    }
 }
