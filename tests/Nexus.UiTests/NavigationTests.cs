@@ -67,6 +67,12 @@ public sealed class NavigationTests
             Assert.Contains("Fixture | CPU 0", fake.Settings.FavoriteSensors ?? []);
             for (int i = 0; i < 100 && !window.GetVisualDescendants().OfType<TextBlock>().Any(x => x.Text?.Contains("★ CPU 0", StringComparison.Ordinal) == true); i++) await Task.Delay(30);
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), x => x.Text?.Contains("★ CPU 0", StringComparison.Ordinal) == true);
+            Click(window, "Configurações");
+            var profile = window.GetVisualDescendants().OfType<ComboBox>().First();
+            profile.SelectedIndex = 3;
+            for (int i = 0; i < 100 && fake.Settings.Profile != "development"; i++) await Task.Delay(30);
+            Assert.Equal("development", fake.Settings.Profile);
+            Assert.Contains("Fixture | CPU 0", fake.Settings.FavoriteSensors ?? []);
         }
         finally { window.Close(); }
     }
