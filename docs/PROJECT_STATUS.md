@@ -1,5 +1,11 @@
 # Nexus · Fase 2 autorizada para Windows x64
 
+## Pausa solicitada após a publicação da 1.0.0
+
+[Release privada v1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0) em main no commit 6d9ec73. [100 testes, ZIP e navegação](https://github.com/Gustavoxzz/Nexus/actions/runs/51194783441). [Publicação e conferência dos downloads](https://github.com/Gustavoxzz/Nexus/actions/runs/51195755799). Ver [notas](RELEASE_1.0.0.md).
+
+Retomar em feat/wpf-reset-v017. O commit 6b6510e posterior ao pacote restringe ações entre sessões e isola amostras nos relatórios. Conferir [CI desse commit](https://github.com/Gustavoxzz/Nexus/actions/runs/51195556703) antes de integrar. Não substituir a tag publicada. Priorizar essa correção na próxima versão. Revisar capturas da interface, completar a documentação da Fase 2 e o roteiro físico. Inventário em CONTROL_AUDIT.md. O proprietário pediu publicação imediata e pausa do desenvolvimento.
+
 ## Validação física inicial concluída
 
 O proprietário informou aprovação dos 15 itens em um computador físico com a versão 0.3.0-alpha.1. Foram aprovados inicialização, identidade e layout, identificação de CPU, GPU, RAM e discos, utilização, temperaturas, gráficos, navegação pelas 21 páginas, temas, persistência, exportação de relatórios, consumo de recursos e fechamento com reabertura. A configuração da máquina e os valores brutos não foram fornecidos. A aprovação não abrange cargas intensivas, drivers, alterações administrativas ou as mudanças posteriores da Fase 2.

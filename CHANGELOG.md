@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 — Windows x64
+
+[Notas da distribuição](docs/RELEASE_1.0.0.md). Identidade visual, painel, pesquisa, favoritos, CSV, proteção térmica e prévia do cache.
+
 ## 0.3.0-alpha.1 — testes privados no Windows x64
 
 ### Estabilização da base WPF

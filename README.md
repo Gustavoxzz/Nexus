@@ -1,12 +1,14 @@
 # Nexus para Windows x64
 
-Alpha privada para diagnóstico e monitoramento de computadores. A aplicação WPF usa C# e .NET 10 LTS e deriva do [ResetExplode v0.17](src/Nexus.Wpf/IMPORT.md). A branch de trabalho é `feat/wpf-reset-v017`.
+**[Baixar Nexus 1.0.0 para Windows x64](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0)** · [Notas e instruções](docs/RELEASE_1.0.0.md)
+
+Aplicação privada para diagnóstico e monitoramento de computadores. A aplicação WPF usa C# e .NET 10 LTS e deriva do [ResetExplode v0.17](src/Nexus.Wpf/IMPORT.md). A branch de trabalho é `feat/wpf-reset-v017`.
 
 ## Executar
 
-1. Consulte o [estado da validação](docs/PROJECT_STATUS.md) e abra a execução indicada do [Nexus WPF Windows x64](https://github.com/Gustavoxzz/Nexus/actions/workflows/wpf-ci.yml?query=branch%3Afeat%2Fwpf-reset-v017). Use uma conta com acesso ao repositório.
-2. Em **Artifacts**, baixe **Nexus-Windows-x64.zip**. Compare o SHA-256 com o resumo da execução usando `Get-FileHash .\Nexus-Windows-x64.zip -Algorithm SHA256`.
-3. Extraia todo o conteúdo em uma pasta nova. Abra **Nexus.exe** como usuário comum, mantendo DLLs, recursos e licenças no lugar. O .NET já está incluído. A Alpha não tem assinatura digital. Mantenha as proteções do Windows ativas.
+1. Acesse a Release acima com uma conta autorizada.
+2. Baixe o ZIP e o arquivo SHA-256. Confira a soma com `Get-FileHash .\Nexus-Windows-x64.zip -Algorithm SHA256`.
+3. Extraia todo o conteúdo em uma pasta nova. Abra **Nexus.exe** como usuário comum, mantendo DLLs, recursos e licenças no lugar. O .NET já está incluído. O executável não tem assinatura digital. Mantenha as proteções do Windows ativas.
 4. Siga o [roteiro de validação física](docs/PROJECT_STATUS.md#teste-em-hardware-físico). Comece pelas leituras passivas.
 
 O aplicativo guarda preferências e histórico em `%APPDATA%\Nexus\Wpf\settings.json`. A chave opcional da API usa DPAPI do usuário. Relatórios HTML e JSON podem identificar a máquina. Revise-os antes de compartilhar. O acesso a sensores depende do equipamento, de permissões e de drivers existentes. A janela oferece elevação opcional e ações que alteram o sistema. Consulte [segurança](SECURITY.md).
