@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Automation;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -145,14 +146,18 @@ public sealed class MainWindow : Window
             if (route == "sensors")
             {
                 var search = new TextBox { PlaceholderText = Tr("Filtrar sensores adicionais por nome ou fonte", "Filter additional sensors by name or source"), Text = _sensorFilter };
+                AutomationProperties.SetName(search, Tr("Filtrar sensores adicionais", "Filter additional sensors"));
                 search.TextChanged += (_, _) => { _sensorFilter = search.Text ?? ""; UpdatePage(); }; stack.Children.Add(search);
                 _sensorChoices = new ComboBox { MinWidth = 260, IsEnabled = !_demo };
+                AutomationProperties.SetName(_sensorChoices, Tr("Selecionar sensor", "Select sensor"));
                 _favoriteButton = new Button { Content = Tr("Marcar favorito", "Add favorite"), IsEnabled = !_demo };
                 _sensorChoices.SelectionChanged += (_, _) => { UpdateFavoriteButton(); UpdateAlertFields(); };
                 _favoriteButton.Click += async (_, _) => await ToggleFavoriteAsync();
                 stack.Children.Add(new WrapPanel { Children = { _sensorChoices, _favoriteButton } });
                 _alertThreshold = new TextBox { PlaceholderText = Tr("Limite superior", "Upper threshold"), MinWidth = 150, IsEnabled = !_demo };
                 _alertHysteresis = new TextBox { PlaceholderText = Tr("Histerese", "Hysteresis"), MinWidth = 150, IsEnabled = !_demo };
+                AutomationProperties.SetName(_alertThreshold, Tr("Limite superior do sensor", "Sensor upper threshold"));
+                AutomationProperties.SetName(_alertHysteresis, Tr("Histerese do alerta", "Alert hysteresis"));
                 var saveAlert = new Button { Content = Tr("Salvar alerta", "Save alert"), IsEnabled = !_demo };
                 saveAlert.Click += async (_, _) => await SaveAlertAsync(false);
                 var removeAlert = new Button { Content = Tr("Remover alerta", "Remove alert"), IsEnabled = !_demo };
@@ -401,7 +406,7 @@ public sealed class MainWindow : Window
     private string FormatDiagnosis(Snapshot s) => string.Join("\n\n", Diagnosis.Evaluate(s, _settings.Language, FreshHardware()).Select(x => $"{x.Severity} · {x.Evidence}\n{x.Recommendation}"));
     private void BuildReports(StackPanel stack)
     {
-        stack.Children.Add(new TextBlock { Text = Tr("A exportação inclui apenas SO, arquitetura, contagem de processadores, CPU, memória e achados. Identificadores diretos não são incluídos; combinações de dados podem identificar um dispositivo.", "The export contains only OS, architecture, processor count, CPU, memory and findings. Direct identifiers are excluded; combinations of data may identify a device."), TextWrapping = TextWrapping.Wrap });
+        stack.Children.Add(new TextBlock { Text = Tr("A exportação inclui SO, arquitetura, CPU, memória, achados e leituras sem nomes de dispositivos. Identificadores diretos não são incluídos; combinações de dados podem identificar um dispositivo.", "The export contains OS, architecture, CPU, memory, findings and readings without device names. Direct identifiers are excluded; combinations of data may identify a device."), TextWrapping = TextWrapping.Wrap });
         var buttons = new WrapPanel();
         foreach (bool html in new[] { false, true }) { var b = new Button { Content = html ? Tr("Exportar HTML", "Export HTML") : Tr("Exportar JSON", "Export JSON"), Margin = new Thickness(0, 0, 10, 0), IsEnabled = !_demo }; b.Click += async (_, _) => await ExportAsync(html); buttons.Children.Add(b); }
         stack.Children.Add(buttons);
@@ -412,15 +417,19 @@ public sealed class MainWindow : Window
         Label(Tr("Perfil de uso (não altera o sistema)", "Usage profile (does not change the system)"));
         string[] labels = En ? ["Balanced", "Gaming", "Office", "Development", "Creation", "Laptop", "Enthusiast", "Technical support", "Custom"] : ["Equilibrado", "Gaming", "Escritório", "Desenvolvimento", "Criação", "Notebook", "Entusiasta", "Suporte técnico", "Personalizado"];
         var profile = new ComboBox { ItemsSource = labels, SelectedIndex = Math.Max(0, Array.IndexOf(UserSettings.Profiles, _settings.Profile)), MinWidth = 230 };
+        AutomationProperties.SetName(profile, Tr("Perfil de uso", "Usage profile"));
         profile.SelectionChanged += async (_, _) => { if (profile.SelectedIndex >= 0) await SaveSettingsAsync(_settings with { Profile = UserSettings.Profiles[profile.SelectedIndex] }); }; stack.Children.Add(profile);
         Label(Tr("Idioma", "Language"));
         var language = new ComboBox { ItemsSource = new[] { "Português (Brasil)", "English (US)" }, SelectedIndex = En ? 1 : 0, MinWidth = 230 };
+        AutomationProperties.SetName(language, Tr("Idioma", "Language"));
         language.SelectionChanged += async (_, _) => { if (language.SelectedIndex < 0) return; await SaveSettingsAsync(_settings with { Language = language.SelectedIndex == 1 ? "en-US" : "pt-BR" }); _diagnosis = null; if (_route == "settings") Navigate("settings"); }; stack.Children.Add(language);
         Label(Tr("Atualização dos sensores", "Sensor refresh interval"));
         var interval = new ComboBox { ItemsSource = Enumerable.Range(1, 10).Select(i => $"{i} s").ToArray(), SelectedIndex = _settings.IntervalSeconds - 1, MinWidth = 230 };
+        AutomationProperties.SetName(interval, Tr("Intervalo de atualização", "Refresh interval"));
         interval.SelectionChanged += async (_, _) => { if (interval.SelectedIndex < 0) return; await SaveSettingsAsync(_settings with { IntervalSeconds = interval.SelectedIndex + 1 }); _timer.Interval = TimeSpan.FromSeconds(_settings.IntervalSeconds); }; stack.Children.Add(interval);
         Label(Tr("Retenção do histórico", "History retention"));
         int[] retention = [1, 7, 30, 90]; var retentionBox = new ComboBox { ItemsSource = retention.Select(i => $"{i} " + Tr("dias", "days")).ToArray(), SelectedIndex = Math.Max(0, Array.IndexOf(retention, _settings.RetentionDays)), MinWidth = 230 };
+        AutomationProperties.SetName(retentionBox, Tr("Retenção do histórico", "History retention"));
         retentionBox.SelectionChanged += async (_, _) => { if (retentionBox.SelectedIndex >= 0) await SaveSettingsAsync(_settings with { RetentionDays = retention[retentionBox.SelectedIndex] }); }; stack.Children.Add(retentionBox);
         var theme = new Button { Content = _settings.DarkTheme ? Tr("Usar tema claro", "Use light theme") : Tr("Usar tema escuro", "Use dark theme") };
         theme.Click += async (_, _) => { await SaveSettingsAsync(_settings with { DarkTheme = !_settings.DarkTheme }); ApplyTheme(); if (_route == "settings") Navigate("settings"); }; stack.Children.Add(theme);
@@ -428,7 +437,7 @@ public sealed class MainWindow : Window
         backup.Click += async (_, _) => await BackupAsync(); stack.Children.Add(backup);
         var demo = new Button { Content = _demo ? Tr("Sair do modo DEMO", "Exit DEMO mode") : Tr("Abrir modo DEMO", "Open DEMO mode") };
         demo.Click += (_, _) => { _demo = !_demo; Navigate("overview"); }; stack.Children.Add(demo);
-        stack.Children.Add(new TextBlock { Text = Tr("O histórico armazena somente CPU e memória agregadas. A exportação exclui identificadores diretos.", "History stores only aggregate CPU and memory. Exports exclude direct identifiers."), TextWrapping = TextWrapping.Wrap, Opacity = 0.75 });
+        stack.Children.Add(new TextBlock { Text = Tr("O histórico armazena CPU e memória agregadas; favoritos e alertas guardam nomes locais dos sensores selecionados. A exportação exclui identificadores diretos.", "History stores aggregate CPU and memory; favorites and alerts store selected local sensor names. Exports exclude direct identifiers."), TextWrapping = TextWrapping.Wrap, Opacity = 0.75 });
     }
     private async Task SaveSettingsAsync(UserSettings settings)
     {
@@ -505,7 +514,7 @@ public sealed class MainWindow : Window
         {
             var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = Tr("Salvar relatório", "Save report"), SuggestedFileName = html ? "nexus-relatorio.html" : "nexus-relatorio.json", DefaultExtension = html ? "html" : "json" });
             if (file is null) return;
-            await using var stream = await file.OpenWriteAsync(); await Report.WriteAsync(stream, s, html, _stop.Token, _settings.Language, FreshHardware());
+            await using var stream = await file.OpenWriteAsync(); await Report.WriteAsync(stream, s, html, _stop.Token, _settings.Language, FreshHardware(), _sensors, _settings.IntervalSeconds);
             _status.Text = Tr("Relatório salvo. Revise o conteúdo antes de compartilhá-lo.", "Report saved. Review it before sharing.");
         }
         catch (OperationCanceledException) { _status.Text = Tr("Exportação cancelada.", "Export canceled."); }

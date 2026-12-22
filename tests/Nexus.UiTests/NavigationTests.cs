@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Automation;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
@@ -19,9 +20,11 @@ public sealed class NavigationTests
     [AvaloniaFact]
     public void NavigationAndDemoModeExposeHonestStates()
     {
-        var window = new MainWindow(startBackground: false); window.Show();
+        var window = new MainWindow(startBackground: false) { Width = 1280, Height = 720 }; window.Show();
         try
         {
+            Click(window, "Sensores");
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBox>(), x => AutomationProperties.GetName(x) == "Filtrar sensores adicionais");
             Click(window, "Configurações");
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), x => x.Text != null && x.Text.Contains("Perfil de uso", StringComparison.Ordinal));
             Click(window, "Abrir modo DEMO");

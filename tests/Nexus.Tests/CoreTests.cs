@@ -137,6 +137,17 @@ public sealed class CoreTests
         await Assert.ThrowsAsync<ArgumentException>(() => Report.WriteAsync(stream, invalid, false));
         Assert.Equal(existing, stream.ToArray());
     }
+    [Fact] public void SharedSensorsExcludeDeviceNamesAndRejectStaleOrFaultedValues()
+    {
+        var now = DateTimeOffset.UtcNow;
+        SensorSample[] sensors = [new("secret-serial", 42, "°C", "Linux hwmon · hwmon9", "Disponível", now), new("bad", 99, "°C", "Linux thermal sysfs", "Falha do sensor", now), new("old", 50, "°C", "Linux thermal sysfs", "Disponível", now.AddMinutes(-5)), new("private", 5, "%", "unknown", "Disponível", now), new("device", null, "°C", "Linux thermal sysfs", "secret-status", now)];
+        var report = Report.Create(Sample(1024, 512), "en-US", null, sensors);
+        Assert.Equal(4, report.Sensors.Count); Assert.Equal(42, report.Sensors[0].Value);
+        Assert.Null(report.Sensors[1].Value); Assert.Equal("Sensor fault", report.Sensors[1].Status);
+        Assert.Null(report.Sensors[2].Value); Assert.Equal("Stale", report.Sensors[2].Status); Assert.Equal("Unknown", report.Sensors[3].Status);
+        string json = Report.Json(Sample(1024, 512), "en-US", null, sensors);
+        Assert.DoesNotContain("secret-serial", json); Assert.DoesNotContain("hwmon9", json); Assert.DoesNotContain("private", json); Assert.DoesNotContain("secret-status", json);
+    }
     [Fact] public void ReportDropsFreeFormOperatingSystemIdentifiers()
     {
         var json = Report.Json(Sample(1024, 512) with { OperatingSystem = "Linux secret-hostname" });
