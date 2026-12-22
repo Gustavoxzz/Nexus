@@ -7,6 +7,10 @@ namespace ResetExplode;
 /// <summary>Programa (agrupado pelo nome do executável) que pode ser fechado para liberar recursos.</summary>
 public sealed class BackgroundApp : INotifyPropertyChanged
 {
+    internal HashSet<(int Id, long Started)> Instances { get; init; } = new();
+    internal bool Matches(int session, int expected, int id, long started) =>
+        session == expected && Instances.Contains((id, started));
+
     public string ProcessName { get; init; } = "";
     public string Title { get; init; } = "";
     public string Detail { get; init; } = "";
@@ -25,7 +29,7 @@ public sealed class BackgroundApp : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-public sealed record CleanupResult(long FreedBytes, int Trimmed, bool StandbyPurged, string? StandbyError);
+public sealed record CleanupResult(long? AvailableDelta, int Trimmed, bool StandbyPurged, string? StandbyError);
 public sealed record CloseResult(List<string> Closed, List<string> NotClosed);
 
 /// <summary>Limpeza de memória e fechamento de programas em segundo plano.</summary>
@@ -43,7 +47,7 @@ public static class Optimizer
         "OpenConsole", "devenv", "Code", "dotnet",
     };
 
-    /// <summary>Processos de segundo plano seguros de fechar durante o jogo (pré-marcados).</summary>
+    /// <summary>Descrições de programas conhecidos. A seleção é sempre explícita.</summary>
     private static readonly Dictionary<string, string> SuggestedApps = new(StringComparer.OrdinalIgnoreCase)
     {
         ["OneDrive"] = "Sincronização do OneDrive (pode usar disco e rede)",
@@ -66,39 +70,49 @@ public static class Optimizer
 
     public static List<BackgroundApp> ListApps()
     {
-        int session = Process.GetCurrentProcess().SessionId;
-        var groups = new Dictionary<string, List<Process>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var p in Process.GetProcesses())
+        using var self = Process.GetCurrentProcess();
+        int session = self.SessionId;
+        var processes = Process.GetProcesses();
+        try
         {
-            try
+            var groups = new Dictionary<string, List<Process>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in processes)
             {
-                if (p.SessionId != session || Protected.Contains(p.ProcessName)) continue;
-                if (!groups.TryGetValue(p.ProcessName, out var list)) groups[p.ProcessName] = list = new List<Process>();
-                list.Add(p);
+                try
+                {
+                    if (p.SessionId != session || Protected.Contains(p.ProcessName)) continue;
+                    if (!groups.TryGetValue(p.ProcessName, out var list)) groups[p.ProcessName] = list = new List<Process>();
+                    list.Add(p);
+                }
+                catch { }
             }
-            catch { }
-        }
 
-        var result = new List<BackgroundApp>();
-        foreach (var (name, procs) in groups)
-        {
-            bool hasWindow = procs.Any(p => SafeWindow(p) != IntPtr.Zero);
-            bool suggested = SuggestedApps.ContainsKey(name);
-            if (!hasWindow && !suggested) continue; // processos auxiliares sem janela ficam de fora
-
-            string title = name, detail;
-            try { title = procs[0].MainModule?.FileVersionInfo.FileDescription is { Length: > 0 } d ? d : name; } catch { }
-            detail = suggested ? SuggestedApps[name] : hasWindow ? "Programa aberto" : "";
-            if (procs.Count > 1) detail += $" · {procs.Count} processos";
-            long mem = procs.Sum(p => { try { return p.WorkingSet64; } catch { return 0L; } });
-
-            result.Add(new BackgroundApp
+            var result = new List<BackgroundApp>();
+            foreach (var (name, procs) in groups)
             {
-                ProcessName = name, Title = title, Detail = detail, MemoryBytes = mem, Count = procs.Count,
-                HasWindow = hasWindow, Suggested = suggested, Selected = suggested
-            });
+                bool hasWindow = procs.Any(p => SafeWindow(p) != IntPtr.Zero);
+                bool suggested = SuggestedApps.ContainsKey(name);
+                if (!hasWindow && !suggested) continue; // processos auxiliares sem janela ficam de fora
+
+                string title = name, detail;
+                try { title = procs[0].MainModule?.FileVersionInfo.FileDescription is { Length: > 0 } d ? d : name; } catch { }
+                detail = suggested ? SuggestedApps[name] : hasWindow ? "Programa aberto" : "";
+                if (procs.Count > 1) detail += $" · {procs.Count} processos";
+                long mem = procs.Sum(p => { try { return p.WorkingSet64; } catch { return 0L; } });
+
+                var instances = new HashSet<(int, long)>();
+                foreach (var proc in procs)
+                    try { instances.Add((proc.Id, proc.StartTime.ToUniversalTime().Ticks)); } catch { }
+                if (instances.Count == 0) continue;
+                result.Add(new BackgroundApp
+                {
+                    ProcessName = name, Title = title, Detail = detail, MemoryBytes = mem, Count = procs.Count,
+                    HasWindow = hasWindow, Suggested = suggested, Instances = instances
+                });
+            }
+            return result.OrderByDescending(a => a.Suggested).ThenByDescending(a => a.MemoryBytes).ToList();
         }
-        return result.OrderByDescending(a => a.Suggested).ThenByDescending(a => a.MemoryBytes).ToList();
+        finally { foreach (var proc in processes) proc.Dispose(); }
     }
 
     private static IntPtr SafeWindow(Process p) { try { return p.MainWindowHandle; } catch { return IntPtr.Zero; } }
@@ -111,41 +125,42 @@ public static class Optimizer
     {
         var closed = new List<string>();
         var notClosed = new List<string>();
+        using var self = Process.GetCurrentProcess();
         foreach (var app in apps)
         {
-            var procs = Process.GetProcessesByName(app.ProcessName);
-            foreach (var p in procs)
+            bool done = true;
+            var sw = Stopwatch.StartNew();
+            foreach (var (id, _) in app.Instances)
             {
                 try
                 {
-                    if (SafeWindow(p) != IntPtr.Zero) p.CloseMainWindow();
+                    using var p = Process.GetProcessById(id);
+                    if (!app.Matches(p.SessionId, self.SessionId, id, p.StartTime.ToUniversalTime().Ticks)
+                        || !string.Equals(p.ProcessName, app.ProcessName, StringComparison.OrdinalIgnoreCase)
+                        || Protected.Contains(p.ProcessName) || SafeWindow(p) == IntPtr.Zero || !p.CloseMainWindow()
+                        || !p.WaitForExit(Math.Max(0, 4000 - (int)sw.ElapsedMilliseconds))) done = false;
                 }
-                catch { }
+                catch (ArgumentException) { /* O processo já encerrou. */ }
+                catch { done = false; }
             }
-            // Dá até 4 s para fecharem sozinhos.
-            var sw = Stopwatch.StartNew();
-            while (sw.Elapsed.TotalSeconds < 4 && Process.GetProcessesByName(app.ProcessName).Length > 0) Thread.Sleep(200);
-            if (Process.GetProcessesByName(app.ProcessName).Length == 0) closed.Add(app.Title);
-            else notClosed.Add(app.Title);
+            (done ? closed : notClosed).Add(app.Title);
         }
         return new CloseResult(closed, notClosed);
     }
 
-    /// <summary>
-    /// Esvazia a lista de espera (standby) da RAM, como o ISLC, e enxuga o working set dos processos.
-    /// A lista de espera é cache que o Windows libera sozinho quando precisa; esvaziá-la antes de jogar
-    /// ajuda quando a RAM está quase cheia e o jogo engasga ao carregar áreas novas.
-    /// </summary>
-    public static CleanupResult CleanMemory()
+    /// <summary>Redução opcional dos conjuntos de trabalho das janelas desta sessão e da lista em espera.</summary>
+    public static CleanupResult CleanMemory(bool purge)
     {
         long before = AvailableBytes();
         int trimmed = 0;
-        int self = Environment.ProcessId;
+        using var self = Process.GetCurrentProcess();
         foreach (var p in Process.GetProcesses())
         {
+            using (p)
             try
             {
-                if (p.Id == self || p.Id <= 4) continue;
+                if (p.Id == self.Id || p.Id <= 4 || p.SessionId != self.SessionId ||
+                    Protected.Contains(p.ProcessName) || SafeWindow(p) == IntPtr.Zero) continue;
                 if (EmptyWorkingSet(p.Handle)) trimmed++;
             }
             catch { }
@@ -153,18 +168,21 @@ public static class Optimizer
 
         bool purged = false;
         string? error = null;
-        try
+        if (purge)
         {
-            EnablePrivilege("SeProfileSingleProcessPrivilege");
-            int command = 4; // MemoryPurgeStandbyList
-            int status = NtSetSystemInformation(80 /* SystemMemoryListInformation */, ref command, sizeof(int));
-            purged = status == 0;
-            if (!purged) error = $"o Windows recusou (0x{status:X8}); é preciso rodar como administrador";
+            try
+            {
+                int command = 4;
+                int status = NtSetSystemInformation(80, ref command, sizeof(int));
+                purged = status == 0;
+                if (!purged) error = $"o Windows recusou (0x{status:X8})";
+            }
+            catch (Exception ex) { error = ex.Message; }
         }
-        catch (Exception ex) { error = ex.Message; }
 
         Thread.Sleep(300);
-        return new CleanupResult(Math.Max(0, AvailableBytes() - before), trimmed, purged, error);
+        long after = AvailableBytes();
+        return new CleanupResult(before > 0 && after > 0 ? after - before : null, trimmed, purged, error);
     }
 
     public static (long Total, long Available) MemoryStatus()
@@ -175,19 +193,6 @@ public static class Optimizer
 
     private static long AvailableBytes() => MemoryStatus().Available;
 
-    private static void EnablePrivilege(string name)
-    {
-        if (!OpenProcessToken(Process.GetCurrentProcess().Handle, 0x0020 | 0x0008, out var token)) // ADJUST | QUERY
-            throw new Win32Exception();
-        try
-        {
-            if (!LookupPrivilegeValue(null, name, out long luid)) throw new Win32Exception();
-            var tp = new TOKEN_PRIVILEGES { PrivilegeCount = 1, Luid = luid, Attributes = 2 }; // SE_PRIVILEGE_ENABLED
-            AdjustTokenPrivileges(token, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero);
-        }
-        finally { CloseHandle(token); }
-    }
-
     [StructLayout(LayoutKind.Sequential)]
     private struct MEMORYSTATUSEX
     {
@@ -195,16 +200,7 @@ public static class Optimizer
         public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile, ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual;
     }
 
-    [StructLayout(LayoutKind.Sequential, Pack = 4)]
-    private struct TOKEN_PRIVILEGES { public uint PrivilegeCount; public long Luid; public uint Attributes; }
-
     [DllImport("psapi.dll")] private static extern bool EmptyWorkingSet(IntPtr hProcess);
     [DllImport("ntdll.dll")] private static extern int NtSetSystemInformation(int infoClass, ref int info, int length);
     [DllImport("kernel32.dll")] private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX m);
-    [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
-    [DllImport("advapi32.dll", SetLastError = true)] private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
-    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern bool LookupPrivilegeValue(string? system, string name, out long luid);
-    [DllImport("advapi32.dll", SetLastError = true)]
-    private static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, ref TOKEN_PRIVILEGES state, uint len, IntPtr prev, IntPtr retLen);
 }

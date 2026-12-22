@@ -23,7 +23,7 @@ public partial class MainWindow
         DiskHealthStatus.Text = "Lendo os discos…";
         try
         {
-            var sensors = _monitor.Rows.ToList();
+            var sensors = _monitor.Rows.Select(row => row.Snapshot()).ToList();
             var cards = await Task.Run(() => DiskHealth.Read(sensors));
             DiskCards.ItemsSource = cards;
             DiskHealthStatus.Text = DiskHealth.Summary(cards.Select(c => c.Verdict)) + $" · {DateTime.Now:HH:mm:ss}";
@@ -142,7 +142,7 @@ public partial class MainWindow
         try
         {
             // Dados que vivem na interface são copiados aqui (thread da tela); a leitura dos discos roda em segundo plano.
-            var sensorsSnapshot = _monitor.Rows.ToList();
+            var sensorsSnapshot = _monitor.Rows.Select(row => row.Snapshot()).ToList();
             var data = new ReportData
             {
                 Date = DateTime.Now,

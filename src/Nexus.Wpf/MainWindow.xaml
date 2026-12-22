@@ -2164,9 +2164,10 @@
                                         </Border>
                                     </Grid>
                                     <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap">
-                                        Um clique: limpa a memória em espera e fecha os programas marcados na lista abaixo.
-                                        Use antes de abrir um jogo.
+                                        A redução do cache pode aumentar o tempo de carregamento. O Windows já gerencia essa memória.
                                     </TextBlock>
+                                    <CheckBox x:Name="TrimMemory" Content="Reduzir memória residente das janelas da sessão" Margin="0,10,0,0"/>
+                                    <CheckBox x:Name="PurgeStandby" Content="Também solicitar limpeza do cache em espera do sistema" IsEnabled="{Binding IsChecked, ElementName=TrimMemory}" Margin="0,6,0,0"/>
                                     <TextBlock x:Name="OptResult" TextWrapping="Wrap" Margin="0,10,0,0"/>
                                 </StackPanel>
                                 <Button x:Name="BtnOptimize" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="NEXUS OTIMIZA"
@@ -2190,7 +2191,7 @@
                                                 HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRefreshApps_Click"/>
                                     </Grid>
                                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                                        Marcados = seguros de fechar durante o jogo. Programas com janela recebem o pedido de
+                                        Selecione apenas programas que pode fechar. Programas com janela recebem o pedido de
                                         fechar (como clicar no X) e não são forçados, para não perder nada não salvo.
                                     </TextBlock>
                                     <ItemsControl x:Name="OptApps">

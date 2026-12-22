@@ -37,6 +37,14 @@ public sealed class SensorMonitor : IDisposable
     private long? _last;
     internal bool Fresh => _last is long t && Environment.TickCount64 - t < 4000;
 
+    internal bool ExpireStaleReadings()
+    {
+        if (_last == null || Fresh) return false;
+        _last = null;
+        foreach (var row in Rows) row.Update(null, null, null);
+        return true;
+    }
+
     public Task OpenAsync() => Task.Run(() =>
     {
         lock (_gate)

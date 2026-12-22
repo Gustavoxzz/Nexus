@@ -16,6 +16,13 @@ public class SensorRow : INotifyPropertyChanged
     private float? _value, _min, _max;
     public float? RawValue => _value;
 
+    internal SensorRow Snapshot()
+    {
+        var row = new SensorRow { Id = Id, Hardware = Hardware, Category = Category, Name = Name, Type = Type, HardwareType = HardwareType };
+        row.Update(_value, _min, _max);
+        return row;
+    }
+
     /// <summary>Ordem de exibição por tipo (clocks e temperaturas primeiro, como no GPU-Z).</summary>
     public int Order => Type switch
     {
