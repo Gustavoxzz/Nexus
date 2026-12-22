@@ -1,12 +1,16 @@
-# Nexus 0.3.0-alpha.1 · Windows x64
+# Nexus · Fase 2 autorizada para Windows x64
 
-## Retomada
+## Validação física inicial concluída
 
-A branch de desenvolvimento é `feat/wpf-reset-v017`. Compare o SHA do pacote abaixo com `git log` e os resultados de **Nexus WPF Windows x64**. A prioridade seguinte é registrar a validação manual em hardware físico, começando pelas leituras passivas. Se o artefato expirar, execute o mesmo workflow na branch WPF e confirme novamente o SHA, a soma do novo pacote e a abertura antes de usá-lo.
+O proprietário informou aprovação dos 15 itens em um computador físico com a versão 0.3.0-alpha.1. Foram aprovados inicialização, identidade e layout, identificação de CPU, GPU, RAM e discos, utilização, temperaturas, gráficos, navegação pelas 21 páginas, temas, persistência, exportação de relatórios, consumo de recursos e fechamento com reabertura. A configuração da máquina e os valores brutos não foram fornecidos. A aprovação não abrange cargas intensivas, drivers, alterações administrativas ou as mudanças posteriores da Fase 2.
+
+Base preservada no GitHub em `backup/wpf-v0.3.0-alpha.1` no commit `c4553a4`, com o código de `12dd8b9`. A meta autorizada é uma Release privada 1.0.0 após as verificações de segurança, estabilidade e distribuição.
+
+## Histórico da primeira entrega
 
 ## Evidências de entrega
 
-**Alpha pronta para validação manual em 22/12/2026.** A [execução 10](https://github.com/Gustavoxzz/Nexus/actions/runs/51185501135) aprovou o [commit 12dd8b9](https://github.com/Gustavoxzz/Nexus/commit/12dd8b915501356d973852c91e39970232ac4ab5). A atualização de documentação posterior não altera o pacote. Não houve release pública, aprovação de estabilidade ou teste em hardware físico.
+**Alpha pronta para validação manual em 22/12/2026.** A [execução 10](https://github.com/Gustavoxzz/Nexus/actions/runs/51185501135) aprovou o [commit 12dd8b9](https://github.com/Gustavoxzz/Nexus/commit/12dd8b915501356d973852c91e39970232ac4ab5). A atualização de documentação posterior não altera o pacote. Naquela execução não houve avaliação física.
 
 | Verificação | Resultado confirmado |
 |---|---|

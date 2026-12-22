@@ -2,7 +2,7 @@
 
 - Leia [estado e retomada](docs/PROJECT_STATUS.md), [prioridades](docs/ROADMAP.md) e o histórico da branch antes de editar. Confira também arquivos locais, branches remotas e logs do Actions do SHA em questão.
 - Continue em `feat/wpf-reset-v017`. A base é ResetExplode v0.17, em C#, WPF e .NET 10 LTS para Windows x64. Preserve o namespace histórico para a ligação com o XAML. A branch de segurança é `backup/avalonia-v0.2.0-alpha.1`. Não desenvolva a implementação Avalonia nem refaça a importação.
-- Estabilize a Alpha antes de expandir o produto. Fase 2, Windows x86 e Linux estão adiados. Evite mudanças de interface sem justificativa funcional.
+- Fase 2 autorizada. Preserve a base aprovada em `backup/wpf-v0.3.0-alpha.1`. Windows x86 e Linux seguem adiados. O proprietário autorizou a integração à main e a Release privada v1.0.0 condicionadas aos critérios de segurança, estabilidade e distribuição.
 - Trate falta de evidência, leituras inválidas ou incompletas e associações ambíguas como indisponíveis ou inconclusivas. Separe estimativas, catálogos, dados externos e medições locais.
 - Inicie com privilégios do usuário. Exija prévia, consentimento específico, proteção contra sobrescrita e recuperação antes de operações sensíveis. Preserve backups pendentes em caso de erro. Não desative proteções do Windows, não versione segredos e não acesse dados de instalações ResetExplode.
 - No desenvolvimento e no CI não execute cargas intensas, testes destrutivos, instalações de drivers ou alterações privilegiadas. Use testes de lógica, arquivos temporários e navegação sem acionar operações. Registre o que exige hardware físico.
