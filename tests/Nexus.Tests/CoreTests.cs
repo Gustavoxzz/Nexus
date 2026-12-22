@@ -50,6 +50,11 @@ public sealed class CoreTests
         string html = System.Text.Encoding.UTF8.GetString(stream.ToArray());
         Assert.DoesNotContain("<script>", html); Assert.Contains("script", html);
     }
+    [Fact] public void ProcessArchitectureMatchesRequestedX86CiRun()
+    {
+        if (Environment.GetEnvironmentVariable("NEXUS_EXPECT_X86") == "1")
+            Assert.Equal(System.Runtime.InteropServices.Architecture.X86, System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture);
+    }
     [Fact] public async Task RealSystemCanReadPhysicalMemory()
     {
         var sample = await new SystemInventory().CollectAsync(CancellationToken.None);

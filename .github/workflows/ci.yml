@@ -16,6 +16,21 @@ jobs:
       - run: dotnet build src/Nexus.App/Nexus.App.csproj -c Release
       - run: dotnet list src/Nexus.App/Nexus.App.csproj package --vulnerable --include-transitive
       - run: dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release
+  test-x86:
+    runs-on: windows-latest
+    env:
+      DOTNET_INSTALL_DIR: ${{ runner.temp }}\dotnet-x86
+      NEXUS_EXPECT_X86: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+          architecture: x86
+          skip-lts-prepass: true
+      - run: dotnet --info
+      - run: dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release --arch x86
+      - run: dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release --arch x86
   publish:
     strategy:
       fail-fast: false
