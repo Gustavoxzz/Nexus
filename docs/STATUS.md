@@ -1,8 +1,8 @@
 # Estado do projeto
 
-## Migração Windows x64 em validação
+## Primeira migração Windows x64 publicada
 
-A próxima Alpha incorpora código de inventário, catálogo GPU e saúde de discos do ResetExplode, além do monitor de sensores já adaptado. Os limites e módulos pendentes estão em [PARITY_MATRIX.md](PARITY_MATRIX.md). Os dados do catálogo são referência, não medição; saúde de disco pode ser desconhecida quando não há correlação segura. O redesign introduz menu por categorias, filtros e gráfico em memória. Consulte o CI e a release para os resultados do commit distribuído; não há alegação de paridade nem de teste físico da nova interface.
+A [v0.2.0-alpha.1](https://github.com/Gustavoxzz/Nexus/releases/tag/v0.2.0-alpha.1) distribui o commit `97d3250`, incorporando código de inventário, catálogo GPU e saúde de discos do ResetExplode, além do monitor de sensores já adaptado. Os limites e módulos pendentes estão em [PARITY_MATRIX.md](PARITY_MATRIX.md). Os dados do catálogo são referência, não medição; saúde de disco pode ser desconhecida quando não há correlação segura. O redesign introduz menu por categorias, filtros e gráfico em memória. O [CI Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/51126095110) passou com 45 testes de serviços e 4 de interface headless; o [pipeline de pacote](https://github.com/Gustavoxzz/Nexus/actions/runs/51126113026) verificou a abertura da pasta publicada e do portátil isolado, além da instalação e abertura em runner Windows. Os hashes dos cinco arquivos foram conferidos com os digests do GitHub. Não há alegação de paridade, de validação em hardware físico ou de comparação da contagem de sensores com o ResetExplode.
 
 ## Alpha Windows x64 anterior
 
