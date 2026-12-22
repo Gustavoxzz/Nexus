@@ -75,7 +75,7 @@ public partial class MainWindow
         _lightTimer.Tick += LightTick;
         LightColor_Changed(null, null!);
         BtnOrgbOpen.Content = FindOpenRgb() != null ? "ABRIR O OPENRGB" : "BAIXAR O OPENRGB";
-        _ = ConnectAllAsync(); // primeira abertura da aba: tenta conectar em tudo
+        LightStatus.Text = "Use CONECTAR TUDO para iniciar as integrações RGB.";
     }
 
     private static ControlTemplate SwatchTemplate()

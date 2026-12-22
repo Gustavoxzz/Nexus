@@ -1,4 +1,4 @@
-name: Package Windows x64 Alpha
+name: Legacy Avalonia - Package Windows x64 Alpha
 on: workflow_dispatch
 permissions: { contents: read }
 jobs:

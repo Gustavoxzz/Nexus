@@ -53,9 +53,11 @@ try {
     OpenGroup 'GrpPerf'
     foreach ($id in @('NavBench','NavStress','NavOc')) { OpenPage $id }
     OpenGroup 'GrpGames'
-    foreach ($id in @('NavGames','NavBottleneck','NavOverlay')) { OpenPage $id }
+    foreach ($id in @('NavLauncher','NavGames','NavBottleneck','NavOverlay')) { OpenPage $id }
     OpenGroup 'GrpTools'
-    foreach ($id in @('NavOptimize','NavStartup','NavApps')) { OpenPage $id }
+    foreach ($id in @('NavOptimize','NavStartup','NavApps','NavDriver','NavInteg')) { OpenPage $id }
+    OpenGroup 'GrpMaker'
+    foreach ($id in @('NavMakerPorts','NavMakerDrv')) { OpenPage $id }
     OpenPage 'NavDash'
     $p.Refresh()
     if ($p.HasExited -or -not $p.Responding) { throw 'A janela deixou de responder.' }

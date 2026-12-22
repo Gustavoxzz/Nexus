@@ -1,4 +1,4 @@
-name: Refresh lock files (manual)
+name: Legacy Avalonia - Refresh lock files (manual)
 on: workflow_dispatch
 permissions: { contents: read }
 jobs:

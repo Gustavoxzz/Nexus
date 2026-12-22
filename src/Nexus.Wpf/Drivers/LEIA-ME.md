@@ -1,3 +1,5 @@
+> **Arquivo histórico do ResetExplode.** As instruções, contatos e binários descritos abaixo pertencem ao projeto original. Para o Nexus consulte o [README](../../../README.md), a [política de segurança](../../../SECURITY.md) e o [estado da Alpha](../../../docs/PROJECT_STATUS.md).
+
 # Drivers seriais incluídos (RESET MAKER)
 
 Drivers oficiais, sem modificação, embutidos no `ResetExplode.exe` e instalados pela aba

@@ -48,6 +48,13 @@ foreach ($name in @('Microsoft.NETCore.App','Microsoft.WindowsDesktop.App')) {
     $version = ($frameworks | Where-Object name -eq $name).version
     if ($version -notlike '10.*') { throw "Runtime integrado ausente: $name" }
     $dir = Join-Path $root "$name.Runtime.win-x64/$version"
+    if ($name -eq 'Microsoft.NETCore.App' -and (Test-Path "$publish/createdump.exe")) {
+        $tool = Get-ChildItem -LiteralPath $dir -Recurse -File -Filter 'createdump.exe' | Select-Object -First 1
+        if (!$tool -or (Get-FileHash $tool.FullName).Hash -ne (Get-FileHash "$publish/createdump.exe").Hash) {
+            throw 'createdump.exe não corresponde ao pacote do runtime.'
+        }
+        Write-Host "createdump.exe verificado contra $name.Runtime.win-x64 $version"
+    }
     Get-ChildItem -LiteralPath $dir -File | Where-Object Name -match '^(license|third.?party)' | ForEach-Object {
         Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $licenses "$name-$version-$($_.Name)")
     }
@@ -63,7 +70,7 @@ if ([BitConverter]::ToUInt16($exe, [BitConverter]::ToInt32($exe, 60) + 4) -ne 0x
 $blocked = Get-ChildItem $publish -Recurse -File | Where-Object {
     $_.Extension -in @('.sys','.inf','.cat','.msi','.so') -or
     $_.Name -match '^(iCUE.*|nvml|dxcompiler|dxil|msdia.*|KernelTraceControl.*|WinRing.*|PawnIO)\.dll$' -or
-    ($_.Extension -eq '.exe' -and $_.Name -ne 'Nexus.exe')
+    ($_.Extension -eq '.exe' -and $_.FullName -notin @("$publish\Nexus.exe","$publish\createdump.exe"))
 }
 if ($blocked) { throw "Conteúdo não autorizado: $($blocked.FullName -join ', ')" }
 $zip = Join-Path $PWD 'artifacts/Nexus-Windows-x64.zip'

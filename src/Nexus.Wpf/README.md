@@ -1,3 +1,5 @@
+> **Arquivo histórico do ResetExplode.** As instruções, contatos e binários descritos abaixo pertencem ao projeto original. Para o Nexus consulte o [README](../../README.md), a [política de segurança](../../SECURITY.md) e o [estado da Alpha](../../docs/PROJECT_STATUS.md).
+
 # RESET EXPLODE — v0.16
 
 > **Download oficial:** apenas em [github.com/GustavoReset/ResetExplode/releases](https://github.com/GustavoReset/ResetExplode/releases).

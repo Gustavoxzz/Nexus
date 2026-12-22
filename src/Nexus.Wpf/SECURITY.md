@@ -1,3 +1,5 @@
+> **Arquivo histórico do ResetExplode.** As instruções, contatos e binários descritos abaixo pertencem ao projeto original. Para o Nexus consulte o [README](../../README.md), a [política de segurança](../../SECURITY.md) e o [estado da Alpha](../../docs/PROJECT_STATUS.md).
+
 # Política de segurança
 
 Obrigado por ajudar a manter o RESET EXPLODE seguro. O programa roda como administrador e mexe em drivers, serviços e
