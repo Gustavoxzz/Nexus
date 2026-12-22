@@ -21,6 +21,24 @@ public sealed class PersistenceTests
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
+    [Fact] public async Task NewerDatabaseVersionIsRejectedWithoutOverwriting()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "nexus-tests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            string path = Path.Combine(dir, "data.sqlite3");
+            using (var db = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()))
+            {
+                db.Open(); using var cmd = db.CreateCommand(); cmd.CommandText = "PRAGMA user_version=2;"; cmd.ExecuteNonQuery();
+            }
+            await Assert.ThrowsAsync<InvalidOperationException>(() => new LocalStore(path).LoadSettingsAsync(CancellationToken.None));
+            using var check = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
+            check.Open(); using var read = check.CreateCommand(); read.CommandText = "PRAGMA user_version;";
+            Assert.Equal(2L, (long)read.ExecuteScalar()!);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
     [Fact] public void InvalidSettingsFallBackAndClamp()
     {
         var s = new UserSettings("unknown", "invalid", 99, true, 0).Validate();

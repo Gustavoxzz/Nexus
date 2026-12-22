@@ -70,7 +70,7 @@ public sealed class LocalStore : ILocalStore
     {
         await using var db = await OpenAsync(ct);
         using var tx = db.BeginTransaction(); using var cmd = db.CreateCommand(); cmd.Transaction = tx;
-        cmd.CommandText = "INSERT OR REPLACE INTO samples(at,cpu,total,available) VALUES($at,$cpu,$total,$available); DELETE FROM samples WHERE at < $cutoff; DELETE FROM samples WHERE at NOT IN (SELECT at FROM samples ORDER BY at DESC LIMIT 43200);";
+        cmd.CommandText = "INSERT OR REPLACE INTO samples(at,cpu,total,available) VALUES($at,$cpu,$total,$available); DELETE FROM samples WHERE at < $cutoff; DELETE FROM samples WHERE at NOT IN (SELECT at FROM samples ORDER BY at DESC LIMIT 129600);";
         cmd.Parameters.AddWithValue("$at", sample.At.ToUnixTimeSeconds());
         cmd.Parameters.AddWithValue("$cpu", sample.CpuPercent is { } cpu && double.IsFinite(cpu) && cpu >= 0 && cpu <= 100 ? cpu : DBNull.Value);
         cmd.Parameters.AddWithValue("$total", sample.MemoryTotalBytes is { } total && total <= long.MaxValue ? (long)total : DBNull.Value);
