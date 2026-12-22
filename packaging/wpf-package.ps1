@@ -14,6 +14,11 @@ $inventory = foreach ($entry in $assets.libraries.GetEnumerator()) {
     $meta = $xml.package.metadata
     $license = $meta.license.InnerText
     $id = $entry.Key
+    if ($id -eq 'Mono.Posix.NETStandard/1.0.0' -and $meta.licenseUrl -eq 'https://go.microsoft.com/fwlink/?linkid=869050') {
+        # NuSpec antigo. A licença vinculada cobre a biblioteca de classes sob MIT.
+        if (!(Test-Path "$licenses/Mono.Posix-MIT.txt")) { throw 'Aviso Mono ausente.' }
+        $license = 'MIT'
+    }
     Write-Host "NuGet $id $license"
     if ($id -eq 'Vortice.Dxc.Native/1.0.5') { continue } # ExcludeAssets=all, verificado abaixo
     $dest = Join-Path $licenses ($id -replace '/', '-')
@@ -24,6 +29,10 @@ $inventory = foreach ($entry in $assets.libraries.GetEnumerator()) {
         $out = Join-Path $dest ([IO.Path]::GetRelativePath($pkg, $_.FullName))
         New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
         Copy-Item -LiteralPath $_.FullName -Destination $out
+    }
+    if ($license -eq 'MIT') {
+        $notice = @($id, $meta.copyright, $meta.authors, '') + (Get-Content docs/licenses/Dotnet-MIT.txt | Select-Object -Skip 6)
+        $notice | Set-Content (Join-Path $dest 'MIT-Notice.txt')
     }
     [pscustomobject]@{ Package=$id; License=$license; Copyright=$meta.copyright; Source=$meta.repository.url; Commit=$meta.repository.commit }
 }
