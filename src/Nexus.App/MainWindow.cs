@@ -83,9 +83,7 @@ public sealed class MainWindow : Window
             var b = new Button { Content = (id == route ? "●  " : "○  ") + Tr(pt, en), HorizontalContentAlignment = HorizontalAlignment.Left, HorizontalAlignment = HorizontalAlignment.Stretch };
             b.Click += (_, _) => Navigate(id); _nav.Children.Add(b);
         }
-        _nav.Children.Add(new TextBlock { Text = Tr("Somente leitura
-Fase 1 em desenvolvimento", "Read-only
-Phase 1 in development"), TextWrapping = TextWrapping.Wrap, FontSize = 11, Opacity = 0.65, Margin = new Thickness(8, 24, 0, 0) });
+        _nav.Children.Add(new TextBlock { Text = Tr("Somente leitura\nFase 1 em desenvolvimento", "Read-only\nPhase 1 in development"), TextWrapping = TextWrapping.Wrap, FontSize = 11, Opacity = 0.65, Margin = new Thickness(8, 24, 0, 0) });
         var stack = new StackPanel { Spacing = 16, Margin = new Thickness(28, 25, 28, 28) };
         string title = route switch { "hardware" => "Hardware", "sensors" => Tr("Sensores", "Sensors"), "diagnosis" => Tr("Diagnóstico", "Diagnosis"), "history" => Tr("Histórico", "History"), "reports" => Tr("Relatórios", "Reports"), "settings" => Tr("Configurações", "Settings"), _ => Tr("Visão geral", "Overview") };
         stack.Children.Add(new TextBlock { Text = _demo ? title + " · DEMO" : title, FontSize = 30, FontWeight = FontWeight.SemiBold });
@@ -116,9 +114,7 @@ Phase 1 in development"), TextWrapping = TextWrapping.Wrap, FontSize = 11, Opaci
         var s = _snapshot;
         if (_demo)
         {
-            _contentText.Text = Tr("DEMONSTRAÇÃO — dados ilustrativos, não são leituras do computador.
-CPU 32% · Memória 6 / 16 GiB · Temperatura indisponível", "DEMO — illustrative data, not readings from this computer.
-CPU 32% · Memory 6 / 16 GiB · Temperature unavailable");
+            _contentText.Text = Tr("DEMONSTRAÇÃO — dados ilustrativos, não são leituras do computador.\nCPU 32% · Memória 6 / 16 GiB · Temperatura indisponível", "DEMO — illustrative data, not readings from this computer.\nCPU 32% · Memory 6 / 16 GiB · Temperature unavailable");
             if (_secondaryText is not null) _secondaryText.Text = Tr("Diagnóstico e exportação desativados no modo DEMO.", "Diagnosis and export are disabled in DEMO mode.");
             return;
         }

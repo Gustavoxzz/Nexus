@@ -1,5 +1,8 @@
-# Dependências
+# Dependências e avisos preliminares
 
-O framework Avalonia informa licença MIT: https://github.com/AvaloniaUI/Avalonia/blob/master/licence.md. Avalonia.Desktop e Avalonia.Themes.Fluent estão fixadas em 12.2.2; todos os transitivos, seus avisos e requisitos de redistribuição ainda precisam ser auditados e incluídos antes da release. Gerar SBOM.
+- Avalonia Desktop e Fluent 12.2.2: projeto informa MIT, https://github.com/AvaloniaUI/Avalonia/blob/master/licence.md.
+- Microsoft.Data.Sqlite 10.0.16: projeto EF Core MIT, https://github.com/dotnet/efcore/blob/main/LICENSE.txt; SQLite e pacotes nativos transitivos requerem documentação própria.
+- System.Management 10.0.16: componente .NET; verificar metadados e licença do pacote e os transitivos para cada runtime antes da distribuição.
+- xUnit e Microsoft.NET.Test.Sdk são dependências de teste, não recursos do aplicativo.
 
-A referência ResetExplode tem licença MIT; nenhum código da referência foi intencionalmente reutilizado. Nenhum binário ou driver da referência é distribuído.
+A lista completa de dependências transitivas, SBOM, avisos de redistribuição e verificação de vulnerabilidades ainda precisa ser gerada e revisada por RID antes da release. Nenhum driver, SDK ou asset do ResetExplode foi incorporado.

@@ -1,16 +1,33 @@
-# Auditoria preliminar da referência
+# Auditoria estática da referência ResetExplode
 
-Fonte: https://github.com/GustavoReset/ResetExplode commit `d5df989fac07141c17aaa3262bddab2ac196cd29` (main). Análise estática parcial; nenhum binário ou script administrativo executado. README declara v0.16 enquanto csproj e NOVIDADES indicam v0.17. Projeto WPF net8.0-windows, manifesto requireAdministrator, licença MIT Copyright 2026 Gustavo (GustavoReset). Referência não foi copiada.
+Fonte: `GustavoReset/ResetExplode` branch main, commit `d5df989fac07141c17aaa3262bddab2ac196cd29`. Auditoria estática por áreas, sem executar binários ou scripts administrativos, e sem alterar o repositório. A existência de código não comprova funcionamento, cobertura de hardware ou segurança operacional. README identifica v0.16; `ResetExplode.csproj` e `NOVIDADES.md` identificam v0.17.
 
-| Área | Evidência e situação observada | Proposta Nexus / risco |
-|---|---|---|
-| UI e privilégios | ResetExplode.csproj e app.manifest: WPF e elevação global | Avalonia multiplataforma e shell sem elevação; broker restrito futuro |
-| Sensores | SensorMonitor.cs usa LibreHardwareMonitor; verifica elevação/PawnIO | Provedores opcionais; falta de permissão explícita; não instalar driver automaticamente |
-| Rede | NetworkTest.cs inclui requests Cloudflare e alguns catch vazios | Teste externo apenas com consentimento e falhas explícitas |
-| Drivers | DriverManager.cs inclui páginas oficiais, consulta NVIDIA e instalação via Windows Update; assinatura via WinVerifyTrust | Diferenciar link de instalação real; validar endpoint, compatibilidade e assinatura antes de executar |
-| Jogos | README descreve estimativas e medições ETW; HowManyFpsClient.cs tem API e conversão de 1% low ausente em zero | Nunca confundir estimativa com medição, dado ausente não é zero |
-| Benchmarks e stress | README e GpuBurn.cs descrevem cargas ativas | Workloads próprios, consentimento, supervisão independente e limites; não executar na auditoria |
-| Otimização | WindowsTweaks.cs salva alguns valores e os restaura; GameLauncher.cs tenta restaurar plano em finally, com catch vazio. Registro pode permanecer alterado | Journal, preview e rollback verificado; distinguir mudanças persistentes de ações temporárias e falhas de restauração |
-| Armazenamento | DiskHealth.cs lê saúde e SMART via WMI; erros em fontes individuais podem ser ignorados | Leitura com limites, falhas explícitas e priorização de backup; validação pendente |
+| Recurso / evidência | Estado observado na referência | Proposta Nexus | Prioridade / dependências e riscos |
+|---|---|---|---|
+| Shell e privilégios: `ResetExplode.csproj`, `app.manifest`, `MainWindow.xaml`, `Theme.xaml` | WPF/net8.0-windows, manifesto `requireAdministrator` | Avalonia com UI sem elevação | P0; recursos de baixo nível podem estar indisponíveis sem helper |
+| Preferências: `AppSettings.cs` | JSON em AppData; chave de API protegida via DPAPI | SQLite para preferências sem segredos | P0; migração, retenção e corrupção exigem tratamento |
+| CPU/SO: `SystemInfoCollector.cs` | Coletas WMI agrupadas; exceções de grupos viram mensagens | WMI/procfs com fonte e falha visível | P0; dados SMBIOS e permissões variam |
+| Sensores: `SensorMonitor.cs`, `SensorRow.cs` | LibreHardwareMonitor; diagnóstico para falta de elevação/PawnIO | Sensores reais disponíveis sem instalar driver automaticamente | P0; sensores ausentes nunca se tornam zero |
+| GPU: `GpuInfoCollector.cs`, `Dxgi.cs`, `Nvml.cs`, `GpuSpecDb.cs` | DXGI/NVML combinados a catálogo; alguns fallbacks silenciam falhas; código NVML também expõe setters | Inventário por capacidade; separar catálogo de telemetria; setters fora da Fase 1 | P0; adaptadores múltiplos, versões nativas e telemetria parcial |
+| Volumes e SMART: `DriveMap.cs`, `DiskHealth.cs` | Volume, storage API e WMI; exceções de algumas fontes são ignoradas | Exibir volume e disponibilidade; SMART somente quando sustentado | P0 inventário; USB/RAID podem ocultar saúde |
+| Superfície: `DiskSurfaceScan.cs` | Leitura ativa com cancelamento e contagem de erros por intervalo | Somente fase posterior; backup prioritário diante de falha | P2; carga sobre disco com falha |
+| Bateria e rede: `BatteryInfo.cs`, `NetworkTest.cs` | WMI e testes externos Cloudflare; alguns catch vazios | Estado/limitação explícita; rede externa só com consentimento | P2; tráfego, permissões e sensores ausentes |
+| Carga e OC: `StressTester.cs`, `GpuBurn.cs`, `MainWindow.Oc.cs`, `OcCheck.cs`, `HardwareErrors.cs` | Threads/cargas e leituras de erros; não se comprovou watchdog isolado e independente | Worker isolado, fail-closed e testes de falha antes de habilitar | P3; temperatura, cancelamento e falha de UI |
+| CPU/GPU: `BenchRenderer.cs`, `GpuGameBench.cs`, `GpuRtBench.cs`, `GameSimBench.cs` | Workloads CPU e Direct3D com cancelamento; RT tem warmup e passadas | Metodologia e workloads originais em fase posterior | P2; não comparar scores com terceiros nem backend sem equivalência |
+| RAM e disco: `MemoryBench.cs`, `DiskBench.cs` | Usa arquivos temporários e limpeza em finally; há catch silencioso de limpeza | Trabalho em arquivo escolhido, limpeza verificável e relatada | P2; espaço, persistência de temporários e consentimento |
+| Drivers: `DriverManager.cs`, `MainWindow.Driver.cs` | Inventário, links, consulta NVIDIA/AMD, WinVerifyTrust e Windows Update; caminhos não equivalem todos a instalação | Fontes oficiais e validação por hardware/assinatura | P5; evitar endpoint não documentado, assinatura e OEM |
+| Maker: `MakerDrivers.cs`, `Drivers/` | Pacotes seriados embutidos e operações PnP/backup | Integração futura, com redistribuição comprovada | P6; licenças dos binários ainda não verificadas |
+| Corsair: `CorsairSdkInstaller.cs`, `CorsairSdk.cs` | Integração/instalação opcional dependente de SDK | Opt-in e licença separada | P6; distribuição e permissões não verificadas |
+| Ajustes: `WindowsTweaks.cs`, `Optimizer.cs` | Ajustes em registro/plano de energia; valores de backup e encerramento de processos | Preview, seleção e journal antes de qualquer modificação | P4; estado permanente não deve ser tratado como sessão temporária |
+| Inicialização: `StartupManager.cs` | Copia atalhos ou guarda comandos; restauração de arquivo usa overwrite | Detectar conflitos antes de restaurar | P4; restauração pode sobrescrever alteração externa |
+| Apps: `AppInstaller.cs` | Catálogo e integração WinGet | Fonte oficial e consentimento individual em fase posterior | P4; termos, executável e permissões |
+| Biblioteca: `GameLibrary.cs`, `Vdf.cs`, `GameLauncher.cs` | Descoberta e launcher; alterações de GPU/compatibilidade e plano de energia; plano tenta restaurar com catch vazio | Preservar escopo, restaurar e verificar explicitamente | P6; crash e alterações permanentes distintas do temporário |
+| FPS: `GameCatalog.cs`, `HowManyFpsClient.cs`, `FrameMonitor.cs`, `OverlayWindow.xaml`, `OverlayMetrics.cs` | Catálogo local é estimativa; API declara dados de sessões; ETW observa eventos de apresentação; cliente converte 1% low ausente em zero | Distinguir estimativa, fonte externa e medição local; ausência é desconhecido | P6; ETW permissões e diferença entre apresentação e FPS efetivo |
+| Gargalo: `BottleneckAnalyzer.cs` | Usa métricas e regras heurísticas | Mostrar evidência e incerteza, sem percentual deduzido só de nomes | P6; correlação não prova causa |
+| RGB e USB: `LightBackends.cs`, `UsbCleaner.cs` | Backends Corsair/OpenRGB/Razer e ações de dispositivo; algumas falhas silenciosas | Interfaces opcionais com consentimento, sem remoção automática | P6; dispositivos reais e recuperação |
+| Relatórios: `ReportBuilder.cs` | Exporta dados estruturados em JSON e HTML | Lista permitida anonimizada e escape; testar fluxo de arquivo | P0; identificação indireta e dados de caminho |
+| Distribuição: `.github/workflows/publicar.yml`, `SECURITY.md` | Workflow de distribuição e instruções de segurança presentes | Matriz de três pacotes, verificação e release atômica | P0; binários e permissões de terceiros |
 
-Auditoria de implementação detalhada, licenças de dependências/binários e compatibilidade ainda pendentes; esta tabela não comprova funcionamento de nenhum recurso da referência.
+## Licenças e limites
+
+`LICENSE` da referência: MIT, copyright 2026 Gustavo (GustavoReset). Seu README identifica LibreHardwareMonitor como MPL-2.0; o [upstream](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) confirma MPL-2.0 e ressalva avisos de terceiros. A referência também declara TraceEvent/Vortice MIT. Nenhum código, asset, driver ou binário da referência foi incorporado ao Nexus. Direitos de redistribuição dos drivers seriados, SDKs e transitivos da referência não foram comprovados; portanto não podem ser presumidos nem usados nesta entrega. A matriz registra análise estática, não uma auditoria de segurança integral ou testes em hardware.
