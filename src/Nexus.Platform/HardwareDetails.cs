@@ -47,7 +47,7 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         string source = "WMI " + table;
         try
         {
-            using var searcher = new ManagementObjectSearcher(new ManagementScope(@"\\.\root\cimv2"), new ObjectQuery($"SELECT {string.Join(",", columns)} FROM {table}"), new EnumerationOptions { Timeout = TimeSpan.FromSeconds(4), ReturnImmediately = true });
+            using var searcher = new ManagementObjectSearcher(new ManagementScope(@"\\.\root\cimv2"), new ObjectQuery($"SELECT {string.Join(",", columns)} FROM {table}"), new System.Management.EnumerationOptions { Timeout = TimeSpan.FromSeconds(4), ReturnImmediately = true });
             using var results = searcher.Get(); int count = 0;
             foreach (ManagementObject item in results)
             {

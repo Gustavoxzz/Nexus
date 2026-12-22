@@ -9,6 +9,23 @@ public sealed class CoreTests
     [Fact] public void MissingMemoryIsNotAHealthPass() { var s = Sample(null, null); Assert.Contains(Diagnosis.Evaluate(s), f => f.Severity == "Desconhecido"); }
     [Fact] public void LowMemoryProducesWarning() { Assert.Contains(Diagnosis.Evaluate(Sample(1000, 50)), f => f.Severity == "Atenção"); }
     [Fact] public void HtmlEscapesOperatingSystem() { Assert.DoesNotContain("<script>", Report.Html(Sample(100,50) with { OperatingSystem = "<script>" })); }
+    [Fact] public async Task ExportWritesValidJsonAndTruncatesExistingContent()
+    {
+        await using var stream = new MemoryStream();
+        await stream.WriteAsync(new byte[4096]);
+        await Report.WriteAsync(stream, Sample(1024, 512), false);
+        stream.Position = 0;
+        using var document = await System.Text.Json.JsonDocument.ParseAsync(stream);
+        Assert.Equal("Test OS", document.RootElement.GetProperty("OperatingSystem").GetString());
+        Assert.False(document.RootElement.TryGetProperty("MachineName", out _));
+    }
+    [Fact] public async Task ExportWritesEscapedHtmlAsUtf8()
+    {
+        await using var stream = new MemoryStream();
+        await Report.WriteAsync(stream, Sample(1024, 512) with { OperatingSystem = "<script>" }, true);
+        string html = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        Assert.DoesNotContain("<script>", html); Assert.Contains("script", html);
+    }
     [Fact] public async Task RealSystemCanReadPhysicalMemory()
     {
         var sample = await new SystemInventory().CollectAsync(CancellationToken.None);

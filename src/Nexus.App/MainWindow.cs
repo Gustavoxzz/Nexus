@@ -3,79 +3,215 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Nexus.Core;
+using Nexus.Persistence;
 using Nexus.Platform;
 
 namespace Nexus.App;
 public sealed class MainWindow : Window
 {
     private readonly SystemInventory _inventory = new();
-    private readonly TextBlock _system = new() { Text = "Coletando inventário...", TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock _memory = new() { Text = "Aguardando coleta..." };
-    private readonly TextBlock _cpu = new() { Text = "Aguardando coleta..." };
-    private readonly TextBlock _findings = new() { Text = "Diagnóstico ainda não executado.", TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock _status = new() { Text = "Coleta local e somente leitura." , TextWrapping = TextWrapping.Wrap };
+    private readonly HardwareDetails _hardware = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private readonly CancellationTokenSource _stop = new();
+    private readonly ContentControl _page = new();
+    private readonly StackPanel _nav = new() { Spacing = 6, Margin = new Thickness(16) };
+    private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
+    private readonly Grid _layout = new() { ColumnDefinitions = new ColumnDefinitions("205,*") };
     private Snapshot? _snapshot;
+    private HardwareInventory? _details;
+    private IReadOnlyList<SensorSample> _sensors = [];
+    private IReadOnlyList<HistorySample> _history = [];
+    private LocalStore? _store;
+    private UserSettings _settings = new();
+    private DateTimeOffset _lastStored = DateTimeOffset.MinValue;
+    private string _route = "overview";
+    private string? _diagnosis;
+    private TextBlock? _contentText;
+    private TextBlock? _secondaryText;
     private bool _busy;
+    private bool _demo;
+    private bool En => _settings.Language == "en-US";
+    private string Tr(string pt, string en) => En ? en : pt;
+    private IBrush Accent => Brush.Parse(_settings.DarkTheme ? "#65DAD1" : "#006B70");
+    private IBrush Surface => Brush.Parse(_settings.DarkTheme ? "#1B2B36" : "#EAF1F1");
+
     public MainWindow()
     {
-        Title = "Nexus — visão geral"; Width = 1040; Height = 720; MinWidth = 760; MinHeight = 520;
-        Background = Brush.Parse("#101820");
-        var analyze = new Button { Content = "Analisar computador", Margin = new Thickness(0,10,12,0) };
-        analyze.Click += (_, _) => { if (_snapshot is { } s) _findings.Text = string.Join("\n\n", Diagnosis.Evaluate(s).Select(x => $"{x.Severity} • {x.Evidence}\n{x.Recommendation}")); };
-        var exportJson = new Button { Content = "Exportar JSON", Margin = new Thickness(0,10,12,0) };
-        exportJson.Click += async (_, _) => await Export(false);
-        var exportHtml = new Button { Content = "Exportar HTML", Margin = new Thickness(0,10,0,0) };
-        exportHtml.Click += async (_, _) => await Export(true);
-        var profile = new ComboBox { ItemsSource = new[] { "Equilibrado", "Gaming", "Produtividade", "Desenvolvimento", "Criação", "Notebook", "Entusiasta", "Suporte técnico", "Personalizado" }, SelectedIndex = 0, MinWidth = 220 };
-        var panel = new StackPanel { Spacing = 15, Margin = new Thickness(32), Children = {
-            new TextBlock { Text = "NEXUS", FontSize = 17, Foreground = Brush.Parse("#55D5D0") },
-            new TextBlock { Text = "Visão geral", FontSize = 34, FontWeight = FontWeight.SemiBold },
-            new TextBlock { Text = "Monitoramento local • versão de desenvolvimento", Opacity = 0.75 },
-            Card("SISTEMA", _system), Card("MEMÓRIA FÍSICA", _memory), Card("CPU • USO TOTAL", _cpu),
-            new TextBlock { Text = "PERFIL DE USO • apenas seleção nesta versão" }, profile,
-            new WrapPanel { Children = { analyze, exportJson, exportHtml } }, Card("DIAGNÓSTICO RÁPIDO", _findings),
-            new TextBlock { Text = "GPU, temperatura, SMART e demais módulos: planejados ou indisponíveis.", TextWrapping = TextWrapping.Wrap, Opacity = 0.75 }, _status
-        }};
-        Content = new ScrollViewer { Content = panel, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-        Opened += async (_, _) => { await Refresh(); _timer.Start(); };
-        _timer.Tick += async (_, _) => await Refresh();
+        Title = "Nexus"; Width = 1100; Height = 740; MinWidth = 760; MinHeight = 520;
+        _layout.Children.Add(new ScrollViewer { Content = _nav, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
+        var content = new DockPanel(); DockPanel.SetDock(_status, Dock.Bottom); _status.Margin = new Thickness(24, 6, 24, 12); content.Children.Add(_status);
+        content.Children.Add(new ScrollViewer { Content = _page, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
+        Grid.SetColumn(content, 1); _layout.Children.Add(content); Content = _layout;
+        ApplyTheme(); Navigate("overview");
+        Opened += async (_, _) => await InitializeAsync();
+        _timer.Tick += async (_, _) => await RefreshAsync();
         Closed += (_, _) => { _timer.Stop(); _stop.Cancel(); };
     }
-    private static Control Card(string title, Control body) => new Border { Background = Brush.Parse("#1B2A33"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18), Child = new StackPanel { Spacing = 8, Children = { new TextBlock { Text = title, Foreground = Brush.Parse("#77C8C6"), FontSize = 12 }, body } } };
-    private async Task Refresh()
+    private async Task InitializeAsync()
     {
-        if (_busy) return;
-        _busy = true;
         try
         {
-            var s = await Task.Run(() => _inventory.CollectAsync(_stop.Token));
-            if (_stop.IsCancellationRequested) return;
-            _snapshot = s;
-            _system.Text = $"{s.OperatingSystem} • {s.Architecture} • {s.LogicalProcessors} processadores lógicos";
-            _memory.Text = s.TotalMemoryBytes.Value is { } total && s.AvailableMemoryBytes.Value is { } free ? $"{free / 1073741824.0:F2} GiB disponíveis de {total / 1073741824.0:F2} GiB • {s.TotalMemoryBytes.Source}" : s.TotalMemoryBytes.Status;
-            _cpu.Text = s.CpuPercent.Value is { } cpu ? $"{cpu:F1}% • {s.CpuPercent.Source}" : s.CpuPercent.Status;
-            _status.Text = $"Atualizado às {s.CollectedAt.ToLocalTime():T} • somente leitura";
+            var store = await Task.Run(() => new LocalStore(LocalStore.DefaultPath()), _stop.Token);
+            _store = store;
+            _settings = await Task.Run(() => store.LoadSettingsAsync(_stop.Token), _stop.Token);
+            ApplyTheme(); Navigate(_route);
         }
-        catch (OperationCanceledException) { _status.Text = "Coleta cancelada."; }
-        catch (Exception ex) { _status.Text = $"Falha na coleta ({ex.GetType().Name})."; }
+        catch (OperationCanceledException) { return; }
+        catch (Exception ex) { _status.Text = Tr($"Persistência indisponível ({ex.GetType().Name}).", $"Storage unavailable ({ex.GetType().Name})."); }
+        var detailsTask = _hardware.ReadAsync(_stop.Token);
+        await RefreshAsync();
+        if (!_stop.IsCancellationRequested) { _timer.Interval = TimeSpan.FromSeconds(_settings.IntervalSeconds); _timer.Start(); }
+        try { _details = await detailsTask; UpdatePage(); }
+        catch (OperationCanceledException) { return; }
+        catch (Exception ex) { _status.Text = Tr($"Inventário indisponível ({ex.GetType().Name}).", $"Inventory unavailable ({ex.GetType().Name})."); }
+    }
+    private void ApplyTheme()
+    {
+        if (Application.Current is { } app) app.RequestedThemeVariant = _settings.DarkTheme ? ThemeVariant.Dark : ThemeVariant.Light;
+        Background = Brush.Parse(_settings.DarkTheme ? "#101920" : "#F6F9F9");
+    }
+    private void Navigate(string route)
+    {
+        _route = route; _nav.Children.Clear(); _contentText = null; _secondaryText = null;
+        _nav.Children.Add(new TextBlock { Text = "NEXUS", FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Accent, Margin = new Thickness(8, 8, 0, 2) });
+        _nav.Children.Add(new TextBlock { Text = Tr("OBSERVE • ENTENDA", "OBSERVE • UNDERSTAND"), FontSize = 10, Opacity = 0.65, Margin = new Thickness(8, 0, 0, 20) });
+        foreach (var (id, pt, en) in new[] { ("overview", "Visão geral", "Overview"), ("hardware", "Hardware", "Hardware"), ("sensors", "Sensores", "Sensors"), ("diagnosis", "Diagnóstico", "Diagnosis"), ("history", "Histórico", "History"), ("reports", "Relatórios", "Reports"), ("settings", "Configurações", "Settings") })
+        {
+            var b = new Button { Content = (id == route ? "●  " : "○  ") + Tr(pt, en), HorizontalContentAlignment = HorizontalAlignment.Left, HorizontalAlignment = HorizontalAlignment.Stretch };
+            b.Click += (_, _) => Navigate(id); _nav.Children.Add(b);
+        }
+        _nav.Children.Add(new TextBlock { Text = Tr("Somente leitura
+Fase 1 em desenvolvimento", "Read-only
+Phase 1 in development"), TextWrapping = TextWrapping.Wrap, FontSize = 11, Opacity = 0.65, Margin = new Thickness(8, 24, 0, 0) });
+        var stack = new StackPanel { Spacing = 16, Margin = new Thickness(28, 25, 28, 28) };
+        string title = route switch { "hardware" => "Hardware", "sensors" => Tr("Sensores", "Sensors"), "diagnosis" => Tr("Diagnóstico", "Diagnosis"), "history" => Tr("Histórico", "History"), "reports" => Tr("Relatórios", "Reports"), "settings" => Tr("Configurações", "Settings"), _ => Tr("Visão geral", "Overview") };
+        stack.Children.Add(new TextBlock { Text = _demo ? title + " · DEMO" : title, FontSize = 30, FontWeight = FontWeight.SemiBold });
+        stack.Children.Add(new TextBlock { Text = Tr("Dados locais • nenhuma otimização é aplicada", "Local data • no optimization is applied"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap });
+        if (route == "settings") BuildSettings(stack);
+        else if (route == "reports") BuildReports(stack);
+        else
+        {
+            _contentText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
+            stack.Children.Add(Card(route == "overview" ? Tr("AGORA", "NOW") : title.ToUpperInvariant(), _contentText));
+            if (route is "overview" or "diagnosis")
+            {
+                var analyze = new Button { Content = Tr("Analisar computador", "Analyze computer"), IsEnabled = !_demo };
+                analyze.Click += (_, _) => { if (_snapshot is { } s && !_demo) { _diagnosis = FormatDiagnosis(s); UpdatePage(); } };
+                stack.Children.Add(analyze);
+                _secondaryText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
+                stack.Children.Add(Card(Tr("DIAGNÓSTICO RÁPIDO", "QUICK DIAGNOSIS"), _secondaryText));
+            }
+        }
+        _page.Content = stack; UpdatePage();
+    }
+    private Border Card(string label, Control body) => new() { Background = Surface, CornerRadius = new CornerRadius(10), Padding = new Thickness(19), Child = new StackPanel { Spacing = 10, Children = { new TextBlock { Text = label, FontSize = 11, Foreground = Accent, FontWeight = FontWeight.SemiBold }, body } } };
+    private static string Value(HardwareFact f) => f.Value is { Length: > 0 } v ? v : f.Status;
+    private string Status(string value) => En ? value switch { "Disponível" => "Available", "Indisponível" => "Unavailable", "Desconhecido" => "Unknown", "Sem permissão" => "Permission denied", "Não suportado" => "Unsupported", "Não implementado" => "Not implemented", "Falha de leitura" => "Read error", "Aguardando segunda amostra" => "Waiting for second sample", "Não suportado nesta versão" => "Unsupported in this version", "Leitura inválida" => "Invalid reading", _ => value } : value;
+    private void UpdatePage()
+    {
+        if (_contentText is null) return;
+        var s = _snapshot;
+        if (_demo)
+        {
+            _contentText.Text = Tr("DEMONSTRAÇÃO — dados ilustrativos, não são leituras do computador.
+CPU 32% · Memória 6 / 16 GiB · Temperatura indisponível", "DEMO — illustrative data, not readings from this computer.
+CPU 32% · Memory 6 / 16 GiB · Temperature unavailable");
+            if (_secondaryText is not null) _secondaryText.Text = Tr("Diagnóstico e exportação desativados no modo DEMO.", "Diagnosis and export are disabled in DEMO mode.");
+            return;
+        }
+        if (s is null) { _contentText.Text = Tr("Coletando dados em segundo plano…", "Collecting data in the background…"); return; }
+        string memory = s.TotalMemoryBytes.Value is { } total && s.AvailableMemoryBytes.Value is { } free ? $"{free / 1073741824d:F2} / {total / 1073741824d:F2} GiB" : Status(s.TotalMemoryBytes.Status);
+        string cpu = s.CpuPercent.Value is { } c ? $"{c:F1}%" : Status(s.CpuPercent.Status);
+        string temperatures = string.Join(" · ", _sensors.Take(4).Select(x => x.Value is { } v ? $"{x.Name}: {v:F1} {x.Unit}" : $"{x.Name}: {Status(x.Status)}"));
+        string cpuName = _details?.Facts.FirstOrDefault(f => f.Category == "CPU" && (f.Name.Contains("Name", StringComparison.Ordinal) || f.Name == "Modelo"))?.Value ?? Tr("Desconhecido", "Unknown");
+        string gpu = _details?.Facts.FirstOrDefault(f => f.Category == "GPU" && f.Value is not null)?.Value ?? Tr("Indisponível", "Unavailable");
+        _contentText.Text = _route switch
+        {
+            "hardware" => _details is null ? Tr("Inventário em andamento…", "Inventory in progress…") : string.Join("\n", _details.Facts.Select(f => $"{f.Category} · {f.Name}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
+            "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}]\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + temperatures + "\n\n" + Tr("GPU, VRAM e sensores de baixo nível: não disponíveis nesta versão.", "GPU, VRAM and low-level sensors: unavailable in this version."),
+            "diagnosis" => Tr("Análise local e somente leitura. A ausência de alertas não comprova estabilidade ou integridade.", "Local read-only analysis. No alerts do not prove stability or integrity."),
+            "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}")),
+            _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n\nCPU: {cpu}  [{s.CpuPercent.Source}]\n{Tr("Memória disponível", "Available memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n{Tr("Temperaturas", "Temperatures")}: {temperatures}\n\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}"
+        };
+        if (_secondaryText is not null) _secondaryText.Text = _diagnosis ?? Tr("Diagnóstico ainda não executado.", "Diagnosis has not been run yet.");
+    }
+    private string FormatDiagnosis(Snapshot s)
+    {
+        if (!En) return string.Join("\n\n", Diagnosis.Evaluate(s).Select(x => $"{x.Severity} · {x.Evidence}\n{x.Recommendation}"));
+        var total = s.TotalMemoryBytes.Value; var free = s.AvailableMemoryBytes.Value;
+        string result = total is > 0 && free is not null && free <= total ? $"{(double)free.Value / total.Value:P1} physical memory available. A single reading does not establish system health." : "Physical memory unavailable; it could not be evaluated.";
+        return result + "\n\nNot evaluated: SMART, temperatures and devices. Do not interpret this partial result as overall approval.";
+    }
+    private void BuildReports(StackPanel stack)
+    {
+        stack.Children.Add(new TextBlock { Text = Tr("A exportação inclui apenas SO, arquitetura, contagem de processadores, CPU, memória e achados. Identificadores diretos não são incluídos; combinações de dados podem identificar um dispositivo.", "The export contains only OS, architecture, processor count, CPU, memory and findings. Direct identifiers are excluded; combinations of data may identify a device."), TextWrapping = TextWrapping.Wrap });
+        var buttons = new WrapPanel();
+        foreach (bool html in new[] { false, true }) { var b = new Button { Content = html ? "Exportar HTML" : "Exportar JSON", Margin = new Thickness(0, 0, 10, 0), IsEnabled = !_demo }; b.Click += async (_, _) => await ExportAsync(html); buttons.Children.Add(b); }
+        stack.Children.Add(buttons);
+    }
+    private void BuildSettings(StackPanel stack)
+    {
+        void Label(string text) => stack.Children.Add(new TextBlock { Text = text, Margin = new Thickness(0, 8, 0, 0) });
+        Label(Tr("Perfil de uso (não altera o sistema)", "Usage profile (does not change the system)"));
+        string[] labels = En ? ["Balanced", "Gaming", "Office", "Development", "Creation", "Laptop", "Enthusiast", "Technical support", "Custom"] : ["Equilibrado", "Gaming", "Escritório", "Desenvolvimento", "Criação", "Notebook", "Entusiasta", "Suporte técnico", "Personalizado"];
+        var profile = new ComboBox { ItemsSource = labels, SelectedIndex = Math.Max(0, Array.IndexOf(UserSettings.Profiles, _settings.Profile)), MinWidth = 230 };
+        profile.SelectionChanged += async (_, _) => { if (profile.SelectedIndex >= 0) await SaveSettingsAsync(_settings with { Profile = UserSettings.Profiles[profile.SelectedIndex] }); }; stack.Children.Add(profile);
+        Label(Tr("Idioma", "Language"));
+        var language = new ComboBox { ItemsSource = new[] { "Português (Brasil)", "English (US)" }, SelectedIndex = En ? 1 : 0, MinWidth = 230 };
+        language.SelectionChanged += async (_, _) => { if (language.SelectedIndex < 0) return; await SaveSettingsAsync(_settings with { Language = language.SelectedIndex == 1 ? "en-US" : "pt-BR" }); _diagnosis = null; Navigate("settings"); }; stack.Children.Add(language);
+        Label(Tr("Atualização dos sensores", "Sensor refresh interval"));
+        var interval = new ComboBox { ItemsSource = Enumerable.Range(1, 10).Select(i => $"{i} s").ToArray(), SelectedIndex = _settings.IntervalSeconds - 1, MinWidth = 230 };
+        interval.SelectionChanged += async (_, _) => { if (interval.SelectedIndex < 0) return; await SaveSettingsAsync(_settings with { IntervalSeconds = interval.SelectedIndex + 1 }); _timer.Interval = TimeSpan.FromSeconds(_settings.IntervalSeconds); }; stack.Children.Add(interval);
+        Label(Tr("Retenção do histórico", "History retention"));
+        int[] retention = [1, 7, 30, 90]; var retentionBox = new ComboBox { ItemsSource = retention.Select(i => $"{i} " + Tr("dias", "days")).ToArray(), SelectedIndex = Math.Max(0, Array.IndexOf(retention, _settings.RetentionDays)), MinWidth = 230 };
+        retentionBox.SelectionChanged += async (_, _) => { if (retentionBox.SelectedIndex >= 0) await SaveSettingsAsync(_settings with { RetentionDays = retention[retentionBox.SelectedIndex] }); }; stack.Children.Add(retentionBox);
+        var theme = new Button { Content = _settings.DarkTheme ? Tr("Usar tema claro", "Use light theme") : Tr("Usar tema escuro", "Use dark theme") };
+        theme.Click += async (_, _) => { await SaveSettingsAsync(_settings with { DarkTheme = !_settings.DarkTheme }); ApplyTheme(); Navigate("settings"); }; stack.Children.Add(theme);
+        var demo = new Button { Content = _demo ? Tr("Sair do modo DEMO", "Exit DEMO mode") : Tr("Abrir modo DEMO", "Open DEMO mode") };
+        demo.Click += (_, _) => { _demo = !_demo; Navigate("overview"); }; stack.Children.Add(demo);
+        stack.Children.Add(new TextBlock { Text = Tr("O histórico armazena somente CPU e memória agregadas. A exportação exclui identificadores diretos.", "History stores only aggregate CPU and memory. Exports exclude direct identifiers."), TextWrapping = TextWrapping.Wrap, Opacity = 0.75 });
+    }
+    private async Task SaveSettingsAsync(UserSettings settings)
+    {
+        _settings = settings.Validate();
+        try { if (_store is not { } store) throw new InvalidOperationException(); await Task.Run(() => store.SaveSettingsAsync(_settings, _stop.Token), _stop.Token); _status.Text = Tr("Configurações salvas localmente.", "Settings saved locally."); }
+        catch (OperationCanceledException) { _status.Text = Tr("Operação cancelada.", "Operation canceled."); }
+        catch (Exception ex) { _status.Text = Tr($"Não foi possível salvar as configurações ({ex.GetType().Name}).", $"Could not save settings ({ex.GetType().Name})."); }
+    }
+    private async Task RefreshAsync()
+    {
+        if (_busy) return; _busy = true;
+        try
+        {
+            _snapshot = await Task.Run(() => _inventory.CollectAsync(_stop.Token), _stop.Token);
+            _sensors = await _hardware.ReadSensorsAsync(_stop.Token);
+            if (!_demo && _store is { } store && _snapshot.CollectedAt - _lastStored >= TimeSpan.FromMinutes(1))
+            {
+                var s = _snapshot;
+                await Task.Run(() => store.SaveSampleAsync(new(s.CollectedAt, s.CpuPercent.Value, s.TotalMemoryBytes.Value, s.AvailableMemoryBytes.Value), _settings.RetentionDays, _stop.Token), _stop.Token);
+                _lastStored = s.CollectedAt;
+                _history = await Task.Run(() => store.ReadRecentAsync(60, _stop.Token), _stop.Token);
+            }
+            _status.Text = Tr($"Atualizado às {_snapshot.CollectedAt.ToLocalTime():T} · somente leitura", $"Updated at {_snapshot.CollectedAt.ToLocalTime():T} · read-only"); UpdatePage();
+        }
+        catch (OperationCanceledException) { _status.Text = Tr("Operação cancelada.", "Operation canceled."); }
+        catch (Exception ex) { _status.Text = Tr($"Falha de coleta ou armazenamento ({ex.GetType().Name}).", $"Collection or storage failed ({ex.GetType().Name})."); UpdatePage(); }
         finally { _busy = false; }
     }
-    private async Task Export(bool html)
+    private async Task ExportAsync(bool html)
     {
-        if (_snapshot is not { } s) { _status.Text = "Aguarde a primeira coleta."; return; }
+        if (_snapshot is not { } s || _demo) { _status.Text = Tr("Aguarde uma leitura real.", "Wait for a real reading."); return; }
         try
         {
-            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Salvar relatório", SuggestedFileName = html ? "nexus-relatorio.html" : "nexus-relatorio.json", DefaultExtension = html ? "html" : "json" });
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = Tr("Salvar relatório", "Save report"), SuggestedFileName = html ? "nexus-relatorio.html" : "nexus-relatorio.json", DefaultExtension = html ? "html" : "json" });
             if (file is null) return;
-            await using var stream = await file.OpenWriteAsync();
-            await using var writer = new StreamWriter(stream);
-            await writer.WriteAsync(html ? Report.Html(s) : Report.Json(s));
-            _status.Text = "Relatório salvo. Revise o conteúdo antes de compartilhá-lo.";
+            await using var stream = await file.OpenWriteAsync(); await Report.WriteAsync(stream, s, html, _stop.Token);
+            _status.Text = Tr("Relatório salvo. Revise o conteúdo antes de compartilhá-lo.", "Report saved. Review it before sharing.");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { _status.Text = $"Não foi possível salvar o relatório ({ex.GetType().Name})."; }
+        catch (OperationCanceledException) { _status.Text = Tr("Exportação cancelada.", "Export canceled."); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { _status.Text = Tr($"Não foi possível salvar ({ex.GetType().Name}).", $"Could not save ({ex.GetType().Name})."); }
     }
 }

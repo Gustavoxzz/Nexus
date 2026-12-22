@@ -10,6 +10,14 @@ public static class Report
     public static AnonymousReport Create(Snapshot s) => new("0.1.0-dev", s.OperatingSystem, s.Architecture,
         s.LogicalProcessors, s.TotalMemoryBytes, s.AvailableMemoryBytes, s.CpuPercent, s.CollectedAt, Diagnosis.Evaluate(s));
     public static string Json(Snapshot s) => JsonSerializer.Serialize(Create(s), new JsonSerializerOptions { WriteIndented = true });
+    public static async Task WriteAsync(Stream destination, Snapshot snapshot, bool html, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        if (destination.CanSeek) { destination.Position = 0; destination.SetLength(0); }
+        await using var writer = new StreamWriter(destination, new System.Text.UTF8Encoding(false), 1024, leaveOpen: true);
+        await writer.WriteAsync((html ? Html(snapshot) : Json(snapshot)).AsMemory(), cancellationToken);
+        await writer.FlushAsync(cancellationToken);
+    }
     public static string Html(Snapshot s)
     {
         string data = WebUtility.HtmlEncode(Json(s));
