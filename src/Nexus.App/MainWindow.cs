@@ -117,7 +117,7 @@ public sealed class MainWindow : Window
         {
             if (route == "sensors")
             {
-                var search = new TextBox { Watermark = Tr("Filtrar sensores adicionais por nome ou fonte", "Filter additional sensors by name or source"), Text = _sensorFilter };
+                var search = new TextBox { PlaceholderText = Tr("Filtrar sensores adicionais por nome ou fonte", "Filter additional sensors by name or source"), Text = _sensorFilter };
                 search.TextChanged += (_, _) => { _sensorFilter = search.Text ?? ""; UpdatePage(); }; stack.Children.Add(search);
             }
             _contentText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
