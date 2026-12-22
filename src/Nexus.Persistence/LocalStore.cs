@@ -7,6 +7,7 @@ namespace Nexus.Persistence;
 /// <summary>Only aggregate local readings and explicitly selected preferences are stored.</summary>
 public sealed class LocalStore : ILocalStore
 {
+    private static readonly SemaphoreSlim SchemaGate = new(1, 1);
     private readonly string _connectionString;
     private readonly string _databasePath;
     public LocalStore(string databasePath)
@@ -38,17 +39,40 @@ public sealed class LocalStore : ILocalStore
         try
         {
             await db.OpenAsync(ct);
-            using var versionCommand = db.CreateCommand();
-            versionCommand.CommandText = "PRAGMA user_version;";
-            long version = Convert.ToInt64(await versionCommand.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
-            if (version > 1) throw new InvalidOperationException("Database version is newer than this application.");
-            if (version == 0)
+            await SchemaGate.WaitAsync(ct);
+            try
             {
-                using var tx = db.BeginTransaction();
-                using var cmd = db.CreateCommand(); cmd.Transaction = tx;
-                cmd.CommandText = "CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL); CREATE TABLE IF NOT EXISTS samples (at INTEGER PRIMARY KEY, cpu REAL, total INTEGER, available INTEGER); PRAGMA user_version=1;";
-                await cmd.ExecuteNonQueryAsync(ct); tx.Commit();
+                using var versionCommand = db.CreateCommand();
+                versionCommand.CommandText = "PRAGMA user_version;";
+                long version = Convert.ToInt64(await versionCommand.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
+                if (version > 2) throw new InvalidOperationException("Database version is newer than this application.");
+                if (version == 0)
+                {
+                    using var inspect = db.CreateCommand();
+                    inspect.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type IN ('table','view') AND substr(name,1,7) <> 'sqlite_';";
+                    if (Convert.ToInt64(await inspect.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture) != 0)
+                        throw new InvalidDataException("Unrecognized database with no schema version.");
+                    using var tx = db.BeginTransaction(); using var cmd = db.CreateCommand(); cmd.Transaction = tx;
+                    cmd.CommandText = "CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL); CREATE TABLE IF NOT EXISTS samples (at INTEGER PRIMARY KEY, cpu REAL, total INTEGER, available INTEGER, profile TEXT); PRAGMA user_version=2;";
+                    await cmd.ExecuteNonQueryAsync(ct); tx.Commit();
+                }
+                else if (version == 1)
+                {
+                    string backupPath = _databasePath + ".pre-v1-" + Guid.NewGuid().ToString("N") + ".sqlite3";
+                    using (new FileStream(backupPath, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
+                    await using (var backup = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = backupPath, Mode = SqliteOpenMode.ReadWrite, Pooling = false }.ToString()))
+                    {
+                        await backup.OpenAsync(ct); db.BackupDatabase(backup);
+                        using var integrity = backup.CreateCommand(); integrity.CommandText = "PRAGMA quick_check;";
+                        if (!string.Equals(Convert.ToString(await integrity.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture), "ok", StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidDataException("Pre-migration backup failed integrity check.");
+                    }
+                    using var tx = db.BeginTransaction(); using var cmd = db.CreateCommand(); cmd.Transaction = tx;
+                    cmd.CommandText = "ALTER TABLE samples ADD COLUMN profile TEXT; PRAGMA user_version=2;";
+                    await cmd.ExecuteNonQueryAsync(ct); tx.Commit();
+                }
             }
+            finally { SchemaGate.Release(); }
             return db;
         }
         catch { await db.DisposeAsync(); throw; }
@@ -72,11 +96,12 @@ public sealed class LocalStore : ILocalStore
     {
         await using var db = await OpenAsync(ct);
         using var tx = db.BeginTransaction(); using var cmd = db.CreateCommand(); cmd.Transaction = tx;
-        cmd.CommandText = "INSERT OR REPLACE INTO samples(at,cpu,total,available) VALUES($at,$cpu,$total,$available); DELETE FROM samples WHERE at < $cutoff; DELETE FROM samples WHERE at NOT IN (SELECT at FROM samples ORDER BY at DESC LIMIT 129600);";
+        cmd.CommandText = "INSERT OR REPLACE INTO samples(at,cpu,total,available,profile) VALUES($at,$cpu,$total,$available,$profile); DELETE FROM samples WHERE at < $cutoff; DELETE FROM samples WHERE at NOT IN (SELECT at FROM samples ORDER BY at DESC LIMIT 129600);";
         cmd.Parameters.AddWithValue("$at", sample.At.ToUnixTimeSeconds());
         cmd.Parameters.AddWithValue("$cpu", sample.CpuPercent is { } cpu && double.IsFinite(cpu) && cpu >= 0 && cpu <= 100 ? cpu : DBNull.Value);
         cmd.Parameters.AddWithValue("$total", sample.MemoryTotalBytes is { } total && total <= long.MaxValue ? (long)total : DBNull.Value);
         cmd.Parameters.AddWithValue("$available", sample.MemoryAvailableBytes is { } available && available <= long.MaxValue ? (long)available : DBNull.Value);
+        cmd.Parameters.AddWithValue("$profile", sample.Profile is { } profile && UserSettings.Profiles.Contains(profile, StringComparer.Ordinal) ? profile : DBNull.Value);
         cmd.Parameters.AddWithValue("$cutoff", sample.At.AddDays(-Math.Clamp(retentionDays, 1, 90)).ToUnixTimeSeconds());
         await cmd.ExecuteNonQueryAsync(ct); tx.Commit();
     }
@@ -96,9 +121,9 @@ public sealed class LocalStore : ILocalStore
     public async Task<IReadOnlyList<HistorySample>> ReadRecentAsync(int count, CancellationToken ct)
     {
         await using var db = await OpenAsync(ct); using var cmd = db.CreateCommand();
-        cmd.CommandText = "SELECT at,cpu,total,available FROM samples ORDER BY at DESC LIMIT $count"; cmd.Parameters.AddWithValue("$count", Math.Clamp(count, 1, 1440));
+        cmd.CommandText = "SELECT at,cpu,total,available,profile FROM samples ORDER BY at DESC LIMIT $count"; cmd.Parameters.AddWithValue("$count", Math.Clamp(count, 1, 1440));
         var result = new List<HistorySample>(); await using var reader = await cmd.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct)) result.Add(new(DateTimeOffset.FromUnixTimeSeconds(reader.GetInt64(0)), reader.IsDBNull(1) ? null : reader.GetDouble(1), reader.IsDBNull(2) ? null : checked((ulong)reader.GetInt64(2)), reader.IsDBNull(3) ? null : checked((ulong)reader.GetInt64(3))));
+        while (await reader.ReadAsync(ct)) result.Add(new(DateTimeOffset.FromUnixTimeSeconds(reader.GetInt64(0)), reader.IsDBNull(1) ? null : reader.GetDouble(1), reader.IsDBNull(2) ? null : checked((ulong)reader.GetInt64(2)), reader.IsDBNull(3) ? null : checked((ulong)reader.GetInt64(3)), reader.IsDBNull(4) ? null : reader.GetString(4)));
         return result;
     }
 }

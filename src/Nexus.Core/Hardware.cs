@@ -40,7 +40,7 @@ public sealed record UserSettings(string Language = "pt-BR", string Profile = "b
         return new(Language is "en-US" ? "en-US" : "pt-BR", Profiles.Contains(Profile, StringComparer.Ordinal) ? Profile : "balanced", Math.Clamp(IntervalSeconds, 1, 10), DarkTheme, Math.Clamp(RetentionDays, 1, 90), favorites, alerts);
     }
 }
-public sealed record HistorySample(DateTimeOffset At, double? CpuPercent, ulong? MemoryTotalBytes, ulong? MemoryAvailableBytes);
+public sealed record HistorySample(DateTimeOffset At, double? CpuPercent, ulong? MemoryTotalBytes, ulong? MemoryAvailableBytes, string? Profile = null);
 public interface ILocalStore
 {
     Task<UserSettings> LoadSettingsAsync(CancellationToken cancellationToken);

@@ -39,12 +39,52 @@ public sealed class PersistenceTests
             string path = Path.Combine(dir, "data.sqlite3");
             using (var db = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()))
             {
-                db.Open(); using var cmd = db.CreateCommand(); cmd.CommandText = "PRAGMA user_version=2;"; cmd.ExecuteNonQuery();
+                db.Open(); using var cmd = db.CreateCommand(); cmd.CommandText = "PRAGMA user_version=3;"; cmd.ExecuteNonQuery();
             }
             await Assert.ThrowsAsync<InvalidOperationException>(() => new LocalStore(path).LoadSettingsAsync(CancellationToken.None));
             using var check = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
             check.Open(); using var read = check.CreateCommand(); read.CommandText = "PRAGMA user_version;";
-            Assert.Equal(2L, (long)read.ExecuteScalar()!);
+            Assert.Equal(3L, (long)read.ExecuteScalar()!);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+    [Fact] public async Task UnversionedForeignDatabaseIsNotModified()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "nexus-foreign-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        try
+        {
+            string path = Path.Combine(dir, "foreign.sqlite3");
+            using (var db = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()))
+            {
+                db.Open(); using var cmd = db.CreateCommand(); cmd.CommandText = "CREATE TABLE sentinel(value TEXT); INSERT INTO sentinel VALUES('preserve');"; cmd.ExecuteNonQuery();
+            }
+            await Assert.ThrowsAsync<InvalidDataException>(() => new LocalStore(path).LoadSettingsAsync(CancellationToken.None));
+            using var check = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, Mode = Microsoft.Data.Sqlite.SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
+            check.Open(); using var read = check.CreateCommand(); read.CommandText = "SELECT value FROM sentinel;";
+            Assert.Equal("preserve", read.ExecuteScalar());
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+    [Fact] public async Task VersionOneIsBackedUpAndMigratedWithoutInventingProfiles()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "nexus-migrate-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        try
+        {
+            string path = Path.Combine(dir, "data.sqlite3");
+            using (var db = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()))
+            {
+                db.Open(); using var cmd = db.CreateCommand();
+                cmd.CommandText = "CREATE TABLE settings(id INTEGER PRIMARY KEY, json TEXT NOT NULL); CREATE TABLE samples(at INTEGER PRIMARY KEY, cpu REAL, total INTEGER, available INTEGER); INSERT INTO samples VALUES(1000,25,1024,512); PRAGMA user_version=1;"; cmd.ExecuteNonQuery();
+            }
+            var store = new LocalStore(path);
+            var old = await store.ReadRecentAsync(10, CancellationToken.None);
+            Assert.Single(old); Assert.Null(old[0].Profile);
+            await store.SaveSampleAsync(new(DateTimeOffset.UtcNow, 30, 1024, 256, "gaming"), 90, CancellationToken.None);
+            var current = await store.ReadRecentAsync(10, CancellationToken.None); Assert.Equal("gaming", current[0].Profile);
+            string backup = Assert.Single(Directory.GetFiles(dir, "data.sqlite3.pre-v1-*.sqlite3"));
+            using var check = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = backup, Mode = Microsoft.Data.Sqlite.SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
+            check.Open(); using var version = check.CreateCommand(); version.CommandText = "PRAGMA user_version;";
+            Assert.Equal(1L, (long)version.ExecuteScalar()!);
         }
         finally { Directory.Delete(dir, true); }
     }

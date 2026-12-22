@@ -398,7 +398,7 @@ public sealed class MainWindow : Window
             "hardware" => _details is null ? Tr("Inventário indisponível ou em andamento.", "Inventory unavailable or in progress.") : Tr("Coletado em ", "Collected at ") + _details.CollectedAt.ToLocalTime().ToString("g") + "\n\n" + string.Join("\n", _details.Facts.Select(f => $"{HardwareCategory(f.Category)} · {HardwareName(f)}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
             "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}] · {cpuStats}\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + sensorDetails + "\n\n" + Tr("Sensores de baixo nível não disponíveis são indicados acima; nem toda GPU expõe telemetria.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
             "diagnosis" => Tr("Análise local e somente leitura. A ausência de alertas não comprova estabilidade ou integridade.", "Local read-only analysis. No alerts do not prove stability or integrity."),
-            "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : Tr("CPU · série de 0 a 100% (· = ausente)", "CPU · 0 to 100% series (· = missing)") + "\n" + HistoryTrend.Cpu(_history.Reverse().Select(h => h.CpuPercent)) + "\n\n" + string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}")),
+            "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : Tr("CPU · série de 0 a 100% (· = ausente)", "CPU · 0 to 100% series (· = missing)") + "\n" + HistoryTrend.Cpu(_history.Reverse().Select(h => h.CpuPercent)) + "\n\n" + string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}  ·  {Tr("perfil", "profile")}: {h.Profile ?? "—"}")),
             _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}\n\n{ProfileHint()}"
         };
         if (_secondaryText is not null) _secondaryText.Text = _diagnosis ?? Tr("Diagnóstico ainda não executado.", "Diagnosis has not been run yet.");
@@ -437,7 +437,7 @@ public sealed class MainWindow : Window
         backup.Click += async (_, _) => await BackupAsync(); stack.Children.Add(backup);
         var demo = new Button { Content = _demo ? Tr("Sair do modo DEMO", "Exit DEMO mode") : Tr("Abrir modo DEMO", "Open DEMO mode") };
         demo.Click += (_, _) => { _demo = !_demo; Navigate("overview"); }; stack.Children.Add(demo);
-        stack.Children.Add(new TextBlock { Text = Tr("O histórico armazena CPU e memória agregadas; favoritos e alertas guardam nomes locais dos sensores selecionados. A exportação exclui identificadores diretos.", "History stores aggregate CPU and memory; favorites and alerts store selected local sensor names. Exports exclude direct identifiers."), TextWrapping = TextWrapping.Wrap, Opacity = 0.75 });
+        stack.Children.Add(new TextBlock { Text = Tr("O histórico armazena CPU e memória agregadas e o perfil escolhido; favoritos e alertas guardam nomes locais dos sensores selecionados. A exportação exclui identificadores diretos.", "History stores aggregate CPU and memory and the selected profile; favorites and alerts store selected local sensor names. Exports exclude direct identifiers."), TextWrapping = TextWrapping.Wrap, Opacity = 0.75 });
     }
     private async Task SaveSettingsAsync(UserSettings settings)
     {
@@ -481,7 +481,7 @@ public sealed class MainWindow : Window
                 var s = _snapshot;
                 try
                 {
-                    await Task.Run(() => store.SaveSampleAsync(new(s.CollectedAt, s.CpuPercent.Value, s.TotalMemoryBytes.Value, s.AvailableMemoryBytes.Value), _settings.RetentionDays, _stop.Token), _stop.Token);
+                    await Task.Run(() => store.SaveSampleAsync(new(s.CollectedAt, s.CpuPercent.Value, s.TotalMemoryBytes.Value, s.AvailableMemoryBytes.Value, _settings.Profile), _settings.RetentionDays, _stop.Token), _stop.Token);
                     _lastStored = s.CollectedAt;
                     _history = await Task.Run(() => store.ReadRecentAsync(60, _stop.Token), _stop.Token);
                 }
