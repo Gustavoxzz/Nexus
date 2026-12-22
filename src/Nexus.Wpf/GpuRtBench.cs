@@ -76,7 +76,7 @@ public sealed class GpuRtBench
     {
         if (!System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "dxcompiler.dll")) ||
             !System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "dxil.dll")))
-            return "DXR indisponível. Esta Alpha não distribui o compilador nativo DXC.";
+            return "DXR indisponível. Esta versão não distribui o compilador nativo DXC.";
         try
         {
             using var factory = DXGI.CreateDXGIFactory1<IDXGIFactory4>();

@@ -1,4 +1,4 @@
-Nexus 0.3.0-alpha.1 | Windows x64 | Testes privados
+Nexus 1.0.0 | Windows x64 | Distribuição privada
 
 Extraia todo o ZIP em uma pasta nova. Abra Nexus.exe como usuário comum.
 Mantenha as DLLs e a pasta licenses ao lado do aplicativo. O .NET 10 está incluído.

@@ -172,7 +172,7 @@
                                 <TextBlock x:Name="SideStress" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="parado" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
                             </Grid>
                         </Border>
-                        <TextBlock x:Name="SideVersion" Text="v0.3.0-alpha.1" Foreground="{DynamicResource Faint}" FontSize="11" Margin="4,10,0,0"/>
+                        <TextBlock x:Name="SideVersion" Text="v1.0.0" Foreground="{DynamicResource Faint}" FontSize="11" Margin="4,10,0,0"/>
                     </StackPanel>
 
                     <!-- Navegação por categorias -->
@@ -2469,7 +2469,7 @@
                                             HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnMakerBundleAll_Click"/>
                                 </Grid>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                                    Pacotes de drivers não são distribuídos nesta Alpha. Use as páginas oficiais dos fabricantes; os demais recursos permanecem disponíveis.
+                                    Pacotes de drivers não são distribuídos nesta versão. Use as páginas oficiais dos fabricantes; os demais recursos permanecem disponíveis.
                                 </TextBlock>
                                 <ItemsControl x:Name="MakerBundled">
                                     <ItemsControl.ItemTemplate>

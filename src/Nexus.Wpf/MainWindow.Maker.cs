@@ -20,7 +20,7 @@ public partial class MainWindow
     {
         _makerBusy = busy;
         BtnMakerScan.IsEnabled = BtnMakerIde.IsEnabled = !busy;
-        BtnMakerBundleAll.IsEnabled = false; // Nenhum pacote de terceiros redistribuído nesta Alpha.
+        BtnMakerBundleAll.IsEnabled = false; // Nenhum pacote de terceiros redistribuído nesta versão.
         if (status != null) MakerStatus.Text = status;
     }
 

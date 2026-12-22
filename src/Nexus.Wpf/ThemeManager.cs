@@ -5,7 +5,7 @@ namespace ResetExplode;
 
 /// <summary>
 /// Troca entre modo escuro e claro substituindo os pincéis da paleta (Theme.xaml). O XAML os referencia com DynamicResource,
-/// então a troca vale na hora, sem recarregar janelas. Overlay e aviso de dispositivo ficam sempre escuros (aparecem sobre jogos).
+/// então a troca vale na hora, sem recarregar janelas. O overlay mantém contraste fixo (aparecem sobre jogos).
 /// </summary>
 public static class ThemeManager
 {
@@ -13,23 +13,28 @@ public static class ThemeManager
 
     private static readonly (object Key, string Dark, string Light)[] Palette =
     {
-        ("Accent", "#818CF8", "#4F46B8"),
-        ("Bg", "#10141D", "#FFFFFF"),
-        ("Panel", "#151C29", "#F2F2F2"),
-        ("Card", "#1A2130", "#FFFFFF"),
-        ("Hover", "#242D40", "#E4E4E4"),
-        ("Line", "#303949", "#CFCFCF"),
-        ("LineStrong", "#46546B", "#8A8A8A"),
-        ("Fg", "#F1F5F9", "#111111"),
-        ("Muted", "#94A3B8", "#3F3F3F"),
-        ("Faint", "#72829B", "#5C5C5C"),
-        ("Ink", "#10141D", "#FFFFFF"),
-        ("ThumbBrush", "#2E2E2E", "#CFCFCF"),
-        ("ThumbHover", "#6A6A6A", "#A5A5A5"),
-        ("ThumbDrag", "#9A9A9A", "#7A7A7A"),
-        (SystemColors.ControlBrushKey, "#10141D", "#FFFFFF"),
-        (SystemColors.HighlightBrushKey, "#242D40", "#E4E4E4"),
-        (SystemColors.InactiveSelectionHighlightBrushKey, "#242D40", "#E4E4E4"),
+        ("Accent", "#B69AFF", "#6035CC"),
+        ("Cyan", "#51DAF2", "#036D83"),
+        ("Good", "#56D9A2", "#08724B"),
+        ("Warn", "#FFCB69", "#935300"),
+        ("Danger", "#FF818E", "#BD233B"),
+        ("Selected", "#312849", "#EDE5FF"),
+        ("Bg", "#0E0F14", "#F1F3F8"),
+        ("Panel", "#15161E", "#FAFBFF"),
+        ("Card", "#1B1C26", "#FFFFFF"),
+        ("Hover", "#292B39", "#E6EBF5"),
+        ("Line", "#313344", "#D5D9E6"),
+        ("LineStrong", "#585B74", "#858CA4"),
+        ("Fg", "#F4F4FB", "#19192C"),
+        ("Muted", "#C2C2D4", "#404361"),
+        ("Faint", "#A0A2BA", "#595D78"),
+        ("Ink", "#151126", "#FFFFFF"),
+        ("ThumbBrush", "#535670", "#939BB6"),
+        ("ThumbHover", "#8283A6", "#747F9D"),
+        ("ThumbDrag", "#B69AFF", "#6035CC"),
+        (SystemColors.ControlBrushKey, "#15161E", "#FAFBFF"),
+        (SystemColors.HighlightBrushKey, "#312849", "#EDE5FF"),
+        (SystemColors.InactiveSelectionHighlightBrushKey, "#292B39", "#E6EBF5"),
     };
 
     public static void Apply(bool light)

@@ -9,7 +9,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Nexus</AssemblyName>
     <Product>Nexus</Product>
-    <Version>0.3.0-alpha.1</Version>
+    <ApplicationIcon>Nexus.ico</ApplicationIcon>
+    <Description>Monitoramento e diagnóstico de hardware para Windows x64</Description>
+    <Version>1.0.0</Version>
     <!-- Sempre otimizado: o NEXUS BENCH e os stress tests precisam do JIT otimizado também em Debug -->
     <Optimize>true</Optimize>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -26,7 +28,7 @@
     <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
     <PackageReference Include="Vortice.Direct3D12" Version="3.8.3" />
     <PackageReference Include="Vortice.Dxc" Version="3.8.3" />
-    <!-- O código DXR permanece compilado. A Alpha não distribui o compilador nativo. -->
+    <!-- O código DXR permanece compilado. O Nexus não distribui o compilador nativo. -->
     <PackageReference Include="Vortice.Dxc.Native" Version="1.0.5" ExcludeAssets="all" />
   </ItemGroup>
 
