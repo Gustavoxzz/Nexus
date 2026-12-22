@@ -10,15 +10,19 @@ public sealed class PersistenceTests
         try
         {
             var path = Path.Combine(dir, "data.sqlite3"); var store = new LocalStore(path);
-            await store.SaveSettingsAsync(new UserSettings("en-US", "development", 5, false, 2), CancellationToken.None);
+            await store.SaveSettingsAsync(new UserSettings("en-US", "development", 5, false, 2, ["Fixture | CPU 0"], [new("Fixture | CPU 0 | %", 80, 5)]), CancellationToken.None);
             var now = DateTimeOffset.UtcNow;
             await store.SaveSampleAsync(new(now.AddDays(-3), 25, 1024, 512), 2, CancellationToken.None);
             await store.SaveSampleAsync(new(now, 40, 1024, 256), 2, CancellationToken.None);
             var reopened = new LocalStore(path);
-            Assert.Equal("development", (await reopened.LoadSettingsAsync(CancellationToken.None)).Profile);
+            var loaded = await reopened.LoadSettingsAsync(CancellationToken.None);
+            Assert.Equal("development", loaded.Profile);
+            Assert.Equal(new[] { "Fixture | CPU 0" }, loaded.FavoriteSensors);
+            Assert.Single(loaded.SensorAlerts!); Assert.Equal(80, loaded.SensorAlerts![0].Threshold);
             string backupPath = Path.Combine(dir, "backup.sqlite3");
             await reopened.BackupToNewFileAsync(backupPath, CancellationToken.None);
-            Assert.Equal("development", (await new LocalStore(backupPath).LoadSettingsAsync(CancellationToken.None)).Profile);
+            var backedUp = await new LocalStore(backupPath).LoadSettingsAsync(CancellationToken.None);
+            Assert.Equal("development", backedUp.Profile); Assert.Single(backedUp.SensorAlerts!);
             await Assert.ThrowsAsync<IOException>(() => reopened.BackupToNewFileAsync(backupPath, CancellationToken.None));
             await Assert.ThrowsAsync<IOException>(() => reopened.BackupToNewFileAsync(path, CancellationToken.None));
             var samples = await reopened.ReadRecentAsync(10, CancellationToken.None);

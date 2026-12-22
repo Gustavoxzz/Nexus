@@ -55,6 +55,14 @@ public sealed class CoreTests
         Assert.NotNull(stats); Assert.Equal(0, stats.Value.Minimum); Assert.Equal(50, stats.Value.Mean); Assert.Equal(100, stats.Value.Maximum);
         Assert.Null(HistoryTrend.Statistics(new double?[] { null, -1, 101 }));
     }
+    [Fact] public void FaultedOrStaleSensorValuesAreNotUsable()
+    {
+        var now = DateTimeOffset.UtcNow; var sample = new SensorSample("CPU", 80, "°C", "fixture", "Disponível", now);
+        Assert.True(SensorQuality.IsUsable(sample, now, 3));
+        Assert.False(SensorQuality.IsUsable(sample with { Status = "Falha do sensor" }, now, 3));
+        Assert.False(SensorQuality.IsUsable(sample with { Value = double.NaN }, now, 3));
+        Assert.False(SensorQuality.IsUsable(sample with { At = now.AddMinutes(-1) }, now, 3));
+    }
     [Fact] public void SensorAlertHysteresisDoesNotClearOnMissingReadings()
     {
         var tracker = new SensorAlertTracker(); var rule = new SensorAlertRule("cpu", 80, 5);

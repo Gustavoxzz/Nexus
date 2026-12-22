@@ -25,6 +25,11 @@ public static class ReadingFreshness
         return age >= TimeSpan.Zero && age <= TimeSpan.FromSeconds(Math.Max(10, Math.Clamp(intervalSeconds, 1, 10) * 3));
     }
 }
+public static class SensorQuality
+{
+    public static bool IsUsable(SensorSample sample, DateTimeOffset now, int intervalSeconds) =>
+        sample.Status == "Disponível" && sample.Value is { } value && double.IsFinite(value) && ReadingFreshness.IsFresh(sample.At, now, intervalSeconds);
+}
 public sealed record UserSettings(string Language = "pt-BR", string Profile = "balanced", int IntervalSeconds = 3, bool DarkTheme = true, int RetentionDays = 30, string[]? FavoriteSensors = null, SensorAlertRule[]? SensorAlerts = null)
 {
     public static readonly string[] Profiles = ["balanced", "gaming", "office", "development", "creator", "laptop", "enthusiast", "support", "custom"];

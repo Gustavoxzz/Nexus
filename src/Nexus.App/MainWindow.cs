@@ -157,7 +157,7 @@ public sealed class MainWindow : Window
                 saveAlert.Click += async (_, _) => await SaveAlertAsync(false);
                 var removeAlert = new Button { Content = Tr("Remover alerta", "Remove alert"), IsEnabled = !_demo };
                 removeAlert.Click += async (_, _) => await SaveAlertAsync(true);
-                stack.Children.Add(new TextBlock { Text = Tr("Alerta superior para o sensor selecionado, na unidade exibida. Sem ação automática.", "Upper alert for the selected sensor, in its displayed unit. No automatic action."), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
+                stack.Children.Add(new TextBlock { Text = Tr("Alerta superior na unidade exibida. Sem ação automática; o estado reinicia ao abrir o aplicativo.", "Upper alert in the displayed unit. No automatic action; state resets when the app starts."), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
                 stack.Children.Add(new WrapPanel { Children = { _alertThreshold, _alertHysteresis, saveAlert, removeAlert } });
             }
             _contentText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
@@ -291,7 +291,7 @@ public sealed class MainWindow : Window
         foreach (var rule in rules)
         {
             var sample = _sensors.FirstOrDefault(sensor => SensorSeriesKey(sensor) == rule.Key);
-            double? value = sample is not null && IsFresh(sample.At) ? sample.Value : null;
+            double? value = sample is not null && SensorQuality.IsUsable(sample, DateTimeOffset.UtcNow, _settings.IntervalSeconds) ? sample.Value : null;
             _alertStates[rule.Key] = _alertTracker.Observe(rule, value);
         }
     }
@@ -325,19 +325,19 @@ public sealed class MainWindow : Window
                 if (_sensorHistory.Count >= 400) continue;
                 series = new SensorSeries(); _sensorHistory.Add(key, series);
             }
-            series.Add(sample.Value, sample.At);
+            series.Add(SensorQuality.IsUsable(sample, DateTimeOffset.UtcNow, _settings.IntervalSeconds) ? sample.Value : null, sample.At);
         }
     }
     private string FormatSensor(SensorSample sensor, bool detailed)
     {
         string name = En ? sensor.Name.Replace("CPU por núcleo", "CPU per core", StringComparison.Ordinal).Replace("Temperaturas", "Temperatures", StringComparison.Ordinal).Replace("VRAM usada", "VRAM used", StringComparison.Ordinal) : sensor.Name;
-        string value = !IsFresh(sensor.At) ? Tr("Obsoleto", "Stale") : sensor.Value is { } n ? $"{n:F1} {sensor.Unit}" : Status(sensor.Status);
+        string value = !IsFresh(sensor.At) ? Tr("Obsoleto", "Stale") : sensor.Status != "Disponível" ? Status(sensor.Status) : sensor.Value is { } n && double.IsFinite(n) ? $"{n:F1} {sensor.Unit}" : Tr("Leitura inválida", "Invalid reading");
         string star = IsFavorite(sensor) ? "★ " : "";
         if (!detailed) return $"{star}{name}: {value}";
         string details = $"{star}{name}: {value}  [{sensor.Source} · {sensor.At.ToLocalTime():T}]";
         if (_alertStates.TryGetValue(SensorSeriesKey(sensor), out var alert))
             details += !alert.Known ? Tr(" · alerta sem leitura atual", " · alert has no current reading") : alert.Active ? Tr(" · ALERTA: limite atingido", " · ALERT: threshold reached") : Tr(" · limite não atingido", " · threshold not reached");
-        if (sensor.Value is not null && IsFresh(sensor.At) && _sensorHistory.TryGetValue(SensorSeriesKey(sensor), out var series) && series.Statistics() is { } stats)
+        if (SensorQuality.IsUsable(sensor, DateTimeOffset.UtcNow, _settings.IntervalSeconds) && _sensorHistory.TryGetValue(SensorSeriesKey(sensor), out var series) && series.Statistics() is { } stats)
             details += $"\n  {Tr("mín/média/máx", "min/mean/max")}: {stats.Minimum:F1} / {stats.Mean:F1} / {stats.Maximum:F1} {sensor.Unit} · {series.Trend()} ({Tr("escala relativa", "relative scale")})";
         return details;
     }
@@ -495,7 +495,7 @@ public sealed class MainWindow : Window
             await Task.Run(() => store.BackupToNewFileAsync(path, _stop.Token), _stop.Token);
             _status.Text = Tr("Backup criado; ele contém preferências e histórico local.", "Backup created; it contains preferences and local history.");
         }
-        catch (OperationCanceledException) { _status.Text = Tr("Backup cancelado.", "Backup canceled."); }
+        catch (OperationCanceledException) { _status.Text = Tr("Backup cancelado; pode existir um arquivo parcial.", "Backup canceled; a partial file may exist."); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or Microsoft.Data.Sqlite.SqliteException) { _status.Text = Tr($"Backup falhou ({ex.GetType().Name}); um arquivo parcial pode ter sido criado. Escolha um nome novo.", $"Backup failed ({ex.GetType().Name}); a partial file may exist. Choose a new name."); }
     }
     private async Task ExportAsync(bool html)
