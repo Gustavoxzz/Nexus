@@ -19,7 +19,7 @@ jobs:
   test-x86:
     runs-on: windows-latest
     env:
-      DOTNET_INSTALL_DIR: ${{ runner.temp }}\dotnet-x86
+      DOTNET_INSTALL_DIR: ${{ github.workspace }}/.tools/dotnet-x86
       NEXUS_EXPECT_X86: '1'
     steps:
       - uses: actions/checkout@v4
