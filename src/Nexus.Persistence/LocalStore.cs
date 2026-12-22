@@ -8,15 +8,17 @@ namespace Nexus.Persistence;
 public sealed class LocalStore : ILocalStore
 {
     private readonly string _connectionString;
+    private readonly string _databasePath;
     public LocalStore(string databasePath)
     {
-        var parent = Path.GetDirectoryName(Path.GetFullPath(databasePath)) ?? throw new ArgumentException("Database directory is required", nameof(databasePath));
+        _databasePath = Path.GetFullPath(databasePath);
+        var parent = Path.GetDirectoryName(_databasePath) ?? throw new ArgumentException("Database directory is required", nameof(databasePath));
         if (!Directory.Exists(parent))
         {
             if (OperatingSystem.IsWindows()) Directory.CreateDirectory(parent);
             else Directory.CreateDirectory(parent, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
-        _connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = false }.ToString();
+        _connectionString = new SqliteConnectionStringBuilder { DataSource = _databasePath, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = false }.ToString();
     }
     public static string DefaultPath()
     {
@@ -77,6 +79,19 @@ public sealed class LocalStore : ILocalStore
         cmd.Parameters.AddWithValue("$available", sample.MemoryAvailableBytes is { } available && available <= long.MaxValue ? (long)available : DBNull.Value);
         cmd.Parameters.AddWithValue("$cutoff", sample.At.AddDays(-Math.Clamp(retentionDays, 1, 90)).ToUnixTimeSeconds());
         await cmd.ExecuteNonQueryAsync(ct); tx.Commit();
+    }
+    public async Task BackupToNewFileAsync(string destination, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        string target = Path.GetFullPath(destination);
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (string.Equals(_databasePath, target, comparison)) throw new IOException("Backup destination is the active database.");
+        // CreateNew refuses existing files, hard links, and existing symlinks; never overwrite user data.
+        using (new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
+        await using var source = await OpenAsync(ct);
+        await using var backup = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = target, Mode = SqliteOpenMode.ReadWrite, Pooling = false }.ToString());
+        await backup.OpenAsync(ct);
+        source.BackupDatabase(backup);
     }
     public async Task<IReadOnlyList<HistorySample>> ReadRecentAsync(int count, CancellationToken ct)
     {

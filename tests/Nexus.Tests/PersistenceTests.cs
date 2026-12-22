@@ -16,6 +16,11 @@ public sealed class PersistenceTests
             await store.SaveSampleAsync(new(now, 40, 1024, 256), 2, CancellationToken.None);
             var reopened = new LocalStore(path);
             Assert.Equal("development", (await reopened.LoadSettingsAsync(CancellationToken.None)).Profile);
+            string backupPath = Path.Combine(dir, "backup.sqlite3");
+            await reopened.BackupToNewFileAsync(backupPath, CancellationToken.None);
+            Assert.Equal("development", (await new LocalStore(backupPath).LoadSettingsAsync(CancellationToken.None)).Profile);
+            await Assert.ThrowsAsync<IOException>(() => reopened.BackupToNewFileAsync(backupPath, CancellationToken.None));
+            await Assert.ThrowsAsync<IOException>(() => reopened.BackupToNewFileAsync(path, CancellationToken.None));
             var samples = await reopened.ReadRecentAsync(10, CancellationToken.None);
             Assert.Single(samples); Assert.Equal(40, samples[0].CpuPercent); Assert.Equal(256UL, samples[0].MemoryAvailableBytes);
         }

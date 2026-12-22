@@ -179,6 +179,8 @@ public sealed class MainWindow : Window
         retentionBox.SelectionChanged += async (_, _) => { if (retentionBox.SelectedIndex >= 0) await SaveSettingsAsync(_settings with { RetentionDays = retention[retentionBox.SelectedIndex] }); }; stack.Children.Add(retentionBox);
         var theme = new Button { Content = _settings.DarkTheme ? Tr("Usar tema claro", "Use light theme") : Tr("Usar tema escuro", "Use dark theme") };
         theme.Click += async (_, _) => { await SaveSettingsAsync(_settings with { DarkTheme = !_settings.DarkTheme }); ApplyTheme(); Navigate("settings"); }; stack.Children.Add(theme);
+        var backup = new Button { Content = Tr("Criar backup do histórico", "Back up history"), IsEnabled = !_demo };
+        backup.Click += async (_, _) => await BackupAsync(); stack.Children.Add(backup);
         var demo = new Button { Content = _demo ? Tr("Sair do modo DEMO", "Exit DEMO mode") : Tr("Abrir modo DEMO", "Open DEMO mode") };
         demo.Click += (_, _) => { _demo = !_demo; Navigate("overview"); }; stack.Children.Add(demo);
         stack.Children.Add(new TextBlock { Text = Tr("O histórico armazena somente CPU e memória agregadas. A exportação exclui identificadores diretos.", "History stores only aggregate CPU and memory. Exports exclude direct identifiers."), TextWrapping = TextWrapping.Wrap, Opacity = 0.75 });
@@ -213,6 +215,20 @@ public sealed class MainWindow : Window
         catch (OperationCanceledException) { _status.Text = Tr("Operação cancelada.", "Operation canceled."); }
         catch (Exception ex) { _status.Text = Tr($"Falha de coleta ou armazenamento ({ex.GetType().Name}).", $"Collection or storage failed ({ex.GetType().Name})."); UpdatePage(); }
         finally { _busy = false; }
+    }
+    private async Task BackupAsync()
+    {
+        if (_store is not { } store) { _status.Text = Tr("Armazenamento indisponível.", "Storage unavailable."); return; }
+        try
+        {
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = Tr("Escolha um novo arquivo para backup", "Choose a new backup file"), SuggestedFileName = "nexus-backup.sqlite3", DefaultExtension = "sqlite3" });
+            if (file is null) return;
+            var path = file.TryGetLocalPath() ?? throw new NotSupportedException();
+            await Task.Run(() => store.BackupToNewFileAsync(path, _stop.Token), _stop.Token);
+            _status.Text = Tr("Backup criado; ele contém preferências e histórico local.", "Backup created; it contains preferences and local history.");
+        }
+        catch (OperationCanceledException) { _status.Text = Tr("Backup cancelado.", "Backup canceled."); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or Microsoft.Data.Sqlite.SqliteException) { _status.Text = Tr($"Backup não criado ({ex.GetType().Name}). Escolha um nome novo.", $"Backup was not created ({ex.GetType().Name}). Choose a new name."); }
     }
     private async Task ExportAsync(bool html)
     {

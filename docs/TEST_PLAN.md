@@ -1,7 +1,5 @@
 # Plano de validação
 
-CI deve executar testes unitários no Windows e Linux e compilar os três RIDs. Ainda faltam testes de UI, exportação real, privacidade, arquitetura de binários e testes manuais em ambientes apropriados. Compilar não comprova funcionamento em hardware. Instalação/desinstalação e publicação dependem de pacotes reais.
+O CI executa testes de parsing, diagnóstico, retenção e reabertura SQLite, exportação e navegação headless em Windows e Ubuntu; compila os três RIDs e verifica vulnerabilidades NuGet conhecidas. Há um job separado para testar em processo Windows x86, cuja execução precisa ser conferida no commit correspondente.
 
-## Evidência inicial
-
-No commit 576e385, GitHub Actions run 51039864427: 7/7 testes em cada runner Windows e Ubuntu; builds self-contained para win-x64, win-x86 e linux-x64. A execução interativa do build win-x64 mostrou CPU e memória reais e diagnóstico; diálogo de exportação aberto, sem verificação de gravação. Nenhum instalador ou release validado. Uma correção posterior de rótulo do sistema exige novo CI.
+No commit `71ef506`, o CI Windows/Ubuntu e os três builds passaram. O teste de interface usa Avalonia Headless e não comprova aparência, acessibilidade ou fluxo real do seletor de arquivos. O teste manual da rodada anterior abriu apenas o protótipo antigo em Windows x64; a versão atual não foi instalada nem validada visualmente em hardware. Devem ser testados exportação e backup end-to-end, falhas de permissão, hardware real variado mediante autorização, arquitetura de binários, instalação/desinstalação e os três pacotes.

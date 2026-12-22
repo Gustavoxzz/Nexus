@@ -19,4 +19,5 @@ public interface ILocalStore
     Task SaveSettingsAsync(UserSettings settings, CancellationToken cancellationToken);
     Task SaveSampleAsync(HistorySample sample, int retentionDays, CancellationToken cancellationToken);
     Task<IReadOnlyList<HistorySample>> ReadRecentAsync(int count, CancellationToken cancellationToken);
+    Task BackupToNewFileAsync(string destination, CancellationToken cancellationToken);
 }

@@ -1,9 +1,11 @@
 # Nexus
 
-Aplicativo desktop para observação e diagnóstico local. **Protótipo inicial; não é uma release nem atende ainda à Fase 1 completa.** O app usa .NET 10 e Avalonia; não requer elevação. Implementa leitura inicial de uso total de CPU e memória física, informações básicas do SO, diagnóstico limitado e exportação JSON/HTML. GPU, temperaturas, SMART, inventário completo, persistência, idiomas e instaladores ainda não foram implementados.
+Aplicativo desktop de observação e diagnóstico local para Windows e Linux. **Protótipo não lançado; as Fases 0 e 1 estão incompletas e não há instaladores de release.** Consulte [estado e limitações](docs/STATUS.md) antes de usá-lo.
+
+O protótipo apresenta inventário parcial por WMI ou procfs/sysfs, CPU e memória, temperaturas Linux hwmon e telemetria GPU/VRAM em drivers Linux que expõem os arquivos correspondentes. Quando uma leitura não está disponível, isso é mostrado explicitamente. A coleta não instala drivers e a interface não solicita elevação. Perfis selecionam orientações, sem aplicar alterações no sistema.
+
+Preferências e amostras agregadas são armazenadas em SQLite no diretório de dados do usuário, com intervalo e retenção limitados; backup manual seleciona arquivo novo. Exportações JSON/HTML omitem identificadores diretos e restringem o nome do SO à família, mas dados agregados ainda podem identificar indiretamente um equipamento. Revise o relatório antes de compartilhar.
 
 ## Desenvolvimento
 
-Instale o SDK .NET 10 apropriado. `dotnet restore tests/Nexus.Tests/Nexus.Tests.csproj`, `dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release`, `dotnet run --project src/Nexus.App/Nexus.App.csproj`. Em Linux são necessárias bibliotecas gráficas e uma sessão compatível com Avalonia. Veja [status](docs/STATUS.md) e [arquitetura](docs/ARCHITECTURE.md).
-
-A exportação exclui explicitamente hostname, usuário, caminhos, IP e números de série, mas pode conter descrição do SO e informações de hardware; revise antes de compartilhar. Esta versão não aplica otimizações nem realiza testes de carga.
+Com SDK .NET 10: `dotnet restore tests/Nexus.Tests/Nexus.Tests.csproj`, `dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release`, `dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release` e `dotnet run --project src/Nexus.App/Nexus.App.csproj`. Em Linux são necessárias bibliotecas gráficas e uma sessão compatível com Avalonia. O CI executa builds em Windows e Ubuntu; compilar não equivale a validar hardware, instalador ou acessibilidade.
