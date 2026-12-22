@@ -194,11 +194,27 @@ public partial class MainWindow
         RefreshMakerIde();
     }
 
-    private void BtnMakerCache_Click(object sender, RoutedEventArgs e)
+    private async void BtnMakerCache_Click(object sender, RoutedEventArgs e)
     {
-        if (MakerDrivers.IdeRunning) { MakerIdeResult.Text = "Feche a Arduino IDE antes de limpar o cache."; return; }
-        if (!ConfirmChange("Excluir os downloads temporários da Arduino IDE? Esta limpeza não pode ser desfeita.")) return;
-        try { MakerIdeResult.Text = MakerDrivers.ClearIdeCache(); }
-        catch (Exception ex) { MakerIdeResult.Text = $"Falhou: {ex.Message}"; }
+        if (_makerBusy) return;
+        if (SensorMonitor.IsElevated || MakerDrivers.IdeRunning)
+        {
+            MakerIdeResult.Text = "Feche a IDE e abra o Nexus sem elevação.";
+            return;
+        }
+        MakerBusy(true);
+        try
+        {
+            MakerIdeResult.Text = "Analisando índices e downloads…";
+            var items = await Task.Run(() => MakerDrivers.PreviewCache(MakerDrivers.Arduino15));
+            if (items.Count == 0) { MakerIdeResult.Text = "Nenhum download temporário encontrado."; return; }
+            string summary = $"{items.Count} arquivos · {DriveCard.Fmt(items.Sum(i => i.Bytes))}";
+            MakerIdeResult.Text = summary + " disponíveis para limpeza.";
+            if (!ConfirmChange($"{MakerDrivers.Arduino15}\nÍndices da IDE e downloads em staging. {summary}.\nExcluir os arquivos analisados? A operação é irreversível."))
+                return;
+            MakerIdeResult.Text = await Task.Run(() => MakerDrivers.ClearIdeCache(items));
+        }
+        catch (Exception ex) { MakerIdeResult.Text = $"Limpeza incompleta: {ex.Message}"; }
+        finally { MakerBusy(false); }
     }
 }

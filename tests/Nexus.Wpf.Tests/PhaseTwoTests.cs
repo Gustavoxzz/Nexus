@@ -59,4 +59,22 @@ public class PhaseTwoTests
         }
         finally { System.IO.File.Delete(file); }
     }
+
+    [Fact]
+    public void PreviewOnlyIncludesArduinoIndexesAndStaging()
+    {
+        var root = System.IO.Directory.CreateTempSubdirectory();
+        try
+        {
+            foreach (var name in new[] { "package_index.json", "user_index.json", "library_index.json.sig", "library_index.json.bak" })
+                System.IO.File.WriteAllText(System.IO.Path.Combine(root.FullName, name), "123");
+            foreach (var name in new[] { "staging", "packages" })
+                System.IO.File.WriteAllText(System.IO.Path.Combine(root.CreateSubdirectory(name).FullName, "asset.zip"), "123");
+            var items = MakerDrivers.PreviewCache(root.FullName);
+            Assert.Equal(3, items.Count);
+            Assert.Equal(9L, items.Sum(i => i.Bytes));
+            Assert.Equal(6, root.GetFiles("*", System.IO.SearchOption.AllDirectories).Length);
+        }
+        finally { root.Delete(true); }
+    }
 }

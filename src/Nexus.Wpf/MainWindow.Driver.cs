@@ -149,7 +149,7 @@ public partial class MainWindow
 
     private async void BtnDrvBackup_Click(object sender, RoutedEventArgs e)
     {
-        if (_drvBusy) return;
+        if (_drvBusy || !RequireAdmin() || !ConfirmChange("Exportar os drivers instalados para uma nova pasta de backup? Isso pode consumir espaço em disco.")) return;
         DrvBusy(true);
         _drvCts = new CancellationTokenSource();
         try

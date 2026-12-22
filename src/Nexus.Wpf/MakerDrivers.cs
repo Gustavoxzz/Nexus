@@ -307,26 +307,52 @@ public static class MakerDrivers
         return null;
     }
 
-    private static string Arduino15 => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Arduino15");
+    internal static string Arduino15 => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Arduino15");
+    internal sealed record CacheItem(string Path, long Bytes, DateTime Modified);
 
-    /// <summary>
-    /// Apaga os índices baixados (package_index/library_index) e a pasta staging do Arduino15. Resolve a IDE travada em
-    /// "Downloading index" ou erro ao instalar placas/bibliotecas. As placas e bibliotecas instaladas ficam.
-    /// </summary>
-    public static string ClearIdeCache()
+    internal static List<CacheItem> PreviewCache(string root)
     {
-        if (!Directory.Exists(Arduino15)) return "Pasta Arduino15 não encontrada (a IDE ainda não foi aberta neste usuário).";
-        int n = 0;
-        foreach (var f in Directory.GetFiles(Arduino15, "*_index*.json*"))
-            try { File.Delete(f); n++; } catch { }
-        string staging = Path.Combine(Arduino15, "staging");
-        long freed = 0;
-        if (Directory.Exists(staging))
+        var items = new List<CacheItem>();
+        if (!Directory.Exists(root)) return items;
+        var dirs = new Stack<string>();
+        dirs.Push(root);
+        while (dirs.TryPop(out var folder))
         {
-            try { freed = new DirectoryInfo(staging).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length); } catch { }
-            Directory.Delete(staging, true);
+            if (File.GetAttributes(folder).HasFlag(FileAttributes.ReparsePoint))
+                throw new IOException("Limpeza bloqueada em pasta redirecionada.");
+            foreach (var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos())
+            {
+                if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint)) continue;
+                if (entry is DirectoryInfo dir)
+                {
+                    if (folder != root || dir.Name.Equals("staging", StringComparison.OrdinalIgnoreCase))
+                        dirs.Push(dir.FullName);
+                }
+                else if (entry is FileInfo file && (folder != root ||
+                    System.Text.RegularExpressions.Regex.IsMatch(file.Name,
+                        @"^(package|library)_index\.json(\.sig)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
+                    items.Add(new(file.FullName, file.Length, file.LastWriteTimeUtc));
+            }
         }
-        return $"{n} índices apagados e {freed / 1048576.0:0} MB de downloads temporários liberados. A IDE baixa os índices de novo ao abrir.";
+        return items;
+    }
+
+    internal static string ClearIdeCache(List<CacheItem> approved)
+    {
+        if (SensorMonitor.IsElevated || IdeRunning) throw new IOException("Feche a IDE e abra o Nexus sem elevação.");
+        var current = PreviewCache(Arduino15).ToHashSet();
+        if (!current.SetEquals(approved)) throw new IOException("Cache alterado. Revise a prévia novamente.");
+        int count = 0;
+        foreach (var item in current)
+        {
+            var file = new FileInfo(item.Path);
+            if (!file.Exists || file.Attributes.HasFlag(FileAttributes.ReparsePoint) ||
+                file.Length != item.Bytes || file.LastWriteTimeUtc != item.Modified) continue;
+            try { file.Delete(); count++; }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+        return $"{count} de {current.Count} arquivos excluídos. A IDE baixa os índices de novo ao abrir.";
     }
 
     // ------------------------------------------------------------------ utilidades

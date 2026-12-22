@@ -52,7 +52,7 @@ public sealed class FrameMonitor : IDisposable
         catch (Exception ex)
         {
             Error = ex.Message;
-            try { _session?.Dispose(); } catch (Exception ex) { Error = ex.Message; }
+            try { _session?.Dispose(); } catch (Exception cleanup) { Error = cleanup.Message; }
             _session = null;
         }
     }

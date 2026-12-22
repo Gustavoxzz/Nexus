@@ -146,6 +146,7 @@ public partial class MainWindow
     private void BtnOcApply_Click(object sender, RoutedEventArgs e)
     {
         nint ocGpu = OcGpu;
+        if (TestRunning || AnyBenchRunning) { OcStatus.Text = "Termine o teste antes de alterar a GPU."; return; }
         if (ocGpu == IntPtr.Zero || !RequireAdmin())
         {
             return;
@@ -194,6 +195,7 @@ public partial class MainWindow
     private void BtnOcReset_Click(object sender, RoutedEventArgs e)
     {
         nint ocGpu = OcGpu;
+        if (TestRunning || AnyBenchRunning) { OcStatus.Text = "Termine o teste antes de alterar a GPU."; return; }
         if (ocGpu == IntPtr.Zero || !RequireAdmin())
         {
             return;
