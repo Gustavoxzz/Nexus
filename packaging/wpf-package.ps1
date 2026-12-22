@@ -1,0 +1,72 @@
+$ErrorActionPreference = 'Stop'
+$publish = (Resolve-Path 'artifacts/wpf-win-x64').Path
+$licenses = Join-Path $publish 'licenses'
+New-Item -ItemType Directory $licenses | Out-Null
+Copy-Item docs/licenses/* $licenses
+Copy-Item src/Nexus.Wpf/LEIA-ME.txt $publish
+$assets = Get-Content -Raw src/Nexus.Wpf/obj/project.assets.json | ConvertFrom-Json -AsHashtable
+$root = @($assets.packageFolders.Keys)[0]
+$inventory = foreach ($entry in $assets.libraries.GetEnumerator()) {
+    if ($entry.Value.type -ne 'package') { continue }
+    $pkg = Join-Path $root $entry.Value.path
+    $spec = Get-ChildItem -LiteralPath $pkg -Filter '*.nuspec' -File | Select-Object -First 1
+    [xml]$xml = Get-Content -Raw -LiteralPath $spec.FullName
+    $meta = $xml.package.metadata
+    $license = $meta.license.InnerText
+    $id = $entry.Key
+    Write-Host "NuGet $id $license"
+    if ($id -eq 'Vortice.Dxc.Native/1.0.5') { continue } # ExcludeAssets=all, verificado abaixo
+    $dest = Join-Path $licenses ($id -replace '/', '-')
+    New-Item -ItemType Directory $dest | Out-Null
+    Get-ChildItem -LiteralPath $pkg -File -Recurse | Where-Object {
+        $_.Name -match '^(licen[cs]e|copying|third.?party|notice)' -or $_.Extension -eq '.nuspec'
+    } | ForEach-Object {
+        $out = Join-Path $dest ([IO.Path]::GetRelativePath($pkg, $_.FullName))
+        New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
+        Copy-Item -LiteralPath $_.FullName -Destination $out
+    }
+    [pscustomobject]@{ Package=$id; License=$license; Copyright=$meta.copyright; Source=$meta.repository.url; Commit=$meta.repository.commit }
+}
+$inventory | Export-Csv (Join-Path $licenses 'NuGet.csv') -NoTypeInformation
+foreach ($row in $inventory) {
+    if ($row.License -in @('MIT','Apache-2.0','MPL-2.0','BSD-2-Clause','BSD-3-Clause')) { continue }
+    if ($row.Package -eq 'HidSharp/2.6.4' -and $row.License -eq 'LICENSE.txt') { continue }
+    throw "Licença requer revisão: $($row.Package) $($row.License)"
+}
+$runtime = Get-Content -Raw "$publish/Nexus.runtimeconfig.json" | ConvertFrom-Json
+$frameworks = $runtime.runtimeOptions.includedFrameworks
+foreach ($name in @('Microsoft.NETCore.App','Microsoft.WindowsDesktop.App')) {
+    $version = ($frameworks | Where-Object name -eq $name).version
+    if ($version -notlike '10.*') { throw "Runtime integrado ausente: $name" }
+    $dir = Join-Path $root "$name.Runtime.win-x64/$version"
+    Get-ChildItem -LiteralPath $dir -File | Where-Object Name -match '^(license|third.?party)' | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $licenses "$name-$version-$($_.Name)")
+    }
+}
+$required = @('Nexus.exe','Nexus.dll','Nexus.deps.json','Nexus.runtimeconfig.json','coreclr.dll','hostfxr.dll','hostpolicy.dll',
+              'PresentationFramework.dll','PresentationCore.dll','System.Management.dll','LibreHardwareMonitorLib.dll',
+              'Microsoft.Diagnostics.Tracing.TraceEvent.dll','licenses/ResetExplode-MIT.txt','licenses/NuGet.csv','LEIA-ME.txt')
+foreach ($file in $required) {
+    if ((Get-Item -LiteralPath "$publish/$file").Length -le 0) { throw "Arquivo vazio: $file" }
+}
+$exe = [IO.File]::ReadAllBytes("$publish/Nexus.exe")
+if ([BitConverter]::ToUInt16($exe, [BitConverter]::ToInt32($exe, 60) + 4) -ne 0x8664) { throw 'Nexus.exe não é x64' }
+$blocked = Get-ChildItem $publish -Recurse -File | Where-Object {
+    $_.Extension -in @('.sys','.inf','.cat','.msi','.so') -or
+    $_.Name -match '^(iCUE.*|nvml|dxcompiler|dxil|msdia.*|KernelTraceControl.*|WinRing.*|PawnIO)\.dll$' -or
+    ($_.Extension -eq '.exe' -and $_.Name -ne 'Nexus.exe')
+}
+if ($blocked) { throw "Conteúdo não autorizado: $($blocked.FullName -join ', ')" }
+$zip = Join-Path $PWD 'artifacts/Nexus-Windows-x64.zip'
+[IO.Compression.ZipFile]::CreateFromDirectory($publish, $zip)
+$extracted = Join-Path $PWD 'artifacts/extracted'
+[IO.Compression.ZipFile]::ExtractToDirectory($zip, $extracted)
+foreach ($file in Get-ChildItem $publish -File -Recurse) {
+    $copy = Join-Path $extracted ([IO.Path]::GetRelativePath($publish, $file.FullName))
+    if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) {
+        throw "Arquivo divergente: $copy"
+    }
+}
+$hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+Write-Host "Nexus-Windows-x64.zip SHA256 $hash"
+"Nexus-Windows-x64.zip · SHA-256 $hash" >> $env:GITHUB_STEP_SUMMARY

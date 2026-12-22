@@ -46,12 +46,19 @@ try {
     try { if (-not [NexusSmokeNative]::PrintWindow($p.MainWindowHandle, $dc, 2)) { throw 'Captura da janela falhou.' } }
     finally { $g.ReleaseHdc($dc); $g.Dispose() }
     try { $bmp.Save($Screenshot, [System.Drawing.Imaging.ImageFormat]::Png) } finally { $bmp.Dispose() }
+    if ($p.MainWindowTitle -ne 'Nexus') { throw "Título inesperado: $($p.MainWindowTitle)" }
+    OpenPage 'NavDash'
     OpenGroup 'GrpExplode'
     foreach ($id in @('NavSystem','NavSensors','NavGpu','NavDisks','NavEnergy','NavNet')) { OpenPage $id }
     OpenGroup 'GrpPerf'
     foreach ($id in @('NavBench','NavStress','NavOc')) { OpenPage $id }
     OpenGroup 'GrpGames'
     foreach ($id in @('NavGames','NavBottleneck','NavOverlay')) { OpenPage $id }
+    OpenGroup 'GrpTools'
+    foreach ($id in @('NavOptimize','NavStartup','NavApps')) { OpenPage $id }
+    OpenPage 'NavDash'
+    $p.Refresh()
+    if ($p.HasExited -or -not $p.Responding) { throw 'A janela deixou de responder.' }
 } finally {
     $p.Refresh()
     if (-not $p.HasExited) { [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(8000)) { Stop-Process -Id $p.Id -Force } }

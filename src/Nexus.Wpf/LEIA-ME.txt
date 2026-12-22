@@ -1,26 +1,17 @@
-RESET EXPLODE
-=============
+Nexus 0.3.0-alpha.1 | Windows x64 | Testes privados
 
-Ferramenta de diagnóstico de hardware: informações do sistema, sensores, placa de vídeo,
-FPS estimado em jogos, detector de gargalo, overlay de FPS, RESET BENCH (benchmarks de CPU, GPU, memória e disco)
-RESET OTIMIZA (limpeza de memória e ajustes para jogos) e stress test de CPU / RAM / GPU.
+Extraia todo o ZIP em uma pasta nova. Abra Nexus.exe como usuário comum.
+Mantenha as DLLs e a pasta licenses ao lado do aplicativo. O .NET 10 está incluído.
+Não desative as proteções do Windows. Esta compilação não possui assinatura digital.
+Comece pelo painel e pelos sensores. Dados ausentes dependem das permissões e do hardware.
+Não rode cargas intensas, varreduras em discos suspeitos ou alterações administrativas
+como parte da primeira validação. Revise os relatórios antes de compartilhá-los.
+O pacote não contém drivers, SDK iCUE ou o compilador nativo DXC para DXR.
 
-REQUISITOS
-- Windows 10 ou 11, 64 bits. Não precisa instalar o .NET (já vem dentro do .exe).
-- Para temperatura e consumo da CPU, instale o driver PawnIO (uma vez só):
-      winget install namazso.PawnIO
-- Aceite o pedido de administrador ao abrir (necessário para ler os sensores).
-- Se a temperatura/consumo da CPU não aparecerem, o menu lateral mostra o motivo e um
-  botão CORRIGIR, que instala o PawnIO com um clique. Depois feche e abra o programa.
-  Se instalou o PawnIO e mesmo assim não aparecer, reinicie o PC.
-
-COMO USAR
-- Abra o ResetExplode.exe. Na primeira vez ele demora alguns segundos para iniciar.
-- Se o Windows mostrar "O Windows protegeu o computador", clique em "Mais informações"
-  e depois em "Executar assim mesmo" (o programa não tem assinatura digital paga).
-- Overlay: Ctrl + Shift + O liga e desliga.
-
-OBSERVAÇÕES
-- Placas NVIDIA mostram mais detalhes (VBIOS, limites de energia, CUDA).
-- Configurações e histórico ficam em %AppData%\ResetExplode (não vão junto com o .exe).
-- Use os stress tests com o limite de temperatura ligado e boa ventilação.
+Base ResetExplode v0.17, copyright 2026 Gustavo (GustavoReset), licença MIT.
+https://github.com/GustavoReset/ResetExplode/tree/d5df989fac07141c17aaa3262bddab2ac196cd29
+Licenças, atribuições e fontes das bibliotecas estão em licenses, incluindo NuGet.csv.
+LibreHardwareMonitorLib 0.9.6 sem alterações, MPL 2.0
+https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6
+Módulos PawnIO 0.1.6 sob LGPL 2.1
+https://github.com/namazso/PawnIO.Modules/tree/0.1.6

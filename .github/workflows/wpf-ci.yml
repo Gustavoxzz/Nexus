@@ -2,7 +2,7 @@ name: Nexus WPF Windows x64
 on:
   push:
     branches: [feat/wpf-reset-v017, main]
-    paths: [src/Nexus.Wpf/**, tests/Nexus.Wpf.Tests/**, .github/workflows/wpf-ci.yml]
+    paths: ['src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**', 'packaging/wpf-*', 'docs/licenses/**', 'global.json', '.github/workflows/wpf-ci.yml']
   workflow_dispatch:
 permissions: { contents: read }
 concurrency:
@@ -13,25 +13,39 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
         with: { dotnet-version: '10.0.x' }
       - name: Restore WPF dependencies
-        run: dotnet restore src/Nexus.Wpf/Nexus.Wpf.csproj -r win-x64
+        run: dotnet restore src/Nexus.Wpf/Nexus.Wpf.csproj -r win-x64 -warnaserror
       - name: Build WPF application
-        run: dotnet build src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --no-restore
+        run: dotnet build src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --no-restore -warnaserror
       - name: Test WPF services and safety guards
         run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release
       - name: Check package vulnerabilities
         run: dotnet list src/Nexus.Wpf/Nexus.Wpf.csproj package --vulnerable --include-transitive
       - name: Publish self-contained WPF app
-        run: dotnet publish src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --self-contained true -o artifacts/wpf-win-x64
-      - name: Verify WPF navigation without starting workloads
+        run: dotnet publish src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -warnaserror -o artifacts/wpf-win-x64
+      - name: Verify distribution, collect licenses and create ZIP
         shell: pwsh
-        run: ./packaging/wpf-navigation-smoke.ps1 artifacts/wpf-win-x64/Nexus.exe (Join-Path $env:RUNNER_TEMP 'nexus-wpf.png')
-      - uses: actions/upload-artifact@v4
+        run: ./packaging/wpf-package.ps1
+      - name: Start and navigate the extracted Windows package
+        shell: pwsh
+        run: ./packaging/wpf-navigation-smoke.ps1 artifacts/extracted/Nexus.exe (Join-Path $env:RUNNER_TEMP 'nexus-wpf.png')
+      - uses: actions/upload-artifact@v7
         with:
           name: nexus-wpf-preview
           path: ${{ runner.temp }}/nexus-wpf.png
           retention-days: 3
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/Nexus-Windows-x64.zip
+          archive: false
+          retention-days: 14
+          if-no-files-found: error
+      - name: Record distribution failure
+        if: failure()
+        shell: pwsh
+        run: |
+          'Distribuição bloqueada. Consulte a primeira etapa com erro nos logs do job Windows.' >> $env:GITHUB_STEP_SUMMARY

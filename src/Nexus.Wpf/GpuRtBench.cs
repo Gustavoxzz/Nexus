@@ -74,6 +74,9 @@ public sealed class GpuRtBench
     /// <summary>Verifica se a placa tem ray tracing por hardware (DXR 1.1). Retorna null se tiver, senão o motivo.</summary>
     public static string? CheckSupport(string adapterName)
     {
+        if (!System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "dxcompiler.dll")) ||
+            !System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "dxil.dll")))
+            return "DXR indisponível. Esta Alpha não distribui o compilador nativo DXC.";
         try
         {
             using var factory = DXGI.CreateDXGIFactory1<IDXGIFactory4>();

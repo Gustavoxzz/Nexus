@@ -10,26 +10,23 @@
     <AssemblyName>Nexus</AssemblyName>
     <Product>Nexus</Product>
     <Version>0.3.0-alpha.1</Version>
-    <!-- Sempre otimizado: o RESET BENCH e os stress tests precisam do JIT otimizado também em Debug -->
+    <!-- Sempre otimizado: o NEXUS BENCH e os stress tests precisam do JIT otimizado também em Debug -->
     <Optimize>true</Optimize>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <!-- O logotipo WPF é vetorial. Drivers de terceiros não são embutidos até revisão de licença e autenticidade. -->
 
-  <!-- iCUE SDK da Corsair (RESET INTEGRAÇÃO): se a DLL estiver em Native\, ela vai junto do .exe. Não é versionada no git. -->
-  <ItemGroup>
-    <None Include="Native\iCUESDK.x64_2019.dll" Condition="Exists('Native\iCUESDK.x64_2019.dll')" Link="iCUESDK.x64_2019.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
-    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.2.8" />
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.2.8" ExcludeAssets="build;buildTransitive" />
     <PackageReference Include="System.Management" Version="10.0.16" />
     <PackageReference Include="Vortice.D3DCompiler" Version="3.8.3" />
     <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
     <PackageReference Include="Vortice.Direct3D12" Version="3.8.3" />
     <PackageReference Include="Vortice.Dxc" Version="3.8.3" />
+    <!-- O código DXR permanece compilado. A Alpha não distribui o compilador nativo. -->
+    <PackageReference Include="Vortice.Dxc.Native" Version="1.0.5" ExcludeAssets="all" />
   </ItemGroup>
 
 </Project>
