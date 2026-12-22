@@ -157,6 +157,21 @@ public sealed class CoreTests
         var json = Report.Json(Sample(1024, 512), "pt-BR", null, sensors);
         Assert.DoesNotContain("private device", json); Assert.DoesNotContain("secret", json);
     }
+    [Fact] public async Task WindowsSensorCollectorReportsRealValuesOrExplicitUnavailability()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var monitor = new WindowsSensorMonitor();
+        var before = DateTimeOffset.UtcNow;
+        var values = await monitor.ReadSensorsAsync(CancellationToken.None);
+        Assert.NotEmpty(values);
+        Assert.All(values, reading => {
+            Assert.Equal("LibreHardwareMonitor", reading.Source);
+            Assert.True(reading.At >= before);
+            Assert.True(reading.Value is null || double.IsFinite(reading.Value.Value));
+            Assert.True(reading.Status is "Disponível" or "Indisponível" or "Falha de leitura");
+            if (reading.Status == "Disponível") Assert.NotNull(reading.Value);
+        });
+    }
     [Fact] public void WindowsSensorUnitsMatchMeasurements()
     {
         Assert.Equal("°C", WindowsSensorMonitor.Unit(LibreHardwareMonitor.Hardware.SensorType.Temperature));

@@ -2,7 +2,7 @@
 
 ## Preparação de Alpha Windows x64
 
-Nova prioridade: uma entrega utilizável para Windows x64, sem esperar a paridade com x86/Linux. O último CI verificado antes da integração do monitor foi o commit `7cebe84`: 37 testes de serviços e 3 headless de interface em cada um de Windows x64, processo Windows x86 e Ubuntu; builds self-contained para três RIDs. O teste físico anterior se refere a um protótipo antigo.
+Nova prioridade: uma entrega utilizável para Windows x64, sem esperar a paridade com x86/Linux. No commit `4f4b088`, o CI Windows x64 passou com 40 testes de serviços e 3 testes headless de interface, build self-contained e sem vulnerabilidades apontadas pela consulta NuGet nas fontes usadas. A publicação seguinte deve ser consultada para verificar os testes e artefatos do commit distribuído. O teste físico anterior se refere a um protótipo antigo.
 
 O monitor Windows foi adaptado dos arquivos MIT `SensorMonitor.cs` e `SensorRow.cs` do ResetExplode, usando LibreHardwareMonitor 0.9.6. Seu comportamento em hardware físico e permissões reais ainda precisa de validação. Não há instalação automática de drivers; alguns sensores podem exigir PawnIO ou privilégios e devem aparecer indisponíveis quando ausentes.
 

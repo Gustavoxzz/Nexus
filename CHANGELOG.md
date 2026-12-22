@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-alpha.1 — em preparação
+## 0.1.0-alpha.1
 
 - Prioridade Windows x64, com outras plataformas no roadmap.
 - Adaptação do monitor LibreHardwareMonitor do ResetExplode para leituras de sensores; não instala drivers.
