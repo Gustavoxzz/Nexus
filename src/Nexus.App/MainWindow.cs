@@ -32,6 +32,10 @@ public sealed class MainWindow : Window
     private string? _diagnosis;
     private TextBlock? _contentText;
     private TextBlock? _secondaryText;
+    private TextBlock? _metricCpu;
+    private TextBlock? _metricMemory;
+    private TextBlock? _metricGpu;
+    private TextBlock? _temperatureText;
     private bool _busy;
     private bool _demo;
     private string? _storageProblem;
@@ -97,7 +101,7 @@ public sealed class MainWindow : Window
     }
     private void Navigate(string route)
     {
-        _route = route; _nav.Children.Clear(); _contentText = null; _secondaryText = null;
+        _route = route; _nav.Children.Clear(); _contentText = null; _secondaryText = null; _metricCpu = null; _metricMemory = null; _metricGpu = null; _temperatureText = null;
         _nav.Children.Add(new TextBlock { Text = "NEXUS", FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Accent, Margin = new Thickness(8, 8, 0, 2) });
         _nav.Children.Add(new TextBlock { Text = Tr("OBSERVE • ENTENDA", "OBSERVE • UNDERSTAND"), FontSize = 10, Opacity = 0.65, Margin = new Thickness(8, 0, 0, 20) });
         foreach (var (id, pt, en) in new[] { ("overview", "Visão geral", "Overview"), ("hardware", "Hardware", "Hardware"), ("sensors", "Sensores", "Sensors"), ("diagnosis", "Diagnóstico", "Diagnosis"), ("history", "Histórico", "History"), ("reports", "Relatórios", "Reports"), ("settings", "Configurações", "Settings") })
@@ -115,7 +119,20 @@ public sealed class MainWindow : Window
         else
         {
             _contentText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
-            stack.Children.Add(Card(route == "overview" ? Tr("AGORA", "NOW") : title.ToUpperInvariant(), _contentText));
+            stack.Children.Add(Card(route == "overview" ? Tr("ESTE COMPUTADOR", "THIS COMPUTER") : title.ToUpperInvariant(), _contentText));
+            if (route == "overview")
+            {
+                _metricCpu = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 16, LineHeight = 24 };
+                _metricMemory = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 16, LineHeight = 24 };
+                _metricGpu = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 16, LineHeight = 24 };
+                var cards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*") };
+                var cpuCard = Card("CPU", _metricCpu); cpuCard.Margin = new Thickness(0, 0, 8, 0); cards.Children.Add(cpuCard);
+                var memoryCard = Card(Tr("MEMÓRIA", "MEMORY"), _metricMemory); memoryCard.Margin = new Thickness(4, 0, 4, 0); Grid.SetColumn(memoryCard, 1); cards.Children.Add(memoryCard);
+                var gpuCard = Card("GPU", _metricGpu); gpuCard.Margin = new Thickness(8, 0, 0, 0); Grid.SetColumn(gpuCard, 2); cards.Children.Add(gpuCard);
+                stack.Children.Add(cards);
+                _temperatureText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
+                stack.Children.Add(Card(Tr("TEMPERATURAS DISPONÍVEIS", "AVAILABLE TEMPERATURES"), _temperatureText));
+            }
             if (route is "overview" or "diagnosis")
             {
                 var analyze = new Button { Content = Tr("Analisar computador", "Analyze computer"), IsEnabled = !_demo };
@@ -152,10 +169,22 @@ public sealed class MainWindow : Window
         if (_demo)
         {
             _contentText.Text = Tr("DEMONSTRAÇÃO — dados ilustrativos, não são leituras do computador.\nCPU 32% · Memória 6 / 16 GiB · Temperatura indisponível", "DEMO — illustrative data, not readings from this computer.\nCPU 32% · Memory 6 / 16 GiB · Temperature unavailable");
+            if (_metricCpu is not null) _metricCpu.Text = "32%\nDEMO";
+            if (_metricMemory is not null) _metricMemory.Text = "6 / 16 GiB\nDEMO";
+            if (_metricGpu is not null) _metricGpu.Text = Tr("Indisponível\nDEMO", "Unavailable\nDEMO");
+            if (_temperatureText is not null) _temperatureText.Text = Tr("Indisponível · DEMO", "Unavailable · DEMO");
             if (_secondaryText is not null) _secondaryText.Text = Tr("Diagnóstico e exportação desativados no modo DEMO.", "Diagnosis and export are disabled in DEMO mode.");
             return;
         }
-        if (s is null) { _contentText.Text = Tr("Coletando dados em segundo plano…", "Collecting data in the background…"); return; }
+        if (s is null)
+        {
+            _contentText.Text = Tr("Coletando dados em segundo plano…", "Collecting data in the background…");
+            if (_metricCpu is not null) _metricCpu.Text = "—";
+            if (_metricMemory is not null) _metricMemory.Text = "—";
+            if (_metricGpu is not null) _metricGpu.Text = "—";
+            if (_temperatureText is not null) _temperatureText.Text = "—";
+            return;
+        }
         string memory = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.TotalMemoryBytes.Value is { } total && s.AvailableMemoryBytes.Value is { } free ? $"{free / 1073741824d:F2} / {total / 1073741824d:F2} GiB" : Status(s.TotalMemoryBytes.Status);
         string cpu = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.CpuPercent.Value is { } c ? $"{c:F1}%" : Status(s.CpuPercent.Status);
         string temperatures = string.Join(" · ", _sensors.Where(x => x.Unit == "°C").Take(4).Select(x => FormatSensor(x, false)));
@@ -165,16 +194,20 @@ public sealed class MainWindow : Window
         if (gpuSensors.Length == 0) gpuSensors = Tr("Indisponível", "Unavailable");
         if (sensorDetails.Length == 0) sensorDetails = Tr("Aguardando coleta", "Waiting for readings");
         var stats = HistoryTrend.Statistics(_recent.Select(x => x.CpuPercent));
-        string cpuStats = stats is { } v ? $"{Tr("mín/média/máx", "min/mean/max")}: {v.Minimum:F1}% / {v.Mean:F1}% / {v.Maximum:F1}%" : Tr("Sem amostras recentes de CPU", "No recent CPU samples");
+        string cpuStats = !IsFresh(s.CollectedAt) ? Tr("Dados anteriores obsoletos", "Previous data is stale") : stats is { } v ? $"{Tr("mín/média/máx", "min/mean/max")}: {v.Minimum:F1}% / {v.Mean:F1}% / {v.Maximum:F1}%" : Tr("Sem amostras recentes de CPU", "No recent CPU samples");
         string cpuName = _details?.Facts.FirstOrDefault(f => f.Category == "CPU" && (f.Name.Contains("Name", StringComparison.Ordinal) || f.Name == "Modelo"))?.Value ?? Tr("Desconhecido", "Unknown");
         string gpu = _details?.Facts.FirstOrDefault(f => f.Category == "GPU" && f.Value is not null)?.Value ?? Tr("Indisponível", "Unavailable");
+        if (_metricCpu is not null) _metricCpu.Text = $"{cpu}\n{cpuStats}\n{s.CpuPercent.Source}";
+        if (_metricMemory is not null) _metricMemory.Text = $"{memory}\n{Tr("disponível / total", "available / total")}\n{s.TotalMemoryBytes.Source}";
+        if (_metricGpu is not null) _metricGpu.Text = gpuSensors;
+        if (_temperatureText is not null) _temperatureText.Text = temperatures;
         _contentText.Text = _route switch
         {
             "hardware" => _details is null ? Tr("Inventário em andamento…", "Inventory in progress…") : string.Join("\n", _details.Facts.Select(f => $"{HardwareCategory(f.Category)} · {f.Name}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
             "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}] · {cpuStats}\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + sensorDetails + "\n\n" + Tr("Sensores de baixo nível não disponíveis são indicados acima; nem toda GPU expõe telemetria.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
             "diagnosis" => Tr("Análise local e somente leitura. A ausência de alertas não comprova estabilidade ou integridade.", "Local read-only analysis. No alerts do not prove stability or integrity."),
             "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : Tr("CPU · série de 0 a 100% (· = ausente)", "CPU · 0 to 100% series (· = missing)") + "\n" + HistoryTrend.Cpu(_history.Reverse().Select(h => h.CpuPercent)) + "\n\n" + string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}")),
-            _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n{Tr("Telemetria GPU", "GPU telemetry")}: {gpuSensors}\n\nCPU: {cpu}  [{s.CpuPercent.Source}]\n{Tr("Memória disponível", "Available memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n{Tr("Temperaturas", "Temperatures")}: {temperatures}\n\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}\n\n{ProfileHint()}"
+            _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}\n\n{ProfileHint()}"
         };
         if (_secondaryText is not null) _secondaryText.Text = _diagnosis ?? Tr("Diagnóstico ainda não executado.", "Diagnosis has not been run yet.");
     }
