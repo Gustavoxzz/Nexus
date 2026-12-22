@@ -11,7 +11,7 @@ using Xunit;
 namespace Nexus.UiTests;
 public sealed class TestAppBuilder
 {
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<global::Nexus.App.App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<global::Nexus.App.App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 public sealed class NavigationTests
 {
@@ -25,6 +25,12 @@ public sealed class NavigationTests
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), x => x.Text != null && x.Text.Contains("Perfil de uso", StringComparison.Ordinal));
             Click(window, "Abrir modo DEMO");
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), x => x.Text != null && x.Text.Contains("DEMONSTRAÇÃO", StringComparison.Ordinal));
+            string? preview = Environment.GetEnvironmentVariable("NEXUS_UI_PREVIEW");
+            if (!string.IsNullOrWhiteSpace(preview))
+            {
+                using var frame = window.CaptureRenderedFrame();
+                Assert.NotNull(frame); frame.Save(preview);
+            }
             Click(window, "Relatórios");
             var exports = window.GetVisualDescendants().OfType<Button>().Where(x => x.Content?.ToString()?.StartsWith("Exportar", StringComparison.Ordinal) == true).ToArray();
             Assert.Equal(2, exports.Length); Assert.All(exports, x => Assert.False(x.IsEnabled));

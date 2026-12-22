@@ -245,11 +245,11 @@ public sealed class MainWindow : Window
             _status.Text = Tr("Backup criado; ele contém preferências e histórico local.", "Backup created; it contains preferences and local history.");
         }
         catch (OperationCanceledException) { _status.Text = Tr("Backup cancelado.", "Backup canceled."); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or Microsoft.Data.Sqlite.SqliteException) { _status.Text = Tr($"Backup não criado ({ex.GetType().Name}). Escolha um nome novo.", $"Backup was not created ({ex.GetType().Name}). Choose a new name."); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or Microsoft.Data.Sqlite.SqliteException) { _status.Text = Tr($"Backup falhou ({ex.GetType().Name}); um arquivo parcial pode ter sido criado. Escolha um nome novo.", $"Backup failed ({ex.GetType().Name}); a partial file may exist. Choose a new name."); }
     }
     private async Task ExportAsync(bool html)
     {
-        if (_snapshot is not { } s || _demo) { _status.Text = Tr("Aguarde uma leitura real.", "Wait for a real reading."); return; }
+        if (_snapshot is not { } s || _demo || !IsFresh(s.CollectedAt)) { _status.Text = Tr("Aguarde uma leitura real e atual.", "Wait for a current real reading."); return; }
         try
         {
             var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = Tr("Salvar relatório", "Save report"), SuggestedFileName = html ? "nexus-relatorio.html" : "nexus-relatorio.json", DefaultExtension = html ? "html" : "json" });
