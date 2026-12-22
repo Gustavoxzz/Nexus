@@ -14,21 +14,26 @@ public static class Report
         if (description.Contains("Linux", StringComparison.OrdinalIgnoreCase) || description.StartsWith("Ubuntu", StringComparison.OrdinalIgnoreCase) || description.StartsWith("Debian", StringComparison.OrdinalIgnoreCase)) return "Linux";
         return "Other";
     }
-    public static AnonymousReport Create(Snapshot s) => new("0.1.0-dev", OperatingSystemFamily(s.OperatingSystem), s.Architecture,
-        s.LogicalProcessors, s.TotalMemoryBytes, s.AvailableMemoryBytes, s.CpuPercent, s.CollectedAt, Diagnosis.Evaluate(s));
-    public static string Json(Snapshot s) => JsonSerializer.Serialize(Create(s), new JsonSerializerOptions { WriteIndented = true });
-    public static async Task WriteAsync(Stream destination, Snapshot snapshot, bool html, CancellationToken cancellationToken = default)
+    public static AnonymousReport Create(Snapshot s, string language = "pt-BR") => new("0.1.0-dev", OperatingSystemFamily(s.OperatingSystem), s.Architecture,
+        s.LogicalProcessors, s.TotalMemoryBytes, s.AvailableMemoryBytes, s.CpuPercent, s.CollectedAt, Diagnosis.Evaluate(s, language));
+    public static string Json(Snapshot s, string language = "pt-BR") => JsonSerializer.Serialize(Create(s, language), new JsonSerializerOptions { WriteIndented = true });
+    public static async Task WriteAsync(Stream destination, Snapshot snapshot, bool html, CancellationToken cancellationToken = default, string language = "pt-BR")
     {
         ArgumentNullException.ThrowIfNull(destination);
         if (destination.CanSeek) { destination.Position = 0; destination.SetLength(0); }
         await using var writer = new StreamWriter(destination, new System.Text.UTF8Encoding(false), 1024, leaveOpen: true);
-        await writer.WriteAsync((html ? Html(snapshot) : Json(snapshot)).AsMemory(), cancellationToken);
+        await writer.WriteAsync((html ? Html(snapshot, language) : Json(snapshot, language)).AsMemory(), cancellationToken);
         await writer.FlushAsync(cancellationToken);
     }
-    public static string Html(Snapshot s)
+    public static string Html(Snapshot s, string language = "pt-BR")
     {
-        string data = WebUtility.HtmlEncode(Json(s));
-        return "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><title>Nexus — relatório</title>" +
-            "<body><h1>Relatório Nexus</h1><p>Dados locais selecionados; diagnóstico parcial.</p><pre>" + data + "</pre></body></html>";
+        bool en = language == "en-US";
+        string data = WebUtility.HtmlEncode(Json(s, language));
+        string lang = en ? "en-US" : "pt-BR";
+        string title = en ? "Nexus — report" : "Nexus — relatório";
+        string header = en ? "Nexus report" : "Relatório Nexus";
+        string description = en ? "Selected local data; partial diagnosis." : "Dados locais selecionados; diagnóstico parcial.";
+        return $"<!doctype html><html lang=\"{lang}\"><meta charset=\"utf-8\"><title>{title}</title>" +
+            $"<body><h1>{header}</h1><p>{description}</p><pre>" + data + "</pre></body></html>";
     }
 }

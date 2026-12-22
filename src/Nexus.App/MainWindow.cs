@@ -89,6 +89,9 @@ public sealed class MainWindow : Window
     };
     private void ApplyTheme()
     {
+        var culture = System.Globalization.CultureInfo.GetCultureInfo(_settings.Language);
+        System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
+        System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
         if (Application.Current is { } app) app.RequestedThemeVariant = _settings.DarkTheme ? ThemeVariant.Dark : ThemeVariant.Light;
         Background = Brush.Parse(_settings.DarkTheme ? "#101920" : "#F6F9F9");
     }
@@ -132,6 +135,16 @@ public sealed class MainWindow : Window
     private Border Card(string label, Control body) => new() { Background = Surface, CornerRadius = new CornerRadius(10), Padding = new Thickness(19), Child = new StackPanel { Spacing = 10, Children = { new TextBlock { Text = label, FontSize = 11, Foreground = Accent, FontWeight = FontWeight.SemiBold }, body } } };
     private static string Value(HardwareFact f) => f.Value is { Length: > 0 } v ? v : f.Status;
     private string Status(string value) => En ? value switch { "Disponível" => "Available", "Indisponível" => "Unavailable", "Desconhecido" => "Unknown", "Sem permissão" => "Permission denied", "Não suportado" => "Unsupported", "Não implementado" => "Not implemented", "Falha de leitura" => "Read error", "Falha do sensor" => "Sensor fault", "Aguardando segunda amostra" => "Waiting for second sample", "Não suportado nesta versão" => "Unsupported in this version", "Leitura inválida" => "Invalid reading", _ => value } : value;
+    private string HardwareCategory(string category) => En ? category switch
+    {
+        "Sistema" => "System", "Computador" => "Computer", "Placa-mãe" => "Motherboard", "Memória" => "Memory", "Discos físicos" => "Physical disks", "Volumes" => "Volumes", "Rede" => "Network", _ => category
+    } : category;
+    private string FormatSensor(SensorSample sensor, bool detailed)
+    {
+        string name = En ? sensor.Name.Replace("Temperaturas", "Temperatures", StringComparison.Ordinal).Replace("VRAM usada", "VRAM used", StringComparison.Ordinal) : sensor.Name;
+        string value = !IsFresh(sensor.At) ? Tr("Obsoleto", "Stale") : sensor.Value is { } n ? $"{n:F1} {sensor.Unit}" : Status(sensor.Status);
+        return detailed ? $"{name}: {value}  [{sensor.Source} · {sensor.At.ToLocalTime():T}]" : $"{name}: {value}";
+    }
     private void UpdatePage()
     {
         if (_contentText is null) return;
@@ -145,28 +158,27 @@ public sealed class MainWindow : Window
         if (s is null) { _contentText.Text = Tr("Coletando dados em segundo plano…", "Collecting data in the background…"); return; }
         string memory = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.TotalMemoryBytes.Value is { } total && s.AvailableMemoryBytes.Value is { } free ? $"{free / 1073741824d:F2} / {total / 1073741824d:F2} GiB" : Status(s.TotalMemoryBytes.Status);
         string cpu = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.CpuPercent.Value is { } c ? $"{c:F1}%" : Status(s.CpuPercent.Status);
-        string temperatures = string.Join(" · ", _sensors.Take(_route == "sensors" ? 64 : 4).Select(x => !IsFresh(x.At) ? $"{x.Name}: {Tr("Obsoleto", "Stale")}" : x.Value is { } v ? $"{x.Name}: {v:F1} {x.Unit}" : $"{x.Name}: {Status(x.Status)}"));
+        string temperatures = string.Join(" · ", _sensors.Where(x => x.Unit == "°C").Take(4).Select(x => FormatSensor(x, false)));
+        string gpuSensors = string.Join(" · ", _sensors.Where(x => x.Source == "Linux DRM sysfs").Take(6).Select(x => FormatSensor(x, false)));
+        string sensorDetails = string.Join("\n", _sensors.Take(64).Select(x => FormatSensor(x, true)));
+        if (temperatures.Length == 0) temperatures = Tr("Indisponível", "Unavailable");
+        if (gpuSensors.Length == 0) gpuSensors = Tr("Indisponível", "Unavailable");
+        if (sensorDetails.Length == 0) sensorDetails = Tr("Aguardando coleta", "Waiting for readings");
         var stats = HistoryTrend.Statistics(_recent.Select(x => x.CpuPercent));
         string cpuStats = stats is { } v ? $"{Tr("mín/média/máx", "min/mean/max")}: {v.Minimum:F1}% / {v.Mean:F1}% / {v.Maximum:F1}%" : Tr("Sem amostras recentes de CPU", "No recent CPU samples");
         string cpuName = _details?.Facts.FirstOrDefault(f => f.Category == "CPU" && (f.Name.Contains("Name", StringComparison.Ordinal) || f.Name == "Modelo"))?.Value ?? Tr("Desconhecido", "Unknown");
         string gpu = _details?.Facts.FirstOrDefault(f => f.Category == "GPU" && f.Value is not null)?.Value ?? Tr("Indisponível", "Unavailable");
         _contentText.Text = _route switch
         {
-            "hardware" => _details is null ? Tr("Inventário em andamento…", "Inventory in progress…") : string.Join("\n", _details.Facts.Select(f => $"{f.Category} · {f.Name}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
-            "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}] · {cpuStats}\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + temperatures + "\n\n" + Tr("Sensores de baixo nível não disponíveis são indicados acima; nem toda GPU expõe telemetria.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
+            "hardware" => _details is null ? Tr("Inventário em andamento…", "Inventory in progress…") : string.Join("\n", _details.Facts.Select(f => $"{HardwareCategory(f.Category)} · {f.Name}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
+            "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}] · {cpuStats}\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + sensorDetails + "\n\n" + Tr("Sensores de baixo nível não disponíveis são indicados acima; nem toda GPU expõe telemetria.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
             "diagnosis" => Tr("Análise local e somente leitura. A ausência de alertas não comprova estabilidade ou integridade.", "Local read-only analysis. No alerts do not prove stability or integrity."),
             "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : Tr("CPU · série de 0 a 100% (· = ausente)", "CPU · 0 to 100% series (· = missing)") + "\n" + HistoryTrend.Cpu(_history.Reverse().Select(h => h.CpuPercent)) + "\n\n" + string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}")),
-            _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n\nCPU: {cpu}  [{s.CpuPercent.Source}]\n{Tr("Memória disponível", "Available memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n{Tr("Temperaturas", "Temperatures")}: {temperatures}\n\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}\n\n{ProfileHint()}"
+            _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n{Tr("Telemetria GPU", "GPU telemetry")}: {gpuSensors}\n\nCPU: {cpu}  [{s.CpuPercent.Source}]\n{Tr("Memória disponível", "Available memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n{Tr("Temperaturas", "Temperatures")}: {temperatures}\n\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}\n\n{ProfileHint()}"
         };
         if (_secondaryText is not null) _secondaryText.Text = _diagnosis ?? Tr("Diagnóstico ainda não executado.", "Diagnosis has not been run yet.");
     }
-    private string FormatDiagnosis(Snapshot s)
-    {
-        if (!En) return string.Join("\n\n", Diagnosis.Evaluate(s).Select(x => $"{x.Severity} · {x.Evidence}\n{x.Recommendation}"));
-        var total = s.TotalMemoryBytes.Value; var free = s.AvailableMemoryBytes.Value;
-        string result = total is > 0 && free is not null && free <= total ? $"{(double)free.Value / total.Value:P1} physical memory available. A single reading does not establish system health." : "Physical memory unavailable; it could not be evaluated.";
-        return result + "\n\nNot evaluated: SMART, temperatures and devices. Do not interpret this partial result as overall approval.";
-    }
+    private string FormatDiagnosis(Snapshot s) => string.Join("\n\n", Diagnosis.Evaluate(s, _settings.Language).Select(x => $"{x.Severity} · {x.Evidence}\n{x.Recommendation}"));
     private void BuildReports(StackPanel stack)
     {
         stack.Children.Add(new TextBlock { Text = Tr("A exportação inclui apenas SO, arquitetura, contagem de processadores, CPU, memória e achados. Identificadores diretos não são incluídos; combinações de dados podem identificar um dispositivo.", "The export contains only OS, architecture, processor count, CPU, memory and findings. Direct identifiers are excluded; combinations of data may identify a device."), TextWrapping = TextWrapping.Wrap });
@@ -254,7 +266,7 @@ public sealed class MainWindow : Window
         {
             var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = Tr("Salvar relatório", "Save report"), SuggestedFileName = html ? "nexus-relatorio.html" : "nexus-relatorio.json", DefaultExtension = html ? "html" : "json" });
             if (file is null) return;
-            await using var stream = await file.OpenWriteAsync(); await Report.WriteAsync(stream, s, html, _stop.Token);
+            await using var stream = await file.OpenWriteAsync(); await Report.WriteAsync(stream, s, html, _stop.Token, _settings.Language);
             _status.Text = Tr("Relatório salvo. Revise o conteúdo antes de compartilhá-lo.", "Report saved. Review it before sharing.");
         }
         catch (OperationCanceledException) { _status.Text = Tr("Exportação cancelada.", "Export canceled."); }

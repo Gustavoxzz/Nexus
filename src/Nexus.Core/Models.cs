@@ -9,21 +9,24 @@ public interface IHardwareInventory { Task<Snapshot> CollectAsync(CancellationTo
 
 public static class Diagnosis
 {
-    public static IReadOnlyList<Finding> Evaluate(Snapshot snapshot)
+    public static IReadOnlyList<Finding> Evaluate(Snapshot snapshot, string language = "pt-BR")
     {
+        bool en = language == "en-US";
+        var culture = System.Globalization.CultureInfo.GetCultureInfo(en ? "en-US" : "pt-BR");
         var findings = new List<Finding>();
         var total = snapshot.TotalMemoryBytes.Value;
         var available = snapshot.AvailableMemoryBytes.Value;
         if (total is > 0 && available is not null && available <= total)
         {
             double remaining = (double)available.Value / total.Value;
+            string percent = remaining.ToString("P1", culture);
             if (remaining < 0.10)
-                findings.Add(new("Atenção", $"Memória física disponível: {remaining:P1}.", "Verifique o consumo dos aplicativos antes de fechar qualquer programa."));
+                findings.Add(en ? new("Attention", $"Physical memory available: {percent}.", "Check application memory use before closing any program.") : new("Atenção", $"Memória física disponível: {percent}.", "Verifique o consumo dos aplicativos antes de fechar qualquer programa."));
             else
-                findings.Add(new("Informação", $"Memória física disponível: {remaining:P1}.", "Esta leitura isolada não comprova estabilidade ou saúde do computador."));
+                findings.Add(en ? new("Information", $"Physical memory available: {percent}.", "This single reading does not establish system stability or health.") : new("Informação", $"Memória física disponível: {percent}.", "Esta leitura isolada não comprova estabilidade ou saúde do computador."));
         }
-        else findings.Add(new("Desconhecido", "Memória física indisponível.", "Não foi possível avaliar a disponibilidade de memória."));
-        findings.Add(new("Não avaliado", "SMART, temperaturas e dispositivos não foram verificados.", "Não interprete este diagnóstico parcial como aprovação geral."));
+        else findings.Add(en ? new("Unknown", "Physical memory unavailable.", "Available memory could not be evaluated.") : new("Desconhecido", "Memória física indisponível.", "Não foi possível avaliar a disponibilidade de memória."));
+        findings.Add(en ? new("Not evaluated", "SMART, temperatures and devices were not checked.", "Do not interpret this partial diagnosis as overall approval.") : new("Não avaliado", "SMART, temperaturas e dispositivos não foram verificados.", "Não interprete este diagnóstico parcial como aprovação geral."));
         return findings;
     }
 }

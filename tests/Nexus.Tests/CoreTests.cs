@@ -14,6 +14,13 @@ public sealed class CoreTests
     [Fact] public void CpuParserIncludesIowaitInIdleAndExcludesGuest() { var x = SystemInventory.ParseCpu("cpu 10 2 3 40 5 1 2 3 999 999\n"); Assert.NotNull(x); Assert.Equal(45UL, x.Value.Idle); Assert.Equal(66UL, x.Value.Total); }
     [Fact] public void MissingMemoryIsNotAHealthPass() { var s = Sample(null, null); Assert.Contains(Diagnosis.Evaluate(s), f => f.Severity == "Desconhecido"); }
     [Fact] public void LowMemoryProducesWarning() { Assert.Contains(Diagnosis.Evaluate(Sample(1000, 50)), f => f.Severity == "Atenção"); }
+    [Fact] public void DiagnosisAndHtmlRespectSelectedLanguage()
+    {
+        var s = Sample(1000, 50);
+        Assert.Contains(Diagnosis.Evaluate(s, "en-US"), f => f.Severity == "Attention" && f.Evidence.Contains("5.0%", StringComparison.Ordinal));
+        Assert.Contains("lang=\"en-US\"", Report.Html(s, "en-US"));
+        Assert.Contains("Not evaluated", Report.Html(s, "en-US"));
+    }
     [Fact] public void HtmlEscapesOperatingSystem() { Assert.DoesNotContain("<script>", Report.Html(Sample(100,50) with { OperatingSystem = "<script>" })); }
     [Fact] public void HwmonTemperatureRejectsFaultAndInvalidValues()
     {
