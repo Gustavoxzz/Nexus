@@ -1,6 +1,6 @@
 # Metadados de licenças das dependências do aplicativo
 
-Consulta ao catálogo NuGet em 2026-12-22 a partir de `src/Nexus.App/packages.lock.json` (SHA-256 `c4eb8a39c71fdc5c524aa6780be72b4b009e84193fb01eb77d2ecbf04e26660b`). O grafo pode incluir ativos que não são distribuídos no Windows. A tabela não é SBOM nem substitui os avisos dos ativos nativos; o pipeline inclui os arquivos de licença dos pacotes e avisos específicos na distribuição.
+Consulta ao catálogo NuGet em 2026-12-22 a partir de `src/Nexus.App/packages.lock.json` (SHA-256 `794ad0a93e8bc02d0f5558a00aca61c27901c5194afe5761b9f0e5b9c6681065`). O grafo pode incluir ativos que não são distribuídos no Windows. A tabela não é SBOM nem substitui os avisos dos ativos nativos; o pipeline inclui os arquivos de licença dos pacotes e avisos específicos na distribuição.
 
 | Pacote | Versão | Licença declarada |
 |---|---|---|
@@ -27,6 +27,7 @@ Consulta ao catálogo NuGet em 2026-12-22 a partir de `src/Nexus.App/packages.lo
 | [HidSharp](https://www.nuget.org/packages/HidSharp/2.6.4) | 2.6.4 | Arquivo ou URL: https://aka.ms/deprecateLicenseUrl |
 | [LibreHardwareMonitorLib](https://www.nuget.org/packages/LibreHardwareMonitorLib/0.9.6) | 0.9.6 | MPL-2.0 |
 | [MicroCom.Runtime](https://www.nuget.org/packages/MicroCom.Runtime/0.11.7) | 0.11.7 | MIT |
+| [Microsoft.NET.ILLink.Tasks](https://www.nuget.org/packages/Microsoft.NET.ILLink.Tasks/10.0.16) | 10.0.16 | MIT |
 | [Microsoft.Data.Sqlite](https://www.nuget.org/packages/Microsoft.Data.Sqlite/10.0.16) | 10.0.16 | MIT |
 | [Microsoft.Data.Sqlite.Core](https://www.nuget.org/packages/Microsoft.Data.Sqlite.Core/10.0.16) | 10.0.16 | MIT |
 | [Mono.Posix.NETStandard](https://www.nuget.org/packages/Mono.Posix.NETStandard/1.0.0) | 1.0.0 | Arquivo ou URL: https://go.microsoft.com/fwlink/?linkid=869050 |
