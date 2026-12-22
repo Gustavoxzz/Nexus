@@ -1,3 +1,5 @@
+> **Registro da auditoria de origem.** Para a implementação e os critérios de entrega atuais consulte [PROJECT_STATUS.md](PROJECT_STATUS.md) e [ROADMAP.md](ROADMAP.md).
+
 # Auditoria estática da referência ResetExplode
 
 Fonte: `GustavoReset/ResetExplode` branch main, commit `d5df989fac07141c17aaa3262bddab2ac196cd29`. Auditoria estática por áreas, sem executar binários ou scripts administrativos, e sem alterar o repositório. A existência de código não comprova funcionamento, cobertura de hardware ou segurança operacional. README identifica v0.16; `ResetExplode.csproj` e `NOVIDADES.md` identificam v0.17.

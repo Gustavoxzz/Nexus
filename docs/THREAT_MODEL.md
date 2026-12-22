@@ -1,3 +1,5 @@
+> **Histórico anterior à estabilização WPF.** Para a implementação e os critérios de entrega atuais consulte [PROJECT_STATUS.md](PROJECT_STATUS.md) e [ROADMAP.md](ROADMAP.md).
+
 # Modelo de ameaças inicial
 
 O aplicativo não contém downloads, IPC, broker, drivers, execução de comandos do usuário ou testes de carga. Sua superfície atual inclui leitura WMI/procfs/sysfs, SQLite local, backup e exportação para arquivo selecionado, dependências gerenciadas e nativas.

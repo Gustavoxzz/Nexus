@@ -1,3 +1,5 @@
+> **Histórico anterior à estabilização WPF.** Para a implementação e os critérios de entrega atuais consulte [PROJECT_STATUS.md](PROJECT_STATUS.md) e [ROADMAP.md](ROADMAP.md).
+
 # Decisões
 
 - .NET 10 LTS para os RIDs visados; verificar suporte de cada SO no momento do release.

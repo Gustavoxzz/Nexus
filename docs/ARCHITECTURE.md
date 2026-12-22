@@ -1,3 +1,5 @@
+> **Histórico anterior à estabilização WPF.** Para a implementação e os critérios de entrega atuais consulte [PROJECT_STATUS.md](PROJECT_STATUS.md) e [ROADMAP.md](ROADMAP.md).
+
 # Arquitetura atual
 
 `Nexus.Core` define leituras, inventário, amostras, preferências e relatório com campos permitidos. `Nexus.Platform` coleta dados por APIs Windows/WMI ou procfs/sysfs Linux; não usa shell nem instala drivers. `Nexus.Persistence` armazena preferências e agregados CPU/RAM em SQLite num diretório próprio do usuário. `Nexus.App` apresenta navegação e aciona coleta em background; os provedores e o armazenamento podem ser injetados para testes, e há uma operação de atualização por vez.

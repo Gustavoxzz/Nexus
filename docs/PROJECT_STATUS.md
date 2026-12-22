@@ -1,0 +1,93 @@
+# Nexus 0.3.0-alpha.1 · Windows x64
+
+## Retomada
+
+A branch de desenvolvimento é `feat/wpf-reset-v017`. Compare o SHA do pacote abaixo com `git log` e os resultados de **Nexus WPF Windows x64**. A prioridade seguinte é registrar a validação manual em hardware físico, começando pelas leituras passivas. Se o artefato expirar, execute o mesmo workflow na branch WPF e confirme novamente o SHA, a soma do novo pacote e a abertura antes de usá-lo.
+
+## Evidências de entrega
+
+**Alpha pronta para validação manual em 22/12/2026.** A [execução 10](https://github.com/Gustavoxzz/Nexus/actions/runs/51185501135) aprovou o [commit 12dd8b9](https://github.com/Gustavoxzz/Nexus/commit/12dd8b915501356d973852c91e39970232ac4ab5). A atualização de documentação posterior não altera o pacote. Não houve release pública, aprovação de estabilidade ou teste em hardware físico.
+
+| Verificação | Resultado confirmado |
+|---|---|
+| Release WPF Windows x64 | 0 erros e 0 avisos. A consulta NuGet não apontou pacotes vulneráveis nas fontes do CI. |
+| Testes WPF | 39 aprovados, 0 falhas, 0 ignorados. |
+| Publicação | `Nexus.exe` PE x64, Microsoft.NETCore.App e Microsoft.WindowsDesktop.App 10.0.16 incluídos. |
+| Inicialização do ZIP extraído | Janela Nexus aberta, 21 páginas selecionadas e retorno ao dashboard. Tema claro e escuro gravados em JSON no perfil descartável. |
+| Revisão visual | Na [captura do runner](https://github.com/Gustavoxzz/Nexus/actions/runs/51185501135/artifacts/17601780727), filtros separados e consumo indisponível indicado por traço. As leituras são da VM. |
+| Download | [Nexus-Windows-x64.zip](https://github.com/Gustavoxzz/Nexus/actions/runs/51185501135/artifacts/17601487435), 70.024.235 bytes. Expiração prevista para 05/01/2027 às 22h25 UTC. |
+
+O ZIP baixado passou na leitura integral de 561 entradas e na conferência do executável, runtimes e avisos. O SHA-256 local coincide com o resumo do job e o digest do artefato.
+
+```text
+4eeea46afe8fec4415d2acb50e7ed3d052a68d8848389d58cbc80b6dc070980b
+```
+
+Extraia todo o conteúdo em uma pasta nova. Execute `Nexus.exe` como usuário comum, sem instalar o .NET separadamente. Consulte o [README](../README.md) e o [checklist](#teste-em-hardware-físico).
+
+### Como o pacote é validado
+
+O runner Windows Server 2022 usa o SDK .NET 10 para restaurar, compilar Release, rodar xUnit, consultar vulnerabilidades e publicar para `win-x64` em pasta self-contained. O script de pacote recolhe avisos, confere a arquitetura PE, os dois runtimes integrados, arquivos essenciais, restrições de redistribuição e integridade de cada arquivo após extração. A automação do Windows abre o executável extraído, verifica o título e a resposta da janela, seleciona telas e captura o dashboard. O ZIP de teste fica no Actions por até 14 dias. A prévia tem retenção de 3 dias.
+
+O teste de navegação verifica seleção de controles. Ele não mede precisão do inventário, qualidade visual em cada resolução, funcionamento de cada botão ou estabilidade sob carga. O CI usa arquivos temporários e entradas de teste para verificar lógica. Nenhum valor desses testes é uma leitura da máquina do usuário.
+
+## Origem e histórico
+
+| Referência | Estado encontrado |
+|---|---|
+| `main` e `backup/avalonia-v0.2.0-alpha.1` | `60e6b4b` na retomada. Implementação anterior preservada. |
+| `backup/pre-reset-migration-20261222` | `ede887e`, anterior à primeira migração. |
+| `feat/wpf-reset-v016` | `b0f62af`, etapa intermediária. |
+| `feat/wpf-reset-v017` | Importação em `6e21a51`, proteções em `f607c4b`, correção do import System.IO e do carregamento NVML em `20fc395`. Cópia de trabalho limpa na retomada. |
+
+A [referência original](https://github.com/Gustavoxzz/Nexus/actions/runs/51130511433) já havia compilado. A árvore do commit original `d5df989fac07141c17aaa3262bddab2ac196cd29` contém 67 arquivos C#/XAML, todos com caminho correspondente em `src/Nexus.Wpf`. Os dois arquivos adicionais são `MainWindow.About.cs` e `TrustedPublisher.cs`. A comparação de caminhos não comprova equivalência de comportamento nem a estratégia de mesclagem. O ZIP antigo e alterações locais da sessão anterior não estavam disponíveis para nova comparação.
+
+A [execução 3](https://github.com/Gustavoxzz/Nexus/actions/runs/51132299159) falhou na compilação dos testes. A [execução 4](https://github.com/Gustavoxzz/Nexus/actions/runs/51132843589) já havia passado com 18 testes e 12 seleções de páginas. Somente a captura de tela era preservada. Na retomada, a [execução 6](https://github.com/Gustavoxzz/Nexus/actions/runs/51183132456) exigiu revisão da licença Mono, a [7](https://github.com/Gustavoxzz/Nexus/actions/runs/51183835304) identificou a exceção Windows no teste de arquivo bloqueado e a [8](https://github.com/Gustavoxzz/Nexus/actions/runs/51184264372) detectou o utilitário do runtime `createdump.exe`. O CI agora confere sua origem pelo SHA-256 do pacote Microsoft.NETCore.App.Runtime.win-x64.
+
+A [execução 9](https://github.com/Gustavoxzz/Nexus/actions/runs/51184737574) publicou o primeiro ZIP verificado na retomada. A captura de tela revelou sobreposição de filtros na largura mínima e consumo de CPU exibido como zero na falta de leitura válida. A revisão seguinte corrigiu esses problemas, removeu os valores pré-definidos do controle de energia da GPU sem suporte e acrescentou uma verificação de tema no perfil descartável do runner.
+
+### Alterações por revisão
+
+| Commit | Alteração |
+|---|---|
+| `02b63fe` | Telemetria ausente, resumo de saúde, resultado inconclusivo e verificação dos cálculos DXR. |
+| `7a9299d` | Publicação, coleta de avisos, verificação do ZIP extraído e upload privado. |
+| `e938483` | Licença do Mono e atribuições MIT por pacote. |
+| `845ce6e` | Backup antes de modificar o sistema, controle de caminhos, arquivos temporários, confirmações e bibliotecas nativas. |
+| `c59fec0` | Supervisão térmica durante benchmarks, cancelamento e proteção das preferências. |
+| `8915bad` | Origem do utilitário do runtime, separação dos workflows e navegação completa sem conexão automática ao RGB. |
+| `12dd8b9` | Controles do painel, consumo de CPU indisponível, limites de energia da GPU e persistência do tema. |
+
+## Cobertura funcional
+
+| Módulo implementado | Evidência automática e limites |
+|---|---|
+| Dashboard, navegação e janela | Abertura e seleção pelo UI Automation. Escala, maximização, vários monitores, contraste, teclado e duração de sessão dependem de teste físico. |
+| Hardware, sistema operacional, CPU, GPU e RAM | Coletores WMI, DXGI, LibreHardwareMonitor e NVML. Testes de catálogo ambíguo, carga inválida, ausência de evidência e classificação de gargalo. Conferir identificação, capacidade e telemetria no PC. |
+| Sensores e temperaturas | Testes de valores ausentes, não finitos e limites. A coleta descarta o valor anterior de sensores que deixaram de responder. Temperaturas internas podem exigir driver e permissões. Sem leitura confiável, a carga correspondente fica bloqueada. |
+| Armazenamento e saúde | Testes de associação por série única, estado desconhecido e resumo com alertas. RAID, USB, NVMe e permissões alteram a disponibilidade. SMART inconclusivo não garante integridade. |
+| Superfície e desempenho de disco | Cancelamento antes da abertura e fórmula de pontuação testados. A varredura lê blocos de 4 KB, pode exigir elevação e aguarda uma leitura em curso para cancelar. O modo rápido usa amostras. Uma falha de leitura não identifica sozinha a causa física. O benchmark grava em arquivo temporário. Sem ensaio real de E/S intensiva. |
+| Benchmarks, stress e OC | Cálculos e critérios térmicos testados sem aplicar carga. DXR tem testes de mediana, variação e quadros, mas o compilador nativo DXC está excluído. O benchmark DXR fica indisponível no pacote. Nenhum resultado de desempenho ou estabilidade foi medido. |
+| Jogos, overlay e gargalos | Chaves e padrões do overlay, VDF e dados insuficientes cobertos. FPS estimado, valores da API e medições locais têm origens distintas. ETW e o overlay sobre jogos reais precisam de validação. |
+| Manutenção, drivers, RGB e rede | Há código de inventário, alteração do Windows, WinGet, gerenciamento de processos e dispositivos. Testes de domínio HTTPS e nome de assinante. Não houve instalação, remoção, alteração de energia, RGB, teste de rede ou validação de assinatura em hardware. |
+| Configurações e relatórios | JSON próprio em `%APPDATA%\Nexus\Wpf`, chave opcional protegida por DPAPI, eventos de stress em memória. Testes de arquivo bloqueado, JSON danificado, campos de série e escape HTML. O relatório ainda pode conter nome do PC e identificadores. Diálogos e reabertura manual pendentes. |
+| Backups e restauração | Testes de caminhos, recusa de destino existente, falha de persistência e preservação do arquivo anterior. Há backups específicos de inicialização, ajustes, COM, drivers e Steam. Não há garantia de recuperação integral. Registro e dispositivos reais não foram modificados. |
+
+## Limites da Alpha
+
+- Execução com o token atual. O botão ADMIN reabre todo o processo com elevação após consentimento. A Alpha não é assinada. Não contorne proteções do Windows.
+- A observação térmica usa o processo da interface. Interrupções do driver, leituras congeladas ou travamento da janela ainda exigem avaliação. Não há supervisor independente. Limites máximos de 95 °C para CPU e 88 °C para GPU não substituem limites inferiores do fabricante. O monitoramento durante a cena GPU pode mudar os tempos de quadro.
+- O pacote não inclui driver PawnIO, drivers seriais, SDK Corsair, NVML ou DXC nativos. Os módulos PawnIO incorporados ao LibreHardwareMonitor têm avisos próprios. Os auxiliares nativos de depuração do TraceEvent também foram excluídos. Consulte [licenças e fontes](THIRD_PARTY_NOTICES.md).
+- Persistência e restauração exigem permissões. Uma interrupção pode deixar backups pendentes ou arquivos temporários. Ainda faltam testes isolados de concorrência, alteração externa de destinos, links de sistema de arquivos, recuperação após falha e múltiplos adaptadores iguais.
+- O CI não substitui auditoria completa de segurança, de licenças ou homologação de hardware. A próxima revisão deve usar a [lista de prioridades](ROADMAP.md).
+
+## Teste em hardware físico
+
+1. [ ] Anote SHA, versão do Windows x64, escala da tela, CPU, GPU e drivers. Confira o hash do ZIP e extraia em pasta nova.
+2. [ ] Abra `Nexus.exe` sem elevação. Confira título, versão, tempo de abertura, segunda instância, navegação, maximização e fechamento.
+3. [ ] Compare sistema, processador, memória e GPU com Informações do Sistema, Gerenciador de Tarefas e painel do fabricante. Registre divergências com a fonte usada.
+4. [ ] Acompanhe leituras em repouso e durante uso normal. Confira a unidade de medida, a atualização do dashboard e o estado indisponível quando faltam sensores. Não instale drivers para completar a lista.
+5. [ ] Compare capacidade e identificação dos discos. Registre estados desconhecidos. Evite varreduras, medições de escrita e qualquer teste intensivo nesta rodada.
+6. [ ] Troque o tema, feche e reabra. Exporte HTML e JSON para arquivos novos e confira o conteúdo localmente. Remova dados pessoais antes de compartilhar.
+7. [ ] Confira telas de manutenção, configurações de overlay e mensagens de indisponibilidade sem confirmar instalação, limpeza, restauração, ajuste ou carga. Registre se o overlay real requer permissões.
+8. [ ] Anote eventuais travamentos e mensagens, incluindo a ação anterior, hardware e versão. Separe os casos que exigem laboratório descartável ou permissão administrativa.

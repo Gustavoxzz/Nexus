@@ -1,3 +1,5 @@
+> **Histórico anterior à estabilização WPF.** Para a implementação e os critérios de entrega atuais consulte [PROJECT_STATUS.md](PROJECT_STATUS.md) e [ROADMAP.md](ROADMAP.md).
+
 # Matriz de paridade — ResetExplode → Nexus
 
 Referência analisada: ZIP `ResetExplode-main.zip`, comparado aos arquivos do commit `d5df989fac07141c17aaa3262bddab2ac196cd29`; notas da [release latest (v0.17)](https://github.com/GustavoReset/ResetExplode/releases/tag/latest) e documento de funcionalidades fornecido. Esta é uma primeira etapa de migração, não uma declaração de paridade. Código na referência não comprova funcionamento em todos os computadores. A branch `backup/pre-reset-migration-20261222` preserva o Nexus anterior.

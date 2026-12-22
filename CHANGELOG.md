@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.3.0-alpha.1 — em desenvolvimento
+## 0.3.0-alpha.1 — testes privados no Windows x64
+
+### Estabilização da base WPF
+
+- Seletores do dashboard se ajustam à largura disponível. Consumo de CPU ausente e limites de GPU desconhecidos deixam de mostrar valores sem evidência.
+- Publicação em pasta self-contained pelo Actions, verificação do runtime e das licenças, extração e validação do executável antes do envio do ZIP.
+- Leituras de sensores inválidas ou ausentes deixam de aparecer como atuais. Resumo de discos preserva incerteza. Benchmark DXR recusa resultados sem quadros válidos.
+- Monitoramento térmico mantido durante benchmarks, exclusão mútua das cargas e solicitação de cancelamento no fechamento.
+- Gravação atômica das configurações, proteção de arquivos corrompidos, backups prévios e retenção dos itens que falharam na restauração.
+- Confirmações para operações sensíveis, validação do SDK Corsair no carregamento, ferramentas do Windows por caminho explícito e exportação de relatórios em arquivos novos.
+- Sem redistribuição de DXC nativo, utilitários nativos de depuração do TraceEvent, SDK iCUE ou drivers. Escopo e limites em [PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+
+### Importação anterior
 
 - Base WPF do ResetExplode v0.17 importada, com as correções do ZIP e identidade Nexus.
 - Diretório de configurações próprio, elevação opcional, confirmação para ações sensíveis e mitigação de sobrescritas.
@@ -20,4 +32,4 @@
 - Exportação filtrada JSON/HTML, histórico SQLite, backup e migração com cópia prévia.
 - Pipeline de build self-contained, aplicativo portátil, instalador por usuário e arquivos de integridade.
 
-Versão Alpha: cobertura de sensores e inventário varia por hardware; benchmarks, stress e mudanças de sistema não estão implementados. Consulte docs/STATUS.md para o estado e limitações.
+Na Alpha 0.1, a cobertura de sensores e inventário varia por hardware; benchmarks, stress e mudanças de sistema não estão implementados. Consulte docs/STATUS.md para o estado e limitações.

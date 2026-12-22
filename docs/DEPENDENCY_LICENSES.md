@@ -1,3 +1,5 @@
+> **Histórico anterior à estabilização WPF.** Para a implementação e os critérios de entrega atuais consulte [PROJECT_STATUS.md](PROJECT_STATUS.md) e [ROADMAP.md](ROADMAP.md).
+
 # Metadados de licenças das dependências do aplicativo
 
 Consulta ao catálogo NuGet em 2026-12-22 a partir de `src/Nexus.App/packages.lock.json` (SHA-256 `794ad0a93e8bc02d0f5558a00aca61c27901c5194afe5761b9f0e5b9c6681065`). O grafo pode incluir ativos que não são distribuídos no Windows. A tabela não é SBOM nem substitui os avisos dos ativos nativos; o pipeline inclui os arquivos de licença dos pacotes e avisos específicos na distribuição.
