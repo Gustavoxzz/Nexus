@@ -26,7 +26,7 @@ Fonte: `GustavoReset/ResetExplode` branch main, commit `d5df989fac07141c17aaa326
 | Gargalo: `BottleneckAnalyzer.cs` | Usa métricas e regras heurísticas | Mostrar evidência e incerteza, sem percentual deduzido só de nomes | P6; correlação não prova causa |
 | RGB e USB: `LightBackends.cs`, `UsbCleaner.cs` | Backends Corsair/OpenRGB/Razer e ações de dispositivo; algumas falhas silenciosas | Interfaces opcionais com consentimento, sem remoção automática | P6; dispositivos reais e recuperação |
 | Relatórios: `ReportBuilder.cs` | Exporta dados estruturados em JSON e HTML | Lista permitida anonimizada e escape; testar fluxo de arquivo | P0; identificação indireta e dados de caminho |
-| Distribuição: `.github/workflows/publicar.yml`, `SECURITY.md` | Workflow de distribuição e instruções de segurança presentes | Matriz de três pacotes, verificação e release atômica | P0; binários e permissões de terceiros |
+| Distribuição: `.github/workflows/publicar.yml`, `SECURITY.md` | Workflow de distribuição e instruções de segurança presentes | Pipeline Windows x64 prioritário, verificações e release Alpha; demais plataformas no roadmap | P0; binários e permissões de terceiros |
 
 ## Licenças e limites
 

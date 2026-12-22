@@ -6,6 +6,7 @@ try {
     Start-Sleep -Seconds 15
     $process.Refresh()
     if ($process.HasExited) { throw "Application terminated during startup with exit code $($process.ExitCode): $exe" }
+    if ($process.MainWindowHandle -eq [IntPtr]::Zero) { throw "Application has no main window after startup: $exe" }
     Write-Host "Application process remained running: $exe (PID $($process.Id))"
 } finally {
     if (-not $process.HasExited) {

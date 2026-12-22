@@ -1,8 +1,7 @@
-# Dependências e avisos preliminares
+# Dependências e avisos
 
-- Avalonia Desktop e Fluent 12.2.2: projeto informa MIT, https://github.com/AvaloniaUI/Avalonia/blob/master/licence.md.
-- Microsoft.Data.Sqlite 10.0.16: projeto EF Core MIT, https://github.com/dotnet/efcore/blob/main/LICENSE.txt; SQLite e pacotes nativos transitivos requerem documentação própria.
-- System.Management 10.0.16: componente .NET; verificar metadados e licença do pacote e os transitivos para cada runtime antes da distribuição.
-- xUnit e Microsoft.NET.Test.Sdk são dependências de teste, não recursos do aplicativo.
+O código de coleta adaptado de `SensorMonitor.cs` e `SensorRow.cs` de ResetExplode está identificado nos arquivos e acompanha a [licença MIT](licenses/ResetExplode-MIT.txt). A referência, commit e limites estão em [REFERENCE_AUDIT.md](REFERENCE_AUDIT.md). Nenhum executável, driver ou recurso visual do ResetExplode é distribuído.
 
-O [inventário de metadados de licença](DEPENDENCY_LICENSES.md) cobre o grafo travado do aplicativo, incluindo ANGLE. Não é SBOM nem identifica todos os avisos de ativos nativos; a revisão de redistribuição por RID e os textos de licença para distribuição ainda estão pendentes. Nenhum driver, SDK ou asset do ResetExplode foi incorporado.
+LibreHardwareMonitorLib 0.9.6 é MPL-2.0 e contém módulos PawnIO sob LGPL-2.1. Os textos e avisos do projeto original estão em [licenses](licenses); o código-fonte correspondente está referenciado no README. O driver PawnIO é separado e não é instalado pelo Nexus.
+
+O [inventário de metadados](DEPENDENCY_LICENSES.md) cobre o grafo travado do aplicativo. O pipeline reúne também licenças e avisos encontrados nos pacotes e runtime usados para distribuição. Esse inventário não é SBOM nem comprova, por si só, toda a revisão de componentes nativos.

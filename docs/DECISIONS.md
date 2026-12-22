@@ -7,4 +7,6 @@
 - CI remoto compila e testa pois o host não dispõe de SDK; não instalar ferramentas no host sem autorização.
 
 - Lockfiles fixam as dependências dos três RIDs; CI usa restauração bloqueada. A inspeção de vulnerabilidades é informativa e não substitui auditoria manual.
-- Não usar LibreHardwareMonitor no shell por padrão enquanto não se resolver o acesso a sensores de baixo nível sem instalação de driver ou elevação global.
+- Windows x64 usa LibreHardwareMonitor 0.9.6 sem solicitar elevação global e sem instalar PawnIO; acesso de baixo nível depende de permissões, driver e hardware existentes. Algumas leituras podem ficar indisponíveis; validar fisicamente em versões futuras. O pacote inclui módulos PawnIO separados do driver e seus avisos LGPL.
+
+- Entregas Alpha Windows x64 não dependem dos builds x86/Linux; testes CI, verificações dos executáveis e instalação em runner são exigidos antes da publicação.
