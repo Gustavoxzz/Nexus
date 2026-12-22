@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 
@@ -49,7 +49,7 @@ public static class DiskBench
         if (di.TotalFreeSpace < fileBytes + (512L << 20))
             throw new IOException($"Pouco espaço livre em {driveRoot} (precisa de {fileMb + 512} MB).");
 
-        string dir = Path.Combine(driveRoot, "ResetExplodeBench");
+        string dir = Path.Combine(driveRoot, "NexusBench-" + Guid.NewGuid().ToString("N"));
         string path = Path.Combine(dir, "bench.tmp");
         Directory.CreateDirectory(dir);
 
@@ -59,7 +59,7 @@ public static class DiskBench
             var seq = new Span<byte>(seqMem, Block);
             new Random(42).NextBytes(seq); // dados incompressíveis (não deixam o controlador "trapacear")
 
-            using var h = File.OpenHandle(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None,
+            using var h = File.OpenHandle(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None,
                                           FileOptions.WriteThrough | (FileOptions)FILE_FLAG_NO_BUFFERING, fileBytes);
 
             // ---------- Sequencial: escrita ----------

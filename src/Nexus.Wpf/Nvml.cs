@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace ResetExplode;
@@ -74,14 +74,14 @@ internal static class Nvml
         catch (EntryPointNotFoundException) { return false; }
     }
 
-    // ---- Escrita (RESET OC): exige administrador e só vale até reiniciar o PC ----
+    // ---- Escrita (NEXUS OC): exige administrador e só vale até reiniciar o PC ----
 
     /// <summary>Traduz o código de retorno da NVML; null = sucesso.</summary>
     public static string? Explain(int code) => code switch
     {
         0 => null,
         3 => "o driver não permite este ajuste nesta placa",
-        4 => "sem permissão (abra o RESET EXPLODE como administrador)",
+        4 => "sem permissão (abra o NEXUS como administrador)",
         2 => "valor fora da faixa aceita",
         _ => $"erro NVML {code}"
     };

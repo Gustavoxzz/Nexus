@@ -1,11 +1,11 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace ResetExplode;
 
-/// <summary>Aba RESET OC: ajustes da GPU (NVML), verificador de estabilidade e guia de overclock na BIOS.</summary>
+/// <summary>Aba NEXUS OC: ajustes da GPU (NVML), verificador de estabilidade e guia de overclock na BIOS.</summary>
 public partial class MainWindow
 {
     public sealed record GuideStep(string Number, string Title, string Where, string Text);
@@ -152,6 +152,7 @@ public partial class MainWindow
         {
             return;
         }
+        if (MessageBox.Show(this, $"Aplicar limite de energia de {OcPower.Value:0} W e o teto de clock selecionado? Os ajustes podem afetar estabilidade e não são automaticamente restaurados após uma falha.", "Confirmar ajuste de GPU", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         List<string> list = new List<string>();
         int code = Nvml.SetPowerLimitMw(ocGpu, (uint)(OcPower.Value * 1000.0));
         string text = Nvml.Explain(code);

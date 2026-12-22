@@ -158,14 +158,15 @@ public static class StartupManager
     {
         if (b.Kind == "Folder")
         {
-            if (b.Backup == null || b.Original == null || !File.Exists(b.Backup)) return;
+            if (b.Backup == null || b.Original == null || !File.Exists(b.Backup)) throw new IOException("Backup de inicialização não encontrado.");
             Directory.CreateDirectory(Path.GetDirectoryName(b.Original)!);
-            File.Move(b.Backup, b.Original, overwrite: true);
+            File.Move(b.Backup, b.Original, overwrite: false);
             return;
         }
         using var key = RegistryKey.OpenBaseKey(b.Machine ? RegistryHive.LocalMachine : RegistryHive.CurrentUser,
                                                 b.Kind == "Run32" ? RegistryView.Registry32 : b.Machine ? RegistryView.Registry64 : RegistryView.Default)
                                    .CreateSubKey(RunPath);
+        if (key.GetValueNames().Any(n => string.Equals(n, b.Name, StringComparison.OrdinalIgnoreCase))) throw new InvalidOperationException("Já existe uma entrada com este nome; restauração não aplicada.");
         key.SetValue(b.Name, b.Command ?? "", RegistryValueKind.String);
     }
 

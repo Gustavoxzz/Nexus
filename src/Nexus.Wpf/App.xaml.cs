@@ -6,7 +6,7 @@ namespace ResetExplode;
 
 public partial class App : Application
 {
-    // Uma única instância: abrir o RESET EXPLODE de novo só traz a janela que já está aberta para a frente.
+    // Uma única instância: abrir o NEXUS de novo só traz a janela que já está aberta para a frente.
     private static Mutex? _single;
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string? cls, string title);
@@ -16,13 +16,20 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // A instância elevada aguarda a anterior encerrar para obter o mutex próprio do Nexus.
+        if (e.Args.Length == 2 && e.Args[0] == "--nexus-wait-parent" && int.TryParse(e.Args[1], out int parent) && parent > 0)
+        {
+            try { using var process = System.Diagnostics.Process.GetProcessById(parent); process.WaitForExit(10000); }
+            catch (ArgumentException) { }
+            catch (InvalidOperationException) { }
+        }
         bool first;
-        try { _single = new Mutex(true, @"Local\ResetExplode.SingleInstance", out first); }
+        try { _single = new Mutex(true, @"Local\Nexus.Wpf.SingleInstance", out first); }
         catch (UnauthorizedAccessException) { first = false; } // criado por outra instância com outro nível de permissão
 
         if (!first)
         {
-            IntPtr h = FindWindow(null, "RESET EXPLODE");
+            IntPtr h = FindWindow(null, "Nexus");
             if (h != IntPtr.Zero)
             {
                 if (IsIconic(h)) ShowWindow(h, 9); // SW_RESTORE

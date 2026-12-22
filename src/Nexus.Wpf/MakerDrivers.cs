@@ -26,7 +26,7 @@ public sealed class SerialDeviceRow
     public string State => Ok ? "FUNCIONANDO" : "COM PROBLEMA";
 }
 
-/// <summary>Driver oficial que vem dentro do RESET EXPLODE (pasta Drivers\ do projeto).</summary>
+/// <summary>Driver oficial que vem dentro do NEXUS (pasta Drivers\ do projeto).</summary>
 public sealed class BundledDriver
 {
     public SerialChip Chip { get; init; } = null!;
@@ -54,7 +54,7 @@ public sealed class SerialDriverPackage
 }
 
 /// <summary>
-/// RESET MAKER · drivers de CH340, CP210x, FTDI, Prolific e Arduino: diagnóstico pelo código de problema do Gerenciador de
+/// NEXUS MAKER · drivers de CH340, CP210x, FTDI, Prolific e Arduino: diagnóstico pelo código de problema do Gerenciador de
 /// Dispositivos, reinstalação do dispositivo, remoção de versões do driver (com backup) e instalação dos drivers oficiais embutidos no app.
 /// Tudo via pnputil e SetupAPI, que já vêm no Windows. Requer administrador.
 /// </summary>
@@ -252,8 +252,7 @@ public static class MakerDrivers
     {
         var res = BundleResources(c);
         if (res.Count == 0) return $"O driver do {c.Name} não está incluído nesta versão.";
-        string dir = Path.Combine(Path.GetTempPath(), "ResetExplode", "drivers-incluidos", c.Bundle!);
-        if (Directory.Exists(dir)) Directory.Delete(dir, true);
+        string dir = Path.Combine(Path.GetTempPath(), "Nexus-Wpf", "drivers-incluidos", Guid.NewGuid().ToString("N"), c.Bundle!);
         foreach (var n in res)
         {
             string rel = n.Replace('\\', '/')[($"{ResPrefix}{c.Bundle}/").Length..];

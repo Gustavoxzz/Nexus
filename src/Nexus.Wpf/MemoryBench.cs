@@ -96,7 +96,7 @@ public static class MemoryBench
     /// </summary>
     public static LoadResult MeasureLoading(Action<string, double> progress, CancellationToken ct)
     {
-        string dir = Path.Combine(Path.GetTempPath(), "ResetExplodeBench");
+        string dir = Path.Combine(Path.GetTempPath(), "NexusBench-" + Guid.NewGuid().ToString("N"));
         string drive = Path.GetPathRoot(dir) ?? "";
         try
         {
@@ -106,7 +106,7 @@ public static class MemoryBench
             // 1) Preparação (escrita) — não entra na nota.
             var block = new byte[4 << 20];
             new Random(7).NextBytes(block); // dados incompressíveis
-            using (var fs = new FileStream(pack, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20, FileOptions.WriteThrough))
+            using (var fs = new FileStream(pack, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 20, FileOptions.WriteThrough))
                 for (long w = 0; w < PackBytes && !ct.IsCancellationRequested; w += block.Length)
                 {
                     fs.Write(block);

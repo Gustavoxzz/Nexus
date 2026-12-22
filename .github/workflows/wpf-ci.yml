@@ -1,0 +1,29 @@
+name: Nexus WPF Windows x64
+on:
+  push:
+    branches: [feat/wpf-reset-v016, main]
+    paths: [src/Nexus.Wpf/**, .github/workflows/wpf-ci.yml]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency:
+  group: wpf-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - name: Restore WPF dependencies
+        run: dotnet restore src/Nexus.Wpf/Nexus.Wpf.csproj -r win-x64
+      - name: Build WPF application
+        run: dotnet build src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --no-restore
+      - name: Check package vulnerabilities
+        run: dotnet list src/Nexus.Wpf/Nexus.Wpf.csproj package --vulnerable --include-transitive
+      - name: Publish self-contained WPF app
+        run: dotnet publish src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --self-contained true -o artifacts/wpf-win-x64
+      - name: Verify normal startup on disposable runner
+        shell: pwsh
+        run: ./packaging/smoke.ps1 artifacts/wpf-win-x64/Nexus.exe

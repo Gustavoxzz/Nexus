@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Globalization;
 using System.Management;
@@ -77,7 +77,7 @@ public static class DriverManager
         return c;
     }
 
-    public static string DownloadFolder => Path.Combine(Path.GetTempPath(), "ResetExplode", "drivers");
+    public static string DownloadFolder => Path.Combine(Path.GetTempPath(), "Nexus-Wpf", "drivers");
 
     // ------------------------------------------------------------------ WMI
 
@@ -281,9 +281,8 @@ public static class DriverManager
         if (prods.Count == 0) throw new InvalidOperationException("Nenhum produto listado para a série.");
         string key = Regex.Replace(gpuName, @"^NVIDIA\s+", "", RegexOptions.IgnoreCase).Replace("Laptop GPU", "").Trim();
         var exact = prods.FirstOrDefault(p => string.Equals(p.Name.Trim(), key, StringComparison.OrdinalIgnoreCase));
-        var pick = exact.Value != null ? exact : prods.FirstOrDefault(p => p.Name.Contains(m.Value, StringComparison.OrdinalIgnoreCase));
-        if (pick.Value == null) pick = prods[0]; // o driver é unificado por série: qualquer produto da série devolve o mesmo
-        return (psid, int.Parse(pick.Value));
+        if (exact.Value == null) throw new InvalidOperationException("Modelo NVIDIA sem correspondência exata na fonte oficial; use a página do fabricante.");
+        return (psid, int.Parse(exact.Value));
     }
 
     /// <summary>Baixa o instalador, confere a assinatura da NVIDIA e abre o instalador oficial.</summary>
@@ -351,7 +350,7 @@ public static class DriverManager
         try
         {
             var psi = new ProcessStartInfo("powershell.exe",
-                "-NoProfile -NonInteractive -Command \"Checkpoint-Computer -Description 'RESET EXPLODE - antes do driver' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop\"")
+                "-NoProfile -NonInteractive -Command \"Checkpoint-Computer -Description 'NEXUS - antes do driver' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop\"")
             { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true };
             using var p = Process.Start(psi)!;
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
@@ -438,7 +437,7 @@ public static class DriverManager
     public static async Task<string> BackupAsync(Action<string> progress, CancellationToken ct)
     {
         string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                                  "ResetExplode-Drivers", DateTime.Now.ToString("yyyyMMdd-HHmm"));
+                                  "Nexus-Drivers", DateTime.Now.ToString("yyyyMMdd-HHmm"));
         Directory.CreateDirectory(dir);
         var psi = new ProcessStartInfo("pnputil.exe", $"/export-driver * \"{dir}\"")
         { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };

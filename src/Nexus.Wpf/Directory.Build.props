@@ -1,0 +1,1 @@
+<Project><PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>false</TreatWarningsAsErrors><NuGetAudit>true</NuGetAudit><NuGetAuditMode>all</NuGetAuditMode><RuntimeIdentifier>win-x64</RuntimeIdentifier></PropertyGroup></Project>

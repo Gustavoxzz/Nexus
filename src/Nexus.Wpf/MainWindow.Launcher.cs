@@ -1,11 +1,11 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
 
 namespace ResetExplode;
 
-/// <summary>Aba RESET JOGOS: lista os jogos instalados, guarda um perfil por jogo e inicia aplicando o perfil.</summary>
+/// <summary>Aba NEXUS JOGOS: lista os jogos instalados, guarda um perfil por jogo e inicia aplicando o perfil.</summary>
 public partial class MainWindow
 {
     private List<LibGame> _libGames = new();
@@ -251,7 +251,7 @@ public partial class MainWindow
                 var ask = MessageBox.Show(this,
                     "A Steam precisa ser fechada para gravar as opções de inicialização (senão ela as sobrescreve ao sair).\n\n" +
                     "Fechar a Steam agora? Jogos abertos serão encerrados. Feito um backup do arquivo antes de alterar.",
-                    "RESET JOGOS · Steam", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    "NEXUS JOGOS · Steam", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (ask != MessageBoxResult.Yes) return;
                 LStatus.Text = "Fechando a Steam…";
                 if (!await SteamInfo.ShutdownAsync()) { LStatus.Text = "A Steam não fechou. Feche-a manualmente e tente de novo."; return; }
@@ -271,6 +271,8 @@ public partial class MainWindow
         var g = _lg;
         var p = _lp;
         if (g == null || p == null) return;
+        if ((p.HighPerfPlan || p.GpuHigh || p.DisableFso || p.Priority != "normal" || p.Helpers.Count > 0) &&
+            MessageBox.Show(this, "O perfil pode alterar temporariamente o plano de energia e a prioridade, iniciar programas auxiliares e gravar preferências de GPU/tela cheia por executável. As preferências de GPU e tela cheia permanecem após o jogo. Continuar?", "Confirmar perfil do jogo", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         _launchCts = new CancellationTokenSource();
         BtnPlay.Content = "PARAR ACOMPANHAMENTO";

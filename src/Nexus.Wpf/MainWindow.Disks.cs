@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Windows;
@@ -8,7 +8,7 @@ using System.Windows.Threading;
 
 namespace ResetExplode;
 
-/// <summary>Saúde dos discos, benchmark de disco (RESET BENCH) e exportação de relatório.</summary>
+/// <summary>Saúde dos discos, benchmark de disco (NEXUS BENCH) e exportação de relatório.</summary>
 public partial class MainWindow
 {
     // ================= Saúde dos discos =================
@@ -130,12 +130,13 @@ public partial class MainWindow
 
     private async void BtnReport_Click(object sender, RoutedEventArgs e)
     {
+        if (MessageBox.Show(this, "O relatório inclui nome do computador, detalhes e identificadores de hardware. Revise-o antes de compartilhar. Continuar?", "Privacidade do relatório", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes) return;
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
             Title = "Exportar relatório",
             Filter = "Relatório HTML (*.html)|*.html|Dados JSON (*.json)|*.json",
             DefaultExt = ".html",
-            FileName = $"RESET-EXPLODE-relatorio-{DateTime.Now:yyyyMMdd-HHmm}",
+            FileName = $"Nexus-relatorio-{DateTime.Now:yyyyMMdd-HHmm}",
         };
         if (dlg.ShowDialog(this) != true) return;
         string path = dlg.FileName;
@@ -175,7 +176,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Não foi possível gerar o relatório:\n" + ex.Message, "RESET EXPLODE", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, "Não foi possível gerar o relatório:\n" + ex.Message, "NEXUS", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
@@ -189,7 +190,7 @@ public partial class MainWindow
         string TestName(string t) => t switch
         {
             "gpu" => "Cena de jogo (GPU)", "sim" => "Simulação de jogo (CPU)", "mem" => "Memória e carregamento",
-            "disk" => "Disco", "oc" => "RESET OC (estabilidade)", _ => t
+            "disk" => "Disco", "oc" => "NEXUS OC (estabilidade)", _ => t
         };
         var list = _settings.BenchRecords.Select(r => new ReportBench(r.Date, TestName(r.Test), r.Summary)).ToList();
         foreach (var r in _settings.BenchRuns)
@@ -203,15 +204,5 @@ public partial class MainWindow
         return list.OrderByDescending(b => b.Date).ToList();
     }
 
-    private static string? LoadLogoBase64()
-    {
-        try
-        {
-            var info = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/logo-badge.png"));
-            using var ms = new MemoryStream();
-            info.Stream.CopyTo(ms);
-            return Convert.ToBase64String(ms.ToArray());
-        }
-        catch { return null; }
-    }
+    private static string? LoadLogoBase64() => null; // marca vetorial não é embutida no relatório
 }

@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Threading;
 
 namespace ResetExplode;
@@ -90,7 +90,6 @@ public partial class MainWindow
         bool light = ThemeManager.IsLight;
         BtnTheme.Content = light ? "\uE708" : "\uE706";
         BtnTheme.ToolTip = light ? "Modo escuro" : "Modo claro";
-        TitleLogo.Source = new System.Windows.Media.Imaging.BitmapImage(
-            new Uri(light ? "pack://application:,,,/Assets/logo-dark.png" : "pack://application:,,,/Assets/logo.png"));
+
     }
 }

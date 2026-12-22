@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
@@ -143,12 +143,13 @@ public static class GameLauncher
             status("Aplicando o perfil…");
             if (p.HighPerfPlan)
             {
-                oldPlan = ActiveScheme();
+                oldPlan = ActiveScheme() ?? throw new InvalidOperationException("Não foi possível identificar o plano de energia atual para restaurá-lo.");
                 if (!string.Equals(oldPlan, HighPerformance, StringComparison.OrdinalIgnoreCase))
                 {
                     if (!PowerCfg("/list").Contains(HighPerformance, StringComparison.OrdinalIgnoreCase))
                         PowerCfg($"-duplicatescheme {HighPerformance} {HighPerformance}");
                     PowerCfg($"/setactive {HighPerformance}");
+                    if (!string.Equals(ActiveScheme(), HighPerformance, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Não foi possível ativar o plano solicitado.");
                 }
                 else oldPlan = null; // já estava em Alto desempenho: nada a restaurar
             }
@@ -156,8 +157,8 @@ public static class GameLauncher
             string? exe = p.ExePath ?? g.ExePath ?? FindMainExe(g.InstallDir, g.Name);
             if (exe != null && File.Exists(exe))
             {
-                try { SetGpuPreference(exe, p.GpuHigh); } catch { }
-                try { SetDisableFso(exe, p.DisableFso); } catch { }
+                if (p.GpuHigh) SetGpuPreference(exe, true);
+                if (p.DisableFso) SetDisableFso(exe, true);
             }
 
             foreach (var h in p.Helpers.Where(h => File.Exists(h.Path)))
@@ -212,13 +213,17 @@ public static class GameLauncher
                     game = FindGameProcess(g.InstallDir, p.ExePath ?? g.ExePath);
                 }
             }
-            status($"{g.Name} encerrado. Ajustes temporários desfeitos.");
+            status($"{g.Name} encerrado. Finalizando o acompanhamento.");
         }
         catch (OperationCanceledException) { status("Acompanhamento cancelado."); }
         catch (Exception ex) { status("Falhou: " + ex.Message); }
         finally
         {
-            if (oldPlan != null) { try { PowerCfg($"/setactive {oldPlan}"); } catch { } }
+            if (oldPlan != null)
+            {
+                try { PowerCfg($"/setactive {oldPlan}"); status(string.Equals(ActiveScheme(), oldPlan, StringComparison.OrdinalIgnoreCase) ? "Plano de energia anterior restaurado." : "Não foi possível confirmar a restauração do plano de energia."); }
+                catch (Exception ex) { status("Falha ao restaurar o plano de energia: " + ex.Message); }
+            }
             foreach (var (proc, close) in helpers)
             {
                 if (!close) continue;

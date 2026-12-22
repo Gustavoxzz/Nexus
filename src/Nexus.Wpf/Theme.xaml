@@ -2,27 +2,37 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- ===== Paleta monocromática ===== -->
-    <SolidColorBrush x:Key="Bg" Color="#000000"/>
-    <SolidColorBrush x:Key="Panel" Color="#080808"/>
-    <SolidColorBrush x:Key="Card" Color="#0E0E0E"/>
-    <SolidColorBrush x:Key="Hover" Color="#181818"/>
-    <SolidColorBrush x:Key="Line" Color="#1F1F1F"/>
-    <SolidColorBrush x:Key="LineStrong" Color="#3A3A3A"/>
-    <SolidColorBrush x:Key="Fg" Color="#F5F5F5"/>
-    <SolidColorBrush x:Key="Muted" Color="#8C8C8C"/>
-    <SolidColorBrush x:Key="Faint" Color="#4A4A4A"/>
-    <SolidColorBrush x:Key="Ink" Color="#000000"/>
+    <SolidColorBrush x:Key="Bg" Color="#10141D"/>
+    <SolidColorBrush x:Key="Panel" Color="#151C29"/>
+    <SolidColorBrush x:Key="Card" Color="#1A2130"/>
+    <SolidColorBrush x:Key="Hover" Color="#242D40"/>
+    <SolidColorBrush x:Key="Line" Color="#303949"/>
+    <SolidColorBrush x:Key="LineStrong" Color="#46546B"/>
+    <SolidColorBrush x:Key="Fg" Color="#F1F5F9"/>
+    <SolidColorBrush x:Key="Muted" Color="#94A3B8"/>
+    <SolidColorBrush x:Key="Faint" Color="#72829B"/>
+    <SolidColorBrush x:Key="Ink" Color="#10141D"/>
     <SolidColorBrush x:Key="ThumbBrush" Color="#2E2E2E"/>
     <SolidColorBrush x:Key="ThumbHover" Color="#6A6A6A"/>
     <SolidColorBrush x:Key="ThumbDrag" Color="#9A9A9A"/>
+
+    <SolidColorBrush x:Key="Accent" Color="#818CF8"/>
+    <DrawingImage x:Key="NexusLogo">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#818CF8" Geometry="M 16,1 L 31,16 L 16,31 L 1,16 Z M 16,7 L 7,16 L 16,25 L 25,16 Z"/>
+                <GeometryDrawing Brush="#2DD4BF" Geometry="M 16,10 L 22,16 L 16,22 L 10,16 Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
 
     <FontFamily x:Key="Mono">Cascadia Mono, Consolas</FontFamily>
     <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
     <!-- Canto entre as barras de rolagem e afins -->
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#000000"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#181818"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#181818"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#10141D"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#242D40"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#242D40"/>
 
     <!-- ===== Tipografia ===== -->
     <Style x:Key="H1" TargetType="TextBlock">
@@ -58,9 +68,9 @@
 
     <!-- ===== Botões ===== -->
     <Style x:Key="PrimaryButton" TargetType="Button">
-        <Setter Property="Background" Value="{DynamicResource Fg}"/>
+        <Setter Property="Background" Value="{DynamicResource Accent}"/>
         <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Fg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="13"/>

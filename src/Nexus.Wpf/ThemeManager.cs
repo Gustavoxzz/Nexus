@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Media;
 
 namespace ResetExplode;
@@ -13,22 +13,23 @@ public static class ThemeManager
 
     private static readonly (object Key, string Dark, string Light)[] Palette =
     {
-        ("Bg", "#000000", "#FFFFFF"),
-        ("Panel", "#080808", "#F2F2F2"),
-        ("Card", "#0E0E0E", "#FFFFFF"),
-        ("Hover", "#181818", "#E4E4E4"),
-        ("Line", "#1F1F1F", "#CFCFCF"),
-        ("LineStrong", "#3A3A3A", "#8A8A8A"),
-        ("Fg", "#F5F5F5", "#111111"),
-        ("Muted", "#8C8C8C", "#3F3F3F"),
-        ("Faint", "#4A4A4A", "#5C5C5C"),
-        ("Ink", "#000000", "#FFFFFF"),
+        ("Accent", "#818CF8", "#4F46B8"),
+        ("Bg", "#10141D", "#FFFFFF"),
+        ("Panel", "#151C29", "#F2F2F2"),
+        ("Card", "#1A2130", "#FFFFFF"),
+        ("Hover", "#242D40", "#E4E4E4"),
+        ("Line", "#303949", "#CFCFCF"),
+        ("LineStrong", "#46546B", "#8A8A8A"),
+        ("Fg", "#F1F5F9", "#111111"),
+        ("Muted", "#94A3B8", "#3F3F3F"),
+        ("Faint", "#72829B", "#5C5C5C"),
+        ("Ink", "#10141D", "#FFFFFF"),
         ("ThumbBrush", "#2E2E2E", "#CFCFCF"),
         ("ThumbHover", "#6A6A6A", "#A5A5A5"),
         ("ThumbDrag", "#9A9A9A", "#7A7A7A"),
-        (SystemColors.ControlBrushKey, "#000000", "#FFFFFF"),
-        (SystemColors.HighlightBrushKey, "#181818", "#E4E4E4"),
-        (SystemColors.InactiveSelectionHighlightBrushKey, "#181818", "#E4E4E4"),
+        (SystemColors.ControlBrushKey, "#10141D", "#FFFFFF"),
+        (SystemColors.HighlightBrushKey, "#242D40", "#E4E4E4"),
+        (SystemColors.InactiveSelectionHighlightBrushKey, "#242D40", "#E4E4E4"),
     };
 
     public static void Apply(bool light)
