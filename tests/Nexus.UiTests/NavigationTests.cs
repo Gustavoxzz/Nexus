@@ -11,7 +11,7 @@ using Xunit;
 namespace Nexus.UiTests;
 public sealed class TestAppBuilder
 {
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<global::Nexus.App.App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
 }
 public sealed class NavigationTests
 {
@@ -33,7 +33,7 @@ public sealed class NavigationTests
     }
     private static void Click(Window window, string text)
     {
-        var button = Assert.Single(window.GetVisualDescendants().OfType<Button>().Where(x => x.Content?.ToString()?.Contains(text, StringComparison.Ordinal) == true));
+        var button = Assert.Single(window.GetVisualDescendants().OfType<Button>(), x => x.Content?.ToString()?.Contains(text, StringComparison.Ordinal) == true);
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
 }

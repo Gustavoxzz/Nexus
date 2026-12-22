@@ -33,6 +33,7 @@ public sealed class MainWindow : Window
     private TextBlock? _secondaryText;
     private bool _busy;
     private bool _demo;
+    private string? _storageProblem;
     private bool En => _settings.Language == "en-US";
     private string Tr(string pt, string en) => En ? en : pt;
     private IBrush Accent => Brush.Parse(_settings.DarkTheme ? "#65DAD1" : "#006B70");
@@ -60,7 +61,7 @@ public sealed class MainWindow : Window
             ApplyTheme(); Navigate(_route);
         }
         catch (OperationCanceledException) { return; }
-        catch (Exception ex) { _status.Text = Tr($"Persistência indisponível ({ex.GetType().Name}).", $"Storage unavailable ({ex.GetType().Name})."); }
+        catch (Exception ex) { _store = null; _storageProblem = ex.GetType().Name; _status.Text = StorageMessage(); }
         var detailsTask = _hardware.ReadAsync(_stop.Token);
         await RefreshAsync();
         if (!_stop.IsCancellationRequested) { _timer.Interval = TimeSpan.FromSeconds(_settings.IntervalSeconds); _timer.Start(); }
@@ -68,6 +69,18 @@ public sealed class MainWindow : Window
         catch (OperationCanceledException) { return; }
         catch (Exception ex) { _status.Text = Tr($"Inventário indisponível ({ex.GetType().Name}).", $"Inventory unavailable ({ex.GetType().Name})."); }
     }
+    private string StorageMessage() => Tr($"Persistência indisponível ({_storageProblem}); dados novos não serão salvos.", $"Storage unavailable ({_storageProblem}); new data will not be saved.");
+    private string ProfileHint() => _settings.Profile switch
+    {
+        "gaming" => Tr("Jogos: observe a carga e compare medições antes de qualquer ajuste.", "Gaming: observe load and compare measurements before adjustments."),
+        "office" => Tr("Escritório: acompanhe memória e espaço disponível.", "Office: monitor available memory and storage."),
+        "development" => Tr("Desenvolvimento: acompanhe memória e capacidade para compilação e containers.", "Development: monitor memory and capacity for builds and containers."),
+        "creator" => Tr("Criação: acompanhe memória, GPU e espaço para arquivos de trabalho.", "Creation: monitor memory, GPU and working space."),
+        "laptop" => Tr("Notebook: considere autonomia e refrigeração antes de cargas maiores.", "Laptop: consider battery life and cooling before heavier workloads."),
+        "support" => Tr("Suporte: revise as limitações e remova dados sensíveis antes de compartilhar relatórios.", "Support: review limitations and remove sensitive data before sharing reports."),
+        "enthusiast" => Tr("Entusiasta: confira a origem e a disponibilidade de cada sensor.", "Enthusiast: check the source and availability of each sensor."),
+        _ => Tr("Observe os dados antes de escolher qualquer ação.", "Observe the data before choosing an action.")
+    };
     private void ApplyTheme()
     {
         if (Application.Current is { } app) app.RequestedThemeVariant = _settings.DarkTheme ? ThemeVariant.Dark : ThemeVariant.Light;
@@ -107,7 +120,7 @@ public sealed class MainWindow : Window
     }
     private Border Card(string label, Control body) => new() { Background = Surface, CornerRadius = new CornerRadius(10), Padding = new Thickness(19), Child = new StackPanel { Spacing = 10, Children = { new TextBlock { Text = label, FontSize = 11, Foreground = Accent, FontWeight = FontWeight.SemiBold }, body } } };
     private static string Value(HardwareFact f) => f.Value is { Length: > 0 } v ? v : f.Status;
-    private string Status(string value) => En ? value switch { "Disponível" => "Available", "Indisponível" => "Unavailable", "Desconhecido" => "Unknown", "Sem permissão" => "Permission denied", "Não suportado" => "Unsupported", "Não implementado" => "Not implemented", "Falha de leitura" => "Read error", "Aguardando segunda amostra" => "Waiting for second sample", "Não suportado nesta versão" => "Unsupported in this version", "Leitura inválida" => "Invalid reading", _ => value } : value;
+    private string Status(string value) => En ? value switch { "Disponível" => "Available", "Indisponível" => "Unavailable", "Desconhecido" => "Unknown", "Sem permissão" => "Permission denied", "Não suportado" => "Unsupported", "Não implementado" => "Not implemented", "Falha de leitura" => "Read error", "Falha do sensor" => "Sensor fault", "Aguardando segunda amostra" => "Waiting for second sample", "Não suportado nesta versão" => "Unsupported in this version", "Leitura inválida" => "Invalid reading", _ => value } : value;
     private void UpdatePage()
     {
         if (_contentText is null) return;
@@ -130,7 +143,7 @@ public sealed class MainWindow : Window
             "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}]\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + temperatures + "\n\n" + Tr("GPU, VRAM e sensores de baixo nível: não disponíveis nesta versão.", "GPU, VRAM and low-level sensors: unavailable in this version."),
             "diagnosis" => Tr("Análise local e somente leitura. A ausência de alertas não comprova estabilidade ou integridade.", "Local read-only analysis. No alerts do not prove stability or integrity."),
             "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}")),
-            _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n\nCPU: {cpu}  [{s.CpuPercent.Source}]\n{Tr("Memória disponível", "Available memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n{Tr("Temperaturas", "Temperatures")}: {temperatures}\n\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}"
+            _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n\nCPU: {cpu}  [{s.CpuPercent.Source}]\n{Tr("Memória disponível", "Available memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n{Tr("Temperaturas", "Temperatures")}: {temperatures}\n\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}\n\n{ProfileHint()}"
         };
         if (_secondaryText is not null) _secondaryText.Text = _diagnosis ?? Tr("Diagnóstico ainda não executado.", "Diagnosis has not been run yet.");
     }
@@ -173,9 +186,9 @@ public sealed class MainWindow : Window
     private async Task SaveSettingsAsync(UserSettings settings)
     {
         _settings = settings.Validate();
-        try { if (_store is not { } store) throw new InvalidOperationException(); await Task.Run(() => store.SaveSettingsAsync(_settings, _stop.Token), _stop.Token); _status.Text = Tr("Configurações salvas localmente.", "Settings saved locally."); }
+        try { if (_store is not { } store) throw new InvalidOperationException(); await Task.Run(() => store.SaveSettingsAsync(_settings, _stop.Token), _stop.Token); _storageProblem = null; _status.Text = Tr("Configurações salvas localmente.", "Settings saved locally."); }
         catch (OperationCanceledException) { _status.Text = Tr("Operação cancelada.", "Operation canceled."); }
-        catch (Exception ex) { _status.Text = Tr($"Não foi possível salvar as configurações ({ex.GetType().Name}).", $"Could not save settings ({ex.GetType().Name})."); }
+        catch (Exception ex) { _storageProblem = ex.GetType().Name; _status.Text = StorageMessage(); }
     }
     private async Task RefreshAsync()
     {
@@ -187,11 +200,15 @@ public sealed class MainWindow : Window
             if (!_demo && _store is { } store && _snapshot.CollectedAt - _lastStored >= TimeSpan.FromMinutes(1))
             {
                 var s = _snapshot;
-                await Task.Run(() => store.SaveSampleAsync(new(s.CollectedAt, s.CpuPercent.Value, s.TotalMemoryBytes.Value, s.AvailableMemoryBytes.Value), _settings.RetentionDays, _stop.Token), _stop.Token);
-                _lastStored = s.CollectedAt;
-                _history = await Task.Run(() => store.ReadRecentAsync(60, _stop.Token), _stop.Token);
+                try
+                {
+                    await Task.Run(() => store.SaveSampleAsync(new(s.CollectedAt, s.CpuPercent.Value, s.TotalMemoryBytes.Value, s.AvailableMemoryBytes.Value), _settings.RetentionDays, _stop.Token), _stop.Token);
+                    _lastStored = s.CollectedAt;
+                    _history = await Task.Run(() => store.ReadRecentAsync(60, _stop.Token), _stop.Token);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException) { _store = null; _storageProblem = ex.GetType().Name; }
             }
-            _status.Text = Tr($"Atualizado às {_snapshot.CollectedAt.ToLocalTime():T} · somente leitura", $"Updated at {_snapshot.CollectedAt.ToLocalTime():T} · read-only"); UpdatePage();
+            _status.Text = _storageProblem is not null ? StorageMessage() : Tr($"Atualizado às {_snapshot.CollectedAt.ToLocalTime():T} · somente leitura", $"Updated at {_snapshot.CollectedAt.ToLocalTime():T} · read-only"); UpdatePage();
         }
         catch (OperationCanceledException) { _status.Text = Tr("Operação cancelada.", "Operation canceled."); }
         catch (Exception ex) { _status.Text = Tr($"Falha de coleta ou armazenamento ({ex.GetType().Name}).", $"Collection or storage failed ({ex.GetType().Name})."); UpdatePage(); }

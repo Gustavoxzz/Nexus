@@ -123,6 +123,14 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         catch (IOException) { return new(category, name, null, path, "Falha de leitura"); }
     }
     public Task<IReadOnlyList<SensorSample>> ReadSensorsAsync(CancellationToken ct) => Task.Run<IReadOnlyList<SensorSample>>(() => ReadSensors(ct), ct);
+    public static (double? Value, string Status) ParseTemperature(string? input, string inputStatus, string? fault, string? faultStatus)
+    {
+        if (faultStatus is not null && faultStatus != "Disponível") return (null, faultStatus);
+        if (fault is not null && fault != "0") return (null, fault == "1" ? "Falha do sensor" : "Leitura inválida");
+        if (inputStatus != "Disponível") return (null, inputStatus);
+        return long.TryParse(input, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var milli) && milli >= -100000 && milli <= 250000
+            ? (milli / 1000d, "Disponível") : (null, "Leitura inválida");
+    }
     private static IReadOnlyList<SensorSample> ReadSensors(CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow; var result = new List<SensorSample>();
@@ -139,9 +147,11 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
                     var id = Path.GetFileNameWithoutExtension(path).Replace("_input", "", StringComparison.Ordinal);
                     var nameFact = ReadFact("", "", Path.Combine(dir, "name"));
                     var labelFact = ReadFact("", "", Path.Combine(dir, id + "_label"));
-                    var input = ReadFact("", "", path); double? value = null;
-                    if (long.TryParse(input.Value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var milli) && milli >= -100000 && milli <= 250000) value = milli / 1000d;
-                    result.Add(new($"{nameFact.Value ?? Path.GetFileName(dir)} · {labelFact.Value ?? id}", value, "°C", "Linux hwmon", value is null ? input.Status == "Disponível" ? "Leitura inválida" : input.Status : "Disponível", now));
+                    var input = ReadFact("", "", path);
+                    string faultPath = Path.Combine(dir, id + "_fault");
+                    var fault = File.Exists(faultPath) ? ReadFact("", "", faultPath) : null;
+                    var (value, status) = ParseTemperature(input.Value, input.Status, fault?.Value, fault?.Status);
+                    result.Add(new($"{nameFact.Value ?? Path.GetFileName(dir)} · {labelFact.Value ?? id}", value, "°C", "Linux hwmon", status, now));
                 }
             }
         }

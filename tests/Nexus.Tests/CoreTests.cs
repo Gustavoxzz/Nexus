@@ -9,6 +9,13 @@ public sealed class CoreTests
     [Fact] public void MissingMemoryIsNotAHealthPass() { var s = Sample(null, null); Assert.Contains(Diagnosis.Evaluate(s), f => f.Severity == "Desconhecido"); }
     [Fact] public void LowMemoryProducesWarning() { Assert.Contains(Diagnosis.Evaluate(Sample(1000, 50)), f => f.Severity == "Atenção"); }
     [Fact] public void HtmlEscapesOperatingSystem() { Assert.DoesNotContain("<script>", Report.Html(Sample(100,50) with { OperatingSystem = "<script>" })); }
+    [Fact] public void HwmonTemperatureRejectsFaultAndInvalidValues()
+    {
+        Assert.Equal((42.5, "Disponível"), HardwareDetails.ParseTemperature("42500", "Disponível", "0", "Disponível"));
+        Assert.Null(HardwareDetails.ParseTemperature("42500", "Disponível", "1", "Disponível").Value);
+        Assert.Null(HardwareDetails.ParseTemperature("99999999", "Disponível", null, null).Value);
+        Assert.Equal("Sem permissão", HardwareDetails.ParseTemperature(null, "Sem permissão", null, null).Status);
+    }
     [Fact] public async Task ExportWritesValidJsonAndTruncatesExistingContent()
     {
         await using var stream = new MemoryStream();
