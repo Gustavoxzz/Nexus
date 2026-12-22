@@ -20,9 +20,12 @@ public static class Report
     public static async Task WriteAsync(Stream destination, Snapshot snapshot, bool html, CancellationToken cancellationToken = default, string language = "pt-BR")
     {
         ArgumentNullException.ThrowIfNull(destination);
+        // Construct the report before changing a seekable destination.
+        string content = html ? Html(snapshot, language) : Json(snapshot, language);
+        cancellationToken.ThrowIfCancellationRequested();
         if (destination.CanSeek) { destination.Position = 0; destination.SetLength(0); }
         await using var writer = new StreamWriter(destination, new System.Text.UTF8Encoding(false), 1024, leaveOpen: true);
-        await writer.WriteAsync((html ? Html(snapshot, language) : Json(snapshot, language)).AsMemory(), cancellationToken);
+        await writer.WriteAsync(content.AsMemory(), cancellationToken);
         await writer.FlushAsync(cancellationToken);
     }
     public static string Html(Snapshot s, string language = "pt-BR")

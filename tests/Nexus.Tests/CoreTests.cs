@@ -53,6 +53,15 @@ public sealed class CoreTests
         Assert.Equal("Other", document.RootElement.GetProperty("OperatingSystem").GetString());
         Assert.False(document.RootElement.TryGetProperty("MachineName", out _));
     }
+    [Fact] public async Task FailedSerializationDoesNotTruncateTheDestination()
+    {
+        var s = Sample(1024, 512);
+        var invalid = s with { CpuPercent = s.CpuPercent with { Value = double.NaN } };
+        byte[] existing = System.Text.Encoding.UTF8.GetBytes("existing content");
+        await using var stream = new MemoryStream(existing.ToArray());
+        await Assert.ThrowsAsync<ArgumentException>(() => Report.WriteAsync(stream, invalid, false));
+        Assert.Equal(existing, stream.ToArray());
+    }
     [Fact] public void ReportDropsFreeFormOperatingSystemIdentifiers()
     {
         var json = Report.Json(Sample(1024, 512) with { OperatingSystem = "Linux secret-hostname" });

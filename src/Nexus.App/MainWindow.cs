@@ -270,6 +270,6 @@ public sealed class MainWindow : Window
             _status.Text = Tr("Relatório salvo. Revise o conteúdo antes de compartilhá-lo.", "Report saved. Review it before sharing.");
         }
         catch (OperationCanceledException) { _status.Text = Tr("Exportação cancelada.", "Export canceled."); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { _status.Text = Tr($"Não foi possível salvar ({ex.GetType().Name}).", $"Could not save ({ex.GetType().Name})."); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or System.Text.Json.JsonException or ArgumentException) { _status.Text = Tr($"Não foi possível salvar ({ex.GetType().Name}).", $"Could not save ({ex.GetType().Name})."); }
     }
 }
