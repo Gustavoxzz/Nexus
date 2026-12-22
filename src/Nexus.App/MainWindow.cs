@@ -61,7 +61,7 @@ public sealed class MainWindow : Window
     {
         var platform = new HardwareDetails();
         _inventory = inventory ?? new SystemInventory(); _hardware = hardware ?? platform;
-        _sensorProvider = sensors ?? hardware as IAdditionalSensorProvider ?? platform; _store = store;
+        _sensorProvider = sensors ?? hardware as IAdditionalSensorProvider ?? (OperatingSystem.IsWindows() ? new WindowsSensorMonitor() : platform); _store = store;
         Title = "Nexus"; Width = 1100; Height = 740; MinWidth = 760; MinHeight = 520;
         _layout.Children.Add(new ScrollViewer { Content = _nav, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
         var content = new DockPanel(); DockPanel.SetDock(_status, Dock.Bottom); _status.Margin = new Thickness(24, 6, 24, 12); content.Children.Add(_status);
@@ -70,7 +70,7 @@ public sealed class MainWindow : Window
         ApplyTheme(); Navigate("overview");
         if (startBackground) Opened += async (_, _) => await InitializeAsync();
         _timer.Tick += async (_, _) => await RefreshAsync();
-        Closed += (_, _) => { _timer.Stop(); _stop.Cancel(); };
+        Closed += (_, _) => { _timer.Stop(); _stop.Cancel(); if (_sensorProvider is WindowsSensorMonitor monitor) _ = Task.Run(monitor.Dispose); };
     }
     private async Task InitializeAsync()
     {
@@ -396,7 +396,7 @@ public sealed class MainWindow : Window
         _contentText.Text = _route switch
         {
             "hardware" => _details is null ? Tr("Inventário indisponível ou em andamento.", "Inventory unavailable or in progress.") : Tr("Coletado em ", "Collected at ") + _details.CollectedAt.ToLocalTime().ToString("g") + "\n\n" + string.Join("\n", _details.Facts.Select(f => $"{HardwareCategory(f.Category)} · {HardwareName(f)}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
-            "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}] · {cpuStats}\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + sensorDetails + "\n\n" + Tr("Sensores de baixo nível não disponíveis são indicados acima; nem toda GPU expõe telemetria.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
+            "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}] · {cpuStats}\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + sensorDetails + "\n\n" + Tr("Sensores dependem do hardware e das permissões. Alguns sensores no Windows exigem PawnIO instalado separadamente; o Nexus não instala drivers.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
             "diagnosis" => Tr("Análise local e somente leitura. A ausência de alertas não comprova estabilidade ou integridade.", "Local read-only analysis. No alerts do not prove stability or integrity."),
             "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : Tr("CPU · série de 0 a 100% (· = ausente)", "CPU · 0 to 100% series (· = missing)") + "\n" + HistoryTrend.Cpu(_history.Reverse().Select(h => h.CpuPercent)) + "\n\n" + string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}  ·  {Tr("perfil", "profile")}: {h.Profile ?? "—"}")),
             _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}\n\n{ProfileHint()}"

@@ -77,14 +77,32 @@ public sealed class PersistenceTests
                 cmd.CommandText = "CREATE TABLE settings(id INTEGER PRIMARY KEY, json TEXT NOT NULL); CREATE TABLE samples(at INTEGER PRIMARY KEY, cpu REAL, total INTEGER, available INTEGER); INSERT INTO samples VALUES(1000,25,1024,512); PRAGMA user_version=1;"; cmd.ExecuteNonQuery();
             }
             var store = new LocalStore(path);
-            var old = await store.ReadRecentAsync(10, CancellationToken.None);
-            Assert.Single(old); Assert.Null(old[0].Profile);
+            var reads = await Task.WhenAll(Task.Run(() => store.ReadRecentAsync(10, CancellationToken.None)), Task.Run(() => new LocalStore(path).ReadRecentAsync(10, CancellationToken.None)));
+            var old = reads[0]; Assert.Single(old); Assert.Single(reads[1]); Assert.Null(old[0].Profile);
             await store.SaveSampleAsync(new(DateTimeOffset.UtcNow, 30, 1024, 256, "gaming"), 90, CancellationToken.None);
             var current = await store.ReadRecentAsync(10, CancellationToken.None); Assert.Equal("gaming", current[0].Profile);
             string backup = Assert.Single(Directory.GetFiles(dir, "data.sqlite3.pre-v1-*.sqlite3"));
             using var check = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = backup, Mode = Microsoft.Data.Sqlite.SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
             check.Open(); using var version = check.CreateCommand(); version.CommandText = "PRAGMA user_version;";
             Assert.Equal(1L, (long)version.ExecuteScalar()!);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+    [Fact] public async Task FailedMigrationLeavesOriginalVersionAndBackup()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "nexus-migrate-fail-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        try
+        {
+            string path = Path.Combine(dir, "data.sqlite3");
+            using (var db = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()))
+            {
+                db.Open(); using var cmd = db.CreateCommand(); cmd.CommandText = "CREATE TABLE sentinel(value TEXT); INSERT INTO sentinel VALUES('preserve'); PRAGMA user_version=1;"; cmd.ExecuteNonQuery();
+            }
+            await Assert.ThrowsAsync<Microsoft.Data.Sqlite.SqliteException>(() => new LocalStore(path).LoadSettingsAsync(CancellationToken.None));
+            Assert.Single(Directory.GetFiles(dir, "data.sqlite3.pre-v1-*.sqlite3"));
+            using var check = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, Mode = Microsoft.Data.Sqlite.SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
+            check.Open(); using var cmd2 = check.CreateCommand(); cmd2.CommandText = "PRAGMA user_version;"; Assert.Equal(1L, (long)cmd2.ExecuteScalar()!);
+            cmd2.CommandText = "SELECT value FROM sentinel;"; Assert.Equal("preserve", cmd2.ExecuteScalar());
         }
         finally { Directory.Delete(dir, true); }
     }

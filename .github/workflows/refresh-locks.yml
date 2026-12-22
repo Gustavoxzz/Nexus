@@ -1,0 +1,20 @@
+name: Refresh lock files (manual)
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  refresh:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: dotnet restore tests/Nexus.UiTests/Nexus.UiTests.csproj --force-evaluate -p:RestoreLockedMode=false
+      - run: dotnet restore tests/Nexus.Tests/Nexus.Tests.csproj --force-evaluate -p:RestoreLockedMode=false
+      - run: dotnet restore src/Nexus.App/Nexus.App.csproj --force-evaluate -p:RestoreLockedMode=false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: refreshed-locks
+          path: | 
+            src/**/packages.lock.json
+            tests/**/packages.lock.json
+          if-no-files-found: error
