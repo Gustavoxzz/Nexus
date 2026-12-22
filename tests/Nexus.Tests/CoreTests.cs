@@ -55,6 +55,11 @@ public sealed class CoreTests
         Assert.NotNull(stats); Assert.Equal(0, stats.Value.Minimum); Assert.Equal(50, stats.Value.Mean); Assert.Equal(100, stats.Value.Maximum);
         Assert.Null(HistoryTrend.Statistics(new double?[] { null, -1, 101 }));
     }
+    [Fact] public void FavoriteSensorSettingsAreBoundedAndDeduplicated()
+    {
+        var settings = new UserSettings(FavoriteSensors: new[] { "sensor-a", "sensor-a", "", new string('x', 257) }).Validate();
+        Assert.Equal(new[] { "sensor-a" }, settings.FavoriteSensors);
+    }
     [Fact] public void SensorSearchMatchesNameOrSourceWithoutChangingReadings()
     {
         var sensor = new SensorSample("GPU 0", 25, "%", "Linux DRM", "Disponível", DateTimeOffset.UtcNow);

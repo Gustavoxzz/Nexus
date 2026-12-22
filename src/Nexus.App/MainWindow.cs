@@ -37,6 +37,8 @@ public sealed class MainWindow : Window
     private TextBlock? _metricMemory;
     private TextBlock? _metricGpu;
     private TextBlock? _temperatureText;
+    private ComboBox? _sensorChoices;
+    private Button? _favoriteButton;
     private bool _busy;
     private bool _demo;
     private string? _storageProblem;
@@ -98,7 +100,7 @@ public sealed class MainWindow : Window
     }
     private void Navigate(string route)
     {
-        _route = route; _nav.Children.Clear(); _contentText = null; _secondaryText = null; _metricCpu = null; _metricMemory = null; _metricGpu = null; _temperatureText = null;
+        _route = route; _nav.Children.Clear(); _contentText = null; _secondaryText = null; _metricCpu = null; _metricMemory = null; _metricGpu = null; _temperatureText = null; _sensorChoices = null; _favoriteButton = null;
         _nav.Children.Add(new TextBlock { Text = "NEXUS", FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Accent, Margin = new Thickness(8, 8, 0, 2) });
         _nav.Children.Add(new TextBlock { Text = Tr("OBSERVE • ENTENDA", "OBSERVE • UNDERSTAND"), FontSize = 10, Opacity = 0.65, Margin = new Thickness(8, 0, 0, 20) });
         foreach (var (id, pt, en) in new[] { ("overview", "Visão geral", "Overview"), ("hardware", "Hardware", "Hardware"), ("sensors", "Sensores", "Sensors"), ("diagnosis", "Diagnóstico", "Diagnosis"), ("history", "Histórico", "History"), ("reports", "Relatórios", "Reports"), ("settings", "Configurações", "Settings") })
@@ -119,6 +121,11 @@ public sealed class MainWindow : Window
             {
                 var search = new TextBox { PlaceholderText = Tr("Filtrar sensores adicionais por nome ou fonte", "Filter additional sensors by name or source"), Text = _sensorFilter };
                 search.TextChanged += (_, _) => { _sensorFilter = search.Text ?? ""; UpdatePage(); }; stack.Children.Add(search);
+                _sensorChoices = new ComboBox { MinWidth = 260, IsEnabled = !_demo };
+                _favoriteButton = new Button { Content = Tr("Marcar favorito", "Add favorite"), IsEnabled = !_demo };
+                _sensorChoices.SelectionChanged += (_, _) => UpdateFavoriteButton();
+                _favoriteButton.Click += async (_, _) => await ToggleFavoriteAsync();
+                stack.Children.Add(new WrapPanel { Children = { _sensorChoices, _favoriteButton } });
             }
             _contentText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
             stack.Children.Add(Card(route == "overview" ? Tr("ESTE COMPUTADOR", "THIS COMPUTER") : title.ToUpperInvariant(), _contentText));
@@ -185,11 +192,44 @@ public sealed class MainWindow : Window
         if (!En || fact.Category == "Rede") return name;
         return name.Replace("Tempo ligado (aproximado)", "Uptime (approximate)", StringComparison.Ordinal).Replace("Fabricante", "Manufacturer", StringComparison.Ordinal).Replace("Modelo", "Model", StringComparison.Ordinal).Replace("Núcleos por pacote relatados", "Reported cores per package", StringComparison.Ordinal).Replace("Cache relatado", "Reported cache", StringComparison.Ordinal).Replace("Dispositivos", "Devices", StringComparison.Ordinal).Replace("Módulos individuais", "Individual modules", StringComparison.Ordinal).Replace("setores de 512 bytes", "512-byte sectors", StringComparison.Ordinal).Replace("produto ID", "product ID", StringComparison.Ordinal).Replace("fabricante ID", "vendor ID", StringComparison.Ordinal);
     }
+    private static string SensorKey(SensorSample sensor) => sensor.Source + " | " + sensor.Name;
+    private bool IsFavorite(SensorSample sensor) => (_settings.FavoriteSensors ?? []).Contains(SensorKey(sensor), StringComparer.Ordinal);
+    private void UpdateFavoriteButton()
+    {
+        if (_favoriteButton is null) return;
+        if (_sensorChoices?.SelectedItem is not string key) { _favoriteButton.IsEnabled = false; return; }
+        _favoriteButton.IsEnabled = !_demo;
+        bool favorite = (_settings.FavoriteSensors ?? []).Contains(key, StringComparer.Ordinal);
+        _favoriteButton.Content = favorite ? Tr("Remover favorito", "Remove favorite") : Tr("Marcar favorito", "Add favorite");
+    }
+    private void UpdateFavoriteChoices()
+    {
+        if (_sensorChoices is null) return;
+        var choices = _sensors.Select(SensorKey).Distinct(StringComparer.Ordinal).Take(400).ToArray();
+        var existing = _sensorChoices.ItemsSource as string[];
+        if (existing is not null && existing.SequenceEqual(choices, StringComparer.Ordinal)) return;
+        string? previous = _sensorChoices.SelectedItem as string;
+        _sensorChoices.ItemsSource = choices;
+        _sensorChoices.SelectedIndex = previous is null ? (choices.Length == 0 ? -1 : 0) : Array.IndexOf(choices, previous);
+        UpdateFavoriteButton();
+    }
+    private async Task ToggleFavoriteAsync()
+    {
+        if (_sensorChoices?.SelectedItem is not string key) { _status.Text = Tr("Selecione um sensor.", "Select a sensor."); return; }
+        if (key.Length > 256) { _status.Text = Tr("Identificador do sensor excede o limite.", "Sensor identifier exceeds the limit."); return; }
+        var favorites = (_settings.FavoriteSensors ?? []).ToList();
+        if (favorites.Contains(key, StringComparer.Ordinal)) favorites.Remove(key);
+        else if (favorites.Count < 64) favorites.Add(key);
+        else { _status.Text = Tr("Limite de 64 favoritos atingido.", "The 64-favorite limit was reached."); return; }
+        await SaveSettingsAsync(_settings with { FavoriteSensors = favorites.ToArray() });
+        UpdateFavoriteButton(); UpdatePage();
+    }
     private string FormatSensor(SensorSample sensor, bool detailed)
     {
         string name = En ? sensor.Name.Replace("CPU por núcleo", "CPU per core", StringComparison.Ordinal).Replace("Temperaturas", "Temperatures", StringComparison.Ordinal).Replace("VRAM usada", "VRAM used", StringComparison.Ordinal) : sensor.Name;
         string value = !IsFresh(sensor.At) ? Tr("Obsoleto", "Stale") : sensor.Value is { } n ? $"{n:F1} {sensor.Unit}" : Status(sensor.Status);
-        return detailed ? $"{name}: {value}  [{sensor.Source} · {sensor.At.ToLocalTime():T}]" : $"{name}: {value}";
+        string star = IsFavorite(sensor) ? "★ " : "";
+        return detailed ? $"{star}{name}: {value}  [{sensor.Source} · {sensor.At.ToLocalTime():T}]" : $"{star}{name}: {value}";
     }
     private void UpdatePage()
     {
@@ -218,7 +258,8 @@ public sealed class MainWindow : Window
         string cpu = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.CpuPercent.Value is { } c ? $"{c:F1}%" : Status(s.CpuPercent.Status);
         string temperatures = string.Join(" · ", _sensors.Where(x => x.Unit == "°C").Take(4).Select(x => FormatSensor(x, false)));
         string gpuSensors = string.Join(" · ", _sensors.Where(x => x.Source == "Linux DRM sysfs").Take(6).Select(x => FormatSensor(x, false)));
-        string sensorDetails = string.Join("\n", _sensors.Where(x => SensorSearch.Matches(x, _sensorFilter)).Take(400).Select(x => FormatSensor(x, true)));
+        UpdateFavoriteChoices();
+        string sensorDetails = string.Join("\n", _sensors.Where(x => SensorSearch.Matches(x, _sensorFilter)).OrderByDescending(IsFavorite).Take(400).Select(x => FormatSensor(x, true)));
         if (temperatures.Length == 0) temperatures = Tr("Indisponível", "Unavailable");
         if (gpuSensors.Length == 0) gpuSensors = Tr("Indisponível", "Unavailable");
         if (sensorDetails.Length == 0) sensorDetails = _sensors.Count > 0 && !string.IsNullOrWhiteSpace(_sensorFilter) ? Tr("Nenhum sensor corresponde ao filtro.", "No sensors match the filter.") : Tr("Aguardando coleta", "Waiting for readings");
