@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Nexus.App;
+using Nexus.Core;
 using Xunit;
 
 [assembly: AvaloniaTestApplication(typeof(Nexus.UiTests.TestAppBuilder))]
@@ -49,6 +50,41 @@ public sealed class NavigationTests
             Assert.Contains(window.GetVisualDescendants().OfType<Button>(), b => b.Content?.ToString()?.Contains("Overview", StringComparison.Ordinal) == true);
         }
         finally { window.Close(); }
+    }
+    [AvaloniaFact]
+    public async Task SelectingFavoritePersistsAndMarksTheSensor()
+    {
+        var fake = new FakeServices();
+        var window = new MainWindow(inventory: fake, hardware: fake, sensors: fake, store: fake); window.Show();
+        try
+        {
+            Click(window, "Sensores");
+            for (int i = 0; i < 100 && !window.GetVisualDescendants().OfType<ComboBox>().Any(x => x.SelectedItem is string); i++) await Task.Delay(30);
+            var selection = Assert.Single(window.GetVisualDescendants().OfType<ComboBox>());
+            Assert.Equal("Fixture | CPU 0", selection.SelectedItem);
+            Click(window, "Marcar favorito");
+            for (int i = 0; i < 100 && !(fake.Settings.FavoriteSensors ?? []).Contains("Fixture | CPU 0"); i++) await Task.Delay(30);
+            Assert.Contains("Fixture | CPU 0", fake.Settings.FavoriteSensors ?? []);
+            for (int i = 0; i < 100 && !window.GetVisualDescendants().OfType<TextBlock>().Any(x => x.Text?.Contains("★ CPU 0", StringComparison.Ordinal) == true); i++) await Task.Delay(30);
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), x => x.Text?.Contains("★ CPU 0", StringComparison.Ordinal) == true);
+        }
+        finally { window.Close(); }
+    }
+    private sealed class FakeServices : IHardwareInventory, IHardwareDetailsProvider, IAdditionalSensorProvider, ILocalStore
+    {
+        public UserSettings Settings { get; private set; } = new();
+        public Task<Snapshot> CollectAsync(CancellationToken ct)
+        {
+            var now = DateTimeOffset.UtcNow;
+            return Task.FromResult(new Snapshot("Fixture", "X64", 4, new(1024, "Disponível", "Fixture", now), new(512, "Disponível", "Fixture", now), new(25, "Disponível", "Fixture", now), now));
+        }
+        public Task<HardwareInventory> ReadAsync(CancellationToken ct) => Task.FromResult(new HardwareInventory([], DateTimeOffset.UtcNow));
+        public Task<IReadOnlyList<SensorSample>> ReadSensorsAsync(CancellationToken ct) => Task.FromResult<IReadOnlyList<SensorSample>>([new("CPU 0", 25, "%", "Fixture", "Disponível", DateTimeOffset.UtcNow)]);
+        public Task<UserSettings> LoadSettingsAsync(CancellationToken ct) => Task.FromResult(Settings);
+        public Task SaveSettingsAsync(UserSettings settings, CancellationToken ct) { Settings = settings.Validate(); return Task.CompletedTask; }
+        public Task SaveSampleAsync(HistorySample sample, int retentionDays, CancellationToken ct) => Task.CompletedTask;
+        public Task<IReadOnlyList<HistorySample>> ReadRecentAsync(int count, CancellationToken ct) => Task.FromResult<IReadOnlyList<HistorySample>>([]);
+        public Task BackupToNewFileAsync(string destination, CancellationToken ct) => throw new NotSupportedException();
     }
     private static void Click(Window window, string text)
     {

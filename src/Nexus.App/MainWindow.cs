@@ -12,8 +12,9 @@ using Nexus.Platform;
 namespace Nexus.App;
 public sealed class MainWindow : Window
 {
-    private readonly SystemInventory _inventory = new();
-    private readonly HardwareDetails _hardware = new();
+    private readonly IHardwareInventory _inventory;
+    private readonly IHardwareDetailsProvider _hardware;
+    private readonly IAdditionalSensorProvider _sensorProvider;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private readonly CancellationTokenSource _stop = new();
     private readonly ContentControl _page = new();
@@ -25,7 +26,7 @@ public sealed class MainWindow : Window
     private IReadOnlyList<SensorSample> _sensors = [];
     private IReadOnlyList<HistorySample> _history = [];
     private readonly Queue<HistorySample> _recent = new();
-    private LocalStore? _store;
+    private ILocalStore? _store;
     private UserSettings _settings = new();
     private DateTimeOffset _lastStored = DateTimeOffset.MinValue;
     private string _route = "overview";
@@ -47,8 +48,11 @@ public sealed class MainWindow : Window
     private IBrush Accent => Brush.Parse(_settings.DarkTheme ? "#65DAD1" : "#006B70");
     private IBrush Surface => Brush.Parse(_settings.DarkTheme ? "#1B2B36" : "#EAF1F1");
 
-    public MainWindow(bool startBackground = true)
+    public MainWindow(bool startBackground = true, IHardwareInventory? inventory = null, IHardwareDetailsProvider? hardware = null, IAdditionalSensorProvider? sensors = null, ILocalStore? store = null)
     {
+        var platform = new HardwareDetails();
+        _inventory = inventory ?? new SystemInventory(); _hardware = hardware ?? platform;
+        _sensorProvider = sensors ?? hardware as IAdditionalSensorProvider ?? platform; _store = store;
         Title = "Nexus"; Width = 1100; Height = 740; MinWidth = 760; MinHeight = 520;
         _layout.Children.Add(new ScrollViewer { Content = _nav, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
         var content = new DockPanel(); DockPanel.SetDock(_status, Dock.Bottom); _status.Margin = new Thickness(24, 6, 24, 12); content.Children.Add(_status);
@@ -63,7 +67,7 @@ public sealed class MainWindow : Window
     {
         try
         {
-            var store = await Task.Run(() => new LocalStore(LocalStore.DefaultPath()), _stop.Token);
+            var store = _store ?? await Task.Run<ILocalStore>(() => new LocalStore(LocalStore.DefaultPath()), _stop.Token);
             _store = store;
             _settings = await Task.Run(() => store.LoadSettingsAsync(_stop.Token), _stop.Token);
             ApplyTheme(); Navigate(_route);
@@ -335,7 +339,7 @@ public sealed class MainWindow : Window
             _recent.Enqueue(new(sample.CollectedAt, sample.CpuPercent.Value, sample.TotalMemoryBytes.Value, sample.AvailableMemoryBytes.Value));
             while (_recent.Count > 600) _recent.Dequeue();
             UpdatePage();
-            _sensors = await _hardware.ReadSensorsAsync(_stop.Token);
+            _sensors = await _sensorProvider.ReadSensorsAsync(_stop.Token);
             if (!_demo && _store is { } store && _snapshot.CollectedAt - _lastStored >= TimeSpan.FromMinutes(1))
             {
                 var s = _snapshot;
