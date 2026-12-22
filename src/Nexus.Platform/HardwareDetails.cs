@@ -206,6 +206,20 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         else if (result.Count >= 64) result.Add(new("Temperaturas: limite de 64 por ciclo", null, "°C", "Linux hwmon", "Limitado", now));
         try
         {
+            foreach (var zone in Directory.EnumerateDirectories("/sys/class/thermal", "thermal_zone*").Take(32))
+            {
+                ct.ThrowIfCancellationRequested();
+                var kind = ReadFact("", "", Path.Combine(zone, "type"));
+                var input = ReadFact("", "", Path.Combine(zone, "temp"));
+                var (value, status) = ParseTemperature(input.Value, input.Status, null, null);
+                result.Add(new($"{Path.GetFileName(zone)} · {kind.Value ?? "zona térmica"}", value, "°C", "Linux thermal sysfs", status, now));
+            }
+        }
+        catch (DirectoryNotFoundException) { result.Add(new("Zonas térmicas", null, "°C", "Linux thermal sysfs", "Indisponível", now)); }
+        catch (IOException) { result.Add(new("Zonas térmicas", null, "°C", "Linux thermal sysfs", "Falha de leitura", now)); }
+        catch (UnauthorizedAccessException) { result.Add(new("Zonas térmicas", null, "°C", "Linux thermal sysfs", "Sem permissão", now)); }
+        try
+        {
             int count = 0;
             foreach (var line in File.ReadLines("/proc/stat"))
             {
