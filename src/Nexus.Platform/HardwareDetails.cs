@@ -9,6 +9,7 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
     private static HardwareInventory Read(CancellationToken ct)
     {
         var facts = new List<HardwareFact>();
+        var volumes = new List<VolumeCapacity>();
         facts.Add(new("Sistema", "Tempo ligado (aproximado)", TimeSpan.FromMilliseconds(Environment.TickCount64).ToString(@"d\.hh\:mm"), "Environment.TickCount64", "Disponível"));
         if (OperatingSystem.IsWindows()) ReadWindows(facts, ct);
         else if (OperatingSystem.IsLinux()) ReadLinux(facts, ct);
@@ -31,16 +32,19 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
                 ct.ThrowIfCancellationRequested();
                 try
                 {
-                    if (!drive.IsReady) { facts.Add(new("Volumes", drive.Name, null, "DriveInfo", "Indisponível")); continue; }
-                    facts.Add(new("Volumes", drive.Name, $"{drive.DriveFormat} · {drive.AvailableFreeSpace / 1073741824.0:F1} GiB livres / {drive.TotalSize / 1073741824.0:F1} GiB", "DriveInfo", "Disponível"));
+                    if (!drive.IsReady) { facts.Add(new("Volumes", drive.Name, null, "DriveInfo", "Indisponível")); volumes.Add(new(drive.Name, null, null, "Indisponível")); continue; }
+                    var total = drive.TotalSize; var available = drive.AvailableFreeSpace;
+                    if (total <= 0 || available < 0 || available > total) { facts.Add(new("Volumes", drive.Name, null, "DriveInfo", "Leitura inválida")); volumes.Add(new(drive.Name, null, null, "Leitura inválida")); continue; }
+                    facts.Add(new("Volumes", drive.Name, $"{drive.DriveFormat} · {available / 1073741824.0:F1} GiB livres / {total / 1073741824.0:F1} GiB", "DriveInfo", "Disponível"));
+                    volumes.Add(new(drive.Name, total, available, "Disponível"));
                 }
-                catch (IOException) { facts.Add(new("Volumes", drive.Name, null, "DriveInfo", "Falha de leitura")); }
-                catch (UnauthorizedAccessException) { facts.Add(new("Volumes", drive.Name, null, "DriveInfo", "Sem permissão")); }
+                catch (IOException) { facts.Add(new("Volumes", drive.Name, null, "DriveInfo", "Falha de leitura")); volumes.Add(new(drive.Name, null, null, "Falha de leitura")); }
+                catch (UnauthorizedAccessException) { facts.Add(new("Volumes", drive.Name, null, "DriveInfo", "Sem permissão")); volumes.Add(new(drive.Name, null, null, "Sem permissão")); }
             }
         }
         catch (IOException) { facts.Add(new("Volumes", "Volumes locais", null, "DriveInfo", "Falha de leitura")); }
         catch (UnauthorizedAccessException) { facts.Add(new("Volumes", "Volumes locais", null, "DriveInfo", "Sem permissão")); }
-        return new(facts, DateTimeOffset.UtcNow);
+        return new(facts, DateTimeOffset.UtcNow, volumes);
     }
     [SupportedOSPlatform("windows")]
     private static void ReadWindows(List<HardwareFact> facts, CancellationToken ct)

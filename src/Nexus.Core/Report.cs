@@ -14,24 +14,24 @@ public static class Report
         if (description.Contains("Linux", StringComparison.OrdinalIgnoreCase) || description.StartsWith("Ubuntu", StringComparison.OrdinalIgnoreCase) || description.StartsWith("Debian", StringComparison.OrdinalIgnoreCase)) return "Linux";
         return "Other";
     }
-    public static AnonymousReport Create(Snapshot s, string language = "pt-BR") => new("0.1.0-dev", OperatingSystemFamily(s.OperatingSystem), s.Architecture,
-        s.LogicalProcessors, s.TotalMemoryBytes, s.AvailableMemoryBytes, s.CpuPercent, s.CollectedAt, Diagnosis.Evaluate(s, language));
-    public static string Json(Snapshot s, string language = "pt-BR") => JsonSerializer.Serialize(Create(s, language), new JsonSerializerOptions { WriteIndented = true });
-    public static async Task WriteAsync(Stream destination, Snapshot snapshot, bool html, CancellationToken cancellationToken = default, string language = "pt-BR")
+    public static AnonymousReport Create(Snapshot s, string language = "pt-BR", HardwareInventory? hardware = null) => new("0.1.0-dev", OperatingSystemFamily(s.OperatingSystem), s.Architecture,
+        s.LogicalProcessors, s.TotalMemoryBytes, s.AvailableMemoryBytes, s.CpuPercent, s.CollectedAt, Diagnosis.Evaluate(s, language, hardware));
+    public static string Json(Snapshot s, string language = "pt-BR", HardwareInventory? hardware = null) => JsonSerializer.Serialize(Create(s, language, hardware), new JsonSerializerOptions { WriteIndented = true });
+    public static async Task WriteAsync(Stream destination, Snapshot snapshot, bool html, CancellationToken cancellationToken = default, string language = "pt-BR", HardwareInventory? hardware = null)
     {
         ArgumentNullException.ThrowIfNull(destination);
         // Construct the report before changing a seekable destination.
-        string content = html ? Html(snapshot, language) : Json(snapshot, language);
+        string content = html ? Html(snapshot, language, hardware) : Json(snapshot, language, hardware);
         cancellationToken.ThrowIfCancellationRequested();
         if (destination.CanSeek) { destination.Position = 0; destination.SetLength(0); }
         await using var writer = new StreamWriter(destination, new System.Text.UTF8Encoding(false), 1024, leaveOpen: true);
         await writer.WriteAsync(content.AsMemory(), cancellationToken);
         await writer.FlushAsync(cancellationToken);
     }
-    public static string Html(Snapshot s, string language = "pt-BR")
+    public static string Html(Snapshot s, string language = "pt-BR", HardwareInventory? hardware = null)
     {
         bool en = language == "en-US";
-        string data = WebUtility.HtmlEncode(Json(s, language));
+        string data = WebUtility.HtmlEncode(Json(s, language, hardware));
         string lang = en ? "en-US" : "pt-BR";
         string title = en ? "Nexus — report" : "Nexus — relatório";
         string header = en ? "Nexus report" : "Relatório Nexus";

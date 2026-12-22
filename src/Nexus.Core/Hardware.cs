@@ -2,7 +2,8 @@ namespace Nexus.Core;
 
 /// <summary>A value read from the OS, never inferred from its absence.</summary>
 public sealed record HardwareFact(string Category, string Name, string? Value, string Source, string Status);
-public sealed record HardwareInventory(IReadOnlyList<HardwareFact> Facts, DateTimeOffset CollectedAt);
+public sealed record VolumeCapacity(string LocalName, long? TotalBytes, long? AvailableBytes, string Status);
+public sealed record HardwareInventory(IReadOnlyList<HardwareFact> Facts, DateTimeOffset CollectedAt, IReadOnlyList<VolumeCapacity>? Volumes = null);
 public sealed record SensorSample(string Name, double? Value, string Unit, string Source, string Status, DateTimeOffset At);
 public interface IHardwareDetailsProvider { Task<HardwareInventory> ReadAsync(CancellationToken cancellationToken); }
 public interface IAdditionalSensorProvider { Task<IReadOnlyList<SensorSample>> ReadSensorsAsync(CancellationToken cancellationToken); }

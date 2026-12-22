@@ -21,6 +21,16 @@ public sealed class CoreTests
         Assert.Contains("lang=\"en-US\"", Report.Html(s, "en-US"));
         Assert.Contains("Not evaluated", Report.Html(s, "en-US"));
     }
+    [Fact] public void DiskDiagnosisUsesAggregatesAndDoesNotExportPaths()
+    {
+        var hardware = new HardwareInventory([], DateTimeOffset.UtcNow, [new("/private/secret-volume", 1000, 50, "Disponível"), new("hidden", null, null, "Indisponível")]);
+        var s = Sample(1000, 500);
+        var findings = Diagnosis.Evaluate(s, "en-US", hardware);
+        Assert.Contains(findings, f => f.Severity == "Attention" && f.Evidence.Contains("1 of 1", StringComparison.Ordinal));
+        Assert.Contains(findings, f => f.Severity == "Unknown");
+        var json = Report.Json(s, "en-US", hardware);
+        Assert.DoesNotContain("secret-volume", json); Assert.DoesNotContain("hidden", json);
+    }
     [Fact] public void HtmlEscapesOperatingSystem() { Assert.DoesNotContain("<script>", Report.Html(Sample(100,50) with { OperatingSystem = "<script>" })); }
     [Fact] public void HwmonTemperatureRejectsFaultAndInvalidValues()
     {
