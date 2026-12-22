@@ -143,8 +143,7 @@ public static class DiskHealth
             foreach (var r in raws.Values)
             {
                 if (string.IsNullOrWhiteSpace(r.Model) || raws.Values.Count(x => string.Equals(x.Model, r.Model, StringComparison.OrdinalIgnoreCase)) != 1) continue;
-                var mine = list.Where(x => x.Hardware.Contains(r.Model, StringComparison.OrdinalIgnoreCase) ||
-                                           r.Model.Contains(x.Hardware, StringComparison.OrdinalIgnoreCase)).ToList();
+                var mine = list.Where(x => string.Equals(x.Hardware.Trim(), r.Model.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
                 if (mine.Count == 0) continue;
                 if (r.Temp == null)
                     r.Temp = mine.FirstOrDefault(x => x.Type == SensorType.Temperature && x.RawValue is > 0)?.RawValue;

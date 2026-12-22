@@ -80,7 +80,7 @@ public partial class MainWindow
     {
         ThemeManager.Apply(!ThemeManager.IsLight);
         _settings.LightTheme = ThemeManager.IsLight;
-        try { _settings.Save(); } catch { }
+        SavePreferences();
         UpdateThemeButton();
     }
 

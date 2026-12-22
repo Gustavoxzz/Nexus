@@ -97,33 +97,53 @@ public sealed class AppSettings
         }
     }
 
-    public static AppSettings Load()
+    public static AppSettings Load() => LoadFrom(FilePath);
+
+    internal string? LoadError { get; private set; }
+
+    internal static AppSettings LoadFrom(string path)
     {
         try
         {
-            if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
+            var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path));
+            if (settings is null || settings.BenchRuns is null || settings.BenchRecords is null ||
+                settings.StartupRemoved is null || settings.TweakBackup is null ||
+                settings.GameProfiles is null || settings.CustomGames is null ||
+                settings.BenchRecords.Any(r => r?.Test == null || r.Summary == null) ||
+                settings.BenchRuns.Any(r => r == null))
+                throw new InvalidDataException("Configurações incompletas.");
+            return settings;
         }
-        catch { }
-        return new AppSettings();
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return new AppSettings();
+        }
+        catch (Exception ex)
+        {
+            return new AppSettings { LoadError = $"Não foi possível ler {path}. Gravação bloqueada para preservar os dados. {ex.Message}" };
+        }
     }
 
-    public void Save()
-    {
-        SaveTo(FilePath);
-    }
+    public void Save() => SaveTo(FilePath);
 
     internal void SaveTo(string path)
     {
+        if (LoadError != null) throw new InvalidDataException(LoadError);
         string folder = Path.GetDirectoryName(path)!;
         Directory.CreateDirectory(folder);
         string temp = Path.Combine(folder, $"settings-{Guid.NewGuid():N}.tmp");
-        using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        bool created = false;
+        try
         {
-            JsonSerializer.Serialize(file, this, new JsonSerializerOptions { WriteIndented = true });
-            file.Flush(flushToDisk: true);
+            using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                created = true;
+                JsonSerializer.Serialize(file, this, new JsonSerializerOptions { WriteIndented = true });
+                file.Flush(flushToDisk: true);
+            }
+            File.Move(temp, path, overwrite: true);
+            created = false;
         }
-        try { File.Move(temp, path, overwrite: true); }
-        finally { File.Delete(temp); }
+        finally { if (created) File.Delete(temp); }
     }
 }

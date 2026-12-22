@@ -13,6 +13,9 @@ public sealed class SensorMonitor : IDisposable
     public ObservableCollection<SensorRow> Rows { get; } = new();
     public bool IsOpen => _open;
 
+    internal static bool SafeForLoad(float? temperature, double limit) =>
+        temperature is float t && float.IsFinite(t) && t > 0 && t < limit;
+
     public SensorMonitor()
     {
         _computer = new Computer

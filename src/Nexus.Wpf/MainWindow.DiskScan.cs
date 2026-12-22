@@ -32,7 +32,6 @@ public partial class MainWindow
 
         try
         {
-            _gpuBenchActive = true; // pausa a leitura dos sensores de disco durante a varredura
             var r = await Task.Run(() => DiskSurfaceScan.Run(root, full, (t, f) => progress = (t, f), ct), ct);
 
             string verdict = r.Cancelled ? "Varredura cancelada: resultado parcial e inconclusivo." : r.BadSectors > 0
@@ -60,7 +59,6 @@ public partial class MainWindow
         }
         finally
         {
-            _gpuBenchActive = false;
             timer.Stop();
             DiskProgress.ScaleX = 0;
             BtnDiskBench.IsEnabled = true;

@@ -21,6 +21,9 @@ public sealed class StressTester
     public void Start(bool cpu, bool ram, double ramFraction = 0.6)
     {
         if (Running) return;
+        long bytes = ram ? (long)(FreePhysicalMemory() * Math.Clamp(ramFraction, 0.1, 0.9)) : 0;
+        if (ram && bytes < (128L << 20))
+            throw new InvalidOperationException("Memória livre insuficiente ou desconhecida. Teste não iniciado.");
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
         Interlocked.Exchange(ref _memErrors, 0);
@@ -40,7 +43,6 @@ public sealed class StressTester
 
         if (ram)
         {
-            long bytes = (long)(FreePhysicalMemory() * Math.Clamp(ramFraction, 0.1, 0.9));
             // Versão de 32 bits: o processo só enxerga ~2 GB de memória; passar disso derrubaria o programa.
             if (!Environment.Is64BitProcess) bytes = Math.Min(bytes, 1L << 30);
             MemoryAllocatedBytes = bytes;
@@ -150,6 +152,6 @@ public sealed class StressTester
                 return Convert.ToInt64(mo["FreePhysicalMemory"]) * 1024; // vem em KB
         }
         catch { }
-        return 1L << 30;
+        return 0;
     }
 }

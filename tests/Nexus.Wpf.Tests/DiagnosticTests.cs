@@ -52,4 +52,14 @@ public sealed class DiagnosticTests
         Assert.False((result with { Passes = [pass, pass, pass with { AvgFps = 80 }] }).Reliable);
         Assert.False((result with { Passes = [pass, pass] }).Reliable);
     }
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(float.NaN, false)]
+    [InlineData(-5f, false)]
+    [InlineData(0f, false)]
+    [InlineData(87f, true)]
+    [InlineData(88f, false)]
+    [InlineData(91f, false)]
+    public void ThermalGuardNeedsValidReadingBelowLimit(float? value, bool allowed)
+        => Assert.Equal(allowed, SensorMonitor.SafeForLoad(value, 88));
 }

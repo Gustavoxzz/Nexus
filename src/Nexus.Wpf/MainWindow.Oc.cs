@@ -53,11 +53,14 @@ public partial class MainWindow
                 uint valueOrDefault2 = num.GetValueOrDefault();
                 OcPower.Value = (double)valueOrDefault2 / 1000.0;
             }
-            uint valueOrDefault3 = Nvml.MaxClock(ocGpu, 0).GetValueOrDefault(3000u);
+            BtnOcApply.IsEnabled = tuple.HasValue && num.HasValue;
             Chip("Sem teto", null, on: true);
-            Chip($"Leve · {valueOrDefault3 - 300} MHz", valueOrDefault3 - 300, on: false);
-            Chip($"Equilibrado · {valueOrDefault3 - 500} MHz", valueOrDefault3 - 500, on: false);
-            Chip($"Econômico · {valueOrDefault3 - 800} MHz", valueOrDefault3 - 800, on: false);
+            if (Nvml.MaxClock(ocGpu, 0) is uint maximum && maximum > 1010)
+            {
+                Chip($"Leve · {maximum - 300} MHz", maximum - 300, on: false);
+                Chip($"Equilibrado · {maximum - 500} MHz", maximum - 500, on: false);
+                Chip($"Econômico · {maximum - 800} MHz", maximum - 800, on: false);
+            }
             UpdateOcGpuState();
         }
         BuildOcGuide();
@@ -268,7 +271,7 @@ public partial class MainWindow
             OcStatus.Text = "Temperatura necessária indisponível; verificação de estabilidade não iniciada.";
             return;
         }
-        if (MessageBox.Show(this, "A verificação aplica carga intensa à CPU e/ou GPU. Acompanhe o teste e interrompa-o se necessário. Continuar?", "Confirmar verificação", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (!ConfirmLoad(cpu, gpu, "A verificação aplica carga intensa ao hardware.")) return;
         TimeSpan duration = TimeSpan.FromMinutes(int.Parse(CheckedTag(OcDurPanel) ?? "15"));
         string label = ((OcLabel.Text.Trim().Length > 0) ? OcLabel.Text.Trim() : "sem descrição");
         _ocCts = new CancellationTokenSource();
@@ -311,7 +314,6 @@ public partial class MainWindow
                     Duration = TimeSpan.FromSeconds(30.0),
                     AdapterName = ((_gpus.Count > 0) ? _gpus[0].Name : "")
                 };
-                _gpuBenchActive = true;
                 using (ct.Register(gb.Cancel))
                 {
                     GpuGameResult? gpuGameResult = await Task.Factory.StartNew((Func<GpuGameResult?>)gb.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
@@ -324,7 +326,6 @@ public partial class MainWindow
                         fail = "a cena de GPU falhou (" + gb.Error + ")";
                     }
                 }
-                _gpuBenchActive = false;
             }
             if (fail == null && !ct.IsCancellationRequested)
             {
@@ -433,14 +434,12 @@ public partial class MainWindow
                 }
             }
         }
-        catch (OperationCanceledException)
-        {
-        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) { fail = ex.Message; }
         finally
         {
             stress.Stop();
             burn.Stop();
-            _gpuBenchActive = false;
         }
         _ocRunning = false;
         BtnOcCheck.Content = "INICIAR VERIFICAÇÃO";
@@ -451,10 +450,15 @@ public partial class MainWindow
         OcProgress.ScaleX = 0.0;
         if (ct.IsCancellationRequested && fail == null)
         {
-            OcStatus.Text = "Verificação cancelada.";
+            OcStatus.Text = _thermalStop ?? "Verificação cancelada.";
             return;
         }
         HardwareErrors hardwareErrors2 = OcCheck.ErrorsSince(start);
+        if (fail == null && cpu && stress.MemoryPasses == 0)
+        {
+            OcStatus.Text = "Inconclusivo. Nenhuma passagem de memória concluída.";
+            return;
+        }
         if (fail == null && hardwareErrors2.Error != null)
         {
             OcStatus.Text = "Inconclusivo. Registro de erros de hardware indisponível.";
@@ -538,7 +542,7 @@ public partial class MainWindow
         obj[4] = (string)obj3;
         string summary = string.Concat(obj);
         _settings.BenchRecords.Insert(0, new BenchRecord(DateTime.Now, "oc", flag4 ? 1.0 : 0.15, summary));
-        _settings.Save();
+        SavePreferences();
         UpdateOcHistory();
         UpdateRecentErrors();
     }

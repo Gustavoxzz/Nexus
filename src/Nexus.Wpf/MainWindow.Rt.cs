@@ -28,6 +28,7 @@ public partial class MainWindow
         string? why = await Task.Run(() => GpuRtBench.CheckSupport(adapterName));
         if (why != null) { RtStatus.Text = why; return; }
 
+        if (!ConfirmLoad(false, true, "O teste DXR aplica carga intensa à GPU.")) return;
         var size = (CheckedTag(RtResPanel) ?? "2560x1440").Split('x').Select(int.Parse).ToArray();
         string preset = CheckedTag(RtPresetPanel) ?? "alta";
         bool quick = CheckedTag(RtModePanel) == "quick";
@@ -49,13 +50,10 @@ public partial class MainWindow
         }, Dispatcher);
         timer.Start();
 
-        // Igual à cena de jogo: sensores e overlay pausados (consultas ao driver geram engasgos no frametime).
-        _gpuBenchActive = true;
         bool overlayWasOn = ChkOverlay.IsChecked == true;
         if (overlayWasOn) ChkOverlay.IsChecked = false;
         var r = await Task.Factory.StartNew(bench.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         timer.Stop();
-        _gpuBenchActive = false;
         if (overlayWasOn) ChkOverlay.IsChecked = true;
         SetGameBenchRunning(BtnRtBench, false);
         RtProgress.ScaleX = 0;
@@ -64,7 +62,7 @@ public partial class MainWindow
 
         if (r == null)
         {
-            RtStatus.Text = bench.Cancelled ? "Cancelado" : $"Falhou: {bench.Error}";
+            RtStatus.Text = bench.Cancelled ? (_thermalStop ?? "Cancelado") : $"Falhou: {bench.Error}";
             return;
         }
         string driver = await Task.Run(() => DriverVersionOf(r.Adapter));
