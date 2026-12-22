@@ -51,7 +51,8 @@ public sealed class SystemInventory : IHardwareInventory
         catch (UnauthorizedAccessException) { cpuStatus = "Sem permissão"; }
         catch (IOException) { cpuStatus = "Falha de leitura"; }
         catch (OverflowException) { cpuStatus = "Leitura inválida"; }
-        return new(RuntimeInformation.OSDescription, RuntimeInformation.OSArchitecture.ToString(), Environment.ProcessorCount,
+        string os = OperatingSystem.IsWindows() ? $"Windows NT {Environment.OSVersion.Version}" : RuntimeInformation.OSDescription;
+        return new(os, RuntimeInformation.OSArchitecture.ToString(), Environment.ProcessorCount,
             new(total, memoryStatus, memorySource, at), new(available, memoryStatus, memorySource, at),
             new(cpu, cpuStatus, cpuSource, at), at);
     }
