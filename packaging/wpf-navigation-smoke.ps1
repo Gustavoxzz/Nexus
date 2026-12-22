@@ -39,13 +39,16 @@ try {
         if (-not $pattern.Current.IsSelected) { throw "Página não selecionada: $id" }
         Write-Host "Navegação OK: $id"
     }
-    $rect = [NexusSmokeNative+RECT]::new()
-    if (-not [NexusSmokeNative]::GetWindowRect($p.MainWindowHandle, [ref]$rect)) { throw 'Não foi possível medir a janela.' }
-    $bmp = [System.Drawing.Bitmap]::new($rect.Right-$rect.Left, $rect.Bottom-$rect.Top)
-    $g = [System.Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc()
-    try { if (-not [NexusSmokeNative]::PrintWindow($p.MainWindowHandle, $dc, 2)) { throw 'Captura da janela falhou.' } }
-    finally { $g.ReleaseHdc($dc); $g.Dispose() }
-    try { $bmp.Save($Screenshot, [System.Drawing.Imaging.ImageFormat]::Png) } finally { $bmp.Dispose() }
+    function Capture([string]$path) {
+        $rect = [NexusSmokeNative+RECT]::new()
+        if (-not [NexusSmokeNative]::GetWindowRect($p.MainWindowHandle, [ref]$rect)) { throw 'Não foi possível medir a janela.' }
+        $bmp = [System.Drawing.Bitmap]::new($rect.Right-$rect.Left, $rect.Bottom-$rect.Top)
+        $g = [System.Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc()
+        try { if (-not [NexusSmokeNative]::PrintWindow($p.MainWindowHandle, $dc, 2)) { throw 'Captura da janela falhou.' } }
+        finally { $g.ReleaseHdc($dc); $g.Dispose() }
+        try { $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png) } finally { $bmp.Dispose() }
+    }
+    Capture $Screenshot
     if ($p.MainWindowTitle -ne 'Nexus') { throw "Título inesperado: $($p.MainWindowTitle)" }
     OpenPage 'NavDash'
     # Exercitar a gravação de preferências apenas no perfil descartável do CI.
@@ -60,11 +63,39 @@ try {
                 if ((Test-Path $settings) -and (Get-Content -Raw $settings | ConvertFrom-Json).LightTheme -eq $expected) { break }
             }
             if ($i -eq 30) { throw "Preferência de tema não persistida: $expected" }
+            if ($expected) {
+                Start-Sleep -Milliseconds 1200
+                Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-light.png')
+            }
             Write-Host "Tema persistido: LightTheme=$expected"
         }
     }
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        $pin = (Node 'PinTool').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+        $pin.Invoke()
+        [void](Node 'QuickNavDash')
+        if ('NavDash' -notin (Get-Content -Raw $settings | ConvertFrom-Json).Favorites) { throw 'Favorito não persistiu' }
+        $pin.Invoke()
+        Start-Sleep -Milliseconds 500
+        if ('NavDash' -in (Get-Content -Raw $settings | ConvertFrom-Json).Favorites) { throw 'Favorito não removido' }
+        $search = (Node 'ToolSearch').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+        $search.SetValue('setores')
+        $result = (Node 'QuickNavBench').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+        $result.Invoke()
+        Start-Sleep -Milliseconds 600
+        if (!(Node 'NavBench').GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { throw 'A busca não abriu o benchmark' }
+        OpenPage 'NavDash'
+        OpenPage 'MetricTemp'
+        OpenPage 'MetricLoad'
+        Write-Host 'Busca, atalhos, favoritos e seleção de métricas OK'
+    }
     OpenGroup 'GrpExplode'
     foreach ($id in @('NavSystem','NavSensors','NavGpu','NavDisks','NavEnergy','NavNet')) { OpenPage $id }
+    OpenPage 'NavSensors'
+    $filter = (Node 'SensorSearch').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    $filter.SetValue('CPU')
+    if ($filter.Current.Value -ne 'CPU') { throw 'Busca local não recebeu o texto' }
+    $filter.SetValue('')
     OpenGroup 'GrpPerf'
     foreach ($id in @('NavBench','NavStress','NavOc')) { OpenPage $id }
     OpenGroup 'GrpGames'
@@ -74,9 +105,15 @@ try {
     OpenGroup 'GrpMaker'
     foreach ($id in @('NavMakerPorts','NavMakerDrv')) { OpenPage $id }
     OpenPage 'NavDash'
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        $transform = $window.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern)
+        $transform.Resize(980,620)
+        Start-Sleep -Milliseconds 1000
+        Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-compact.png')
+    }
     $p.Refresh()
     if ($p.HasExited -or -not $p.Responding) { throw 'A janela deixou de responder.' }
 } finally {
     $p.Refresh()
-    if (-not $p.HasExited) { [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(8000)) { Stop-Process -Id $p.Id -Force } }
+    if (-not $p.HasExited) { [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(8000)) { Stop-Process -Id $p.Id -Force; throw 'Fechamento não respondeu' } }
 }
