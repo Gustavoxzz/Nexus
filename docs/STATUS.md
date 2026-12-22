@@ -7,7 +7,7 @@ No commit `ac28cbf`, o CI passou: 12 testes em Windows e 12 em Ubuntu e builds s
 ### Parcialmente implementado
 
 - Inventário Windows via WMI (SO, processador, GPU, placa-mãe, BIOS, memória e discos) e Linux via procfs/sysfs (CPU, identificação PCI de GPU, DMI e discos); volumes lógicos via DriveInfo. Dados dependem de permissões/firmware; não é inventário completo e WMI AdapterRAM é uint32 e pode ser truncado.
-- CPU e memória física por APIs do SO; temperaturas Linux hwmon quando disponíveis; GPU/VRAM em tempo real e temperaturas Windows não implementadas. Fontes ausentes têm estado explícito.
+- CPU e memória física por APIs do SO; temperaturas Linux hwmon quando disponíveis; telemetria Linux DRM de GPU/VRAM quando os arquivos do driver estão presentes; GPU/VRAM Windows e temperaturas Windows não implementadas. GPU Linux em hardware real ainda não validada. Fontes ausentes têm estado explícito.
 - Navegação e interface própria, temas, modo DEMO explicitamente indicado, diagnóstico limitado, perfis sem alterações do sistema e opções pt-BR/en-US (tradução incompleta dos dados de inventário).
 - Preferências e histórico de CPU/memória em SQLite, coleta limitada a uma amostra por minuto e retenção configurável de 1 a 90 dias, com teto de 43.200 amostras. Migração futura, backup e recuperação de corrupção ainda faltam.
 - Exportação JSON/HTML com conjunto restrito de dados; testes de fluxo para stream e escape. O diálogo de arquivo e gravação end-to-end na interface atual ainda não foram validados; identificação indireta continua possível.

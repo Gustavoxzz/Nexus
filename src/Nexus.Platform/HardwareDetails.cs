@@ -131,6 +131,12 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         return long.TryParse(input, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var milli) && milli >= -100000 && milli <= 250000
             ? (milli / 1000d, "Disponível") : (null, "Leitura inválida");
     }
+    public static (double? Value, string Status) ParseGpuMetric(string? input, string inputStatus, bool percent)
+    {
+        if (inputStatus != "Disponível") return (null, inputStatus);
+        if (!ulong.TryParse(input, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var raw) || (percent && raw > 100)) return (null, "Leitura inválida");
+        return (percent ? raw : raw / 1048576d, "Disponível");
+    }
     private static IReadOnlyList<SensorSample> ReadSensors(CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow; var result = new List<SensorSample>();
@@ -159,6 +165,23 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         catch (UnauthorizedAccessException) { result.Add(new("Temperaturas", null, "°C", "Linux hwmon", "Sem permissão", now)); }
         catch (IOException) { result.Add(new("Temperaturas", null, "°C", "Linux hwmon", "Falha de leitura", now)); }
         if (result.Count == 0) result.Add(new("Temperaturas", null, "°C", "Linux hwmon", "Indisponível", now));
+        try
+        {
+            var cards = Directory.EnumerateDirectories("/sys/class/drm", "card*").Where(d => int.TryParse(Path.GetFileName(d).AsSpan(4), out _)).Take(16).ToArray();
+            foreach (var card in cards)
+            {
+                ct.ThrowIfCancellationRequested(); string label = Path.GetFileName(card);
+                foreach (var (file, text, unit, percent) in new[] { ("gpu_busy_percent", "GPU", "%", true), ("mem_info_vram_used", "VRAM usada", "MiB", false), ("mem_info_vram_total", "VRAM total", "MiB", false) })
+                {
+                    var fact = ReadFact("", "", Path.Combine(card, "device", file));
+                    var (value, status) = ParseGpuMetric(fact.Value, fact.Status, percent);
+                    result.Add(new($"{label} · {text}", value, unit, "Linux DRM sysfs", status, now));
+                }
+            }
+            if (cards.Length == 0) result.Add(new("GPU", null, "%", "Linux DRM sysfs", "Indisponível", now));
+        }
+        catch (IOException) { result.Add(new("GPU", null, "%", "Linux DRM sysfs", "Falha de leitura", now)); }
+        catch (UnauthorizedAccessException) { result.Add(new("GPU", null, "%", "Linux DRM sysfs", "Sem permissão", now)); }
         return result;
     }
 }

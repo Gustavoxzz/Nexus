@@ -16,6 +16,13 @@ public sealed class CoreTests
         Assert.Null(HardwareDetails.ParseTemperature("99999999", "Disponível", null, null).Value);
         Assert.Equal("Sem permissão", HardwareDetails.ParseTemperature(null, "Sem permissão", null, null).Status);
     }
+    [Fact] public void GpuMetricRejectsInvalidPercentAndConvertsBytes()
+    {
+        Assert.Equal(50d, HardwareDetails.ParseGpuMetric("50", "Disponível", true).Value);
+        Assert.Null(HardwareDetails.ParseGpuMetric("101", "Disponível", true).Value);
+        Assert.Equal(2d, HardwareDetails.ParseGpuMetric("2097152", "Disponível", false).Value);
+        Assert.Null(HardwareDetails.ParseGpuMetric(null, "Sem permissão", false).Value);
+    }
     [Fact] public async Task ExportWritesValidJsonAndTruncatesExistingContent()
     {
         await using var stream = new MemoryStream();
