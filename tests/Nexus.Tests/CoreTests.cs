@@ -55,6 +55,15 @@ public sealed class CoreTests
         Assert.NotNull(stats); Assert.Equal(0, stats.Value.Minimum); Assert.Equal(50, stats.Value.Mean); Assert.Equal(100, stats.Value.Maximum);
         Assert.Null(HistoryTrend.Statistics(new double?[] { null, -1, 101 }));
     }
+    [Fact] public void SensorHistoryIsBoundedAndExcludesMissingValues()
+    {
+        var series = new SensorSeries(); var now = DateTimeOffset.UtcNow;
+        series.Add(null, now); series.Add(double.NaN, now);
+        Assert.Null(series.Statistics());
+        for (int i = 0; i < 70; i++) series.Add(i, now);
+        Assert.Equal(60, series.Count); var stats = series.Statistics(); Assert.NotNull(stats);
+        Assert.Equal(10, stats.Value.Minimum); Assert.Equal(69, stats.Value.Maximum); Assert.Equal(60, series.Trend().Length);
+    }
     [Fact] public void FavoriteSensorSettingsAreBoundedAndDeduplicated()
     {
         var settings = new UserSettings(FavoriteSensors: new[] { "sensor-a", "sensor-a", "", new string('x', 257) }).Validate();

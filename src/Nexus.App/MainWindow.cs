@@ -27,6 +27,7 @@ public sealed class MainWindow : Window
     private IReadOnlyList<SensorSample> _sensors = [];
     private IReadOnlyList<HistorySample> _history = [];
     private readonly Queue<HistorySample> _recent = new();
+    private readonly Dictionary<string, SensorSeries> _sensorHistory = new(StringComparer.Ordinal);
     private ILocalStore? _store;
     private UserSettings _settings = new();
     private DateTimeOffset _lastStored = DateTimeOffset.MinValue;
@@ -255,12 +256,32 @@ public sealed class MainWindow : Window
         await SaveSettingsAsync(_settings with { FavoriteSensors = favorites.ToArray() });
         UpdateFavoriteButton(); UpdatePage();
     }
+    private static string SensorSeriesKey(SensorSample sensor) => SensorKey(sensor) + " | " + sensor.Unit;
+    private void UpdateSensorHistory(IReadOnlyList<SensorSample> samples)
+    {
+        var cutoff = DateTimeOffset.UtcNow.AddMinutes(-5);
+        foreach (var key in _sensorHistory.Where(pair => pair.Value.LastSeen < cutoff).Select(pair => pair.Key).ToArray()) _sensorHistory.Remove(key);
+        foreach (var sample in samples)
+        {
+            string key = SensorSeriesKey(sample);
+            if (!_sensorHistory.TryGetValue(key, out var series))
+            {
+                if (_sensorHistory.Count >= 400) continue;
+                series = new SensorSeries(); _sensorHistory.Add(key, series);
+            }
+            series.Add(sample.Value, sample.At);
+        }
+    }
     private string FormatSensor(SensorSample sensor, bool detailed)
     {
         string name = En ? sensor.Name.Replace("CPU por núcleo", "CPU per core", StringComparison.Ordinal).Replace("Temperaturas", "Temperatures", StringComparison.Ordinal).Replace("VRAM usada", "VRAM used", StringComparison.Ordinal) : sensor.Name;
         string value = !IsFresh(sensor.At) ? Tr("Obsoleto", "Stale") : sensor.Value is { } n ? $"{n:F1} {sensor.Unit}" : Status(sensor.Status);
         string star = IsFavorite(sensor) ? "★ " : "";
-        return detailed ? $"{star}{name}: {value}  [{sensor.Source} · {sensor.At.ToLocalTime():T}]" : $"{star}{name}: {value}";
+        if (!detailed) return $"{star}{name}: {value}";
+        string details = $"{star}{name}: {value}  [{sensor.Source} · {sensor.At.ToLocalTime():T}]";
+        if (sensor.Value is not null && IsFresh(sensor.At) && _sensorHistory.TryGetValue(SensorSeriesKey(sensor), out var series) && series.Statistics() is { } stats)
+            details += $"\n  {Tr("mín/média/máx", "min/mean/max")}: {stats.Minimum:F1} / {stats.Mean:F1} / {stats.Maximum:F1} {sensor.Unit} · {series.Trend()} ({Tr("escala relativa", "relative scale")})";
+        return details;
     }
     private void UpdatePage()
     {
@@ -379,6 +400,7 @@ public sealed class MainWindow : Window
             while (_recent.Count > 600) _recent.Dequeue();
             UpdatePage();
             _sensors = await _sensorProvider.ReadSensorsAsync(_stop.Token);
+            UpdateSensorHistory(_sensors);
             if (!_demo && _store is { } store && _snapshot.CollectedAt - _lastStored >= TimeSpan.FromMinutes(1))
             {
                 var s = _snapshot;

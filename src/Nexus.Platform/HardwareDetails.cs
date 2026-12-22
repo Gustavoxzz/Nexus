@@ -201,7 +201,7 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
                     string faultPath = Path.Combine(dir, id + "_fault");
                     var fault = ReadFact("", "", faultPath);
                     var (value, status) = ParseTemperature(input.Value, input.Status, fault.Status == "Indisponível" ? null : fault.Value, fault.Status == "Indisponível" ? null : fault.Status);
-                    result.Add(new($"{nameFact.Value ?? Path.GetFileName(dir)} · {labelFact.Value ?? id}", value, "°C", "Linux hwmon", status, now));
+                    result.Add(new($"{nameFact.Value ?? Path.GetFileName(dir)} · {labelFact.Value ?? id}", value, "°C", "Linux hwmon · " + Path.GetFileName(dir), status, now));
                 }
             }
         }
