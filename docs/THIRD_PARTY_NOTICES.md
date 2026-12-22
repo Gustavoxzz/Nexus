@@ -5,4 +5,4 @@
 - System.Management 10.0.16: componente .NET; verificar metadados e licença do pacote e os transitivos para cada runtime antes da distribuição.
 - xUnit e Microsoft.NET.Test.Sdk são dependências de teste, não recursos do aplicativo.
 
-A lista completa de dependências transitivas, SBOM, avisos de redistribuição e verificação de vulnerabilidades ainda precisa ser gerada e revisada por RID antes da release. Nenhum driver, SDK ou asset do ResetExplode foi incorporado.
+O [inventário de metadados de licença](DEPENDENCY_LICENSES.md) cobre o grafo travado do aplicativo, incluindo ANGLE. Não é SBOM nem identifica todos os avisos de ativos nativos; a revisão de redistribuição por RID e os textos de licença para distribuição ainda estão pendentes. Nenhum driver, SDK ou asset do ResetExplode foi incorporado.

@@ -1,5 +1,7 @@
-# Plano de validação
+# Plano e evidências de validação
 
-O CI executa testes de parsing, diagnóstico, retenção e reabertura SQLite, exportação e navegação headless em Windows e Ubuntu; compila os três RIDs e verifica vulnerabilidades NuGet conhecidas. Há um job separado para testar em processo Windows x86, cuja execução precisa ser conferida no commit correspondente.
+No commit `bc8582c`, [CI 51048591632](https://github.com/Gustavoxzz/Nexus/actions/runs/51048591632) passou com restauração bloqueada: 27 testes de serviços e 2 headless em cada runner Windows x64, Windows x86 (processo 32 bits num SO 64 bits) e Ubuntu x64. A leitura per-core de `/proc/stat` usou duas amostras reais no runner Linux. Os três `dotnet publish` self-contained passaram; os binários não são instaladores.
 
-No commit `71ef506`, o CI Windows/Ubuntu e os três builds passaram. O teste de interface usa Avalonia Headless e não comprova aparência, acessibilidade ou fluxo real do seletor de arquivos. O teste manual da rodada anterior abriu apenas o protótipo antigo em Windows x64; a versão atual não foi instalada nem validada visualmente em hardware. Devem ser testados exportação e backup end-to-end, falhas de permissão, hardware real variado mediante autorização, arquitetura de binários, instalação/desinstalação e os três pacotes.
+Os testes incluem parsing, limites, falta de dados, obsolescência, retenção/reabertura e backup de SQLite, exportação JSON/HTML em arquivo temporário e filtro de identificação, idioma e navegação. A verificação NuGet no CI não reportou pacotes vulneráveis nas fontes consultadas; é um retrato temporal e o comando atual não garante falha automática do job diante de todos os avisos.
+
+A prévia gerada pelo Avalonia Headless usou dados DEMO; não comprova funcionamento de seletor nativo, aparência em desktop real, acessibilidade, instalação ou hardware específico. Pendente: exportação/backup pelo diálogo, variantes de permissões, sensores com/sem hardware e plataformas reais mediante aprovação, acessibilidade, recuperação de dados, arquitetura/instalação/desinstalação dos pacotes e smoke tests dos três instaladores.
