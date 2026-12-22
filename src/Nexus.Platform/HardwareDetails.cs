@@ -1,0 +1,140 @@
+using System.Management;
+using System.Runtime.Versioning;
+using Nexus.Core;
+
+namespace Nexus.Platform;
+public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSensorProvider
+{
+    public Task<HardwareInventory> ReadAsync(CancellationToken ct) => Task.Run(() => Read(ct), ct);
+    private static HardwareInventory Read(CancellationToken ct)
+    {
+        var facts = new List<HardwareFact>();
+        if (OperatingSystem.IsWindows()) ReadWindows(facts, ct);
+        else if (OperatingSystem.IsLinux()) ReadLinux(facts, ct);
+        else facts.Add(new("Sistema", "Inventário", null, "SO", "Não suportado"));
+        try
+        {
+            foreach (var drive in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed).Take(64))
+            {
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    if (!drive.IsReady) { facts.Add(new("Volumes", drive.Name, null, "DriveInfo", "Indisponível")); continue; }
+                    facts.Add(new("Volumes", drive.Name, $"{drive.DriveFormat} · {drive.AvailableFreeSpace / 1073741824.0:F1} GiB livres / {drive.TotalSize / 1073741824.0:F1} GiB", "DriveInfo", "Disponível"));
+                }
+                catch (IOException) { facts.Add(new("Volumes", drive.Name, null, "DriveInfo", "Falha de leitura")); }
+                catch (UnauthorizedAccessException) { facts.Add(new("Volumes", drive.Name, null, "DriveInfo", "Sem permissão")); }
+            }
+        }
+        catch (IOException) { facts.Add(new("Volumes", "Volumes locais", null, "DriveInfo", "Falha de leitura")); }
+        catch (UnauthorizedAccessException) { facts.Add(new("Volumes", "Volumes locais", null, "DriveInfo", "Sem permissão")); }
+        return new(facts, DateTimeOffset.UtcNow);
+    }
+    [SupportedOSPlatform("windows")]
+    private static void ReadWindows(List<HardwareFact> facts, CancellationToken ct)
+    {
+        Query(facts, ct, "Computador", "Win32_ComputerSystem", ["Manufacturer", "Model"]);
+        Query(facts, ct, "CPU", "Win32_Processor", ["Name", "NumberOfCores", "NumberOfLogicalProcessors", "MaxClockSpeed"]);
+        Query(facts, ct, "GPU", "Win32_VideoController", ["Name", "AdapterRAM", "DriverVersion", "PNPDeviceID"]);
+        Query(facts, ct, "Placa-mãe", "Win32_BaseBoard", ["Manufacturer", "Product"]);
+        Query(facts, ct, "BIOS", "Win32_BIOS", ["Manufacturer", "SMBIOSBIOSVersion"]);
+        Query(facts, ct, "Memória", "Win32_PhysicalMemory", ["Manufacturer", "Capacity", "Speed", "ConfiguredClockSpeed"]);
+        Query(facts, ct, "Discos físicos", "Win32_DiskDrive", ["Model", "InterfaceType", "Size"]);
+    }
+    [SupportedOSPlatform("windows")]
+    private static void Query(List<HardwareFact> facts, CancellationToken ct, string category, string table, string[] columns)
+    {
+        string source = "WMI " + table;
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(new ManagementScope(@"\\.\root\cimv2"), new ObjectQuery($"SELECT {string.Join(",", columns)} FROM {table}"), new EnumerationOptions { Timeout = TimeSpan.FromSeconds(4), ReturnImmediately = true });
+            using var results = searcher.Get(); int count = 0;
+            foreach (ManagementObject item in results)
+            {
+                using (item)
+                {
+                    ct.ThrowIfCancellationRequested(); if (++count > 32) break;
+                    foreach (var column in columns)
+                    {
+                        var value = Convert.ToString(item[column], System.Globalization.CultureInfo.InvariantCulture);
+                        facts.Add(new(category, $"{count} · {column}", string.IsNullOrWhiteSpace(value) ? null : value.Trim(), source, string.IsNullOrWhiteSpace(value) ? "Desconhecido" : "Disponível"));
+                    }
+                }
+            }
+            if (count == 0) facts.Add(new(category, "Inventário", null, source, "Indisponível"));
+        }
+        catch (UnauthorizedAccessException) { facts.Add(new(category, "Inventário", null, source, "Sem permissão")); }
+        catch (ManagementException) { facts.Add(new(category, "Inventário", null, source, "Falha de leitura")); }
+        catch (System.Runtime.InteropServices.COMException) { facts.Add(new(category, "Inventário", null, source, "Falha de leitura")); }
+    }
+    private static void ReadLinux(List<HardwareFact> facts, CancellationToken ct)
+    {
+        foreach (var (category, name, path) in new[] {
+            ("Computador", "Fabricante", "/sys/class/dmi/id/sys_vendor"), ("Computador", "Modelo", "/sys/class/dmi/id/product_name"),
+            ("Placa-mãe", "Fabricante", "/sys/class/dmi/id/board_vendor"), ("Placa-mãe", "Modelo", "/sys/class/dmi/id/board_name"),
+            ("BIOS", "Fabricante", "/sys/class/dmi/id/bios_vendor"), ("BIOS", "Versão", "/sys/class/dmi/id/bios_version") })
+        {
+            ct.ThrowIfCancellationRequested(); facts.Add(ReadFact(category, name, path));
+        }
+        try
+        {
+            string? model = File.ReadLines("/proc/cpuinfo").FirstOrDefault(line => line.StartsWith("model name", StringComparison.Ordinal));
+            var value = model?.Split(':', 2).Last().Trim();
+            facts.Add(new("CPU", "Modelo", value, "/proc/cpuinfo", value is null ? "Indisponível" : "Disponível"));
+        }
+        catch (IOException) { facts.Add(new("CPU", "Modelo", null, "/proc/cpuinfo", "Falha de leitura")); }
+        catch (UnauthorizedAccessException) { facts.Add(new("CPU", "Modelo", null, "/proc/cpuinfo", "Sem permissão")); }
+        try
+        {
+            var cards = Directory.EnumerateDirectories("/sys/class/drm", "card*").Where(d => int.TryParse(Path.GetFileName(d).AsSpan(4), out _)).Take(16).ToArray();
+            foreach (var card in cards)
+            {
+                ct.ThrowIfCancellationRequested(); string label = Path.GetFileName(card);
+                facts.Add(ReadFact("GPU", label + " · PCI vendor", Path.Combine(card, "device", "vendor")));
+                facts.Add(ReadFact("GPU", label + " · PCI device", Path.Combine(card, "device", "device")));
+            }
+            if (cards.Length == 0) facts.Add(new("GPU", "Adaptadores", null, "/sys/class/drm", "Indisponível"));
+        }
+        catch (IOException) { facts.Add(new("GPU", "Adaptadores", null, "/sys/class/drm", "Falha de leitura")); }
+        catch (UnauthorizedAccessException) { facts.Add(new("GPU", "Adaptadores", null, "/sys/class/drm", "Sem permissão")); }
+        facts.Add(new("Memória", "Módulos individuais", null, "sysfs", "Não suportado"));
+        facts.Add(new("Discos físicos", "Modelos", null, "sysfs", "Não implementado"));
+    }
+    private static HardwareFact ReadFact(string category, string name, string path)
+    {
+        try { var value = File.ReadAllText(path).Trim(); return new(category, name, value.Length == 0 ? null : value, path, value.Length == 0 ? "Indisponível" : "Disponível"); }
+        catch (FileNotFoundException) { return new(category, name, null, path, "Indisponível"); }
+        catch (DirectoryNotFoundException) { return new(category, name, null, path, "Indisponível"); }
+        catch (UnauthorizedAccessException) { return new(category, name, null, path, "Sem permissão"); }
+        catch (IOException) { return new(category, name, null, path, "Falha de leitura"); }
+    }
+    public Task<IReadOnlyList<SensorSample>> ReadSensorsAsync(CancellationToken ct) => Task.Run<IReadOnlyList<SensorSample>>(() => ReadSensors(ct), ct);
+    private static IReadOnlyList<SensorSample> ReadSensors(CancellationToken ct)
+    {
+        var now = DateTimeOffset.UtcNow; var result = new List<SensorSample>();
+        if (!OperatingSystem.IsLinux()) return [new("Temperaturas", null, "°C", "SO", "Não suportado nesta versão", now)];
+        const string root = "/sys/class/hwmon";
+        try
+        {
+            foreach (var dir in Directory.EnumerateDirectories(root).Take(32))
+            {
+                ct.ThrowIfCancellationRequested();
+                foreach (var path in Directory.EnumerateFiles(dir, "temp*_input").Take(32))
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var id = Path.GetFileNameWithoutExtension(path).Replace("_input", "", StringComparison.Ordinal);
+                    var nameFact = ReadFact("", "", Path.Combine(dir, "name"));
+                    var labelFact = ReadFact("", "", Path.Combine(dir, id + "_label"));
+                    var input = ReadFact("", "", path); double? value = null;
+                    if (long.TryParse(input.Value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var milli) && milli >= -100000 && milli <= 250000) value = milli / 1000d;
+                    result.Add(new($"{nameFact.Value ?? Path.GetFileName(dir)} · {labelFact.Value ?? id}", value, "°C", "Linux hwmon", value is null ? input.Status == "Disponível" ? "Leitura inválida" : input.Status : "Disponível", now));
+                }
+            }
+        }
+        catch (DirectoryNotFoundException) { result.Add(new("Temperaturas", null, "°C", "Linux hwmon", "Indisponível", now)); }
+        catch (UnauthorizedAccessException) { result.Add(new("Temperaturas", null, "°C", "Linux hwmon", "Sem permissão", now)); }
+        catch (IOException) { result.Add(new("Temperaturas", null, "°C", "Linux hwmon", "Falha de leitura", now)); }
+        if (result.Count == 0) result.Add(new("Temperaturas", null, "°C", "Linux hwmon", "Indisponível", now));
+        return result;
+    }
+}

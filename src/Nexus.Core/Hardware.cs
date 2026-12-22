@@ -1,0 +1,22 @@
+namespace Nexus.Core;
+
+/// <summary>A value read from the OS, never inferred from its absence.</summary>
+public sealed record HardwareFact(string Category, string Name, string? Value, string Source, string Status);
+public sealed record HardwareInventory(IReadOnlyList<HardwareFact> Facts, DateTimeOffset CollectedAt);
+public sealed record SensorSample(string Name, double? Value, string Unit, string Source, string Status, DateTimeOffset At);
+public interface IHardwareDetailsProvider { Task<HardwareInventory> ReadAsync(CancellationToken cancellationToken); }
+public interface IAdditionalSensorProvider { Task<IReadOnlyList<SensorSample>> ReadSensorsAsync(CancellationToken cancellationToken); }
+
+public sealed record UserSettings(string Language = "pt-BR", string Profile = "balanced", int IntervalSeconds = 3, bool DarkTheme = true, int RetentionDays = 30)
+{
+    public static readonly string[] Profiles = ["balanced", "gaming", "office", "development", "creator", "laptop", "enthusiast", "support", "custom"];
+    public UserSettings Validate() => new(Language is "en-US" ? "en-US" : "pt-BR", Profiles.Contains(Profile, StringComparer.Ordinal) ? Profile : "balanced", Math.Clamp(IntervalSeconds, 1, 10), DarkTheme, Math.Clamp(RetentionDays, 1, 90));
+}
+public sealed record HistorySample(DateTimeOffset At, double? CpuPercent, ulong? MemoryTotalBytes, ulong? MemoryAvailableBytes);
+public interface ILocalStore
+{
+    Task<UserSettings> LoadSettingsAsync(CancellationToken cancellationToken);
+    Task SaveSettingsAsync(UserSettings settings, CancellationToken cancellationToken);
+    Task SaveSampleAsync(HistorySample sample, int retentionDays, CancellationToken cancellationToken);
+    Task<IReadOnlyList<HistorySample>> ReadRecentAsync(int count, CancellationToken cancellationToken);
+}
