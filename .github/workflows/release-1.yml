@@ -1,0 +1,34 @@
+name: Publicar Nexus 1.0.0 verificado
+on:
+  push:
+    branches: [release/nexus-1.0.0]
+    paths: ['.github/workflows/release-1.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  distribute:
+    if: github.repository == 'Gustavoxzz/Nexus' && github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Conferir a versão já testada e publicar no repositório privado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          sha=6d9ec73129a1f01f2a619042dea0552f12ce4787
+          test "$(gh api "$api/git/ref/tags/v1.0.0" --jq .object.sha)" = "$sha"
+          test "$(gh api "$api/actions/runs/51194783441" --jq '.head_sha+"-"+.conclusion')" = "$sha-success"
+          gh api "$api/actions/artifacts/17603124779/zip" > Nexus-Windows-x64.zip
+          echo "943022c4c4474ea5292a67c6b3dbb93593de555f29ef6b5f3fe66f683d32e394  Nexus-Windows-x64.zip" > Nexus-Windows-x64.sha256
+          sha256sum -c Nexus-Windows-x64.sha256
+          gh release create v1.0.0 --verify-tag --latest --title "Nexus 1.0.0 · Windows x64" --notes-file docs/RELEASE_1.0.0.md Nexus-Windows-x64.zip Nexus-Windows-x64.sha256
+          gh release download v1.0.0 --dir verify
+          cd verify
+          cmp ../Nexus-Windows-x64.sha256 Nexus-Windows-x64.sha256
+          sha256sum -c Nexus-Windows-x64.sha256
