@@ -19,6 +19,9 @@ public sealed class CoreTests
     [Fact] public void TrendKeepsMissingAndInvalidSamplesDistinctFromZero()
     {
         Assert.Equal("▁·█·", HistoryTrend.Cpu(new double?[] { 0, null, 100, 101 }));
+        var stats = HistoryTrend.Statistics(new double?[] { 0, null, 100, 101 });
+        Assert.NotNull(stats); Assert.Equal(0, stats.Value.Minimum); Assert.Equal(50, stats.Value.Mean); Assert.Equal(100, stats.Value.Maximum);
+        Assert.Null(HistoryTrend.Statistics(new double?[] { null, -1, 101 }));
     }
     [Fact] public void GpuMetricRejectsInvalidPercentAndConvertsBytes()
     {

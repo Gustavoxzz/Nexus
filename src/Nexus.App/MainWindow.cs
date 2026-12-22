@@ -24,6 +24,7 @@ public sealed class MainWindow : Window
     private HardwareInventory? _details;
     private IReadOnlyList<SensorSample> _sensors = [];
     private IReadOnlyList<HistorySample> _history = [];
+    private readonly Queue<HistorySample> _recent = new();
     private LocalStore? _store;
     private UserSettings _settings = new();
     private DateTimeOffset _lastStored = DateTimeOffset.MinValue;
@@ -69,6 +70,11 @@ public sealed class MainWindow : Window
         catch (OperationCanceledException) { return; }
         catch (Exception ex) { _status.Text = Tr($"Inventário indisponível ({ex.GetType().Name}).", $"Inventory unavailable ({ex.GetType().Name})."); }
     }
+    private bool IsFresh(DateTimeOffset at)
+    {
+        var age = DateTimeOffset.UtcNow - at;
+        return age >= TimeSpan.Zero && age <= TimeSpan.FromSeconds(Math.Max(10, _settings.IntervalSeconds * 3));
+    }
     private string StorageMessage() => Tr($"Persistência indisponível ({_storageProblem}); dados novos não serão salvos.", $"Storage unavailable ({_storageProblem}); new data will not be saved.");
     private string ProfileHint() => _settings.Profile switch
     {
@@ -110,7 +116,12 @@ public sealed class MainWindow : Window
             if (route is "overview" or "diagnosis")
             {
                 var analyze = new Button { Content = Tr("Analisar computador", "Analyze computer"), IsEnabled = !_demo };
-                analyze.Click += (_, _) => { if (_snapshot is { } s && !_demo) { _diagnosis = FormatDiagnosis(s); UpdatePage(); } };
+                analyze.Click += (_, _) =>
+                {
+                    if (_snapshot is not { } s || _demo) return;
+                    if (!IsFresh(s.CollectedAt)) { _status.Text = Tr("Leitura obsoleta; aguarde nova coleta.", "Stale reading; wait for a new sample."); return; }
+                    _diagnosis = FormatDiagnosis(s) + "\n\n" + Tr("Coletado em ", "Collected at ") + s.CollectedAt.ToLocalTime().ToString("g"); UpdatePage();
+                };
                 stack.Children.Add(analyze);
                 _secondaryText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
                 stack.Children.Add(Card(Tr("DIAGNÓSTICO RÁPIDO", "QUICK DIAGNOSIS"), _secondaryText));
@@ -132,15 +143,17 @@ public sealed class MainWindow : Window
             return;
         }
         if (s is null) { _contentText.Text = Tr("Coletando dados em segundo plano…", "Collecting data in the background…"); return; }
-        string memory = s.TotalMemoryBytes.Value is { } total && s.AvailableMemoryBytes.Value is { } free ? $"{free / 1073741824d:F2} / {total / 1073741824d:F2} GiB" : Status(s.TotalMemoryBytes.Status);
-        string cpu = s.CpuPercent.Value is { } c ? $"{c:F1}%" : Status(s.CpuPercent.Status);
-        string temperatures = string.Join(" · ", _sensors.Take(_route == "sensors" ? 64 : 4).Select(x => x.Value is { } v ? $"{x.Name}: {v:F1} {x.Unit}" : $"{x.Name}: {Status(x.Status)}"));
+        string memory = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.TotalMemoryBytes.Value is { } total && s.AvailableMemoryBytes.Value is { } free ? $"{free / 1073741824d:F2} / {total / 1073741824d:F2} GiB" : Status(s.TotalMemoryBytes.Status);
+        string cpu = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.CpuPercent.Value is { } c ? $"{c:F1}%" : Status(s.CpuPercent.Status);
+        string temperatures = string.Join(" · ", _sensors.Take(_route == "sensors" ? 64 : 4).Select(x => !IsFresh(x.At) ? $"{x.Name}: {Tr("Obsoleto", "Stale")}" : x.Value is { } v ? $"{x.Name}: {v:F1} {x.Unit}" : $"{x.Name}: {Status(x.Status)}"));
+        var stats = HistoryTrend.Statistics(_recent.Select(x => x.CpuPercent));
+        string cpuStats = stats is { } v ? $"{Tr("mín/média/máx", "min/mean/max")}: {v.Minimum:F1}% / {v.Mean:F1}% / {v.Maximum:F1}%" : Tr("Sem amostras recentes de CPU", "No recent CPU samples");
         string cpuName = _details?.Facts.FirstOrDefault(f => f.Category == "CPU" && (f.Name.Contains("Name", StringComparison.Ordinal) || f.Name == "Modelo"))?.Value ?? Tr("Desconhecido", "Unknown");
         string gpu = _details?.Facts.FirstOrDefault(f => f.Category == "GPU" && f.Value is not null)?.Value ?? Tr("Indisponível", "Unavailable");
         _contentText.Text = _route switch
         {
             "hardware" => _details is null ? Tr("Inventário em andamento…", "Inventory in progress…") : string.Join("\n", _details.Facts.Select(f => $"{f.Category} · {f.Name}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
-            "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}]\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + temperatures + "\n\n" + Tr("Sensores de baixo nível não disponíveis são indicados acima; nem toda GPU expõe telemetria.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
+            "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}] · {cpuStats}\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + temperatures + "\n\n" + Tr("Sensores de baixo nível não disponíveis são indicados acima; nem toda GPU expõe telemetria.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
             "diagnosis" => Tr("Análise local e somente leitura. A ausência de alertas não comprova estabilidade ou integridade.", "Local read-only analysis. No alerts do not prove stability or integrity."),
             "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : Tr("CPU · série de 0 a 100% (· = ausente)", "CPU · 0 to 100% series (· = missing)") + "\n" + HistoryTrend.Cpu(_history.Reverse().Select(h => h.CpuPercent)) + "\n\n" + string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}")),
             _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n\nCPU: {cpu}  [{s.CpuPercent.Source}]\n{Tr("Memória disponível", "Available memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n{Tr("Temperaturas", "Temperatures")}: {temperatures}\n\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}\n\n{ProfileHint()}"
@@ -198,6 +211,10 @@ public sealed class MainWindow : Window
         try
         {
             _snapshot = await Task.Run(() => _inventory.CollectAsync(_stop.Token), _stop.Token);
+            var sample = _snapshot;
+            _recent.Enqueue(new(sample.CollectedAt, sample.CpuPercent.Value, sample.TotalMemoryBytes.Value, sample.AvailableMemoryBytes.Value));
+            while (_recent.Count > 600) _recent.Dequeue();
+            UpdatePage();
             _sensors = await _hardware.ReadSensorsAsync(_stop.Token);
             if (!_demo && _store is { } store && _snapshot.CollectedAt - _lastStored >= TimeSpan.FromMinutes(1))
             {
