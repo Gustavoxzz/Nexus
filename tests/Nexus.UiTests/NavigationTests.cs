@@ -42,7 +42,7 @@ public sealed class NavigationTests
         finally { window.Close(); }
     }
     [AvaloniaFact]
-    public void DashboardChartAndUnavailableModulesAreClearlyLabeled()
+    public async Task DashboardChartAndUnavailableModulesAreClearlyLabeled()
     {
         var window = new MainWindow(startBackground: false); window.Show();
         try
@@ -54,6 +54,7 @@ public sealed class NavigationTests
             var chart = Assert.Single(window.GetVisualDescendants().OfType<MonitorChart>());
             Assert.Equal("power", chart.Metric); Assert.Equal(15, chart.Minutes);
             var group = Assert.Single(window.GetVisualDescendants().OfType<Expander>(), x => x.Header?.ToString() == "DESEMPENHO"); group.IsExpanded = true;
+            await Task.Delay(100);
             Click(window, "Benchmark");
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), x => x.Text?.Contains("Indisponível nesta Alpha", StringComparison.Ordinal) == true);
         }

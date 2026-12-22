@@ -50,7 +50,7 @@ public static class Report
         }
         return result;
     }
-    public static AnonymousReport Create(Snapshot s, string language = "pt-BR", HardwareInventory? hardware = null, IReadOnlyList<SensorSample>? sensors = null, int intervalSeconds = 3) => new("0.1.0-alpha.1", OperatingSystemFamily(s.OperatingSystem), s.Architecture,
+    public static AnonymousReport Create(Snapshot s, string language = "pt-BR", HardwareInventory? hardware = null, IReadOnlyList<SensorSample>? sensors = null, int intervalSeconds = 3) => new("0.2.0-alpha.1", OperatingSystemFamily(s.OperatingSystem), s.Architecture,
         s.LogicalProcessors, Localize(s.TotalMemoryBytes, language), Localize(s.AvailableMemoryBytes, language), Localize(s.CpuPercent, language), s.CollectedAt, Diagnosis.Evaluate(s, language, hardware), ExportSensors(sensors, language, intervalSeconds));
     public static string Json(Snapshot s, string language = "pt-BR", HardwareInventory? hardware = null, IReadOnlyList<SensorSample>? sensors = null, int intervalSeconds = 3) => JsonSerializer.Serialize(Create(s, language, hardware, sensors, intervalSeconds), new JsonSerializerOptions { WriteIndented = true });
     public static async Task WriteAsync(Stream destination, Snapshot snapshot, bool html, CancellationToken cancellationToken = default, string language = "pt-BR", HardwareInventory? hardware = null, IReadOnlyList<SensorSample>? sensors = null, int intervalSeconds = 3)

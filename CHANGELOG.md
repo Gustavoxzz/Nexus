@@ -1,9 +1,10 @@
 # Changelog
 
-## Em desenvolvimento
+## 0.2.0-alpha.1 — em validação
 
 - Migração inicial dos coletores WMI e do catálogo GPU da base ResetExplode, com correções para incerteza e atribuição preservada.
 - Nova paleta, menu por categorias, tabela de sensores com filtros e dashboard com gráfico de CPU/GPU e intervalos selecionáveis.
+- Adaptação da leitura de saúde de discos, com associação conservadora e estado desconhecido quando faltam evidências.
 
 ## 0.1.0-alpha.1
 

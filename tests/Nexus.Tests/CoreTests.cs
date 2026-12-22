@@ -192,6 +192,16 @@ public sealed class CoreTests
         Assert.True(SensorCategory.Matches(readings[0], "Temperature")); Assert.False(SensorCategory.Matches(readings[0], "Load"));
         Assert.True(SensorSearch.Matches(readings[0], "Temperature"));
     }
+    [Fact] public void DiskHealthNeverAssociatesAmbiguousSerialsOrTreatsMissingHealthAsHealthy()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        Assert.Equal(1, ResetExplode.DiskHealth.UniqueSerialIndex(" abc ", [(1, "ABC"), (2, "def")]));
+        Assert.Null(ResetExplode.DiskHealth.UniqueSerialIndex("abc", [(1, "ABC"), (2, "abc")]));
+        Assert.Null(ResetExplode.DiskHealth.UniqueSerialIndex("", [(1, "")]));
+        Assert.False(ResetExplode.DiskHealth.HasHealthAssessment(5, null));
+        Assert.True(ResetExplode.DiskHealth.HasHealthAssessment(0, null));
+        Assert.True(ResetExplode.DiskHealth.HasHealthAssessment(5, false));
+    }
     [Fact] public void WindowsSensorUnitsMatchMeasurements()
     {
         Assert.Equal("°C", WindowsSensorMonitor.Unit(LibreHardwareMonitor.Hardware.SensorType.Temperature));

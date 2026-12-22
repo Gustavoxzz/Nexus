@@ -410,6 +410,11 @@ public sealed class MainWindow : Window
             if (_secondaryText is not null) _secondaryText.Text = Tr("Diagnóstico e exportação desativados no modo DEMO.", "Diagnosis and export are disabled in DEMO mode.");
             return;
         }
+        if (_route is "benchmark" or "stress" or "stability" or "overclock" or "processes" or "tweaks" or "startup" or "games" or "fps" or "bottleneck" or "overlay" or "drivers" or "apps" or "com" or "serial" or "rgb")
+        {
+            _contentText.Text = Tr("Indisponível nesta Alpha. A migração e a revisão de segurança deste módulo estão pendentes.", "Unavailable in this Alpha. Migration and security review for this module are pending.");
+            return;
+        }
         UpdateAlertStates();
         if (_alertsText is not null)
         {
@@ -438,14 +443,15 @@ public sealed class MainWindow : Window
         string cpuStats = !IsFresh(s.CollectedAt) ? Tr("Dados anteriores obsoletos", "Previous data is stale") : stats is { } v ? $"{Tr("mín/média/máx", "min/mean/max")}: {v.Minimum:F1}% / {v.Mean:F1}% / {v.Maximum:F1}%" : Tr("Sem amostras recentes de CPU", "No recent CPU samples");
         string cpuName = _details?.Facts.FirstOrDefault(f => f.Category == "CPU" && (f.Name.Contains("Name", StringComparison.Ordinal) || f.Name == "Modelo"))?.Value ?? Tr("Desconhecido", "Unknown");
         string gpu = _details?.Facts.FirstOrDefault(f => f.Category == "GPU" && f.Value is not null)?.Value ?? Tr("Indisponível", "Unavailable");
-        if (_metricCpu is not null) _metricCpu.Text = $"{cpu}\n{cpuStats}\n{s.CpuPercent.Source}";
-        if (_metricMemory is not null) _metricMemory.Text = $"{memory}\n{Tr("disponível / total", "available / total")}\n{s.TotalMemoryBytes.Source}";
-        if (_metricGpu is not null) _metricGpu.Text = gpuSensors;
+        if (_metricCpu is not null) _metricCpu.Text = $"{cpuName}\n{cpu}\n{s.CpuPercent.Source}";
+        string memoryUsed = s.TotalMemoryBytes.Value is { } totalMemory && totalMemory > 0 && s.AvailableMemoryBytes.Value is { } freeMemory && freeMemory <= totalMemory && IsFresh(s.CollectedAt) ? $"{100d * (totalMemory - freeMemory) / totalMemory:F1}% {Tr("em uso", "used")}" : Tr("Uso indisponível", "Usage unavailable");
+        if (_metricMemory is not null) _metricMemory.Text = $"{memoryUsed}\n{memory}\n{Tr("disponível / total", "available / total")}";
+        if (_metricGpu is not null) _metricGpu.Text = $"{gpu}\n{gpuSensors}";
         if (_temperatureText is not null) _temperatureText.Text = temperatures;
         if (_metricStorage is not null)
         {
             var vols = _details?.Volumes?.Where(v => v.TotalBytes is > 0 && v.AvailableBytes is >= 0).ToArray() ?? [];
-            _metricStorage.Text = vols.Length == 0 ? Tr("Indisponível", "Unavailable") : $"{vols.Sum(v => v.AvailableBytes!.Value) / 1073741824d:F1} GiB\n{Tr("livres nos volumes", "free across volumes")}";
+            _metricStorage.Text = vols.Length == 0 ? Tr("Indisponível", "Unavailable") : $"{vols.Sum(v => (double)v.AvailableBytes!.Value) / 1073741824d:F1} GiB\n{Tr("livres nos volumes", "free across volumes")}";
         }
         UpdateChart(); UpdateDetailRows();
         _contentText.Text = _route switch

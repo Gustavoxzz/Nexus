@@ -62,7 +62,21 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         Query(facts, ct, "USB", "Win32_USBController", ["Name", "Manufacturer"]);
         AppendReferenceInventory(facts, ct);
         AppendReferenceGpuSpecifications(facts);
+        AppendReferenceDiskHealth(facts, ct);
 
+    }
+    [SupportedOSPlatform("windows")]
+    private static void AppendReferenceDiskHealth(List<HardwareFact> facts, CancellationToken ct)
+    {
+        var cards = ResetExplode.DiskHealth.Read();
+        if (cards.Count == 0) facts.Add(new("Discos físicos", "Saúde S.M.A.R.T.", null, "ResetExplode · WMI Storage/S.M.A.R.T.", "Indisponível"));
+        foreach (var card in cards.Take(32))
+        {
+            ct.ThrowIfCancellationRequested();
+            string name = card.Title + " · Saúde";
+            facts.Add(new("Discos físicos", name, card.VerdictText + " · " + card.Reasons, "ResetExplode · WMI Storage/S.M.A.R.T.", card.Verdict == ResetExplode.DiskVerdict.Unknown ? "Desconhecido" : "Disponível"));
+            foreach (var metric in card.Metrics.Take(32)) facts.Add(new("Discos físicos", card.Title + " · " + metric.Key, metric.Value, "ResetExplode · WMI Storage/S.M.A.R.T.", "Disponível"));
+        }
     }
     [SupportedOSPlatform("windows")]
     private static void AppendReferenceInventory(List<HardwareFact> facts, CancellationToken ct)

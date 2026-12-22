@@ -1,5 +1,5 @@
 #define MyAppName "Nexus"
-#define MyAppVersion "0.1.0-alpha.1"
+#define MyAppVersion "0.2.0-alpha.1"
 [Setup]
 AppId={{1DCCAB49-D016-4874-A1B3-C8041B54E873}
 AppName={#MyAppName}
