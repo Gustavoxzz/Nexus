@@ -5,6 +5,12 @@ namespace Nexus.Tests;
 public sealed class CoreTests
 {
     [Fact] public void MemoryParserUsesKibibytesAndRejectsMalformed() { Assert.Equal(4096UL, SystemInventory.ParseMemory(new[] { "MemTotal: 4 kB" }, "MemTotal:")); Assert.Null(SystemInventory.ParseMemory(new[] { "MemTotal: 4 MB" }, "MemTotal:")); }
+    [Fact] public void MemoryBoundsRejectImpossibleValues()
+    {
+        Assert.True(SystemInventory.IsValidMemory(1024, 0));
+        Assert.False(SystemInventory.IsValidMemory(0, 0));
+        Assert.False(SystemInventory.IsValidMemory(1024, 1025));
+    }
     [Fact] public void CpuParserIncludesIowaitInIdleAndExcludesGuest() { var x = SystemInventory.ParseCpu("cpu 10 2 3 40 5 1 2 3 999 999\n"); Assert.NotNull(x); Assert.Equal(45UL, x.Value.Idle); Assert.Equal(66UL, x.Value.Total); }
     [Fact] public void MissingMemoryIsNotAHealthPass() { var s = Sample(null, null); Assert.Contains(Diagnosis.Evaluate(s), f => f.Severity == "Desconhecido"); }
     [Fact] public void LowMemoryProducesWarning() { Assert.Contains(Diagnosis.Evaluate(Sample(1000, 50)), f => f.Severity == "Atenção"); }

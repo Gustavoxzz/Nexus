@@ -9,9 +9,21 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
     private static HardwareInventory Read(CancellationToken ct)
     {
         var facts = new List<HardwareFact>();
+        facts.Add(new("Sistema", "Tempo ligado (aproximado)", TimeSpan.FromMilliseconds(Environment.TickCount64).ToString(@"d\.hh\:mm"), "Environment.TickCount64", "Disponível"));
         if (OperatingSystem.IsWindows()) ReadWindows(facts, ct);
         else if (OperatingSystem.IsLinux()) ReadLinux(facts, ct);
         else facts.Add(new("Sistema", "Inventário", null, "SO", "Não suportado"));
+        try
+        {
+            foreach (var network in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Take(64))
+            {
+                ct.ThrowIfCancellationRequested();
+                facts.Add(new("Rede", network.Name, $"{network.NetworkInterfaceType} · {network.OperationalStatus}", "NetworkInterface", "Disponível"));
+            }
+        }
+        catch (System.Net.NetworkInformation.NetworkInformationException) { facts.Add(new("Rede", "Interfaces", null, "NetworkInterface", "Falha de leitura")); }
+        catch (UnauthorizedAccessException) { facts.Add(new("Rede", "Interfaces", null, "NetworkInterface", "Sem permissão")); }
+        catch (PlatformNotSupportedException) { facts.Add(new("Rede", "Interfaces", null, "NetworkInterface", "Não suportado")); }
         try
         {
             foreach (var drive in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed).Take(64))
@@ -33,6 +45,7 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
     [SupportedOSPlatform("windows")]
     private static void ReadWindows(List<HardwareFact> facts, CancellationToken ct)
     {
+        Query(facts, ct, "Sistema", "Win32_OperatingSystem", ["Caption", "Version", "BuildNumber", "OSArchitecture"]);
         Query(facts, ct, "Computador", "Win32_ComputerSystem", ["Manufacturer", "Model"]);
         Query(facts, ct, "CPU", "Win32_Processor", ["Name", "NumberOfCores", "NumberOfLogicalProcessors", "MaxClockSpeed"]);
         Query(facts, ct, "GPU", "Win32_VideoController", ["Name", "AdapterRAM", "DriverVersion", "PNPDeviceID"]);
@@ -40,6 +53,7 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         Query(facts, ct, "BIOS", "Win32_BIOS", ["Manufacturer", "SMBIOSBIOSVersion"]);
         Query(facts, ct, "Memória", "Win32_PhysicalMemory", ["Manufacturer", "Capacity", "Speed", "ConfiguredClockSpeed"]);
         Query(facts, ct, "Discos físicos", "Win32_DiskDrive", ["Model", "InterfaceType", "Size"]);
+        Query(facts, ct, "USB", "Win32_USBController", ["Name", "Manufacturer"]);
     }
     [SupportedOSPlatform("windows")]
     private static void Query(List<HardwareFact> facts, CancellationToken ct, string category, string table, string[] columns)
@@ -98,6 +112,19 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         }
         catch (IOException) { facts.Add(new("GPU", "Adaptadores", null, "/sys/class/drm", "Falha de leitura")); }
         catch (UnauthorizedAccessException) { facts.Add(new("GPU", "Adaptadores", null, "/sys/class/drm", "Sem permissão")); }
+        try
+        {
+            var usb = Directory.EnumerateDirectories("/sys/bus/usb/devices").Where(d => File.Exists(Path.Combine(d, "idVendor"))).Take(64).ToArray();
+            foreach (var device in usb)
+            {
+                ct.ThrowIfCancellationRequested(); var label = Path.GetFileName(device);
+                foreach (var (file, name) in new[] { ("idVendor", "fabricante ID"), ("idProduct", "produto ID"), ("product", "produto") })
+                    facts.Add(ReadFact("USB", label + " · " + name, Path.Combine(device, file)));
+            }
+            if (usb.Length == 0) facts.Add(new("USB", "Dispositivos", null, "/sys/bus/usb/devices", "Indisponível"));
+        }
+        catch (IOException) { facts.Add(new("USB", "Dispositivos", null, "/sys/bus/usb/devices", "Falha de leitura")); }
+        catch (UnauthorizedAccessException) { facts.Add(new("USB", "Dispositivos", null, "/sys/bus/usb/devices", "Sem permissão")); }
         facts.Add(new("Memória", "Módulos individuais", null, "sysfs", "Não suportado"));
         try
         {
@@ -155,8 +182,8 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
                     var labelFact = ReadFact("", "", Path.Combine(dir, id + "_label"));
                     var input = ReadFact("", "", path);
                     string faultPath = Path.Combine(dir, id + "_fault");
-                    var fault = File.Exists(faultPath) ? ReadFact("", "", faultPath) : null;
-                    var (value, status) = ParseTemperature(input.Value, input.Status, fault?.Value, fault?.Status);
+                    var fault = ReadFact("", "", faultPath);
+                    var (value, status) = ParseTemperature(input.Value, input.Status, fault.Status == "Indisponível" ? null : fault.Value, fault.Status == "Indisponível" ? null : fault.Status);
                     result.Add(new($"{nameFact.Value ?? Path.GetFileName(dir)} · {labelFact.Value ?? id}", value, "°C", "Linux hwmon", status, now));
                 }
             }

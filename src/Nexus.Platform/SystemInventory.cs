@@ -26,7 +26,11 @@ public sealed class SystemInventory : IHardwareInventory
                 var lines = await File.ReadAllLinesAsync("/proc/meminfo", cancellationToken);
                 total = ParseMemory(lines, "MemTotal:"); available = ParseMemory(lines, "MemAvailable:");
             }
-            if (total.HasValue && available.HasValue) memoryStatus = "Disponível";
+            if (total.HasValue && available.HasValue)
+            {
+                if (IsValidMemory(total.Value, available.Value)) memoryStatus = "Disponível";
+                else { total = null; available = null; memoryStatus = "Leitura inválida"; }
+            }
         }
         catch (UnauthorizedAccessException) { memoryStatus = "Sem permissão"; }
         catch (IOException) { memoryStatus = "Falha de leitura"; }
@@ -56,6 +60,7 @@ public sealed class SystemInventory : IHardwareInventory
             new(total, memoryStatus, memorySource, at), new(available, memoryStatus, memorySource, at),
             new(cpu, cpuStatus, cpuSource, at), at);
     }
+    public static bool IsValidMemory(ulong total, ulong available) => total > 0 && available <= total;
     public static ulong? ParseMemory(IEnumerable<string> lines, string key)
     {
         var line = lines.FirstOrDefault(x => x.StartsWith(key, StringComparison.Ordinal));
