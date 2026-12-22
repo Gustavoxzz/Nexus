@@ -3,6 +3,7 @@
 ## Em desenvolvimento
 
 - Migração inicial dos coletores WMI e do catálogo GPU da base ResetExplode, com correções para incerteza e atribuição preservada.
+- Nova paleta, menu por categorias, tabela de sensores com filtros e dashboard com gráfico de CPU/GPU e intervalos selecionáveis.
 
 ## 0.1.0-alpha.1
 

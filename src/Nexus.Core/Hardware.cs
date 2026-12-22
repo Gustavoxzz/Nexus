@@ -4,7 +4,7 @@ namespace Nexus.Core;
 public sealed record HardwareFact(string Category, string Name, string? Value, string Source, string Status);
 public sealed record VolumeCapacity(string LocalName, long? TotalBytes, long? AvailableBytes, string Status);
 public sealed record HardwareInventory(IReadOnlyList<HardwareFact> Facts, DateTimeOffset CollectedAt, IReadOnlyList<VolumeCapacity>? Volumes = null);
-public sealed record SensorSample(string Name, double? Value, string Unit, string Source, string Status, DateTimeOffset At);
+public sealed record SensorSample(string Name, double? Value, string Unit, string Source, string Status, DateTimeOffset At, string? Category = null);
 public interface IHardwareDetailsProvider { Task<HardwareInventory> ReadAsync(CancellationToken cancellationToken); }
 public interface IAdditionalSensorProvider { Task<IReadOnlyList<SensorSample>> ReadSensorsAsync(CancellationToken cancellationToken); }
 
@@ -14,7 +14,7 @@ public static class SensorSearch
     {
         if (string.IsNullOrWhiteSpace(query)) return true;
         string term = query.Trim();
-        return sensor.Name.Contains(term, StringComparison.OrdinalIgnoreCase) || sensor.Source.Contains(term, StringComparison.OrdinalIgnoreCase) || sensor.Status.Contains(term, StringComparison.OrdinalIgnoreCase);
+        return sensor.Name.Contains(term, StringComparison.OrdinalIgnoreCase) || sensor.Source.Contains(term, StringComparison.OrdinalIgnoreCase) || sensor.Status.Contains(term, StringComparison.OrdinalIgnoreCase) || (sensor.Category?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false);
     }
 }
 public static class ReadingFreshness

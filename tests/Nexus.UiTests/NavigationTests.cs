@@ -42,6 +42,24 @@ public sealed class NavigationTests
         finally { window.Close(); }
     }
     [AvaloniaFact]
+    public void DashboardChartAndUnavailableModulesAreClearlyLabeled()
+    {
+        var window = new MainWindow(startBackground: false); window.Show();
+        try
+        {
+            var metric = Assert.Single(window.GetVisualDescendants().OfType<ComboBox>(), x => AutomationProperties.GetName(x) == "Métrica do gráfico");
+            metric.SelectedIndex = 2;
+            var range = Assert.Single(window.GetVisualDescendants().OfType<ComboBox>(), x => AutomationProperties.GetName(x) == "Intervalo do gráfico");
+            range.SelectedIndex = 2;
+            var chart = Assert.Single(window.GetVisualDescendants().OfType<MonitorChart>());
+            Assert.Equal("power", chart.Metric); Assert.Equal(15, chart.Minutes);
+            var group = Assert.Single(window.GetVisualDescendants().OfType<Expander>(), x => x.Header?.ToString() == "DESEMPENHO"); group.IsExpanded = true;
+            Click(window, "Benchmark");
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), x => x.Text?.Contains("Indisponível nesta Alpha", StringComparison.Ordinal) == true);
+        }
+        finally { window.Close(); }
+    }
+    [AvaloniaFact]
     public void LanguageSelectionUpdatesNavigation()
     {
         var window = new MainWindow(startBackground: false); window.Show();
@@ -62,8 +80,8 @@ public sealed class NavigationTests
         try
         {
             Click(window, "Sensores");
-            for (int i = 0; i < 100 && !window.GetVisualDescendants().OfType<ComboBox>().Any(x => x.SelectedItem is string); i++) await Task.Delay(30);
-            var selection = Assert.Single(window.GetVisualDescendants().OfType<ComboBox>());
+            for (int i = 0; i < 100 && !window.GetVisualDescendants().OfType<ComboBox>().Any(x => AutomationProperties.GetName(x) == "Selecionar sensor" && x.SelectedItem is string); i++) await Task.Delay(30);
+            var selection = Assert.Single(window.GetVisualDescendants().OfType<ComboBox>(), x => AutomationProperties.GetName(x) == "Selecionar sensor");
             Assert.Equal("Fixture | CPU 0", selection.SelectedItem);
             Click(window, "Marcar favorito");
             for (int i = 0; i < 100 && !(fake.Settings.FavoriteSensors ?? []).Contains("Fixture | CPU 0"); i++) await Task.Delay(30);

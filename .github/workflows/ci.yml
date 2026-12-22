@@ -13,5 +13,13 @@ jobs:
         with: { dotnet-version: '10.0.x' }
       - run: dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release
       - run: dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release
+        env:
+          NEXUS_UI_PREVIEW: ${{ runner.temp }}/nexus-demo.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-ui-demo
+          path: ${{ runner.temp }}/nexus-demo.png
+          retention-days: 3
+          if-no-files-found: error
       - run: dotnet list src/Nexus.App/Nexus.App.csproj package --vulnerable --include-transitive
       - run: dotnet publish src/Nexus.App/Nexus.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/win-x64

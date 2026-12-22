@@ -22,12 +22,19 @@ public sealed class MainWindow : Window
     private readonly ContentControl _page = new();
     private readonly StackPanel _nav = new() { Spacing = 6, Margin = new Thickness(16) };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
-    private readonly Grid _layout = new() { ColumnDefinitions = new ColumnDefinitions("205,*") };
+    private readonly Grid _layout = new() { ColumnDefinitions = new ColumnDefinitions("225,*") };
     private Snapshot? _snapshot;
     private HardwareInventory? _details;
     private IReadOnlyList<SensorSample> _sensors = [];
     private IReadOnlyList<HistorySample> _history = [];
     private readonly Queue<HistorySample> _recent = new();
+    private readonly Queue<DashboardPoint> _chartHistory = new();
+    private MonitorChart? _chart;
+    private TextBlock? _chartStatus;
+    private TextBlock? _metricStorage;
+    private StackPanel? _detailRows;
+    private string _chartMetric = "load", _sensorCategory = "All";
+    private int _chartMinutes = 5;
     private readonly Dictionary<string, SensorSeries> _sensorHistory = new(StringComparer.Ordinal);
     private readonly SensorAlertTracker _alertTracker = new();
     private readonly Dictionary<string, SensorAlertObservation> _alertStates = new(StringComparer.Ordinal);
@@ -54,8 +61,8 @@ public sealed class MainWindow : Window
     private string? _storageProblem;
     private bool En => _settings.Language == "en-US";
     private string Tr(string pt, string en) => En ? en : pt;
-    private IBrush Accent => Brush.Parse(_settings.DarkTheme ? "#65DAD1" : "#006B70");
-    private IBrush Surface => Brush.Parse(_settings.DarkTheme ? "#1B2B36" : "#EAF1F1");
+    private IBrush Accent => Brush.Parse(_settings.DarkTheme ? "#818CF8" : "#4F46B8");
+    private IBrush Surface => Brush.Parse(_settings.DarkTheme ? "#1A2130" : "#FFFFFF");
 
     public MainWindow(bool startBackground = true, IHardwareInventory? inventory = null, IHardwareDetailsProvider? hardware = null, IAdditionalSensorProvider? sensors = null, ILocalStore? store = null)
     {
@@ -122,24 +129,39 @@ public sealed class MainWindow : Window
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
         System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
         if (Application.Current is { } app) app.RequestedThemeVariant = _settings.DarkTheme ? ThemeVariant.Dark : ThemeVariant.Light;
-        Background = Brush.Parse(_settings.DarkTheme ? "#101920" : "#F6F9F9");
+        Background = Brush.Parse(_settings.DarkTheme ? "#10141D" : "#F2F5FA");
     }
     private void Navigate(string route)
     {
-        _route = route; _nav.Children.Clear(); _contentText = null; _secondaryText = null; _metricCpu = null; _metricMemory = null; _metricGpu = null; _temperatureText = null; _sensorChoices = null; _favoriteButton = null; _alertThreshold = null; _alertHysteresis = null; _alertsText = null;
-        _nav.Children.Add(new TextBlock { Text = "NEXUS", FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Accent, Margin = new Thickness(8, 8, 0, 2) });
-        _nav.Children.Add(new TextBlock { Text = Tr("OBSERVE • ENTENDA", "OBSERVE • UNDERSTAND"), FontSize = 10, Opacity = 0.65, Margin = new Thickness(8, 0, 0, 20) });
-        foreach (var (id, pt, en) in new[] { ("overview", "Visão geral", "Overview"), ("hardware", "Hardware", "Hardware"), ("sensors", "Sensores", "Sensors"), ("diagnosis", "Diagnóstico", "Diagnosis"), ("history", "Histórico", "History"), ("reports", "Relatórios", "Reports"), ("settings", "Configurações", "Settings") })
+        _route = route; _nav.Children.Clear(); _contentText = null; _secondaryText = null; _metricCpu = null; _metricMemory = null; _metricGpu = null; _temperatureText = null; _sensorChoices = null; _favoriteButton = null; _alertThreshold = null; _alertHysteresis = null; _alertsText = null; _metricStorage = null; _chart = null; _chartStatus = null; _detailRows = null;
+        _nav.Children.Add(new TextBlock { Text = "◈  NEXUS", FontSize = 22, FontWeight = FontWeight.Bold, Foreground = Accent, Margin = new Thickness(4, 8, 0, 2) });
+        _nav.Children.Add(new TextBlock { Text = Tr("CENTRAL DO SEU COMPUTADOR", "YOUR COMPUTER HUB"), FontSize = 10, Opacity = 0.65, Margin = new Thickness(8, 0, 0, 20) });
+        Button Nav(string id, string pt, string en, string icon)
         {
-            var b = new Button { Content = (id == route ? "●  " : "○  ") + Tr(pt, en), HorizontalContentAlignment = HorizontalAlignment.Left, HorizontalAlignment = HorizontalAlignment.Stretch };
-            b.Click += (_, _) => Navigate(id); _nav.Children.Add(b);
+            var b = new Button { Content = icon + "   " + Tr(pt, en), HorizontalContentAlignment = HorizontalAlignment.Left, HorizontalAlignment = HorizontalAlignment.Stretch, Background = id == route ? Brush.Parse(_settings.DarkTheme ? "#31385E" : "#E5E7FF") : Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 8) };
+            b.Click += (_, _) => Navigate(id); return b;
         }
-        _nav.Children.Add(new TextBlock { Text = Tr("Somente leitura\nFase 1 em desenvolvimento", "Read-only\nPhase 1 in development"), TextWrapping = TextWrapping.Wrap, FontSize = 11, Opacity = 0.65, Margin = new Thickness(8, 24, 0, 0) });
+        void Group(string pt, string en, (string Id, string Pt, string En, string Icon)[] items)
+        {
+            var panel = new StackPanel { Spacing = 2 };
+            foreach (var item in items) panel.Children.Add(Nav(item.Id, item.Pt, item.En, item.Icon));
+            _nav.Children.Add(new Expander { Header = Tr(pt, en), IsExpanded = items.Any(x => x.Id == route) || (route == "overview" && pt == "MONITORAMENTO"), Content = panel, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 4) });
+        }
+        _nav.Children.Add(Nav("overview", "Visão geral", "Overview", "◫"));
+        Group("MONITORAMENTO", "MONITORING", [("hardware", "Sistema", "System", "▦"), ("sensors", "Sensores", "Sensors", "◉"), ("gpu", "Placa de vídeo", "Graphics card", "◇"), ("ram", "Memória RAM", "Memory", "▤"), ("storage", "Armazenamento", "Storage", "▣"), ("energy", "Energia", "Power", "ϟ"), ("network", "Rede", "Network", "⌁")]);
+        Group("DESEMPENHO", "PERFORMANCE", [("benchmark", "Benchmark", "Benchmark", "◴"), ("stress", "Stress test", "Stress test", "△"), ("stability", "Estabilidade", "Stability", "✓"), ("overclock", "Overclock", "Overclock", "⚙")]);
+        Group("OTIMIZAÇÃO", "OPTIMIZATION", [("profiles", "Perfis de utilização", "Usage profiles", "◈"), ("processes", "Processos", "Processes", "▥"), ("tweaks", "Ajustes do Windows", "Windows settings", "⚙"), ("startup", "Inicialização", "Startup", "◷")]);
+        Group("JOGOS", "GAMES", [("games", "Biblioteca", "Library", "▧"), ("fps", "FPS estimado", "Estimated FPS", "▱"), ("bottleneck", "Gargalo", "Bottleneck", "◇"), ("overlay", "Overlay", "Overlay", "⊞")]);
+        Group("MANUTENÇÃO", "MAINTENANCE", [("drivers", "Drivers", "Drivers", "▣"), ("apps", "Aplicativos", "Apps", "▦"), ("diagnosis", "Diagnóstico", "Diagnosis", "✚"), ("com", "Portas COM", "COM ports", "⌁"), ("serial", "Drivers seriais", "Serial drivers", "▤"), ("rgb", "Iluminação RGB", "RGB lighting", "◉")]);
+        _nav.Children.Add(Nav("history", "Histórico", "History", "◷"));
+        _nav.Children.Add(Nav("reports", "Relatórios", "Reports", "▤"));
+        _nav.Children.Add(Nav("settings", "Configurações", "Settings", "⚙"));
+        _nav.Children.Add(new TextBlock { Text = Tr("ALPHA • SOMENTE LEITURA", "ALPHA • READ ONLY"), FontSize = 10, Opacity = 0.6, Margin = new Thickness(8, 20, 0, 0) });
         var stack = new StackPanel { Spacing = 16, Margin = new Thickness(28, 25, 28, 28) };
-        string title = route switch { "hardware" => "Hardware", "sensors" => Tr("Sensores", "Sensors"), "diagnosis" => Tr("Diagnóstico", "Diagnosis"), "history" => Tr("Histórico", "History"), "reports" => Tr("Relatórios", "Reports"), "settings" => Tr("Configurações", "Settings"), _ => Tr("Visão geral", "Overview") };
+        string title = route switch { "hardware" => Tr("Sistema", "System"), "sensors" => Tr("Sensores", "Sensors"), "gpu" => Tr("Placa de vídeo", "Graphics card"), "ram" => Tr("Memória RAM", "Memory"), "storage" => Tr("Armazenamento", "Storage"), "network" => Tr("Rede", "Network"), "energy" => Tr("Energia", "Power"), "profiles" => Tr("Perfis de utilização", "Usage profiles"), "diagnosis" => Tr("Diagnóstico", "Diagnosis"), "history" => Tr("Histórico", "History"), "reports" => Tr("Relatórios", "Reports"), "settings" => Tr("Configurações", "Settings"), "benchmark" => "Benchmark", "stress" => "Stress test", "stability" => Tr("Estabilidade", "Stability"), "overclock" => "Overclock", "processes" => Tr("Processos", "Processes"), "tweaks" => Tr("Ajustes do Windows", "Windows settings"), "startup" => Tr("Inicialização", "Startup"), "games" => Tr("Biblioteca de jogos", "Game library"), "fps" => Tr("FPS estimado", "Estimated FPS"), "bottleneck" => Tr("Gargalo", "Bottleneck"), "overlay" => "Overlay", "drivers" => "Drivers", "apps" => Tr("Aplicativos", "Apps"), "com" => Tr("Portas COM", "COM ports"), "serial" => Tr("Drivers seriais", "Serial drivers"), "rgb" => Tr("Iluminação RGB", "RGB lighting"), _ => Tr("Visão geral", "Overview") };
         stack.Children.Add(new TextBlock { Text = _demo ? title + " · DEMO" : title, FontSize = 30, FontWeight = FontWeight.SemiBold });
         stack.Children.Add(new TextBlock { Text = Tr("Dados locais • nenhuma otimização é aplicada", "Local data • no optimization is applied"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap });
-        if (route == "settings") BuildSettings(stack);
+        if (route is "settings" or "profiles") BuildSettings(stack);
         else if (route == "reports") BuildReports(stack);
         else
         {
@@ -148,6 +170,11 @@ public sealed class MainWindow : Window
                 var search = new TextBox { PlaceholderText = Tr("Filtrar sensores adicionais por nome ou fonte", "Filter additional sensors by name or source"), Text = _sensorFilter };
                 AutomationProperties.SetName(search, Tr("Filtrar sensores adicionais", "Filter additional sensors"));
                 search.TextChanged += (_, _) => { _sensorFilter = search.Text ?? ""; UpdatePage(); }; stack.Children.Add(search);
+                string[] filterKeys = ["All", "Temperature", "Clock", "Load", "Power", "Voltage", "Current", "Fan", "Data", "SmallData", "Throughput"];
+                string[] filterLabels = En ? ["All types", "Temperature", "Clock", "Load", "Power", "Voltage", "Current", "Fans", "Data", "Small data", "Throughput"] : ["Todos os tipos", "Temperatura", "Frequência", "Carga", "Consumo", "Tensão", "Corrente", "Ventoinhas", "Dados", "Dados menores", "Taxa"];
+                var typeFilter = new ComboBox { ItemsSource = filterLabels, SelectedIndex = Math.Max(0, Array.IndexOf(filterKeys, _sensorCategory)), MinWidth = 200 };
+                AutomationProperties.SetName(typeFilter, Tr("Categoria do sensor", "Sensor category"));
+                typeFilter.SelectionChanged += (_, _) => { if (typeFilter.SelectedIndex >= 0) { _sensorCategory = filterKeys[typeFilter.SelectedIndex]; UpdatePage(); } }; stack.Children.Add(typeFilter);
                 _sensorChoices = new ComboBox { MinWidth = 260, IsEnabled = !_demo };
                 AutomationProperties.SetName(_sensorChoices, Tr("Selecionar sensor", "Select sensor"));
                 _favoriteButton = new Button { Content = Tr("Marcar favorito", "Add favorite"), IsEnabled = !_demo };
@@ -165,18 +192,40 @@ public sealed class MainWindow : Window
                 stack.Children.Add(new TextBlock { Text = Tr("Alerta superior na unidade exibida. Sem ação automática; o estado reinicia ao abrir o aplicativo.", "Upper alert in the displayed unit. No automatic action; state resets when the app starts."), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
                 stack.Children.Add(new WrapPanel { Children = { _alertThreshold, _alertHysteresis, saveAlert, removeAlert } });
             }
-            _contentText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
-            stack.Children.Add(Card(route == "overview" ? Tr("ESTE COMPUTADOR", "THIS COMPUTER") : title.ToUpperInvariant(), _contentText));
+            _contentText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 22 };
+            if (route != "overview") stack.Children.Add(Card(title.ToUpperInvariant(), _contentText));
+            if (route is "hardware" or "sensors" or "gpu" or "ram" or "storage" or "network")
+            {
+                _detailRows = new StackPanel { Spacing = 1 };
+                stack.Children.Add(Card(Tr("DETALHES", "DETAILS"), _detailRows));
+            }
             if (route == "overview")
             {
-                _metricCpu = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 16, LineHeight = 24 };
-                _metricMemory = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 16, LineHeight = 24 };
-                _metricGpu = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 16, LineHeight = 24 };
-                var cards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*") };
-                var cpuCard = Card("CPU", _metricCpu); cpuCard.Margin = new Thickness(0, 0, 8, 0); cards.Children.Add(cpuCard);
-                var memoryCard = Card(Tr("MEMÓRIA", "MEMORY"), _metricMemory); memoryCard.Margin = new Thickness(4, 0, 4, 0); Grid.SetColumn(memoryCard, 1); cards.Children.Add(memoryCard);
-                var gpuCard = Card("GPU", _metricGpu); gpuCard.Margin = new Thickness(8, 0, 0, 0); Grid.SetColumn(gpuCard, 2); cards.Children.Add(gpuCard);
+                _metricCpu = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 15, LineHeight = 22 };
+                _metricMemory = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 15, LineHeight = 22 };
+                _metricGpu = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 15, LineHeight = 22 };
+                _metricStorage = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 15, LineHeight = 22 };
+                var cards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*,*") };
+                var cpuCard = Card("CPU", _metricCpu); cpuCard.Margin = new Thickness(0, 0, 6, 0); cards.Children.Add(cpuCard);
+                var gpuCard = Card("GPU", _metricGpu); gpuCard.Margin = new Thickness(2, 0, 4, 0); Grid.SetColumn(gpuCard, 1); cards.Children.Add(gpuCard);
+                var memoryCard = Card(Tr("MEMÓRIA", "MEMORY"), _metricMemory); memoryCard.Margin = new Thickness(4, 0, 2, 0); Grid.SetColumn(memoryCard, 2); cards.Children.Add(memoryCard);
+                var storageCard = Card(Tr("ARMAZENAMENTO", "STORAGE"), _metricStorage); storageCard.Margin = new Thickness(6, 0, 0, 0); Grid.SetColumn(storageCard, 3); cards.Children.Add(storageCard);
                 stack.Children.Add(cards);
+                var chartBox = new StackPanel { Spacing = 8 };
+                var chartControls = new WrapPanel();
+                string[] metrics = ["load", "temperature", "power", "frequency"];
+                var metricBox = new ComboBox { ItemsSource = En ? new[] { "Utilization", "Temperature", "Power", "Frequency" } : new[] { "Utilização", "Temperatura", "Consumo", "Frequência" }, SelectedIndex = Math.Max(0, Array.IndexOf(metrics, _chartMetric)), MinWidth = 160 };
+                AutomationProperties.SetName(metricBox, Tr("Métrica do gráfico", "Chart metric"));
+                metricBox.SelectionChanged += (_, _) => { if (metricBox.SelectedIndex >= 0) { _chartMetric = metrics[metricBox.SelectedIndex]; UpdateChart(); } };
+                int[] ranges = [1, 5, 15];
+                var rangeBox = new ComboBox { ItemsSource = new[] { "1 min", "5 min", "15 min" }, SelectedIndex = Math.Max(0, Array.IndexOf(ranges, _chartMinutes)), MinWidth = 110, Margin = new Thickness(8, 0, 0, 0) };
+                AutomationProperties.SetName(rangeBox, Tr("Intervalo do gráfico", "Chart interval"));
+                rangeBox.SelectionChanged += (_, _) => { if (rangeBox.SelectedIndex >= 0) { _chartMinutes = ranges[rangeBox.SelectedIndex]; UpdateChart(); } };
+                chartControls.Children.Add(metricBox); chartControls.Children.Add(rangeBox); chartBox.Children.Add(chartControls);
+                _chart = new MonitorChart { Height = 160, Dark = _settings.DarkTheme }; chartBox.Children.Add(_chart);
+                _chartStatus = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 11, Opacity = 0.8 }; chartBox.Children.Add(_chartStatus);
+                stack.Children.Add(Card(Tr("MONITORAMENTO EM TEMPO REAL", "REAL-TIME MONITORING"), chartBox));
+                stack.Children.Add(Card(Tr("ESTE COMPUTADOR", "THIS COMPUTER"), _contentText));
                 _temperatureText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
                 stack.Children.Add(Card(Tr("TEMPERATURAS DISPONÍVEIS", "AVAILABLE TEMPERATURES"), _temperatureText));
                 if ((_settings.SensorAlerts ?? []).Length > 0)
@@ -213,7 +262,7 @@ public sealed class MainWindow : Window
         }
         _page.Content = stack; UpdatePage();
     }
-    private Border Card(string label, Control body) => new() { Background = Surface, CornerRadius = new CornerRadius(10), Padding = new Thickness(19), Child = new StackPanel { Spacing = 10, Children = { new TextBlock { Text = label, FontSize = 11, Foreground = Accent, FontWeight = FontWeight.SemiBold }, body } } };
+    private Border Card(string label, Control body) => new() { Background = Surface, BorderBrush = Brush.Parse(_settings.DarkTheme ? "#303949" : "#D8E0EA"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(16), Child = new StackPanel { Spacing = 10, Children = { new TextBlock { Text = label, FontSize = 11, Foreground = Accent, FontWeight = FontWeight.SemiBold }, body } } };
     private static string Value(HardwareFact f) => f.Value is { Length: > 0 } v ? v : f.Status;
     private string Status(string value) => En ? value switch { "Disponível" => "Available", "Indisponível" => "Unavailable", "Desconhecido" => "Unknown", "Sem permissão" => "Permission denied", "Não suportado" => "Unsupported", "Não implementado" => "Not implemented", "Falha de leitura" => "Read error", "Falha do sensor" => "Sensor fault", "Limitado" => "Limited", "Aguardando segunda amostra" => "Waiting for second sample", "Não suportado nesta versão" => "Unsupported in this version", "Leitura inválida" => "Invalid reading", _ => value } : value;
     private string HardwareCategory(string category) => En ? category switch
@@ -343,7 +392,7 @@ public sealed class MainWindow : Window
         if (_alertStates.TryGetValue(SensorSeriesKey(sensor), out var alert))
             details += !alert.Known ? Tr(" · alerta sem leitura atual", " · alert has no current reading") : alert.Active ? Tr(" · ALERTA: limite atingido", " · ALERT: threshold reached") : Tr(" · limite não atingido", " · threshold not reached");
         if (SensorQuality.IsUsable(sensor, DateTimeOffset.UtcNow, _settings.IntervalSeconds) && _sensorHistory.TryGetValue(SensorSeriesKey(sensor), out var series) && series.Statistics() is { } stats)
-            details += $"\n  {Tr("mín/média/máx", "min/mean/max")}: {stats.Minimum:F1} / {stats.Mean:F1} / {stats.Maximum:F1} {sensor.Unit} · {series.Trend()} ({Tr("escala relativa", "relative scale")})";
+            details += $"\n  {Tr("mín/média/máx", "min/mean/max")}: {stats.Minimum:F1} / {stats.Mean:F1} / {stats.Maximum:F1} {sensor.Unit}";
         return details;
     }
     private void UpdatePage()
@@ -381,7 +430,7 @@ public sealed class MainWindow : Window
         string temperatures = string.Join(" · ", _sensors.Where(x => x.Unit == "°C").Take(4).Select(x => FormatSensor(x, false)));
         string gpuSensors = string.Join(" · ", _sensors.Where(x => x.Source == "Linux DRM sysfs" || (x.Source == "LibreHardwareMonitor" && x.Name.StartsWith("Gpu", StringComparison.OrdinalIgnoreCase))).Take(6).Select(x => FormatSensor(x, false)));
         UpdateFavoriteChoices();
-        string sensorDetails = string.Join("\n", _sensors.Where(x => SensorSearch.Matches(x, _sensorFilter)).OrderByDescending(IsFavorite).Take(400).Select(x => FormatSensor(x, true)));
+        string sensorDetails = string.Join("\n", _sensors.Where(x => SensorSearch.Matches(x, _sensorFilter) && SensorCategory.Matches(x, _sensorCategory)).OrderByDescending(IsFavorite).Take(400).Select(x => FormatSensor(x, true)));
         if (temperatures.Length == 0) temperatures = Tr("Indisponível", "Unavailable");
         if (gpuSensors.Length == 0) gpuSensors = Tr("Indisponível", "Unavailable");
         if (sensorDetails.Length == 0) sensorDetails = _sensors.Count > 0 && !string.IsNullOrWhiteSpace(_sensorFilter) ? Tr("Nenhum sensor corresponde ao filtro.", "No sensors match the filter.") : Tr("Aguardando coleta", "Waiting for readings");
@@ -393,15 +442,66 @@ public sealed class MainWindow : Window
         if (_metricMemory is not null) _metricMemory.Text = $"{memory}\n{Tr("disponível / total", "available / total")}\n{s.TotalMemoryBytes.Source}";
         if (_metricGpu is not null) _metricGpu.Text = gpuSensors;
         if (_temperatureText is not null) _temperatureText.Text = temperatures;
+        if (_metricStorage is not null)
+        {
+            var vols = _details?.Volumes?.Where(v => v.TotalBytes is > 0 && v.AvailableBytes is >= 0).ToArray() ?? [];
+            _metricStorage.Text = vols.Length == 0 ? Tr("Indisponível", "Unavailable") : $"{vols.Sum(v => v.AvailableBytes!.Value) / 1073741824d:F1} GiB\n{Tr("livres nos volumes", "free across volumes")}";
+        }
+        UpdateChart(); UpdateDetailRows();
         _contentText.Text = _route switch
         {
-            "hardware" => _details is null ? Tr("Inventário indisponível ou em andamento.", "Inventory unavailable or in progress.") : Tr("Coletado em ", "Collected at ") + _details.CollectedAt.ToLocalTime().ToString("g") + "\n\n" + string.Join("\n", _details.Facts.Select(f => $"{HardwareCategory(f.Category)} · {HardwareName(f)}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
-            "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}] · {cpuStats}\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + sensorDetails + "\n\n" + Tr("Sensores dependem do hardware e das permissões. Alguns sensores no Windows exigem PawnIO instalado separadamente; o Nexus não instala drivers.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
+            "hardware" or "gpu" or "ram" or "storage" or "network" => _details is null ? Tr("Inventário indisponível ou em andamento.", "Inventory unavailable or in progress.") : Tr("Coletado em ", "Collected at ") + _details.CollectedAt.ToLocalTime().ToString("g") + Tr(" · dados de catálogo são identificados como referência.", " · catalog values are labeled as reference."),
+            "sensors" => Tr("Sensores variam conforme hardware e permissões; alguns exigem PawnIO instalado separadamente. O Nexus não instala drivers.", "Sensors depend on hardware and permissions; some require PawnIO installed separately. Nexus does not install drivers.") + "\n" + (sensorDetails.Length == 0 ? Tr("Aguardando leitura.", "Waiting for readings.") : Tr($"{_sensors.Count} sensores retornados pela coleta.", $"{_sensors.Count} sensors returned by the collector.")),
+            "energy" => Tr("Detalhes de bateria ainda não migrados; confira os sensores de energia disponíveis.", "Battery details not migrated yet; check available power sensors."),
             "diagnosis" => Tr("Análise local e somente leitura. A ausência de alertas não comprova estabilidade ou integridade.", "Local read-only analysis. No alerts do not prove stability or integrity."),
-            "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : Tr("CPU · série de 0 a 100% (· = ausente)", "CPU · 0 to 100% series (· = missing)") + "\n" + HistoryTrend.Cpu(_history.Reverse().Select(h => h.CpuPercent)) + "\n\n" + string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}  ·  {Tr("perfil", "profile")}: {h.Profile ?? "—"}")),
+            "benchmark" or "stress" or "stability" or "overclock" or "processes" or "tweaks" or "startup" or "games" or "fps" or "bottleneck" or "overlay" or "drivers" or "apps" or "com" or "serial" or "rgb" => Tr("Indisponível nesta Alpha. A migração e a revisão de segurança deste módulo estão pendentes.", "Unavailable in this Alpha. Migration and security review for this module are pending."),
+            "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : Tr("Últimas medições de CPU e memória", "Recent CPU and memory samples") + "\n\n" + string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}  ·  {Tr("perfil", "profile")}: {h.Profile ?? "—"}")),
             _ => $"{s.OperatingSystem} · {s.Architecture}\nCPU: {cpuName} · {s.LogicalProcessors} {Tr("processadores lógicos", "logical processors")}\nGPU: {gpu}\n{Tr("Atualizado", "Updated")}: {s.CollectedAt.ToLocalTime():T}\n\n{ProfileHint()}"
         };
         if (_secondaryText is not null) _secondaryText.Text = _diagnosis ?? Tr("Diagnóstico ainda não executado.", "Diagnosis has not been run yet.");
+    }
+    private void UpdateChart()
+    {
+        if (_chart is null) return;
+        _chart.Samples = _chartHistory.ToArray(); _chart.Metric = _chartMetric; _chart.Minutes = _chartMinutes; _chart.Dark = _settings.DarkTheme; _chart.InvalidateVisual();
+        if (_chartStatus is not null)
+        {
+            var last = _chartHistory.LastOrDefault(); var pair = last is null ? (Cpu: (double?)null, Gpu: (double?)null) : DashboardSeries.Select(last, _chartMetric);
+            string unit = _chartMetric switch { "temperature" => "°C", "power" => "W", "frequency" => "MHz", _ => "%" };
+            string Show(double? v) => v is { } n && double.IsFinite(n) ? $"{n:F1} {unit}" : Tr("indisponível", "unavailable");
+            _chartStatus.Text = _demo ? Tr("DEMO: gráfico sem leituras reais.", "DEMO: chart has no real readings.") : $"CPU {Show(pair.Cpu)} · GPU {Show(pair.Gpu)}  |  " + Tr("Escala automática; primeiro sensor compatível. Série iniciada ao abrir o Nexus.", "Automatic scale; first compatible sensor. History starts when Nexus opens.");
+        }
+    }
+    private void UpdateDetailRows()
+    {
+        if (_detailRows is null) return;
+        _detailRows.Children.Clear();
+        void Row(string label, string value, string source)
+        {
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("3*,2*,2*"), Margin = new Thickness(0, 3) };
+            grid.Children.Add(new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, FontSize = 12 });
+            var v = new TextBlock { Text = value, TextWrapping = TextWrapping.Wrap, FontSize = 12 }; Grid.SetColumn(v, 1); grid.Children.Add(v);
+            var o = new TextBlock { Text = source, TextWrapping = TextWrapping.Wrap, FontSize = 11, Opacity = 0.65 }; Grid.SetColumn(o, 2); grid.Children.Add(o);
+            _detailRows.Children.Add(grid);
+        }
+        if (_demo) return;
+        if (_route == "sensors")
+        {
+            foreach (var x in _sensors.Where(x => SensorSearch.Matches(x, _sensorFilter) && SensorCategory.Matches(x, _sensorCategory)).OrderByDescending(IsFavorite).Take(400))
+            {
+                string value = !IsFresh(x.At) ? Tr("Obsoleto", "Stale") : x.Status != "Disponível" ? Status(x.Status) : x.Value is { } n && double.IsFinite(n) ? $"{n:F1} {x.Unit}" : Tr("Leitura inválida", "Invalid reading");
+                string label = (IsFavorite(x) ? "★ " : "") + x.Name;
+                string detail = x.Source;
+                if (_sensorHistory.TryGetValue(SensorSeriesKey(x), out var series) && series.Statistics() is { } stats) detail += $" · mín/média/máx {stats.Minimum:F1}/{stats.Mean:F1}/{stats.Maximum:F1}";
+                if (_alertStates.TryGetValue(SensorSeriesKey(x), out var alert) && alert.Known && alert.Active) detail += Tr(" · ALERTA: limite atingido", " · ALERT: threshold reached");
+                Row(label, value, detail);
+            }
+            return;
+        }
+        if (_details is null) return;
+        IEnumerable<HardwareFact> rows = _details.Facts;
+        rows = _route switch { "gpu" => rows.Where(f => f.Category == "GPU"), "ram" => rows.Where(f => f.Category == "Memória"), "storage" => rows.Where(f => f.Category is "Discos físicos" or "Volumes"), "network" => rows.Where(f => f.Category == "Rede"), _ => rows };
+        foreach (var f in rows.Take(800)) Row(HardwareCategory(f.Category) + " · " + HardwareName(f), f.Value is null ? Status(f.Status) : Value(f), f.Source);
     }
     private string FormatDiagnosis(Snapshot s) => string.Join("\n\n", Diagnosis.Evaluate(s, _settings.Language, FreshHardware()).Select(x => $"{x.Severity} · {x.Evidence}\n{x.Recommendation}"));
     private void BuildReports(StackPanel stack)
@@ -474,6 +574,8 @@ public sealed class MainWindow : Window
             while (_recent.Count > 600) _recent.Dequeue();
             UpdatePage();
             _sensors = await _sensorProvider.ReadSensorsAsync(_stop.Token);
+            var point = DashboardSeries.Capture(_snapshot, _sensors, _settings.IntervalSeconds); _chartHistory.Enqueue(point);
+            while (_chartHistory.Count > 1800 || (_chartHistory.Count > 0 && point.At - _chartHistory.Peek().At > TimeSpan.FromMinutes(15))) _chartHistory.Dequeue();
             UpdateSensorHistory(_sensors);
             if (!_demo) UpdateAlertStates();
             if (!_demo && _store is { } store && _snapshot.CollectedAt - _lastStored >= TimeSpan.FromMinutes(1))

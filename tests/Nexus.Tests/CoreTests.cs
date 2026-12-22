@@ -181,6 +181,17 @@ public sealed class CoreTests
         Assert.Contains(facts, x => x.Name.Contains("Arquitetura (referência)", StringComparison.Ordinal) && x.Value == "RDNA 4");
         Assert.Contains(facts, x => x.Source == "ResetExplode · catálogo GPU");
     }
+    [Fact] public void DashboardUsesAvailableSensorsAndNeverInventsMissingValues()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var snapshot = Sample(1024, 512) with { CpuPercent = new(45, "Disponível", "fixture", now), CollectedAt = now };
+        SensorSample[] readings = [new("Cpu · Example · CPU Package", 72, "°C", "LibreHardwareMonitor", "Disponível", now, "Temperature"), new("GpuNvidia · Example · GPU Core", 65, "%", "LibreHardwareMonitor", "Disponível", now, "Load"), new("Cpu · Example · CPU Package", 120, "W", "LibreHardwareMonitor", "Falha de leitura", now, "Power")];
+        var point = DashboardSeries.Capture(snapshot, readings, 3);
+        Assert.Equal(45, point.CpuLoad); Assert.Equal(65, point.GpuLoad); Assert.Equal(72, point.CpuTemperature);
+        Assert.Null(point.CpuPower); Assert.Null(point.GpuTemperature);
+        Assert.True(SensorCategory.Matches(readings[0], "Temperature")); Assert.False(SensorCategory.Matches(readings[0], "Load"));
+        Assert.True(SensorSearch.Matches(readings[0], "Temperature"));
+    }
     [Fact] public void WindowsSensorUnitsMatchMeasurements()
     {
         Assert.Equal("°C", WindowsSensorMonitor.Unit(LibreHardwareMonitor.Hardware.SensorType.Temperature));
