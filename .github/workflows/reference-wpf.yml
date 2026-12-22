@@ -1,7 +1,7 @@
-name: Baseline ResetExplode v0.16 WPF
+name: Baseline ResetExplode v0.17 WPF
 on:
   push:
-    branches: [feat/wpf-reset-v016]
+    branches: [feat/wpf-reset-v017]
     paths: [.github/workflows/reference-wpf.yml]
   workflow_dispatch:
 permissions: { contents: read }
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: GustavoReset/ResetExplode
-          ref: ce1d9b30518bbe75bb5e6cb792d1b1e365aaddd6
+          ref: d5df989fac07141c17aaa3262bddab2ac196cd29
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.428' }
       - name: Pin original .NET SDK

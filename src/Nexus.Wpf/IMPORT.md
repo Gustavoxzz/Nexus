@@ -1,7 +1,7 @@
 # Base WPF em migração
 
-Código-fonte original do ResetExplode v0.16, commit `ce1d9b30518bbe75bb5e6cb792d1b1e365aaddd6`, extraído do repositório oficial. O ZIP anexado corresponde à v0.17; não foi apresentado como v0.16. A licença MIT e o copyright originais estão em `LICENSE`.
+Base definitiva: ResetExplode v0.17, obtida do ZIP anexado (`SHA-256 514ea201312d6c7412d7281b7159c16b800b8cbbE15a86f11093aaab4c8c68ac`), correspondente ao commit `d5df989fac07141c17aaa3262bddab2ac196cd29` do repositório oficial. A versão v0.16 foi compilada como etapa anterior e suas adaptações compatíveis foram mantidas no merge. Licença MIT e copyright originais: `LICENSE`.
 
-A importação inicial contém todos os arquivos C# e XAML e os documentos do projeto. Assets de marca não são reutilizados. Os pacotes binários de drivers não foram incluídos: a própria referência informa que não estão sob MIT, e a licença de redistribuição e a autenticidade de cada pacote ainda não foram demonstradas. Os arquivos de origem e integrações continuam presentes para adaptação segura.
+Todos os arquivos C# e XAML de v0.17 foram importados. A marca original não é usada na interface. Pacotes binários de drivers não foram incluídos: a referência afirma que não fazem parte da licença MIT, e a redistribuição e autenticidade exigem verificação separada. O código para diagnóstico e integração foi preservado.
 
-Esta pasta está em migração e ainda não é uma distribuição validada. A versão Avalonia está preservada na branch `backup/avalonia-v0.2.0-alpha.1`.
+O Nexus WPF usa .NET 10 LTS, conforme escolha do usuário, e armazenamento próprio. A versão Avalonia está na branch `backup/avalonia-v0.2.0-alpha.1`. O aplicativo adaptado ainda requer compilação, testes e revisão de segurança antes da distribuição.

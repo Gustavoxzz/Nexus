@@ -1,7 +1,7 @@
 name: Nexus WPF Windows x64
 on:
   push:
-    branches: [feat/wpf-reset-v016, main]
+    branches: [feat/wpf-reset-v017, main]
     paths: [src/Nexus.Wpf/**, .github/workflows/wpf-ci.yml]
   workflow_dispatch:
 permissions: { contents: read }

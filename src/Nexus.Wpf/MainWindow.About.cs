@@ -11,7 +11,7 @@ public partial class MainWindow
         var content = new StackPanel { Margin = new Thickness(24) };
         content.Children.Add(new TextBlock { Text = "NEXUS", FontSize = 24, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Accent") });
         content.Children.Add(new TextBlock { Text = "Windows x64 · v0.3.0-alpha.1", Margin = new Thickness(0, 6, 0, 14) });
-        content.Children.Add(new TextBlock { Text = "Baseado no ResetExplode v0.16, copyright © 2026 Gustavo (GustavoReset), sob licença MIT. Fonte original: github.com/GustavoReset/ResetExplode.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
+        content.Children.Add(new TextBlock { Text = "Baseado no ResetExplode v0.17, copyright © 2026 Gustavo (GustavoReset), sob licença MIT. Fonte original: github.com/GustavoReset/ResetExplode.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
         content.Children.Add(new TextBlock { Text = "LibreHardwareMonitor é MPL-2.0; seus módulos PawnIO têm avisos próprios. Consulte o arquivo de licenças distribuído com o Nexus. Drivers de terceiros não estão incluídos nesta Alpha.", TextWrapping = TextWrapping.Wrap });
         new Window { Title = "Sobre o Nexus", Owner = this, Width = 510, Height = 300, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = content, Background = (Brush)FindResource("Bg"), Foreground = (Brush)FindResource("Fg") }.ShowDialog();
     }
