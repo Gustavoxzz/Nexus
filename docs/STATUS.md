@@ -1,8 +1,8 @@
 # Estado do projeto
 
-## Preparação de Alpha Windows x64
+## Alpha Windows x64 publicada
 
-Nova prioridade: uma entrega utilizável para Windows x64, sem esperar a paridade com x86/Linux. No commit `4f4b088`, o CI Windows x64 passou com 40 testes de serviços e 3 testes headless de interface, build self-contained e sem vulnerabilidades apontadas pela consulta NuGet nas fontes usadas. A publicação seguinte deve ser consultada para verificar os testes e artefatos do commit distribuído. O teste físico anterior se refere a um protótipo antigo.
+A [v0.1.0-alpha.1](https://github.com/Gustavoxzz/Nexus/releases/tag/v0.1.0-alpha.1) distribui o commit `1a04abb` para Windows x64. O [CI](https://github.com/Gustavoxzz/Nexus/actions/runs/51105424751) passou com 41 testes de serviços, 3 testes headless de interface e build self-contained; a consulta NuGet não apontou pacotes vulneráveis nas fontes utilizadas. O [pipeline de pacote](https://github.com/Gustavoxzz/Nexus/actions/runs/51105419382) passou com verificação de abertura da janela da pasta publicada, do portátil isolado e da instalação por usuário em runner Windows. Os hashes dos cinco arquivos foram comparados com os digests do GitHub. Essas verificações não comprovam funcionamento em hardware físico específico. O teste físico anterior se refere a um protótipo antigo.
 
 O monitor Windows foi adaptado dos arquivos MIT `SensorMonitor.cs` e `SensorRow.cs` do ResetExplode, usando LibreHardwareMonitor 0.9.6. Seu comportamento em hardware físico e permissões reais ainda precisa de validação. Não há instalação automática de drivers; alguns sensores podem exigir PawnIO ou privilégios e devem aparecer indisponíveis quando ausentes.
 
@@ -10,4 +10,4 @@ O inventário WMI, CPU e RAM, interface Avalonia, sensores e alertas, perfis inf
 
 Compilar ou testar em máquina virtual não garante acesso a sensores em PCs físicos. O modo DEMO é identificado como ilustrativo. A tradução, inventário e cobertura de hardware não são completos. Benchmarks, stress, drivers, otimizações, ferramentas adicionais e histórico completo de sensores ficam para versões futuras. O instalador não é assinado digitalmente.
 
-O pipeline Windows gera pasta self-contained, executável único, instalador por usuário, ZIP e hashes; requer CI verde e smoke de execução em runner antes de publicar. Consulte a release para status e artefatos efetivamente publicados.
+A release contém instalador por usuário, executável único portátil, ZIP completo, avisos de licenças e hashes. O repositório continua privado; o download exige conta com acesso. Windows x86 e Linux permanecem no roadmap.
