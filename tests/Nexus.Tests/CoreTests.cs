@@ -20,6 +20,8 @@ public sealed class CoreTests
         Assert.Contains(Diagnosis.Evaluate(s, "en-US"), f => f.Severity == "Attention" && f.Evidence.Contains("5.0%", StringComparison.Ordinal));
         Assert.Contains("lang=\"en-US\"", Report.Html(s, "en-US"));
         Assert.Contains("Not evaluated", Report.Html(s, "en-US"));
+        var english = s with { TotalMemoryBytes = s.TotalMemoryBytes with { Status = "Disponível" } };
+        Assert.Equal("Available", Report.Create(english, "en-US").TotalMemoryBytes.Status);
     }
     [Fact] public void DiskDiagnosisUsesAggregatesAndDoesNotExportPaths()
     {
@@ -89,6 +91,26 @@ public sealed class CoreTests
     {
         if (Environment.GetEnvironmentVariable("NEXUS_EXPECT_X86") == "1")
             Assert.Equal(System.Runtime.InteropServices.Architecture.X86, System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture);
+    }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReportCanBeWrittenAndReadFromARealFile(bool html)
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "nexus-export-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            string path = Path.Combine(dir, html ? "report.html" : "report.json");
+            var hardware = new HardwareInventory([], DateTimeOffset.UtcNow, [new("sensitive-user-path", 1000, 50, "Disponível")]);
+            await using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                await Report.WriteAsync(file, Sample(1024, 512), html, CancellationToken.None, "en-US", hardware);
+            string text = await File.ReadAllTextAsync(path);
+            Assert.DoesNotContain("sensitive-user-path", text);
+            if (html) Assert.Contains("<html lang=\"en-US\">", text);
+            else { using var doc = System.Text.Json.JsonDocument.Parse(text); Assert.Equal("Other", doc.RootElement.GetProperty("OperatingSystem").GetString()); }
+        }
+        finally { Directory.Delete(dir, true); }
     }
     [Fact] public async Task RealSystemCanReadPhysicalMemory()
     {

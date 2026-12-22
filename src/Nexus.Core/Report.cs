@@ -14,8 +14,14 @@ public static class Report
         if (description.Contains("Linux", StringComparison.OrdinalIgnoreCase) || description.StartsWith("Ubuntu", StringComparison.OrdinalIgnoreCase) || description.StartsWith("Debian", StringComparison.OrdinalIgnoreCase)) return "Linux";
         return "Other";
     }
+    private static Reading<T> Localize<T>(Reading<T> reading, string language)
+    {
+        if (language != "en-US") return reading;
+        string status = reading.Status switch { "Disponível" => "Available", "Indisponível" => "Unavailable", "Sem permissão" => "Permission denied", "Falha de leitura" => "Read error", "Leitura inválida" => "Invalid reading", "Aguardando segunda amostra" => "Waiting for second sample", _ => reading.Status };
+        return reading with { Status = status };
+    }
     public static AnonymousReport Create(Snapshot s, string language = "pt-BR", HardwareInventory? hardware = null) => new("0.1.0-dev", OperatingSystemFamily(s.OperatingSystem), s.Architecture,
-        s.LogicalProcessors, s.TotalMemoryBytes, s.AvailableMemoryBytes, s.CpuPercent, s.CollectedAt, Diagnosis.Evaluate(s, language, hardware));
+        s.LogicalProcessors, Localize(s.TotalMemoryBytes, language), Localize(s.AvailableMemoryBytes, language), Localize(s.CpuPercent, language), s.CollectedAt, Diagnosis.Evaluate(s, language, hardware));
     public static string Json(Snapshot s, string language = "pt-BR", HardwareInventory? hardware = null) => JsonSerializer.Serialize(Create(s, language, hardware), new JsonSerializerOptions { WriteIndented = true });
     public static async Task WriteAsync(Stream destination, Snapshot snapshot, bool html, CancellationToken cancellationToken = default, string language = "pt-BR", HardwareInventory? hardware = null)
     {
