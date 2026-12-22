@@ -206,6 +206,10 @@ public partial class MainWindow : Window
         };
     }
 
+    private bool ConfirmChange(string description) =>
+        MessageBox.Show(this, description, "Nexus · Confirmar operação", MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+
     private void BtnFixCpuSensors_Click(object sender, RoutedEventArgs e)
     {
         var p = _monitor.DiagnoseCpuSensors();
@@ -228,14 +232,13 @@ public partial class MainWindow : Window
             return;
         }
 
-        var r = MessageBox.Show(why + "\n\nInstalar o PawnIO agora? Vai abrir uma janela com o instalador do Windows (winget). " +
-                                "Quando terminar, feche o NEXUS e abra de novo.",
-                                "NEXUS", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (r != MessageBoxResult.Yes) return;
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
-            "/k winget install --id namazso.PawnIO -e --accept-package-agreements --accept-source-agreements" +
-            " && echo. && echo Pronto! Feche esta janela e reabra o NEXUS.")
-        { UseShellExecute = true });
+        if (!ConfirmChange(why + "\n\nAbrir o WinGet para instalar o driver namazso.PawnIO? Revise os termos no instalador.")) return;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(winget,
+                "install --id namazso.PawnIO -e --source winget") { UseShellExecute = true });
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Nexus · WinGet"); }
     }
 
     // ---------------- Janela / navegação ----------------
@@ -896,14 +899,14 @@ public partial class MainWindow : Window
         {
             t.Write(turnOn, _settings);
             _settings.Save();
-            t.Refresh();
+            try { t.Refresh(); } catch (Exception readError) { t.Status = readError.Message; }
             t.Status = t.IsOn == turnOn
                 ? (turnOn ? "Aplicado." : "Desligado.") + (t.NeedsRestart ? " Reinicie o PC para valer." : "")
                 : "O Windows não aceitou a mudança (pode exigir administrador).";
         }
         catch (Exception ex)
         {
-            t.Refresh();
+            try { t.Refresh(); } catch (Exception readError) { t.Status = readError.Message; }
             t.Status = $"Falhou: {ex.Message}";
         }
         box.IsChecked = t.IsOn; // o binding é só leitura: volta ao estado real
@@ -991,9 +994,11 @@ public partial class MainWindow : Window
         if (r != MessageBoxResult.Yes) return;
         try
         {
-            var old = UsbCleaner.RebuildComDb();
-            _settings.ComDbBackup ??= old; // guarda o original da primeira vez
-            _settings.Save();
+            UsbCleaner.RebuildComDb(old =>
+            {
+                _settings.ComDbBackup ??= old;
+                _settings.Save();
+            });
             UsbResult.Text = $"Liberados: {string.Join(", ", freed.Select(n => $"COM{n}"))}. Plugue a placa de novo para ela pegar um número baixo.";
         }
         catch (Exception ex) { UsbResult.Text = $"Falhou: {ex.Message}"; }
@@ -1005,6 +1010,7 @@ public partial class MainWindow : Window
         if (_settings.ComDbBackup == null || !RequireAdmin()) return;
         try
         {
+            if (!ConfirmChange("Restaurar a reserva original de portas COM? Reservas mais recentes podem ser perdidas.")) return;
             UsbCleaner.RestoreComDb(_settings.ComDbBackup);
             _settings.ComDbBackup = null;
             _settings.Save();
@@ -1026,8 +1032,10 @@ public partial class MainWindow : Window
                                 "NEXUS OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         bool restart = _tweaks.Any(t => t.NeedsRestart && _settings.TweakBackup.ContainsKey(t.Id));
-        WindowsTweaks.RestoreAll(_tweaks, _settings);
-        foreach (var t in _tweaks) { t.Refresh(); t.Status = "Restaurado."; }
+        try { WindowsTweaks.RestoreAll(_tweaks, _settings); }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Nexus · Restauração"); }
+        foreach (var t in _tweaks)
+            try { t.Refresh(); } catch (Exception ex) { t.Status = ex.Message; }
         if (restart) MessageBox.Show("Alguns ajustes só voltam ao original depois de reiniciar o PC.", "NEXUS OTIMIZA");
     }
 

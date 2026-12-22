@@ -32,6 +32,7 @@ public static class DiskSurfaceScan
 
     public static unsafe SurfaceScanResult Run(string driveRoot, bool full, Action<string, double> progress, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         var di = new DriveInfo(driveRoot);
         long total = di.TotalSize;
         string letter = driveRoot.TrimEnd('\\');
@@ -89,13 +90,15 @@ public static class DiskSurfaceScan
                     if (sw.Elapsed.TotalMilliseconds > SlowMs) slow++;
                     double done = scanned / (double)Math.Max(1, full ? total : total / 10);
                     double mbs = scanned / 1048576.0 / Math.Max(0.1, clock.Elapsed.TotalSeconds);
-                    progress($"Lendo {letter} · {off / 1073741824.0:0.0} de {total / 1073741824.0:0.0} GB · {mbs:0} MB/s · {badSectors} setores ruins · {slow} leituras lentas",
+                    progress($"Lendo {letter} · {off / 1073741824.0:0.0} de {total / 1073741824.0:0.0} GB · {mbs:0} MB/s · {badSectors} blocos ilegíveis · {slow} leituras lentas",
                              Math.Min(1, done));
                 }
             }
         }
         finally { NativeMemory.AlignedFree(mem); }
 
+        cancelled |= ct.IsCancellationRequested;
+        if (!cancelled && scanned == 0) throw new IOException("Nenhum bloco lido. Resultado inconclusivo.");
         double avg = scanned / 1048576.0 / Math.Max(0.1, clock.Elapsed.TotalSeconds);
         return new SurfaceScanResult(driveRoot, full, scanned, total, badSectors, slow, avg, bad, cancelled);
     }

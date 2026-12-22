@@ -28,7 +28,7 @@ public sealed class StartupBackup
     public bool Machine { get; set; }
     public string Name { get; set; } = "";
     public string? Command { get; set; }   // registro
-    public string? Backup { get; set; }    // pasta: cópia do atalho em %AppData%\ResetExplode\Startup
+    public string? Backup { get; set; }    // pasta: cópia do atalho em %AppData%\Nexus\Wpf\Startup
     public string? Original { get; set; }  // pasta: caminho original
 }
 
@@ -126,15 +126,16 @@ public static class StartupManager
 
     // ----- remover / restaurar -----
 
-    public static StartupBackup Remove(StartupEntry e)
+    public static void Remove(StartupEntry e, Action<StartupBackup> saveBackup)
     {
         StartupBackup b;
         if (e.Kind == "Folder")
         {
-            Directory.CreateDirectory(BackupFolder);
-            string copy = Path.Combine(BackupFolder, $"{DateTime.Now:yyyyMMdd-HHmmss}-{Path.GetFileName(e.FilePath!)}");
-            File.Move(e.FilePath!, copy);
+            string copy = Path.Combine(BackupFolder, $"{Guid.NewGuid():N}-{Path.GetFileName(e.FilePath!)}");
             b = new StartupBackup { Kind = e.Kind, Machine = e.Machine, Name = e.Name, Backup = copy, Original = e.FilePath };
+            saveBackup(b);
+            Directory.CreateDirectory(BackupFolder);
+            File.Move(e.FilePath!, copy);
         }
         else
         {
@@ -142,8 +143,10 @@ public static class StartupManager
                                                     e.Kind == "Run32" ? RegistryView.Registry32 : e.Machine ? RegistryView.Registry64 : RegistryView.Default)
                                        .OpenSubKey(RunPath, writable: true)
                             ?? throw new InvalidOperationException("Chave Run não encontrada.");
-            key.DeleteValue(e.Name);
+            if (key.GetValue(e.Name)?.ToString() != e.Command) throw new InvalidOperationException("Entrada alterada. Atualize a lista.");
             b = new StartupBackup { Kind = e.Kind, Machine = e.Machine, Name = e.Name, Command = e.Command };
+            saveBackup(b);
+            key.DeleteValue(e.Name);
         }
         try
         {
@@ -151,7 +154,6 @@ public static class StartupManager
             ap?.DeleteValue(ApprovedName(e), throwOnMissingValue: false);
         }
         catch { }
-        return b;
     }
 
     public static void Restore(StartupBackup b)
@@ -159,16 +161,25 @@ public static class StartupManager
         if (b.Kind == "Folder")
         {
             if (b.Backup == null || b.Original == null || !File.Exists(b.Backup)) throw new IOException("Backup de inicialização não encontrado.");
-            Directory.CreateDirectory(Path.GetDirectoryName(b.Original)!);
+            string target = Environment.GetFolderPath(b.Machine ? Environment.SpecialFolder.CommonStartup : Environment.SpecialFolder.Startup);
+            if (!IsDirectChild(b.Original, target) || !IsDirectChild(b.Backup, BackupFolder))
+                throw new IOException("Caminho de restauração fora das pastas de inicialização e backup.");
             File.Move(b.Backup, b.Original, overwrite: false);
             return;
         }
+        if (b.Kind is not ("Run" or "Run32") || string.IsNullOrWhiteSpace(b.Name) || string.IsNullOrWhiteSpace(b.Command))
+            throw new IOException("Backup de inicialização inválido.");
         using var key = RegistryKey.OpenBaseKey(b.Machine ? RegistryHive.LocalMachine : RegistryHive.CurrentUser,
                                                 b.Kind == "Run32" ? RegistryView.Registry32 : b.Machine ? RegistryView.Registry64 : RegistryView.Default)
                                    .CreateSubKey(RunPath);
         if (key.GetValueNames().Any(n => string.Equals(n, b.Name, StringComparison.OrdinalIgnoreCase))) throw new InvalidOperationException("Já existe uma entrada com este nome; restauração não aplicada.");
         key.SetValue(b.Name, b.Command ?? "", RegistryValueKind.String);
     }
+
+    internal static bool IsDirectChild(string file, string folder) =>
+        Path.IsPathFullyQualified(file) && Path.IsPathFullyQualified(folder)
+        && string.Equals(Path.GetDirectoryName(Path.GetFullPath(file)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)), StringComparison.OrdinalIgnoreCase)
+        && !Path.GetFileName(file).Contains(':');
 
     // ----- utilidades -----
 

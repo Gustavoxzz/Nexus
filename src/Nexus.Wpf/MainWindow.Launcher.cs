@@ -243,6 +243,7 @@ public partial class MainWindow
         var g = _lg;
         if (g == null || !g.IsSteam || _lp == null) return;
         string opts = GameLauncher.BuildArgs(_lp);
+        if (!ConfirmChange($"Gravar opções de inicialização de {g.Name} na Steam? Será feito um backup.\n{opts}")) return;
         BtnSteamApply.IsEnabled = false;
         try
         {
@@ -271,8 +272,8 @@ public partial class MainWindow
         var g = _lg;
         var p = _lp;
         if (g == null || p == null) return;
-        if ((p.HighPerfPlan || p.GpuHigh || p.DisableFso || p.Priority != "normal" || p.Helpers.Count > 0) &&
-            MessageBox.Show(this, "O perfil pode alterar temporariamente o plano de energia e a prioridade, iniciar programas auxiliares e gravar preferências de GPU/tela cheia por executável. As preferências de GPU e tela cheia permanecem após o jogo. Continuar?", "Confirmar perfil do jogo", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (SensorMonitor.IsElevated) { LStatus.Text = "Abra o Nexus sem elevação para iniciar jogos e programas auxiliares."; return; }
+        if (MessageBox.Show(this, "O perfil pode alterar temporariamente o plano de energia e a prioridade, iniciar programas auxiliares e gravar preferências de GPU/tela cheia por executável. As preferências de GPU e tela cheia permanecem após o jogo. Continuar?", "Confirmar perfil do jogo", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         _launchCts = new CancellationTokenSource();
         BtnPlay.Content = "PARAR ACOMPANHAMENTO";

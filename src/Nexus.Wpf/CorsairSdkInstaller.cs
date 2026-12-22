@@ -85,7 +85,7 @@ public static class CorsairSdkInstaller
                 progress("Verificando a assinatura digital…");
                 string verdict = Verify(extracted);
                 Directory.CreateDirectory(AppSettings.Folder);
-                File.Copy(extracted, TargetPath, true);
+                File.Copy(extracted, TargetPath, overwrite: false);
                 return $"SDK {tag} instalado em {TargetPath}. {verdict}";
             }
             throw new InvalidOperationException($"Não achei o {DllName} dentro da última release ({tag}). Baixe o SDK manualmente em github.com/{Repo}/releases.");
@@ -107,7 +107,7 @@ public static class CorsairSdkInstaller
     }
 
     /// <summary>Confere o arquivo; lança exceção se for inválido ou de outro fabricante, e devolve o aviso quando não tem assinatura.</summary>
-    private static string Verify(string path)
+    internal static string Verify(string path)
     {
         var fi = new FileInfo(path);
         if (fi.Length < 100_000) throw new InvalidOperationException("O arquivo extraído é pequeno demais para ser a DLL do SDK.");

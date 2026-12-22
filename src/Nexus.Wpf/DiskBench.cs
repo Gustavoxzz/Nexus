@@ -60,7 +60,7 @@ public static class DiskBench
             new Random(42).NextBytes(seq); // dados incompressíveis (não deixam o controlador "trapacear")
 
             using var h = File.OpenHandle(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None,
-                                          FileOptions.WriteThrough | (FileOptions)FILE_FLAG_NO_BUFFERING, fileBytes);
+                                          FileOptions.DeleteOnClose | FileOptions.WriteThrough | (FileOptions)FILE_FLAG_NO_BUFFERING, fileBytes);
 
             // ---------- Sequencial: escrita ----------
             var sw = Stopwatch.StartNew();
@@ -77,7 +77,7 @@ public static class DiskBench
             for (long off = 0; off < fileBytes; off += Block)
             {
                 ct.ThrowIfCancellationRequested();
-                RandomAccess.Read(h, seq, off);
+                if (RandomAccess.Read(h, seq, off) != seq.Length) throw new IOException("Leitura incompleta. Medição descartada.");
                 progress("Leitura sequencial (1 MB)", 0.25 + 0.25 * off / fileBytes);
             }
             double seqRead = fileMb / sw.Elapsed.TotalSeconds;
@@ -101,8 +101,7 @@ public static class DiskBench
         finally
         {
             NativeMemory.AlignedFree(seqMem);
-            try { File.Delete(path); } catch { }
-            try { Directory.Delete(dir); } catch { }
+            Directory.Delete(dir, recursive: false);
         }
     }
 
@@ -119,7 +118,7 @@ public static class DiskBench
             for (int i = 0; i < 64; i++)
             {
                 long off = rng.NextInt64(slots) * Small;
-                if (write) RandomAccess.Write(h, buf, off); else RandomAccess.Read(h, buf, off);
+                if (write) RandomAccess.Write(h, buf, off); else if (RandomAccess.Read(h, buf, off) != buf.Length) throw new IOException("Leitura incompleta. Medição descartada.");
                 ops++;
             }
             ct.ThrowIfCancellationRequested();
@@ -151,7 +150,7 @@ public static class DiskBench
                     {
                         for (int i = 0; i < 32; i++)
                         {
-                            RandomAccess.Read(h, buf, rng.NextInt64(slots) * Small);
+                            if (RandomAccess.Read(h, buf, rng.NextInt64(slots) * Small) != buf.Length) throw new IOException("Leitura incompleta. Medição descartada.");
                             local++;
                         }
                     }

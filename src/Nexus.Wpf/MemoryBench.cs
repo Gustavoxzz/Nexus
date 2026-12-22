@@ -98,6 +98,7 @@ public static class MemoryBench
     {
         string dir = Path.Combine(Path.GetTempPath(), "NexusBench-" + Guid.NewGuid().ToString("N"));
         string drive = Path.GetPathRoot(dir) ?? "";
+        var created = new List<string>();
         try
         {
             Directory.CreateDirectory(dir);
@@ -107,14 +108,20 @@ public static class MemoryBench
             var block = new byte[4 << 20];
             new Random(7).NextBytes(block); // dados incompressíveis
             using (var fs = new FileStream(pack, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 20, FileOptions.WriteThrough))
+            {
+                created.Add(pack);
                 for (long w = 0; w < PackBytes && !ct.IsCancellationRequested; w += block.Length)
                 {
                     fs.Write(block);
                     progress("Preparando arquivos de teste", w / (double)(PackBytes + (long)AssetCount * AssetBytes));
                 }
+            }
             for (int i = 0; i < AssetCount && !ct.IsCancellationRequested; i++)
             {
-                File.WriteAllBytes(Path.Combine(dir, $"asset{i:D4}.dat"), block.AsSpan(0, AssetBytes).ToArray());
+                string path = Path.Combine(dir, $"asset{i:D4}.dat");
+                using var asset = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                created.Add(path);
+                asset.Write(block.AsSpan(0, AssetBytes));
                 if (i % 50 == 0) progress("Preparando arquivos de teste", (PackBytes + (double)i * AssetBytes) / (PackBytes + (long)AssetCount * AssetBytes));
             }
             ct.ThrowIfCancellationRequested();
@@ -132,7 +139,7 @@ public static class MemoryBench
                     using (var h = File.OpenHandle(pack, FileMode.Open, FileAccess.Read, FileShare.Read, (FileOptions)FILE_FLAG_NO_BUFFERING))
                         for (long off = 0; off < PackBytes && !ct.IsCancellationRequested; off += chunk)
                         {
-                            RandomAccess.Read(h, buf, off);
+                            if (RandomAccess.Read(h, buf, off) != buf.Length) throw new IOException("Leitura incompleta. Medição descartada.");
                             progress("Lendo pacote do mapa", off / (double)PackBytes);
                         }
                     seqMBs = PackBytes / 1048576.0 / sw.Elapsed.TotalSeconds;
@@ -157,7 +164,8 @@ public static class MemoryBench
         }
         finally
         {
-            try { Directory.Delete(dir, recursive: true); } catch { }
+            foreach (string path in created) File.Delete(path);
+            Directory.Delete(dir, recursive: false);
         }
     }
 
@@ -173,7 +181,7 @@ public static class MemoryBench
                 {
                     using var h = File.OpenHandle(Path.Combine(dir, $"asset{i:D4}.dat"), FileMode.Open, FileAccess.Read,
                                                   FileShare.Read, (FileOptions)FILE_FLAG_NO_BUFFERING);
-                    RandomAccess.Read(h, buf, 0);
+                    if (RandomAccess.Read(h, buf, 0) != buf.Length) throw new IOException("Leitura incompleta. Medição descartada.");
                 }
             }
             finally { NativeMemory.AlignedFree(mem); }

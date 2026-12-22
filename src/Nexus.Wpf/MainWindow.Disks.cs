@@ -72,6 +72,7 @@ public partial class MainWindow
         if (root.Length == 0) { DiskStatus.Text = "Escolha uma unidade."; return; }
         long fileMb = long.Parse(CheckedTag(DiskSizePanel) ?? "1024");
 
+        if (!ConfirmChange($"O teste fará leituras e gravações intensas em um arquivo temporário de {fileMb} MB em {root}. Continuar?")) return;
         _gameBenchCts = new CancellationTokenSource();
         var ct = _gameBenchCts.Token;
         SetGameBenchRunning(BtnDiskBench, true);
@@ -130,7 +131,7 @@ public partial class MainWindow
         if (MessageBox.Show(this, "O relatório inclui nome do computador, detalhes e identificadores de hardware. Revise-o antes de compartilhar. Continuar?", "Privacidade do relatório", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes) return;
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Exportar relatório",
+            Title = "Exportar relatório para um arquivo novo",
             Filter = "Relatório HTML (*.html)|*.html|Dados JSON (*.json)|*.json",
             DefaultExt = ".html",
             FileName = $"Nexus-relatorio-{DateTime.Now:yyyyMMdd-HHmm}",
@@ -166,10 +167,14 @@ public partial class MainWindow
                 data.Network.AddRange(_lastNet.Select(d => new ReportDisk(d.Title, d.Meta, d.VerdictText, d.Reasons, d.Metrics)));
 
             string text = json ? ReportBuilder.Json(data) : ReportBuilder.Html(data);
-            await File.WriteAllTextAsync(path, text, new UTF8Encoding(true));
+            if (!json && !string.Equals(Path.GetExtension(path), ".html", StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Escolha um novo arquivo .json ou .html.");
+            await using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            await using (var writer = new StreamWriter(file, new UTF8Encoding(true)))
+                await writer.WriteAsync(text);
 
             SystemSub.Text = $"Relatório salvo em {path}";
-            try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch { }
+            MessageBox.Show(this, SystemSub.Text, "Nexus · Relatório");
         }
         catch (Exception ex)
         {

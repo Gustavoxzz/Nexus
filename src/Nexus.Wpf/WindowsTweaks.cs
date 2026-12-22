@@ -48,6 +48,8 @@ public static class WindowsTweaks
             Write = (on, s) =>
             {
                 if (!s.TweakBackup.ContainsKey("power")) s.TweakBackup["power"] = ActiveScheme();
+                if (!Guid.TryParse(s.TweakBackup["power"], out _)) throw new InvalidOperationException("Plano atual desconhecido.");
+                s.Save();
                 if (on)
                 {
                     // Alguns PCs vêm sem o plano listado: duplicar o modelo padrão o recria com o mesmo GUID.
@@ -59,7 +61,7 @@ public static class WindowsTweaks
                     PowerCfg($"/setactive {prev}");
                 else PowerCfg("/setactive 381b4222-f694-41f0-9685-ff5bb260df2e"); // Equilibrado
             },
-            Restore = s => { if (s.TweakBackup.GetValueOrDefault("power") is string prev) PowerCfg($"/setactive {prev}"); },
+            Restore = s => { if (s.TweakBackup.ContainsKey("power")) RestorePlan(s); },
         },
         RegTweak("gamemode", "Modo de Jogo",
             "Dá prioridade ao jogo e evita que o Windows Update instale ou reinicie durante a partida.",
@@ -98,6 +100,7 @@ public static class WindowsTweaks
             {
                 if (!s.TweakBackup.ContainsKey("windowed"))
                     s.TweakBackup["windowed"] = Registry.CurrentUser.OpenSubKey(DxPath)?.GetValue("DirectXUserGlobalSettings") as string ?? "<ausente>";
+                s.Save();
                 var d = DxSettings();
                 d["SwapEffectUpgradeEnable"] = on ? "1" : "0";
                 using var k = Registry.CurrentUser.CreateSubKey(DxPath);
@@ -121,6 +124,10 @@ public static class WindowsTweaks
             {
                 foreach (var n in new[] { "MouseSpeed", "MouseThreshold1", "MouseThreshold2" })
                     if (!s.TweakBackup.ContainsKey($"mouse.{n}")) s.TweakBackup[$"mouse.{n}"] = ReadString(Registry.CurrentUser, @"Control Panel\Mouse", n);
+                if (new[] { "MouseSpeed", "MouseThreshold1", "MouseThreshold2" }
+                    .Any(n => !int.TryParse(s.TweakBackup[$"mouse.{n}"], out _)))
+                    throw new InvalidOperationException("Configuração original do mouse indisponível.");
+                s.Save();
                 var v = on ? new[] { "0", "0", "0" } : new[] { "1", "6", "10" }; // padrão do Windows
                 ApplyMouse(v);
             },
@@ -128,7 +135,7 @@ public static class WindowsTweaks
             {
                 if (!s.TweakBackup.ContainsKey("mouse.MouseSpeed")) return;
                 ApplyMouse(new[] { "MouseSpeed", "MouseThreshold1", "MouseThreshold2" }
-                    .Select(n => s.TweakBackup.GetValueOrDefault($"mouse.{n}") ?? "0").ToArray());
+                    .Select(n => s.TweakBackup.GetValueOrDefault($"mouse.{n}") ?? throw new InvalidOperationException("Backup do mouse incompleto.")).ToArray());
             },
         },
     };
@@ -136,10 +143,30 @@ public static class WindowsTweaks
     /// <summary>Desfaz tudo que foi alterado pelo app (valores guardados antes da primeira alteração).</summary>
     public static void RestoreAll(IEnumerable<Tweak> tweaks, AppSettings s)
     {
+        var original = s.TweakBackup;
+        var remaining = new Dictionary<string, string?>(original);
+        var errors = new List<string>();
         foreach (var t in tweaks)
-            try { t.Restore(s); } catch { }
-        s.TweakBackup.Clear();
-        s.Save();
+        {
+            var keys = original.Keys.Where(k => k == t.Id || k.StartsWith(t.Id + ".", StringComparison.Ordinal)).ToList();
+            if (keys.Count == 0) continue;
+            try
+            {
+                t.Restore(s);
+                foreach (var key in keys) remaining.Remove(key);
+                t.Status = "Restaurado.";
+            }
+            catch (Exception ex)
+            {
+                t.Status = "Falhou. Backup mantido.";
+                errors.Add($"{t.Title} — {ex.Message}");
+            }
+        }
+        s.TweakBackup = remaining;
+        try { s.Save(); }
+        catch { s.TweakBackup = original; throw; }
+        if (remaining.Count > 0)
+            throw new InvalidOperationException("Restauração parcial. Backups pendentes mantidos. " + string.Join(" ", errors));
     }
 
     // ------------------------------------------------------------------ registro
@@ -169,6 +196,7 @@ public static class WindowsTweaks
     {
         if (!s.TweakBackup.ContainsKey(backupKey))
             s.TweakBackup[backupKey] = ReadDword(hive, path, name)?.ToString() ?? "<ausente>";
+        s.Save();
         using var k = hive.CreateSubKey(path);
         k.SetValue(name, value, RegistryValueKind.DWord);
     }
@@ -206,7 +234,8 @@ public static class WindowsTweaks
         }
         // Aplica na hora, sem precisar sair da conta.
         var p = v.Select(int.Parse).ToArray();
-        SystemParametersInfo(0x0004 /* SPI_SETMOUSE */, 0, p, 0x01 | 0x02);
+        if (!SystemParametersInfo(0x0004 /* SPI_SETMOUSE */, 0, p, 0x01 | 0x02))
+            throw new InvalidOperationException("O Windows não confirmou o ajuste do mouse.");
     }
 
     // ------------------------------------------------------------------ plano de energia
@@ -217,16 +246,25 @@ public static class WindowsTweaks
         return m.Success ? m.Value.ToLowerInvariant() : null;
     }
 
+    private static void RestorePlan(AppSettings s)
+    {
+        if (!Guid.TryParse(s.TweakBackup["power"], out var id))
+            throw new InvalidOperationException("Plano inválido.");
+        PowerCfg($"/setactive {id:D}");
+        if (ActiveScheme() != id.ToString("D")) throw new InvalidOperationException("O plano anterior não foi restaurado.");
+    }
+
     private static string PowerCfg(string args)
     {
-        var psi = new ProcessStartInfo("powercfg.exe", args)
+        var psi = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, @"powercfg.exe"), args)
         {
             RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true
         };
         using var p = Process.Start(psi)!;
-        string output = p.StandardOutput.ReadToEnd();
-        p.WaitForExit(5000);
-        return output;
+        var output = p.StandardOutput.ReadToEndAsync();
+        if (!p.WaitForExit(5000) || p.ExitCode != 0)
+            throw new InvalidOperationException("O Windows não confirmou a operação de energia.");
+        return output.GetAwaiter().GetResult();
     }
 
     [DllImport("user32.dll")] private static extern bool SystemParametersInfo(uint action, uint param, int[] data, uint winIni);

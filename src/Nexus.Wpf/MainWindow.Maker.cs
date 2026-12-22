@@ -120,6 +120,7 @@ public partial class MainWindow
     {
         if (sender is not FrameworkElement { Tag: SerialDriverPackage p } || _makerBusy) return;
         if (!RequireAdmin()) return;
+        if (p.InUse) { MakerStatus.Text = "Remoção bloqueada. Driver em uso."; return; }
         var r = MessageBox.Show($"Remover o driver {p.Title} ({p.PublishedName}) do Windows?\n\n" +
                                 (p.InUse ? "Ele está EM USO por uma placa conectada: o Windows troca para outra versão guardada, " +
                                            "ou a placa fica sem driver se esta for a única.\n\n" : "") +
@@ -163,6 +164,7 @@ public partial class MainWindow
             return;
         }
         bool installed = MakerDrivers.IdeVersion() != null;
+        if (!ConfirmChange("Instalar ou atualizar a Arduino IDE via WinGet em modo silencioso e aceitar os termos do pacote e da fonte?")) return;
         var app = new InstallableApp { Name = "Arduino IDE", WingetId = "ArduinoSA.IDE.stable" };
         MakerBusy(true);
         MakerIdeResult.Text = installed ? "Atualizando a Arduino IDE… (pode levar alguns minutos)" : "Instalando a Arduino IDE… (pode levar alguns minutos)";
@@ -187,14 +189,15 @@ public partial class MainWindow
         if (r != MessageBoxResult.Yes) return;
         int closed = 0;
         foreach (var p in procs)
-            try { p.Kill(entireProcessTree: true); closed++; } catch { }
-        MakerIdeResult.Text = $"{closed} programas fechados. Tente o upload de novo.";
+            try { if (p.CloseMainWindow()) closed++; } catch { }
+        MakerIdeResult.Text = $"Fechamento solicitado a {closed} de {procs.Count} processos. Tente o upload de novo.";
         RefreshMakerIde();
     }
 
     private void BtnMakerCache_Click(object sender, RoutedEventArgs e)
     {
         if (MakerDrivers.IdeRunning) { MakerIdeResult.Text = "Feche a Arduino IDE antes de limpar o cache."; return; }
+        if (!ConfirmChange("Excluir os downloads temporários da Arduino IDE? Esta limpeza não pode ser desfeita.")) return;
         try { MakerIdeResult.Text = MakerDrivers.ClearIdeCache(); }
         catch (Exception ex) { MakerIdeResult.Text = $"Falhou: {ex.Message}"; }
     }

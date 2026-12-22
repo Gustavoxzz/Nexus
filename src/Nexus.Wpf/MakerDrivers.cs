@@ -176,11 +176,13 @@ public static class MakerDrivers
     /// <summary>Exporta o pacote para a pasta de backup e o remove do Windows (desinstalando dos dispositivos que o usam).</summary>
     public static async Task<string> RemovePackageAsync(SerialDriverPackage p)
     {
-        string dir = Path.Combine(BackupFolder, $"{DateTime.Now:yyyyMMdd-HHmmss}-{Path.GetFileNameWithoutExtension(p.OriginalName)}-{p.Version}");
+        if (p.InUse || !System.Text.RegularExpressions.Regex.IsMatch(p.PublishedName, @"^oem[0-9]+\.inf$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            throw new InvalidOperationException("Pacote em uso ou identificador de driver inválido.");
+        string dir = Path.Combine(BackupFolder, Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var (ce, oe) = await RunAsync("pnputil.exe", $"/export-driver {p.PublishedName} \"{dir}\"");
-        if (ce != 0) return $"Backup falhou, nada foi removido: {LastLine(oe)}";
-        var (cd, od) = await RunAsync("pnputil.exe", $"/delete-driver {p.PublishedName} /uninstall /force");
+        if (ce != 0 || !Directory.EnumerateFiles(dir, "*.inf", SearchOption.AllDirectories).Any()) return $"Backup falhou, nada foi removido: {LastLine(oe)}";
+        var (cd, od) = await RunAsync("pnputil.exe", $"/delete-driver {p.PublishedName} /uninstall");
         await RunAsync("pnputil.exe", "/scan-devices");
         return cd == 0 ? $"{p.Title} removido (backup em {dir})." : $"Não foi possível remover: {LastLine(od)}";
     }
@@ -322,7 +324,7 @@ public static class MakerDrivers
         if (Directory.Exists(staging))
         {
             try { freed = new DirectoryInfo(staging).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length); } catch { }
-            try { Directory.Delete(staging, true); } catch { }
+            Directory.Delete(staging, true);
         }
         return $"{n} índices apagados e {freed / 1048576.0:0} MB de downloads temporários liberados. A IDE baixa os índices de novo ao abrir.";
     }
@@ -331,7 +333,7 @@ public static class MakerDrivers
 
     private static async Task<(int Code, string Output)> RunAsync(string exe, string args)
     {
-        var psi = new ProcessStartInfo(exe, args)
+        var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, exe), args)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,

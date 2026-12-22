@@ -96,7 +96,7 @@ public static class GameLauncher
 
     private static string PowerCfg(string args)
     {
-        var psi = new ProcessStartInfo("powercfg.exe", args) { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+        var psi = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, @"powercfg.exe"), args) { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
         using var p = Process.Start(psi)!;
         string o = p.StandardOutput.ReadToEnd();
         p.WaitForExit(5000);

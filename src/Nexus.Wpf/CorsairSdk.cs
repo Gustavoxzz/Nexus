@@ -30,7 +30,7 @@ public sealed class CorsairDevice
 
 /// <summary>
 /// Ponte com o iCUE SDK v4 da Corsair (iCUESDK.x64_2019.dll). A DLL não vem junto: é carregada em tempo de execução
-/// da pasta do programa ou de %AppData%\ResetExplode. O iCUE precisa estar aberto, com o SDK habilitado nas configurações.
+/// da pasta do programa ou de %AppData%\Nexus\Wpf. O iCUE precisa estar aberto, com o SDK habilitado nas configurações.
 /// Nada é gravado no hardware: as cores valem enquanto o controle estiver ativo e voltam ao iCUE ao liberar.
 /// </summary>
 public sealed unsafe class CorsairSdk : IDisposable
@@ -88,9 +88,16 @@ public sealed unsafe class CorsairSdk : IDisposable
             foreach (var n in names)
             {
                 string p = Path.Combine(d, n);
-                if (File.Exists(p) && NativeLibrary.TryLoad(p, out _lib)) { LoadedFrom = p; goto loaded; }
+                if (!File.Exists(p)) continue;
+                try
+                {
+                    using var locked = File.Open(p, FileMode.Open, FileAccess.Read, FileShare.Read);
+                    CorsairSdkInstaller.Verify(p);
+                    if (NativeLibrary.TryLoad(p, typeof(CorsairSdk).Assembly, DllImportSearchPath.System32, out _lib))
+                    { LoadedFrom = p; goto loaded; }
+                }
+                catch (Exception ex) { return $"SDK Corsair indisponível: {ex.Message}"; }
             }
-        if (NativeLibrary.TryLoad(DllFile, out _lib)) { LoadedFrom = DllFile; goto loaded; }
         return $"Não encontrei o {DllFile}. Use o botão BAIXAR O SDK DA CORSAIR (ou copie a DLL para a pasta do Nexus.exe ou para {AppSettings.Folder}).";
 
     loaded:

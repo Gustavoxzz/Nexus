@@ -34,6 +34,7 @@ public partial class MainWindow
         if (item.Machine && !RequireAdmin()) { box.IsChecked = item.Enabled; return; }
         try
         {
+            if (!ConfirmChange($"Alterar a inicialização de {item.Name}?\n{item.Command}")) { box.IsChecked = item.Enabled; return; }
             StartupManager.SetEnabled(item, turnOn);
             StartupResult.Text = $"{item.Name}: {(turnOn ? "ativado" : "desativado")}. Vale na próxima inicialização do Windows.";
         }
@@ -53,8 +54,12 @@ public partial class MainWindow
         if (r != MessageBoxResult.Yes) return;
         try
         {
-            _settings.StartupRemoved.Add(StartupManager.Remove(item));
-            _settings.Save();
+            StartupManager.Remove(item, backup =>
+            {
+                _settings.StartupRemoved.Add(backup);
+                try { _settings.Save(); }
+                catch { _settings.StartupRemoved.Remove(backup); throw; }
+            });
             StartupResult.Text = $"{item.Name} removido da inicialização.";
         }
         catch (Exception ex) { StartupResult.Text = $"{item.Name}: não foi possível remover ({ex.Message})."; }
@@ -78,7 +83,8 @@ public partial class MainWindow
             try { StartupManager.Restore(b); removed.Remove(b); }
             catch (Exception ex) { failed.Add($"{b.Name} ({ex.Message})"); }
         }
-        _settings.Save();
+        try { _settings.Save(); }
+        catch (Exception ex) { failed.Add($"Falha ao salvar o histórico: {ex.Message}"); }
         StartupResult.Text = failed.Count == 0 ? "Programas restaurados." : $"Não restaurados: {string.Join("; ", failed)}";
         ScanStartup();
     }

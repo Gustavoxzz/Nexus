@@ -147,16 +147,17 @@ public static class UsbCleaner
     /// Reescreve o ComDB mantendo só as portas em uso agora: os números presos por dispositivos antigos voltam a
     /// ficar livres (o próximo Arduino plugado pega COM3/COM4 em vez de COM20). Retorna o valor antigo (backup).
     /// </summary>
-    public static byte[] RebuildComDb()
+    public static void RebuildComDb(Action<byte[]> saveBackup)
     {
         using var k = Registry.LocalMachine.OpenSubKey(ArbiterKey, writable: true)
                       ?? throw new InvalidOperationException("Chave COM Name Arbiter não encontrada.");
-        byte[] old = k.GetValue("ComDB") as byte[] ?? new byte[32];
+        byte[] old = k.GetValue("ComDB") as byte[] ?? throw new InvalidOperationException("ComDB indisponível.");
+        saveBackup(old);
         var db = new byte[Math.Max(32, old.Length)];
         foreach (int p in PortsInUse())
             if (p >= 1 && p <= db.Length * 8) db[(p - 1) / 8] |= (byte)(1 << ((p - 1) % 8));
         k.SetValue("ComDB", db, RegistryValueKind.Binary);
-        return old;
+        if (k.GetValue("ComDB") is not byte[] current || !current.SequenceEqual(db)) throw new InvalidOperationException("Alteração não confirmada.");
     }
 
     public static void RestoreComDb(byte[] backup)
@@ -164,6 +165,7 @@ public static class UsbCleaner
         using var k = Registry.LocalMachine.OpenSubKey(ArbiterKey, writable: true)
                       ?? throw new InvalidOperationException("Chave COM Name Arbiter não encontrada.");
         k.SetValue("ComDB", backup, RegistryValueKind.Binary);
+        if (k.GetValue("ComDB") is not byte[] current || !current.SequenceEqual(backup)) throw new InvalidOperationException("Restauração não confirmada.");
     }
 
     // ------------------------------------------------------------------ SetupAPI

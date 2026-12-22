@@ -105,7 +105,7 @@ public static class Optimizer
 
     /// <summary>
     /// Fecha os programas: com janela → pede para fechar (como clicar no X), sem forçar, para não perder nada
-    /// não salvo; sem janela (segundo plano) → encerra.
+    /// não salvo; processos sem janela não são encerrados à força.
     /// </summary>
     public static CloseResult CloseApps(IEnumerable<BackgroundApp> apps)
     {
@@ -119,7 +119,6 @@ public static class Optimizer
                 try
                 {
                     if (SafeWindow(p) != IntPtr.Zero) p.CloseMainWindow();
-                    else if (app.Suggested) p.Kill();
                 }
                 catch { }
             }

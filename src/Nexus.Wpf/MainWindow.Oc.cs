@@ -200,6 +200,7 @@ public partial class MainWindow
         {
             return;
         }
+        if (!ConfirmChange("Restaurar o limite de energia e os clocks padrão da GPU? Os ajustes atuais serão perdidos.")) return;
         uint? num = Nvml.PowerDefaultMw(ocGpu);
         int num2;
         if (num.HasValue)

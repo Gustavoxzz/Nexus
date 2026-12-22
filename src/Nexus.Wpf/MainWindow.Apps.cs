@@ -64,6 +64,7 @@ public partial class MainWindow
             if (r != MessageBoxResult.Yes) return;
         }
 
+        if (!ConfirmChange("Instalar via WinGet em modo silencioso e aceitar os termos dos pacotes e da fonte?\n\n" + string.Join("\n", sel.Select(a => a.WingetId)))) return;
         _appsBusy = true; _appsStop = false;
         BtnAppsInstall.Content = "PARAR";
         foreach (var a in sel) a.Status = "Na fila.";

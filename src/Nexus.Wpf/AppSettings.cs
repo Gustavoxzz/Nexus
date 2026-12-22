@@ -43,7 +43,7 @@ public sealed class CustomGame
     public string Args { get; set; } = "";
 }
 
-/// <summary>Configurações em %AppData%\ResetExplode. A chave da API é cifrada com DPAPI (só este usuário do Windows a lê).</summary>
+/// <summary>Configurações em %AppData%\Nexus\Wpf. A chave da API é cifrada com DPAPI (só este usuário do Windows a lê).</summary>
 public sealed class AppSettings
 {
     public static string Folder { get; } =
@@ -110,7 +110,20 @@ public sealed class AppSettings
 
     public void Save()
     {
-        Directory.CreateDirectory(Folder);
-        File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        SaveTo(FilePath);
+    }
+
+    internal void SaveTo(string path)
+    {
+        string folder = Path.GetDirectoryName(path)!;
+        Directory.CreateDirectory(folder);
+        string temp = Path.Combine(folder, $"settings-{Guid.NewGuid():N}.tmp");
+        using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+            JsonSerializer.Serialize(file, this, new JsonSerializerOptions { WriteIndented = true });
+            file.Flush(flushToDisk: true);
+        }
+        try { File.Move(temp, path, overwrite: true); }
+        finally { File.Delete(temp); }
     }
 }

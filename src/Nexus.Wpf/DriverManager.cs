@@ -73,7 +73,7 @@ public static class DriverManager
     private static HttpClient CreateClient()
     {
         var c = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) ResetExplode");
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Nexus/0.3.0-alpha.1");
         return c;
     }
 
@@ -353,7 +353,7 @@ public static class DriverManager
     {
         try
         {
-            var psi = new ProcessStartInfo("powershell.exe",
+            var psi = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
                 "-NoProfile -NonInteractive -Command \"Checkpoint-Computer -Description 'NEXUS - antes do driver' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop\"")
             { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true };
             using var p = Process.Start(psi)!;
@@ -441,9 +441,9 @@ public static class DriverManager
     public static async Task<string> BackupAsync(Action<string> progress, CancellationToken ct)
     {
         string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                                  "Nexus-Drivers", DateTime.Now.ToString("yyyyMMdd-HHmm"));
+                                  "Nexus-Drivers", DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
-        var psi = new ProcessStartInfo("pnputil.exe", $"/export-driver * \"{dir}\"")
+        var psi = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, @"pnputil.exe"), $"/export-driver * \"{dir}\"")
         { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
         using var p = Process.Start(psi)!;
         int n = 0;
@@ -451,6 +451,7 @@ public static class DriverManager
         while ((line = await p.StandardOutput.ReadLineAsync(ct)) != null)
             if (line.Contains(".inf", StringComparison.OrdinalIgnoreCase)) progress($"Exportando drivers… {++n}");
         await p.WaitForExitAsync(ct);
+        if (p.ExitCode != 0) throw new IOException($"Backup de drivers incompleto em {dir} (código {p.ExitCode}).");
         int folders = Directory.GetDirectories(dir).Length;
         return folders > 0 ? $"{folders} drivers salvos em {dir}" : "Nada foi exportado (execute o programa como administrador).";
     }

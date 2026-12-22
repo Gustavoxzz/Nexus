@@ -36,18 +36,18 @@ public partial class MainWindow
             var r = await Task.Run(() => DiskSurfaceScan.Run(root, full, (t, f) => progress = (t, f), ct), ct);
 
             string verdict = r.Cancelled ? "Varredura cancelada: resultado parcial e inconclusivo." : r.BadSectors > 0
-                ? "DEFEITO: há setores que não puderam ser lidos. Faça backup agora e considere trocar o disco."
+                ? "Falhas de leitura. Priorize o backup e verifique o disco, a conexão e o controlador."
                 : r.SlowReads > 5 ? "Atenção: várias leituras muito lentas. Confira a saúde (SMART) do disco."
-                : "Nenhum setor ruim encontrado.";
+                : "Nenhum erro nos blocos lidos. Isso não garante a saúde do disco.";
             var rows = new List<MemRow>
             {
-                new("Resultado", r.Cancelled ? "INCONCLUSIVO" : r.BadSectors > 0 ? "COM DEFEITO" : r.SlowReads > 5 ? "ATENÇÃO" : "OK", verdict),
+                new("Resultado", r.Cancelled ? "INCONCLUSIVO" : r.BadSectors > 0 ? "ERRO DE LEITURA" : r.SlowReads > 5 ? "ATENÇÃO" : "OK", verdict),
                 new("Setores ilegíveis (4 KB)", r.BadSectors.ToString("N0"), r.BadRanges.Count > 0
                     ? "Primeiros locais: " + string.Join(", ", r.BadRanges.Take(5).Select(b => $"{b.Offset / 1048576.0:N0} MB"))
-                    : "Cada falha de leitura é um setor com problema."),
+                    : "Uma falha de leitura isolada não confirma dano físico."),
                 new("Leituras lentas", r.SlowReads.ToString("N0"), "Blocos de 4 MB que demoraram mais de 0,7 s. Poucos são normais em HD."),
-                new("Lido", $"{r.ScannedBytes / 1073741824.0:0.0} GB", full ? "Volume inteiro." : "Amostra de cerca de 10% do volume (modo rápido)."),
-                new("Velocidade média", $"{r.AvgMBs:N0} MB/s", "Quedas fortes no meio da varredura indicam região com problema."),
+                new("Lido", $"{r.ScannedBytes / 1073741824.0:0.0} GB", r.Cancelled ? "Leitura parcial." : full ? "Blocos completos de 4 KB do volume." : "Amostragem rápida."),
+                new("Velocidade média", $"{r.AvgMBs:N0} MB/s", "A velocidade varia com a unidade e outras atividades."),
             };
             DiskResult.ItemsSource = rows;
             DiskStatus.Text = (r.Cancelled ? "Cancelado" : "Concluído") + $" em {r.Drive} · {verdict}";

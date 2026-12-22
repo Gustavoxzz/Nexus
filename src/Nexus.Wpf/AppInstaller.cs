@@ -98,7 +98,7 @@ public static class AppInstaller
     public static async Task<(bool Ok, string Message)> InstallAsync(InstallableApp app, CancellationToken ct, bool upgrade = false)
     {
         var psi = new ProcessStartInfo(WingetPath,
-            $"{(upgrade ? "upgrade" : "install")} --id {app.WingetId} -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity")
+            $"{(upgrade ? "upgrade" : "install")} --id {app.WingetId} -e --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity")
         {
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true,

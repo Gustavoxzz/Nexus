@@ -16,7 +16,7 @@ public partial class MainWindow
     {
         if (_drvInit) return;
         _drvInit = true;
-        BtnDrvScan_Click(this, new RoutedEventArgs());
+        DrvSet("Clique em verificar para consultar os fabricantes de GPU pela internet.");
     }
 
     private void DrvSet(string text, double? frac = null)
