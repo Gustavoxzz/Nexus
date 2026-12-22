@@ -57,7 +57,8 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
                     foreach (var column in columns)
                     {
                         var value = Convert.ToString(item[column], System.Globalization.CultureInfo.InvariantCulture);
-                        facts.Add(new(category, $"{count} · {column}", string.IsNullOrWhiteSpace(value) ? null : value.Trim(), source, string.IsNullOrWhiteSpace(value) ? "Desconhecido" : "Disponível"));
+                        string label = column == "AdapterRAM" ? "AdapterRAM · bytes (WMI uint32, pode ser truncado)" : column;
+                        facts.Add(new(category, $"{count} · {label}", string.IsNullOrWhiteSpace(value) ? null : value.Trim(), source, string.IsNullOrWhiteSpace(value) ? "Desconhecido" : "Disponível"));
                     }
                 }
             }
@@ -98,7 +99,20 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         catch (IOException) { facts.Add(new("GPU", "Adaptadores", null, "/sys/class/drm", "Falha de leitura")); }
         catch (UnauthorizedAccessException) { facts.Add(new("GPU", "Adaptadores", null, "/sys/class/drm", "Sem permissão")); }
         facts.Add(new("Memória", "Módulos individuais", null, "sysfs", "Não suportado"));
-        facts.Add(new("Discos físicos", "Modelos", null, "sysfs", "Não implementado"));
+        try
+        {
+            var disks = Directory.EnumerateDirectories("/sys/block").Where(d => Directory.Exists(Path.Combine(d, "device"))).Take(64).ToArray();
+            foreach (var disk in disks)
+            {
+                ct.ThrowIfCancellationRequested(); var name = Path.GetFileName(disk);
+                facts.Add(ReadFact("Discos físicos", name + " · modelo", Path.Combine(disk, "device", "model")));
+                var sectors = ReadFact("Discos físicos", name + " · setores de 512 bytes", Path.Combine(disk, "size"));
+                facts.Add(sectors);
+            }
+            if (disks.Length == 0) facts.Add(new("Discos físicos", "Dispositivos", null, "/sys/block", "Indisponível"));
+        }
+        catch (IOException) { facts.Add(new("Discos físicos", "Dispositivos", null, "/sys/block", "Falha de leitura")); }
+        catch (UnauthorizedAccessException) { facts.Add(new("Discos físicos", "Dispositivos", null, "/sys/block", "Sem permissão")); }
     }
     private static HardwareFact ReadFact(string category, string name, string path)
     {

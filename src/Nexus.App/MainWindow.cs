@@ -38,7 +38,7 @@ public sealed class MainWindow : Window
     private IBrush Accent => Brush.Parse(_settings.DarkTheme ? "#65DAD1" : "#006B70");
     private IBrush Surface => Brush.Parse(_settings.DarkTheme ? "#1B2B36" : "#EAF1F1");
 
-    public MainWindow()
+    public MainWindow(bool startBackground = true)
     {
         Title = "Nexus"; Width = 1100; Height = 740; MinWidth = 760; MinHeight = 520;
         _layout.Children.Add(new ScrollViewer { Content = _nav, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
@@ -46,7 +46,7 @@ public sealed class MainWindow : Window
         content.Children.Add(new ScrollViewer { Content = _page, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
         Grid.SetColumn(content, 1); _layout.Children.Add(content); Content = _layout;
         ApplyTheme(); Navigate("overview");
-        Opened += async (_, _) => await InitializeAsync();
+        if (startBackground) Opened += async (_, _) => await InitializeAsync();
         _timer.Tick += async (_, _) => await RefreshAsync();
         Closed += (_, _) => { _timer.Stop(); _stop.Cancel(); };
     }
@@ -145,7 +145,7 @@ public sealed class MainWindow : Window
     {
         stack.Children.Add(new TextBlock { Text = Tr("A exportação inclui apenas SO, arquitetura, contagem de processadores, CPU, memória e achados. Identificadores diretos não são incluídos; combinações de dados podem identificar um dispositivo.", "The export contains only OS, architecture, processor count, CPU, memory and findings. Direct identifiers are excluded; combinations of data may identify a device."), TextWrapping = TextWrapping.Wrap });
         var buttons = new WrapPanel();
-        foreach (bool html in new[] { false, true }) { var b = new Button { Content = html ? "Exportar HTML" : "Exportar JSON", Margin = new Thickness(0, 0, 10, 0), IsEnabled = !_demo }; b.Click += async (_, _) => await ExportAsync(html); buttons.Children.Add(b); }
+        foreach (bool html in new[] { false, true }) { var b = new Button { Content = html ? Tr("Exportar HTML", "Export HTML") : Tr("Exportar JSON", "Export JSON"), Margin = new Thickness(0, 0, 10, 0), IsEnabled = !_demo }; b.Click += async (_, _) => await ExportAsync(html); buttons.Children.Add(b); }
         stack.Children.Add(buttons);
     }
     private void BuildSettings(StackPanel stack)

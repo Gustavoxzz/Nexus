@@ -1,0 +1,39 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+using Nexus.App;
+using Xunit;
+
+[assembly: AvaloniaTestApplication(typeof(Nexus.UiTests.TestAppBuilder))]
+namespace Nexus.UiTests;
+public sealed class TestAppBuilder
+{
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+}
+public sealed class NavigationTests
+{
+    [AvaloniaFact]
+    public void NavigationAndDemoModeExposeHonestStates()
+    {
+        var window = new MainWindow(startBackground: false); window.Show();
+        try
+        {
+            Click(window, "Configurações");
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), x => x.Text != null && x.Text.Contains("Perfil de uso", StringComparison.Ordinal));
+            Click(window, "Abrir modo DEMO");
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), x => x.Text != null && x.Text.Contains("DEMONSTRAÇÃO", StringComparison.Ordinal));
+            Click(window, "Relatórios");
+            var exports = window.GetVisualDescendants().OfType<Button>().Where(x => x.Content?.ToString()?.StartsWith("Exportar", StringComparison.Ordinal) == true).ToArray();
+            Assert.Equal(2, exports.Length); Assert.All(exports, x => Assert.False(x.IsEnabled));
+        }
+        finally { window.Close(); }
+    }
+    private static void Click(Window window, string text)
+    {
+        var button = Assert.Single(window.GetVisualDescendants().OfType<Button>().Where(x => x.Content?.ToString()?.Contains(text, StringComparison.Ordinal) == true));
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    }
+}

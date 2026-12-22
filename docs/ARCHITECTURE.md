@@ -1,5 +1,7 @@
-# Arquitetura inicial
+# Arquitetura atual
 
-Core define snapshot tipado, achados e relatório de campos permitidos; Platform coleta memória/CPU por APIs nativas Windows ou procfs Linux; App Avalonia apresenta os dados. A UI roda sem elevação e a coleta acontece em background. Uma única coleta por vez evita sobreposição. Leituras ausentes não viram zero. Nenhum broker, worker, persistência, sensor de baixo nível ou módulo mutável foi implementado.
+`Nexus.Core` define leituras, inventário, amostras, preferências e relatório com campos permitidos. `Nexus.Platform` coleta dados por APIs Windows/WMI ou procfs/sysfs Linux; não usa shell nem instala drivers. `Nexus.Persistence` armazena preferências e agregados CPU/RAM em SQLite num diretório próprio do usuário. `Nexus.App` apresenta navegação e aciona coleta em background; há uma operação de atualização por vez.
 
-A seleção de perfil ainda não persiste nem aplica alterações. O relatório omite identificadores explícitos, mas SO e hardware ainda podem identificar indiretamente um equipamento. Anonimização não é garantia absoluta.
+Amostras persistidas são limitadas a uma por minuto, 1–90 dias e 43.200 linhas. A inicialização de schema é transacional com `user_version=1` e versões futuras são recusadas; migrações reais, backup e recuperação ainda não estão implementados. Preferências selecionam perfil, idioma, tema e intervalo e não aplicam otimizações.
+
+O relatório exclui identificadores explícitos, mas o conteúdo agregado ainda pode identificar indiretamente um equipamento. A exportação não inclui inventário detalhado. Ainda não há broker, worker de carga, telemetria de GPU, biblioteca de sensores de baixo nível ou módulo mutável. A UI ainda não está separada em ViewModels e o controle de concorrência da persistência precisa de revisão.

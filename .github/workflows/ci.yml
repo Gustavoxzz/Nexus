@@ -14,6 +14,8 @@ jobs:
       - run: dotnet restore tests/Nexus.Tests/Nexus.Tests.csproj
       - run: dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release --no-restore
       - run: dotnet build src/Nexus.App/Nexus.App.csproj -c Release
+      - run: dotnet list src/Nexus.App/Nexus.App.csproj package --vulnerable --include-transitive
+      - run: dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release
   publish:
     strategy:
       fail-fast: false
