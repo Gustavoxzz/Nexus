@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 using LibreHardwareMonitor.Hardware;
 using ResetExplode;
@@ -64,6 +65,11 @@ public sealed class WpfCoreTests
     {
         var result = new DiskBenchResult("C:", 512, 100, 200, 300, 500, 0, 0, 1000);
         Assert.Equal(154.5, result.Score, 5);
+    }
+    [Fact] public void AmbiguousGpuVariantsAreNotGuessed()
+    {
+        Assert.Null(GpuSpecDb.Find("1002", "7550", "GPU desconhecida"));
+        Assert.Equal("RDNA 4", GpuSpecDb.Find("1002", "7550", "Radeon RX 9070 XT")?.Arch);
     }
     [Fact] public void DiskHealthUsesUniqueSerialAndNeedsEvidence()
     {

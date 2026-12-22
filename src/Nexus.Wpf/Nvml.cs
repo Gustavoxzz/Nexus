@@ -7,6 +7,25 @@ namespace ResetExplode;
 internal static class Nvml
 {
     private const string Dll = "nvml.dll";
+    // A NVIDIA documenta System32 (DCH) e Program Files/NVIDIA Corporation/NVSMI (driver padrão).
+    // Nunca procurar a DLL NVIDIA no diretório de download do usuário.
+    static Nvml() => NativeLibrary.SetDllImportResolver(typeof(Nvml).Assembly, ResolveNativeLibrary);
+    private static IntPtr ResolveNativeLibrary(string name, System.Reflection.Assembly assembly, DllImportSearchPath? searchPath)
+    {
+        if (!string.Equals(name, Dll, StringComparison.OrdinalIgnoreCase)) return IntPtr.Zero;
+        string[] paths = [
+            System.IO.Path.Combine(Environment.SystemDirectory, Dll),
+            System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "NVIDIA Corporation", "NVSMI", Dll)
+        ];
+        foreach (string path in paths)
+        {
+            if (!System.IO.File.Exists(path)) continue;
+            try { return NativeLibrary.Load(path, assembly, DllImportSearchPath.System32 | DllImportSearchPath.UseDllDirectoryForDependencies); }
+            catch (DllNotFoundException) { }
+            catch (BadImageFormatException) { }
+        }
+        throw new DllNotFoundException("NVML indisponível nos diretórios oficiais da NVIDIA.");
+    }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
     public struct PciInfo

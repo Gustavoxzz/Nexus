@@ -74,7 +74,7 @@ public static class GpuSpecDb
     {
         if (!Db.TryGetValue($"{vendorId}:{deviceId}", out var specs)) return null;
         return specs.FirstOrDefault(s => s.NameMatch != null && name.Contains(s.NameMatch, StringComparison.OrdinalIgnoreCase))
-               ?? specs[0];
+               ?? (specs.Length == 1 ? specs[0] : null);
     }
 
     public static string SubvendorName(string id) => id.ToUpperInvariant() switch
