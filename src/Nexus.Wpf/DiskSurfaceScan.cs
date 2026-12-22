@@ -10,7 +10,7 @@ public sealed record SurfaceScanResult(string Drive, bool Full, long ScannedByte
 
 /// <summary>
 /// Teste de setores defeituosos (bad blocks) SOMENTE LEITURA: lê o volume inteiro (ou uma amostra) direto do disco,
-/// sem cache do Windows, e anota onde a leitura falha ou fica muito lenta. Não grava nada, então é seguro em disco com dados.
+/// sem cache do Windows, e anota onde a leitura falha ou fica muito lenta. Não grava dados, mas leituras intensas podem agravar falhas de um disco defeituoso.
 /// Um setor que falha na leitura é um sinal sério de defeito; leituras muito lentas costumam indicar setores em desgaste.
 /// </summary>
 public static class DiskSurfaceScan
@@ -59,13 +59,24 @@ public static class DiskSurfaceScan
                     int want = (int)Math.Min(Block, (segEnd - off) / Sector * Sector);
                     if (want <= 0) break;
                     var sw = Stopwatch.StartNew();
-                    try { RandomAccess.Read(h, buf[..want], off); scanned += want; }
+                    try
+                    {
+                        int read = RandomAccess.Read(h, buf[..want], off);
+                        if (read != want) throw new InvalidOperationException("Leitura incompleta; resultado inconclusivo.");
+                        scanned += read;
+                    }
                     catch (IOException)
                     {
                         // bloco com erro: lê setor a setor para achar exatamente onde está o defeito
                         for (int s = 0; s < want; s += Sector)
                         {
-                            try { RandomAccess.Read(h, buf.Slice(0, Sector), off + s); scanned += Sector; }
+                            if (ct.IsCancellationRequested) { cancelled = true; break; }
+                            try
+                            {
+                                int read = RandomAccess.Read(h, buf.Slice(0, Sector), off + s);
+                                if (read != Sector) throw new InvalidOperationException("Leitura incompleta; resultado inconclusivo.");
+                                scanned += read;
+                            }
                             catch (IOException)
                             {
                                 badSectors++;

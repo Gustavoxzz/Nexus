@@ -2,7 +2,7 @@ name: Nexus WPF Windows x64
 on:
   push:
     branches: [feat/wpf-reset-v017, main]
-    paths: [src/Nexus.Wpf/**, .github/workflows/wpf-ci.yml]
+    paths: [src/Nexus.Wpf/**, tests/Nexus.Wpf.Tests/**, .github/workflows/wpf-ci.yml]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency:
@@ -20,10 +20,18 @@ jobs:
         run: dotnet restore src/Nexus.Wpf/Nexus.Wpf.csproj -r win-x64
       - name: Build WPF application
         run: dotnet build src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --no-restore
+      - name: Test WPF services and safety guards
+        run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release
       - name: Check package vulnerabilities
         run: dotnet list src/Nexus.Wpf/Nexus.Wpf.csproj package --vulnerable --include-transitive
       - name: Publish self-contained WPF app
         run: dotnet publish src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --self-contained true -o artifacts/wpf-win-x64
-      - name: Verify normal startup on disposable runner
+      - name: Verify WPF navigation without starting workloads
         shell: pwsh
-        run: ./packaging/smoke.ps1 artifacts/wpf-win-x64/Nexus.exe
+        run: ./packaging/wpf-navigation-smoke.ps1 artifacts/wpf-win-x64/Nexus.exe (Join-Path $env:RUNNER_TEMP 'nexus-wpf.png')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-wpf-preview
+          path: ${{ runner.temp }}/nexus-wpf.png
+          retention-days: 3
+          if-no-files-found: error

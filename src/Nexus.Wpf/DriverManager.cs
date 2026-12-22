@@ -288,17 +288,20 @@ public static class DriverManager
     /// <summary>Baixa o instalador, confere a assinatura da NVIDIA e abre o instalador oficial.</summary>
     public static async Task<string> DownloadAndLaunchAsync(GpuDriverStatus g, Action<string, double> progress, CancellationToken ct)
     {
-        Directory.CreateDirectory(DownloadFolder);
-        string file = Path.Combine(DownloadFolder, Path.GetFileName(new Uri(g.DownloadUrl).AbsolutePath));
+        if (!Uri.TryCreate(g.DownloadUrl, UriKind.Absolute, out var source) || !TrustedPublisher.IsOfficialDownload(g.Vendor, source)) throw new InvalidOperationException("A URL do driver não pertence ao fabricante oficial.");
+        string dir = Path.Combine(DownloadFolder, Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        string file = Path.Combine(dir, Path.GetFileName(source.AbsolutePath));
         progress("Baixando o driver…", 0);
         using var dreq = new HttpRequestMessage(HttpMethod.Get, g.DownloadUrl);
         if (g.Vendor == "AMD") dreq.Headers.Referrer = new Uri("https://www.amd.com/");
         using (var resp = await Http.SendAsync(dreq, HttpCompletionOption.ResponseHeadersRead, ct))
         {
             resp.EnsureSuccessStatusCode();
+            if (!TrustedPublisher.IsOfficialDownload(g.Vendor, resp.RequestMessage?.RequestUri)) throw new InvalidOperationException("O download foi redirecionado para uma origem não reconhecida.");
             long total = resp.Content.Headers.ContentLength ?? 0;
             await using var src = await resp.Content.ReadAsStreamAsync(ct);
-            await using var dst = File.Create(file);
+            await using var dst = new FileStream(file, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             var buf = new byte[1 << 20]; long done = 0; int r;
             var sw = Stopwatch.StartNew();
             while ((r = await src.ReadAsync(buf, ct)) > 0)
@@ -312,12 +315,12 @@ public static class DriverManager
         }
 
         progress("Conferindo a assinatura digital…", 1);
-        VerifyPublisher(file, g.Vendor == "AMD" ? "Advanced Micro Devices" : "NVIDIA");
+        VerifyPublisher(file, g.Vendor);
 
         progress("Criando ponto de restauração (se o Windows permitir)…", 1);
         string restore = await TryRestorePointAsync();
 
-        Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, WorkingDirectory = DownloadFolder });
+        Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, WorkingDirectory = dir });
         return $"Instalador {g.Latest} aberto (assinatura {g.Vendor} válida). {restore} Siga o instalador; a tela pode piscar durante a instalação.";
     }
 
@@ -334,11 +337,12 @@ public static class DriverManager
         {
 #pragma warning disable SYSLIB0057
             using var cert = X509Certificate.CreateFromSignedFile(path);
-            signer = new X509Certificate2(cert).Subject;
+            using var certificate = new X509Certificate2(cert);
+            signer = certificate.GetNameInfo(X509NameType.SimpleName, false);
 #pragma warning restore SYSLIB0057
         }
         catch { }
-        if (!signer.Contains(publisher, StringComparison.OrdinalIgnoreCase))
+        if (!TrustedPublisher.IsAllowed(publisher, signer))
         {
             try { File.Delete(path); } catch { }
             throw new InvalidOperationException($"O arquivo está assinado por outro fabricante ({signer}). Foi descartado.");

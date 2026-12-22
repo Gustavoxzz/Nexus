@@ -262,6 +262,12 @@ public partial class MainWindow
         bool cpu = flag;
         flag = ((text == "gpu" || text == "both") ? true : false);
         bool gpu = flag;
+        if ((cpu && _monitor.CpuTemperature == null) || (gpu && MainGpuTemp() == null))
+        {
+            OcStatus.Text = "Temperatura necessária indisponível; verificação de estabilidade não iniciada.";
+            return;
+        }
+        if (MessageBox.Show(this, "A verificação aplica carga intensa à CPU e/ou GPU. Acompanhe o teste e interrompa-o se necessário. Continuar?", "Confirmar verificação", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         TimeSpan duration = TimeSpan.FromMinutes(int.Parse(CheckedTag(OcDurPanel) ?? "15"));
         string label = ((OcLabel.Text.Trim().Length > 0) ? OcLabel.Text.Trim() : "sem descrição");
         _ocCts = new CancellationTokenSource();
@@ -389,6 +395,11 @@ public partial class MainWindow
                     }
                     OcProgress.ScaleX = sw.Elapsed / duration;
                     OcStatus.Text = $"Stress {((cpu && gpu) ? "CPU + RAM + GPU" : (cpu ? "CPU + RAM" : "GPU"))} · {sw.Elapsed:mm\\:ss} de {duration:mm\\:ss} · máx. CPU {((maxCpu > 0f) ? $"{maxCpu:0} °C" : "—")} · máx. GPU {((maxGpu > 0f) ? $"{maxGpu:0} °C" : "—")}";
+                    if ((cpu && cpuTemperature == null) || (gpu && num == null))
+                    {
+                        fail = "leitura térmica indisponível durante o teste";
+                        break;
+                    }
                     if (cpu && cpuTemperature >= 95f)
                     {
                         fail = $"CPU chegou a {cpuTemperature:0} °C (limite de segurança 95 °C)";

@@ -14,6 +14,7 @@ public partial class MainWindow
         string root = CheckedTag(DiskDrivePanel) ?? "";
         if (root.Length == 0) { DiskStatus.Text = "Escolha uma unidade."; return; }
         bool full = (CheckedTag(DiskScanPanel) ?? "quick") == "full";
+        if (MessageBox.Show(this, $"A varredura {(full ? "completa" : "rápida")} fará leituras intensas em {root}. Em disco com suspeita de falha, faça backup antes; a leitura pode agravar o problema. Continuar?", "Confirmar varredura", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         _gameBenchCts = new CancellationTokenSource();
         var ct = _gameBenchCts.Token;
@@ -34,13 +35,13 @@ public partial class MainWindow
             _gpuBenchActive = true; // pausa a leitura dos sensores de disco durante a varredura
             var r = await Task.Run(() => DiskSurfaceScan.Run(root, full, (t, f) => progress = (t, f), ct), ct);
 
-            string verdict = r.BadSectors > 0
+            string verdict = r.Cancelled ? "Varredura cancelada: resultado parcial e inconclusivo." : r.BadSectors > 0
                 ? "DEFEITO: há setores que não puderam ser lidos. Faça backup agora e considere trocar o disco."
                 : r.SlowReads > 5 ? "Atenção: várias leituras muito lentas. Confira a saúde (SMART) do disco."
                 : "Nenhum setor ruim encontrado.";
             var rows = new List<MemRow>
             {
-                new("Resultado", r.BadSectors > 0 ? "COM DEFEITO" : r.SlowReads > 5 ? "ATENÇÃO" : "OK", verdict),
+                new("Resultado", r.Cancelled ? "INCONCLUSIVO" : r.BadSectors > 0 ? "COM DEFEITO" : r.SlowReads > 5 ? "ATENÇÃO" : "OK", verdict),
                 new("Setores ilegíveis (4 KB)", r.BadSectors.ToString("N0"), r.BadRanges.Count > 0
                     ? "Primeiros locais: " + string.Join(", ", r.BadRanges.Take(5).Select(b => $"{b.Offset / 1048576.0:N0} MB"))
                     : "Cada falha de leitura é um setor com problema."),

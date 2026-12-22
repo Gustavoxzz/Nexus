@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     private ListCollectionView? _gameView;
     private CancellationTokenSource? _gameFetch;
     private string _cpuName = "", _gpuName = "";
-    private double _cpuIdx = 80, _gpuIdx = 50;
+    private double _cpuIdx, _gpuIdx;
 
     // Gargalo + overlay
     public sealed record MeterItem(string Label, string Value, double Fraction);
@@ -461,8 +461,8 @@ public partial class MainWindow : Window
         }
         catch { }
         _gpuName = _gpus.Count > 0 ? _gpus[0].Name : "";
-        _gpuIdx = GameCatalog.GpuPerf(_gpuName) ?? 50;
-        _cpuIdx = GameCatalog.CpuPerf(_cpuName) ?? 80;
+        _gpuIdx = GameCatalog.GpuPerf(_gpuName) ?? 0;
+        _cpuIdx = GameCatalog.CpuPerf(_cpuName) ?? 0;
         GamesSub.Text = $"FPS esperado no seu PC · {GameCatalog.ShortGpuName(_gpuName)} · {GameCatalog.ShortCpuName(_cpuName)}";
 
         _fpsApi.ApiKey = _settings.HowManyFpsKey;
@@ -506,6 +506,7 @@ public partial class MainWindow : Window
 
         foreach (var row in _gameRows)
         {
+            if (_gpuIdx <= 0 || _cpuIdx <= 0) { row.Set(0, 0, "INDISPONÍVEL", "CPU ou GPU sem referência no catálogo."); continue; }
             var est = GameCatalog.Estimate(row.Game, _gpuIdx, _cpuIdx, res, preset, up);
             string limiter = est.Limiter switch
             {
@@ -530,7 +531,7 @@ public partial class MainWindow : Window
         else
         {
             GameSourceTitle.Text = "Fonte: estimativa local (aproximada)";
-            GameSourceText.Text = "Calculada a partir do desempenho relativo da sua GPU e CPU. Para FPS medido em jogo, " +
+            GameSourceText.Text = (_gpuIdx <= 0 || _cpuIdx <= 0 ? "CPU ou GPU sem referência no catálogo; estimativa indisponível. " : "Calculada a partir do desempenho relativo da sua GPU e CPU. ") + "Para FPS medido em jogo, " +
                                   "peça uma chave da API em info@howmanyfps.com e cole ao lado.";
             BtnApiKey.Content = "SALVAR CHAVE";
         }
@@ -573,6 +574,7 @@ public partial class MainWindow : Window
         BnCpuName.Text = $"CPU · {GameCatalog.ShortCpuName(_cpuName)}";
         BnGpuName.Text = $"GPU · {GameCatalog.ShortGpuName(_gpuName)}";
         BnBalanceText.Text = text;
+        BnBalanceDot.Visibility = _gpuIdx > 0 && _cpuIdx > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         // Preferências do overlay
         foreach (var rb in OvCornerPanel.Children.OfType<RadioButton>())
@@ -663,7 +665,7 @@ public partial class MainWindow : Window
         BtnBnSession.Style = (Style)FindResource("PrimaryButton");
         BnSessionStatus.Text = $"Análise concluída às {DateTime.Now:HH:mm} ({sess.Count} amostras).";
 
-        var main = sess.Main ?? Limiter.Capped;
+        var main = sess.Main ?? Limiter.Unknown;
         BnResultTitle.Text = $"Resultado: {BottleneckAnalyzer.Title(main)}";
         var parts = new List<string>();
         if (sess.AvgFps is double fps) parts.Add($"FPS médio {fps:0}");
@@ -1462,40 +1464,33 @@ public partial class MainWindow : Window
         if (!cpu && !ram && !gpu) { StressHint.Text = "Ative CPU, RAM ou GPU."; return; }
 
         if (!double.TryParse(TempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _tempLimit)
-            || _tempLimit < 40 || _tempLimit > 110)
+            || !double.IsFinite(_tempLimit) || _tempLimit < 40 || _tempLimit > 110)
         {
             StressHint.Text = "Limite da CPU deve estar entre 40 e 110 °C.";
             return;
         }
         if (gpu && (!double.TryParse(GpuTempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _gpuTempLimit)
-                    || _gpuTempLimit < 40 || _gpuTempLimit > 100))
+                    || !double.IsFinite(_gpuTempLimit) || _gpuTempLimit < 40 || _gpuTempLimit > 100))
         {
             StressHint.Text = "Limite da GPU deve estar entre 40 e 100 °C.";
             return;
         }
-        if (!double.TryParse(TxtDuration.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double minutes) || minutes < 0)
+        if (!double.TryParse(TxtDuration.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double minutes) || !double.IsFinite(minutes) || minutes <= 0 || minutes > 120)
         {
-            StressHint.Text = "Duração inválida.";
+            StressHint.Text = "Defina duração maior que zero e de no máximo 120 minutos.";
             return;
         }
         if ((cpu || ram) && _monitor.CpuTemperature == null)
         {
-            string why = SensorMonitor.IsPawnIOInstalled
-                ? ""
-                : "\n\nCausa provável: o driver PawnIO não está instalado. Instale com:\n" +
-                  "winget install namazso.PawnIO\ne reabra o NEXUS.";
-            var r = MessageBox.Show("Nenhum sensor de temperatura da CPU foi encontrado, então o corte automático " +
-                                    "por temperatura da CPU NÃO funcionará. Continuar mesmo assim?" + why,
-                                    "NEXUS", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (r != MessageBoxResult.Yes) return;
+            StressHint.Text = "Temperatura da CPU indisponível; o teste não pode iniciar sem monitoramento térmico.";
+            return;
         }
         if (gpu && MainGpuTemp() == null)
         {
-            var r = MessageBox.Show("Nenhum sensor de temperatura da GPU foi encontrado, então o corte automático " +
-                                    "por temperatura da GPU NÃO funcionará. Continuar mesmo assim?",
-                                    "NEXUS", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (r != MessageBoxResult.Yes) return;
+            StressHint.Text = "Temperatura da GPU indisponível; o teste não pode iniciar sem monitoramento térmico.";
+            return;
         }
+        if (MessageBox.Show(this, "Este teste aplica carga intensa ao hardware. Acompanhe as temperaturas e interrompa se houver problemas. Deseja iniciar?", "Confirmar stress test", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         double fraction = double.Parse(CheckedTag(RamFractionPanel) ?? "0.6", CultureInfo.InvariantCulture);
 
@@ -1647,7 +1642,11 @@ public partial class MainWindow : Window
                 ? $"{_stress.MemoryPasses} / {_stress.MemoryErrors}"
                 : "—";
 
-            if (_stress.Running && temp >= _tempLimit)
+            if (_stress.Running && temp == null)
+                StopStress("ABORTADO: leitura térmica da CPU indisponível");
+            else if (_gpuBurnOn && gTemp == null)
+                StopStress("ABORTADO: leitura térmica da GPU indisponível");
+            else if (_stress.Running && temp >= _tempLimit)
                 StopStress($"ABORTADO: CPU a {temp:0.#} °C atingiu o limite de {_tempLimit:0} °C");
             else if (_gpuBurnOn && gTemp >= _gpuTempLimit)
                 StopStress($"ABORTADO: GPU a {gTemp:0.#} °C atingiu o limite de {_gpuTempLimit:0} °C");

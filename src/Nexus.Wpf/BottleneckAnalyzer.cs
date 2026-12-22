@@ -2,7 +2,7 @@ using LibreHardwareMonitor.Hardware;
 
 namespace ResetExplode;
 
-public enum Limiter { Gpu, Cpu, Vram, Ram, Thermal, Capped }
+public enum Limiter { Gpu, Cpu, Vram, Ram, Thermal, Capped, Unknown }
 
 /// <summary>Uma leitura (1/s) de tudo que pode limitar o FPS.</summary>
 public sealed record LoadSample(
@@ -20,6 +20,7 @@ public sealed record LoadSample(
         if (GpuLoad >= 90) return Limiter.Gpu;
         if (CpuMaxCore >= 85 || CpuTotal >= 85) return Limiter.Cpu;
         if (RamPct >= 92) return Limiter.Ram;
+        if (GpuLoad is null || (CpuMaxCore is null && CpuTotal is null)) return Limiter.Unknown;
         return Limiter.Capped;
     }
 }
@@ -67,6 +68,7 @@ public static class BottleneckAnalyzer
         Limiter.Vram => "Memória de vídeo cheia",
         Limiter.Ram => "Memória RAM cheia",
         Limiter.Thermal => "Limitado por temperatura",
+        Limiter.Unknown => "Dados insuficientes",
         _ => "Nada no limite"
     };
 
@@ -81,6 +83,7 @@ public static class BottleneckAnalyzer
                         "ou a resolução.",
         Limiter.Ram => "Pouca RAM livre: o Windows passa a usar o disco e o jogo engasga. Feche navegadores e outros programas.",
         Limiter.Thermal => "Temperatura alta está derrubando o clock. Verifique ventilação do gabinete, poeira e pasta térmica.",
+        Limiter.Unknown => "Leituras de CPU ou GPU indisponíveis; não é possível identificar o limitador.",
         _ => "Nem CPU nem GPU estão no limite: provavelmente há trava de FPS, V-Sync/G-Sync limitando, ou o jogo " +
              "está em menu/pausa. Normal se o FPS já é o desejado."
     };
@@ -88,6 +91,7 @@ public static class BottleneckAnalyzer
     /// <summary>Equilíbrio teórico pelo desempenho relativo (GPU: RTX 4070 = 100; CPU: Ryzen 7 7700X = 100).</summary>
     public static (double Ratio, string Text) Balance(double gpuIdx, double cpuIdx)
     {
+        if (gpuIdx <= 0 || cpuIdx <= 0) return (1, "Dados de referência insuficientes para estimar o equilíbrio.");
         double ratio = gpuIdx / cpuIdx;
         string text = ratio switch
         {

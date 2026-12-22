@@ -88,7 +88,10 @@ public static class DiskHealth
                 foreach (ManagementObject d in s.Get())
                 {
                     string devId = d["DeviceId"]?.ToString() ?? "";
-                    if (!int.TryParse(devId, out int idx) || !raws.TryGetValue(idx, out var r)) continue;
+                    string serial = d["SerialNumber"]?.ToString()?.Trim() ?? "";
+                    int? match = UniqueSerialIndex(serial, raws.Values.Select(x => (x.Index, x.Serial)));
+                    if (devId.Length == 0 || match is not int idx) continue;
+                    var r = raws[idx];
                     idByDeviceId[devId] = idx;
                     r.Health = Convert.ToInt32(d["HealthStatus"] ?? 5);
                     r.Media = Convert.ToInt32(d["MediaType"] ?? 0) switch { 3 => "HDD", 4 => "SSD", 5 => "SCM", _ => "" };
@@ -113,7 +116,7 @@ public static class DiskHealth
                     r.StartStop = (long?)Num(c["StartStopCycleCount"]);
                 }
         }
-        catch { /* sem a API de armazenamento (ou sem permissão): segue só com o resto */ }
+        catch (Exception ex) { foreach (var r in raws.Values) r.Error = "Storage WMI indisponível (" + ex.GetType().Name + ")"; }
 
         // 3) S.M.A.R.T. "falha prevista" (o disco avisa que vai falhar)
         try
@@ -122,13 +125,13 @@ public static class DiskHealth
             foreach (ManagementObject p in s.Get())
             {
                 string inst = p["InstanceName"]?.ToString() ?? "";
-                bool fail = p["PredictFailure"] is bool b && b;
+                if (p["PredictFailure"] is not bool fail) continue;
                 foreach (var r in raws.Values)
                     if (r.Pnp.Length > 0 && inst.StartsWith(r.Pnp, StringComparison.OrdinalIgnoreCase))
                         r.PredictFail = (r.PredictFail ?? false) || fail;
             }
         }
-        catch { }
+        catch (Exception ex) { foreach (var r in raws.Values) r.Error = string.Join("; ", new[] { r.Error, "S.M.A.R.T. indisponível (" + ex.GetType().Name + ")" }.Where(x => !string.IsNullOrEmpty(x))); }
 
         // 4) Letras das unidades de cada disco
         try { FillLetters(raws); } catch { }
@@ -139,6 +142,7 @@ public static class DiskHealth
             var list = sensors.Where(x => x.HardwareType == HardwareType.Storage).ToList();
             foreach (var r in raws.Values)
             {
+                if (string.IsNullOrWhiteSpace(r.Model) || raws.Values.Count(x => string.Equals(x.Model, r.Model, StringComparison.OrdinalIgnoreCase)) != 1) continue;
                 var mine = list.Where(x => x.Hardware.Contains(r.Model, StringComparison.OrdinalIgnoreCase) ||
                                            r.Model.Contains(x.Hardware, StringComparison.OrdinalIgnoreCase)).ToList();
                 if (mine.Count == 0) continue;
@@ -215,7 +219,8 @@ public static class DiskHealth
         bool isUsb = r.Bus == "USB";
         var crit = new List<string>();
         var warn = new List<string>();
-        bool anyData = r.Health != 5 || r.PredictFail != null || r.Wear != null || r.Temp != null || r.PowerOnHours != null;
+        bool anyData = r.Health is 0 or 1 or 2 || r.PredictFail != null || r.Wear != null || r.Temp != null || r.PowerOnHours != null;
+        bool healthKnown = HasHealthAssessment(r.Health, r.PredictFail);
 
         if (r.PredictFail == true) crit.Add("O próprio disco avisa (S.M.A.R.T.) que deve falhar em breve. Faça backup agora.");
         if (r.Health == 2) crit.Add("O Windows classifica o disco como NÃO saudável.");
@@ -237,13 +242,13 @@ public static class DiskHealth
 
         DiskVerdict v = crit.Count > 0 ? DiskVerdict.Critical
                       : warn.Count > 0 ? DiskVerdict.Warning
-                      : anyData ? DiskVerdict.Good : DiskVerdict.Unknown;
+                      : healthKnown ? DiskVerdict.Good : DiskVerdict.Unknown;
 
         var reasons = crit.Concat(warn).ToList();
         if (reasons.Count == 0)
             reasons.Add(v == DiskVerdict.Good
-                ? "Nenhum problema encontrado nas leituras disponíveis."
-                : "Este disco não informa dados de saúde (comum em pendrives e alguns HDs externos).");
+                ? "Nenhum problema informado pelas fontes disponíveis; isso não garante integridade."
+                : "Saúde desconhecida: as fontes disponíveis não permitem uma avaliação completa.");
 
         string kind = r.Media.Length > 0 ? r.Media : (isSsd ? "SSD" : "");
         var meta = new[] { kind, r.Bus, FmtSize(r.Size), r.Letters.Length > 0 ? "Unidades: " + r.Letters : "" }
@@ -262,6 +267,7 @@ public static class DiskHealth
         M("Falha prevista (S.M.A.R.T.)", r.PredictFail is bool pf ? (pf ? "SIM" : "Não") : null);
         M("Saúde segundo o Windows", r.Health switch { 0 => "Saudável", 1 => "Atenção", 2 => "Não saudável", _ => null });
         M("Firmware", r.Firmware.Length > 0 ? r.Firmware : null);
+        M("Limitações das fontes", r.Error);
 
         return new DiskHealthCard
         {
@@ -274,6 +280,14 @@ public static class DiskHealth
             Metrics = metrics,
         };
     }
+
+    public static int? UniqueSerialIndex(string serial, IEnumerable<(int Index, string Serial)> disks)
+    {
+        if (string.IsNullOrWhiteSpace(serial)) return null;
+        var matches = disks.Where(d => !string.IsNullOrWhiteSpace(d.Serial) && string.Equals(d.Serial.Trim(), serial.Trim(), StringComparison.OrdinalIgnoreCase)).Take(2).ToArray();
+        return matches.Length == 1 ? matches[0].Index : null;
+    }
+    public static bool HasHealthAssessment(int health, bool? predictedFailure) => health is 0 or 1 or 2 || predictedFailure.HasValue;
 
     private static string FmtSize(long b)
     {

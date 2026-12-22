@@ -123,11 +123,12 @@ public static class CorsairSdkInstaller
         {
 #pragma warning disable SYSLIB0057
             using var cert = X509Certificate.CreateFromSignedFile(path);
-            signer = new X509Certificate2(cert).Subject;
+            using var certificate = new X509Certificate2(cert);
+            signer = certificate.GetNameInfo(X509NameType.SimpleName, false);
 #pragma warning restore SYSLIB0057
         }
         catch { }
-        if (!signer.Contains("Corsair", StringComparison.OrdinalIgnoreCase))
+        if (!TrustedPublisher.IsAllowed("CORSAIR", signer))
             throw new InvalidOperationException($"A DLL está assinada por outro fabricante ({signer}). O arquivo foi descartado.");
         return "Assinatura digital da Corsair válida.";
     }

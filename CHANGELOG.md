@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-alpha.1 — em desenvolvimento
+
+- Base WPF do ResetExplode v0.17 importada, com as correções do ZIP e identidade Nexus.
+- Diretório de configurações próprio, elevação opcional, confirmação para ações sensíveis e mitigação de sobrescritas.
+- Drivers seriais de terceiros não são distribuídos enquanto licença e autenticidade não forem verificadas.
+
 ## 0.2.0-alpha.1
 
 - Migração inicial dos coletores WMI e do catálogo GPU da base ResetExplode, com correções para incerteza e atribuição preservada.

@@ -1,5 +1,9 @@
 # Estado do projeto
 
+## Nexus WPF v0.17 em desenvolvimento
+
+A branch `feat/wpf-reset-v017` incorpora os arquivos C#/XAML do ZIP ResetExplode v0.17 e migra a base para WPF/.NET 10 LTS. A compilação original .NET 8 e a primeira abertura da versão WPF adaptada em runner Windows passaram; isso não comprova o funcionamento dos módulos ou de hardware. Os testes de segurança, licenças e empacotamento ainda estão em andamento. Os drivers seriais binários não foram distribuídos enquanto sua licença e autenticidade não forem verificadas. A versão Avalonia anterior está na branch `backup/avalonia-v0.2.0-alpha.1`.
+
 ## Primeira migração Windows x64 publicada
 
 A [v0.2.0-alpha.1](https://github.com/Gustavoxzz/Nexus/releases/tag/v0.2.0-alpha.1) distribui o commit `97d3250`, incorporando código de inventário, catálogo GPU e saúde de discos do ResetExplode, além do monitor de sensores já adaptado. Os limites e módulos pendentes estão em [PARITY_MATRIX.md](PARITY_MATRIX.md). Os dados do catálogo são referência, não medição; saúde de disco pode ser desconhecida quando não há correlação segura. O redesign introduz menu por categorias, filtros e gráfico em memória. O [CI Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/51126095110) passou com 45 testes de serviços e 4 de interface headless; o [pipeline de pacote](https://github.com/Gustavoxzz/Nexus/actions/runs/51126113026) verificou a abertura da pasta publicada e do portátil isolado, além da instalação e abertura em runner Windows. Os hashes dos cinco arquivos foram conferidos com os digests do GitHub. Não há alegação de paridade, de validação em hardware físico ou de comparação da contagem de sensores com o ResetExplode.
