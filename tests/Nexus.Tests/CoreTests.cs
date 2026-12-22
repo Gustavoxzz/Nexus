@@ -48,6 +48,14 @@ public sealed class CoreTests
         Assert.NotNull(stats); Assert.Equal(0, stats.Value.Minimum); Assert.Equal(50, stats.Value.Mean); Assert.Equal(100, stats.Value.Maximum);
         Assert.Null(HistoryTrend.Statistics(new double?[] { null, -1, 101 }));
     }
+    [Fact] public void FreshnessRejectsStaleAndFutureReadings()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Assert.True(ReadingFreshness.IsFresh(now.AddSeconds(-10), now, 3));
+        Assert.False(ReadingFreshness.IsFresh(now.AddSeconds(-11), now, 3));
+        Assert.True(ReadingFreshness.IsFresh(now.AddSeconds(-30), now, 10));
+        Assert.False(ReadingFreshness.IsFresh(now.AddSeconds(1), now, 3));
+    }
     [Fact] public void GpuMetricRejectsInvalidPercentAndConvertsBytes()
     {
         Assert.Equal(50d, HardwareDetails.ParseGpuMetric("50", "Disponível", true).Value);

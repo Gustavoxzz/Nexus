@@ -8,6 +8,14 @@ public sealed record SensorSample(string Name, double? Value, string Unit, strin
 public interface IHardwareDetailsProvider { Task<HardwareInventory> ReadAsync(CancellationToken cancellationToken); }
 public interface IAdditionalSensorProvider { Task<IReadOnlyList<SensorSample>> ReadSensorsAsync(CancellationToken cancellationToken); }
 
+public static class ReadingFreshness
+{
+    public static bool IsFresh(DateTimeOffset sample, DateTimeOffset now, int intervalSeconds)
+    {
+        var age = now - sample;
+        return age >= TimeSpan.Zero && age <= TimeSpan.FromSeconds(Math.Max(10, Math.Clamp(intervalSeconds, 1, 10) * 3));
+    }
+}
 public sealed record UserSettings(string Language = "pt-BR", string Profile = "balanced", int IntervalSeconds = 3, bool DarkTheme = true, int RetentionDays = 30)
 {
     public static readonly string[] Profiles = ["balanced", "gaming", "office", "development", "creator", "laptop", "enthusiast", "support", "custom"];

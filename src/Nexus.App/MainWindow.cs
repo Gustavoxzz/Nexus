@@ -74,11 +74,7 @@ public sealed class MainWindow : Window
         catch (OperationCanceledException) { return; }
         catch (Exception ex) { _status.Text = Tr($"Inventário indisponível ({ex.GetType().Name}).", $"Inventory unavailable ({ex.GetType().Name})."); }
     }
-    private bool IsFresh(DateTimeOffset at)
-    {
-        var age = DateTimeOffset.UtcNow - at;
-        return age >= TimeSpan.Zero && age <= TimeSpan.FromSeconds(Math.Max(10, _settings.IntervalSeconds * 3));
-    }
+    private bool IsFresh(DateTimeOffset at) => ReadingFreshness.IsFresh(at, DateTimeOffset.UtcNow, _settings.IntervalSeconds);
     private string StorageMessage() => Tr($"Persistência indisponível ({_storageProblem}); dados novos não serão salvos.", $"Storage unavailable ({_storageProblem}); new data will not be saved.");
     private string ProfileHint() => _settings.Profile switch
     {
@@ -257,7 +253,12 @@ public sealed class MainWindow : Window
     }
     private async Task RefreshAsync()
     {
-        if (_busy) return; _busy = true;
+        if (_busy)
+        {
+            if (_snapshot is { } previous && !IsFresh(previous.CollectedAt)) _status.Text = Tr("Coleta em andamento; leituras anteriores estão obsoletas.", "Collection in progress; previous readings are stale.");
+            UpdatePage(); return;
+        }
+        _busy = true;
         try
         {
             _snapshot = await Task.Run(() => _inventory.CollectAsync(_stop.Token), _stop.Token);
