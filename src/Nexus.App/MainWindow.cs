@@ -17,6 +17,7 @@ public sealed class MainWindow : Window
     private readonly IAdditionalSensorProvider _sensorProvider;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private readonly CancellationTokenSource _stop = new();
+    private readonly SemaphoreSlim _settingsGate = new(1, 1);
     private readonly ContentControl _page = new();
     private readonly StackPanel _nav = new() { Spacing = 6, Margin = new Thickness(16) };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
@@ -41,6 +42,7 @@ public sealed class MainWindow : Window
     private ComboBox? _sensorChoices;
     private Button? _favoriteButton;
     private bool _busy;
+    private bool _hardwareBusy;
     private bool _demo;
     private string? _storageProblem;
     private bool En => _settings.Language == "en-US";
@@ -74,14 +76,27 @@ public sealed class MainWindow : Window
         }
         catch (OperationCanceledException) { return; }
         catch (Exception ex) { _store = null; _storageProblem = ex.GetType().Name; _status.Text = StorageMessage(); }
-        var detailsTask = _hardware.ReadAsync(_stop.Token);
+        var detailsTask = RefreshHardwareAsync();
         await RefreshAsync();
         if (!_stop.IsCancellationRequested) { _timer.Interval = TimeSpan.FromSeconds(_settings.IntervalSeconds); _timer.Start(); }
-        try { _details = await detailsTask; UpdatePage(); }
-        catch (OperationCanceledException) { return; }
-        catch (Exception ex) { _status.Text = Tr($"Inventário indisponível ({ex.GetType().Name}).", $"Inventory unavailable ({ex.GetType().Name})."); }
+        await detailsTask;
     }
     private bool IsFresh(DateTimeOffset at) => ReadingFreshness.IsFresh(at, DateTimeOffset.UtcNow, _settings.IntervalSeconds);
+    private HardwareInventory? FreshHardware()
+    {
+        if (_details is not { } details) return null;
+        var age = DateTimeOffset.UtcNow - details.CollectedAt;
+        return age >= TimeSpan.Zero && age <= TimeSpan.FromMinutes(2) ? details : null;
+    }
+    private async Task RefreshHardwareAsync()
+    {
+        if (_hardwareBusy) return;
+        _hardwareBusy = true;
+        try { _details = await _hardware.ReadAsync(_stop.Token); UpdatePage(); }
+        catch (OperationCanceledException) { _status.Text = Tr("Inventário cancelado.", "Inventory canceled."); }
+        catch (Exception ex) { _details = null; _status.Text = Tr($"Inventário indisponível ({ex.GetType().Name}).", $"Inventory unavailable ({ex.GetType().Name})."); }
+        finally { _hardwareBusy = false; }
+    }
     private string StorageMessage() => Tr($"Persistência indisponível ({_storageProblem}); dados novos não serão salvos.", $"Storage unavailable ({_storageProblem}); new data will not be saved.");
     private string ProfileHint() => _settings.Profile switch
     {
@@ -146,14 +161,26 @@ public sealed class MainWindow : Window
                 _temperatureText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
                 stack.Children.Add(Card(Tr("TEMPERATURAS DISPONÍVEIS", "AVAILABLE TEMPERATURES"), _temperatureText));
             }
+            if (route == "hardware")
+            {
+                var refreshHardware = new Button { Content = Tr("Atualizar inventário", "Refresh inventory"), IsEnabled = !_demo };
+                refreshHardware.Click += async (_, _) => { refreshHardware.IsEnabled = false; try { await RefreshHardwareAsync(); } finally { refreshHardware.IsEnabled = !_demo; } };
+                stack.Children.Add(refreshHardware);
+            }
             if (route is "overview" or "diagnosis")
             {
                 var analyze = new Button { Content = Tr("Analisar computador", "Analyze computer"), IsEnabled = !_demo };
-                analyze.Click += (_, _) =>
+                analyze.Click += async (_, _) =>
                 {
-                    if (_snapshot is not { } s || _demo) return;
-                    if (!IsFresh(s.CollectedAt)) { _status.Text = Tr("Leitura obsoleta; aguarde nova coleta.", "Stale reading; wait for a new sample."); return; }
-                    _diagnosis = FormatDiagnosis(s) + "\n\n" + Tr("Coletado em ", "Collected at ") + s.CollectedAt.ToLocalTime().ToString("g"); UpdatePage();
+                    if (_demo) return;
+                    analyze.IsEnabled = false;
+                    try
+                    {
+                        if (FreshHardware() is null) await RefreshHardwareAsync();
+                        if (_snapshot is not { } s || !IsFresh(s.CollectedAt)) { _status.Text = Tr("Leitura obsoleta; aguarde nova coleta.", "Stale reading; wait for a new sample."); return; }
+                        _diagnosis = FormatDiagnosis(s) + "\n\n" + Tr("Coletado em ", "Collected at ") + s.CollectedAt.ToLocalTime().ToString("g"); UpdatePage();
+                    }
+                    finally { analyze.IsEnabled = !_demo; }
                 };
                 stack.Children.Add(analyze);
                 _secondaryText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
@@ -277,7 +304,7 @@ public sealed class MainWindow : Window
         if (_temperatureText is not null) _temperatureText.Text = temperatures;
         _contentText.Text = _route switch
         {
-            "hardware" => _details is null ? Tr("Inventário em andamento…", "Inventory in progress…") : string.Join("\n", _details.Facts.Select(f => $"{HardwareCategory(f.Category)} · {HardwareName(f)}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
+            "hardware" => _details is null ? Tr("Inventário indisponível ou em andamento.", "Inventory unavailable or in progress.") : Tr("Coletado em ", "Collected at ") + _details.CollectedAt.ToLocalTime().ToString("g") + "\n\n" + string.Join("\n", _details.Facts.Select(f => $"{HardwareCategory(f.Category)} · {HardwareName(f)}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
             "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}] · {cpuStats}\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + sensorDetails + "\n\n" + Tr("Sensores de baixo nível não disponíveis são indicados acima; nem toda GPU expõe telemetria.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
             "diagnosis" => Tr("Análise local e somente leitura. A ausência de alertas não comprova estabilidade ou integridade.", "Local read-only analysis. No alerts do not prove stability or integrity."),
             "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : Tr("CPU · série de 0 a 100% (· = ausente)", "CPU · 0 to 100% series (· = missing)") + "\n" + HistoryTrend.Cpu(_history.Reverse().Select(h => h.CpuPercent)) + "\n\n" + string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}")),
@@ -285,7 +312,7 @@ public sealed class MainWindow : Window
         };
         if (_secondaryText is not null) _secondaryText.Text = _diagnosis ?? Tr("Diagnóstico ainda não executado.", "Diagnosis has not been run yet.");
     }
-    private string FormatDiagnosis(Snapshot s) => string.Join("\n\n", Diagnosis.Evaluate(s, _settings.Language, _details).Select(x => $"{x.Severity} · {x.Evidence}\n{x.Recommendation}"));
+    private string FormatDiagnosis(Snapshot s) => string.Join("\n\n", Diagnosis.Evaluate(s, _settings.Language, FreshHardware()).Select(x => $"{x.Severity} · {x.Evidence}\n{x.Recommendation}"));
     private void BuildReports(StackPanel stack)
     {
         stack.Children.Add(new TextBlock { Text = Tr("A exportação inclui apenas SO, arquitetura, contagem de processadores, CPU, memória e achados. Identificadores diretos não são incluídos; combinações de dados podem identificar um dispositivo.", "The export contains only OS, architecture, processor count, CPU, memory and findings. Direct identifiers are excluded; combinations of data may identify a device."), TextWrapping = TextWrapping.Wrap });
@@ -302,7 +329,7 @@ public sealed class MainWindow : Window
         profile.SelectionChanged += async (_, _) => { if (profile.SelectedIndex >= 0) await SaveSettingsAsync(_settings with { Profile = UserSettings.Profiles[profile.SelectedIndex] }); }; stack.Children.Add(profile);
         Label(Tr("Idioma", "Language"));
         var language = new ComboBox { ItemsSource = new[] { "Português (Brasil)", "English (US)" }, SelectedIndex = En ? 1 : 0, MinWidth = 230 };
-        language.SelectionChanged += async (_, _) => { if (language.SelectedIndex < 0) return; await SaveSettingsAsync(_settings with { Language = language.SelectedIndex == 1 ? "en-US" : "pt-BR" }); _diagnosis = null; Navigate("settings"); }; stack.Children.Add(language);
+        language.SelectionChanged += async (_, _) => { if (language.SelectedIndex < 0) return; await SaveSettingsAsync(_settings with { Language = language.SelectedIndex == 1 ? "en-US" : "pt-BR" }); _diagnosis = null; if (_route == "settings") Navigate("settings"); }; stack.Children.Add(language);
         Label(Tr("Atualização dos sensores", "Sensor refresh interval"));
         var interval = new ComboBox { ItemsSource = Enumerable.Range(1, 10).Select(i => $"{i} s").ToArray(), SelectedIndex = _settings.IntervalSeconds - 1, MinWidth = 230 };
         interval.SelectionChanged += async (_, _) => { if (interval.SelectedIndex < 0) return; await SaveSettingsAsync(_settings with { IntervalSeconds = interval.SelectedIndex + 1 }); _timer.Interval = TimeSpan.FromSeconds(_settings.IntervalSeconds); }; stack.Children.Add(interval);
@@ -310,7 +337,7 @@ public sealed class MainWindow : Window
         int[] retention = [1, 7, 30, 90]; var retentionBox = new ComboBox { ItemsSource = retention.Select(i => $"{i} " + Tr("dias", "days")).ToArray(), SelectedIndex = Math.Max(0, Array.IndexOf(retention, _settings.RetentionDays)), MinWidth = 230 };
         retentionBox.SelectionChanged += async (_, _) => { if (retentionBox.SelectedIndex >= 0) await SaveSettingsAsync(_settings with { RetentionDays = retention[retentionBox.SelectedIndex] }); }; stack.Children.Add(retentionBox);
         var theme = new Button { Content = _settings.DarkTheme ? Tr("Usar tema claro", "Use light theme") : Tr("Usar tema escuro", "Use dark theme") };
-        theme.Click += async (_, _) => { await SaveSettingsAsync(_settings with { DarkTheme = !_settings.DarkTheme }); ApplyTheme(); Navigate("settings"); }; stack.Children.Add(theme);
+        theme.Click += async (_, _) => { await SaveSettingsAsync(_settings with { DarkTheme = !_settings.DarkTheme }); ApplyTheme(); if (_route == "settings") Navigate("settings"); }; stack.Children.Add(theme);
         var backup = new Button { Content = Tr("Criar backup do histórico", "Back up history"), IsEnabled = !_demo };
         backup.Click += async (_, _) => await BackupAsync(); stack.Children.Add(backup);
         var demo = new Button { Content = _demo ? Tr("Sair do modo DEMO", "Exit DEMO mode") : Tr("Abrir modo DEMO", "Open DEMO mode") };
@@ -320,7 +347,19 @@ public sealed class MainWindow : Window
     private async Task SaveSettingsAsync(UserSettings settings)
     {
         _settings = settings.Validate();
-        try { if (_store is not { } store) throw new InvalidOperationException(); await Task.Run(() => store.SaveSettingsAsync(_settings, _stop.Token), _stop.Token); _storageProblem = null; _status.Text = Tr("Configurações salvas localmente.", "Settings saved locally."); }
+        var requested = _settings;
+        try
+        {
+            await _settingsGate.WaitAsync(_stop.Token);
+            try
+            {
+                if (!ReferenceEquals(requested, _settings)) return;
+                if (_store is not { } store) throw new InvalidOperationException();
+                await Task.Run(() => store.SaveSettingsAsync(requested, _stop.Token), _stop.Token);
+                if (ReferenceEquals(requested, _settings)) { _storageProblem = null; _status.Text = Tr("Configurações salvas localmente.", "Settings saved locally."); }
+            }
+            finally { _settingsGate.Release(); }
+        }
         catch (OperationCanceledException) { _status.Text = Tr("Operação cancelada.", "Operation canceled."); }
         catch (Exception ex) { _storageProblem = ex.GetType().Name; _status.Text = StorageMessage(); }
     }
@@ -378,7 +417,7 @@ public sealed class MainWindow : Window
         {
             var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = Tr("Salvar relatório", "Save report"), SuggestedFileName = html ? "nexus-relatorio.html" : "nexus-relatorio.json", DefaultExtension = html ? "html" : "json" });
             if (file is null) return;
-            await using var stream = await file.OpenWriteAsync(); await Report.WriteAsync(stream, s, html, _stop.Token, _settings.Language, _details);
+            await using var stream = await file.OpenWriteAsync(); await Report.WriteAsync(stream, s, html, _stop.Token, _settings.Language, FreshHardware());
             _status.Text = Tr("Relatório salvo. Revise o conteúdo antes de compartilhá-lo.", "Report saved. Review it before sharing.");
         }
         catch (OperationCanceledException) { _status.Text = Tr("Exportação cancelada.", "Export canceled."); }
