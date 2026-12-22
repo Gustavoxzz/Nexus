@@ -1,8 +1,8 @@
 # Nexus
 
-Nexus é um aplicativo desktop de observação e diagnóstico local. A primeira versão Alpha prioriza Windows x64; x86 e Linux permanecem no roadmap. Consulte [estado e limitações](docs/STATUS.md).
+Nexus é um aplicativo desktop de observação e diagnóstico local. A versão Alpha prioriza Windows x64; x86 e Linux permanecem no roadmap. A [matriz de paridade](docs/PARITY_MATRIX.md) mostra o que já foi migrado do ResetExplode e o que ainda falta. Consulte [estado e limitações](docs/STATUS.md).
 
-Inventário WMI parcial, leituras de CPU e RAM, sensores disponíveis via LibreHardwareMonitor, temas, perfis informativos, alertas, histórico e exportação JSON/HTML. A cobertura depende do hardware e das permissões. Alguns sensores exigem PawnIO instalado separadamente; consulte o [projeto oficial PawnIO](https://github.com/namazso/PawnIO) e suas orientações antes de decidir instalá-lo. O Nexus não instala drivers nem solicita elevação. Recursos não disponíveis não são estimados.
+Inventário WMI parcial adaptado do ResetExplode, dados de referência de GPU identificados como catálogo, leitura parcial da saúde de discos, CPU e RAM, sensores disponíveis via LibreHardwareMonitor, temas, perfis informativos, alertas, histórico e exportação JSON/HTML. A cobertura depende do hardware e das permissões. Alguns sensores exigem PawnIO instalado separadamente; consulte o [projeto oficial PawnIO](https://github.com/namazso/PawnIO) e suas orientações antes de decidir instalá-lo. O Nexus não instala drivers nem solicita elevação. Recursos não disponíveis não são estimados.
 
 Preferências e histórico ficam em SQLite no diretório de dados do usuário. Relatórios omitem nomes de dispositivos e caminhos, mas contagens, horários e valores ainda podem identificar indiretamente um equipamento. Revise antes de compartilhar. Perfis não alteram configurações do sistema.
 

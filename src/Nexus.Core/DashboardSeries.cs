@@ -7,13 +7,13 @@ public static class DashboardSeries
     public static DashboardPoint Capture(Snapshot snapshot, IEnumerable<SensorSample> sensors, int interval)
     {
         var now = DateTimeOffset.UtcNow;
-        double? Read(string group, string unit, string preferred)
+        double? Read(string group, string unit, string category, string preferred)
         {
-            var matches = sensors.Where(s => s.Source == "LibreHardwareMonitor" && s.Name.StartsWith(group, StringComparison.OrdinalIgnoreCase) && s.Unit == unit && SensorQuality.IsUsable(s, now, interval));
+            var matches = sensors.Where(s => s.Source == "LibreHardwareMonitor" && s.Name.StartsWith(group, StringComparison.OrdinalIgnoreCase) && s.Unit == unit && s.Category == category && SensorQuality.IsUsable(s, now, interval));
             return matches.OrderByDescending(s => s.Name.Contains(preferred, StringComparison.OrdinalIgnoreCase)).Select(s => s.Value).FirstOrDefault();
         }
         double? cpu = ReadingFreshness.IsFresh(snapshot.CpuPercent.At, now, interval) && snapshot.CpuPercent.Status == "Disponível" && snapshot.CpuPercent.Value is >= 0 and <= 100 ? snapshot.CpuPercent.Value : null;
-        return new(now, cpu, Read("Gpu", "%", "GPU Core"), Read("Cpu ·", "°C", "Package"), Read("Gpu", "°C", "GPU Core"), Read("Cpu ·", "W", "Package"), Read("Gpu", "W", "GPU"), Read("Cpu ·", "MHz", "Core"), Read("Gpu", "MHz", "GPU Core"));
+        return new(now, cpu, Read("Gpu", "%", "Load", "GPU Core"), Read("Cpu ·", "°C", "Temperature", "Package"), Read("Gpu", "°C", "Temperature", "GPU Core"), Read("Cpu ·", "W", "Power", "Package"), Read("Gpu", "W", "Power", "GPU"), Read("Cpu ·", "MHz", "Clock", "Core"), Read("Gpu", "MHz", "Clock", "GPU Core"));
     }
     public static (double? Cpu, double? Gpu) Select(DashboardPoint point, string metric) => metric switch
     {

@@ -41,7 +41,13 @@ public sealed class WindowsSensorMonitor : IAdditionalSensorProvider, IDisposabl
     {
         ct.ThrowIfCancellationRequested();
         if (samples.Count >= 400) return;
-        hardware.Update();
+        try { hardware.Update(); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            samples.Add(new($"{hardware.HardwareType} · {hardware.Name}", null, "", "LibreHardwareMonitor", "Falha de leitura", at));
+            foreach (var child in hardware.SubHardware) Walk(child, samples, at, ct);
+            return;
+        }
         foreach (var sensor in hardware.Sensors)
         {
             ct.ThrowIfCancellationRequested();

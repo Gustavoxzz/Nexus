@@ -145,7 +145,8 @@ public sealed class MainWindow : Window
         {
             var panel = new StackPanel { Spacing = 2 };
             foreach (var item in items) panel.Children.Add(Nav(item.Id, item.Pt, item.En, item.Icon));
-            _nav.Children.Add(new Expander { Header = Tr(pt, en), IsExpanded = items.Any(x => x.Id == route) || (route == "overview" && pt == "MONITORAMENTO"), Content = panel, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 4) });
+            var groupSurface = Brush.Parse(_settings.DarkTheme ? "#151C29" : "#E7EDF7");
+            _nav.Children.Add(new Expander { Header = Tr(pt, en), FontSize = 11, Background = groupSurface, BorderBrush = Brushes.Transparent, IsExpanded = items.Any(x => x.Id == route) || (route == "overview" && pt == "MONITORAMENTO"), Content = new Border { Background = groupSurface, Child = panel }, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 4) });
         }
         _nav.Children.Add(Nav("overview", "Visão geral", "Overview", "◫"));
         Group("MONITORAMENTO", "MONITORING", [("hardware", "Sistema", "System", "▦"), ("sensors", "Sensores", "Sensors", "◉"), ("gpu", "Placa de vídeo", "Graphics card", "◇"), ("ram", "Memória RAM", "Memory", "▤"), ("storage", "Armazenamento", "Storage", "▣"), ("energy", "Energia", "Power", "ϟ"), ("network", "Rede", "Network", "⌁")]);
@@ -406,6 +407,8 @@ public sealed class MainWindow : Window
             if (_metricMemory is not null) _metricMemory.Text = "6 / 16 GiB\nDEMO";
             if (_metricGpu is not null) _metricGpu.Text = Tr("Indisponível\nDEMO", "Unavailable\nDEMO");
             if (_temperatureText is not null) _temperatureText.Text = Tr("Indisponível · DEMO", "Unavailable · DEMO");
+            if (_metricStorage is not null) _metricStorage.Text = Tr("Indisponível · DEMO", "Unavailable · DEMO");
+            if (_chartStatus is not null) _chartStatus.Text = Tr("DEMO: gráfico sem leituras reais.", "DEMO: chart has no real readings.");
             if (_alertsText is not null) _alertsText.Text = Tr("Alertas reais desativados no DEMO.", "Real alerts are disabled in DEMO.");
             if (_secondaryText is not null) _secondaryText.Text = Tr("Diagnóstico e exportação desativados no modo DEMO.", "Diagnosis and export are disabled in DEMO mode.");
             return;

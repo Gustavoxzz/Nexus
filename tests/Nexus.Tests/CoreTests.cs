@@ -189,8 +189,17 @@ public sealed class CoreTests
         var point = DashboardSeries.Capture(snapshot, readings, 3);
         Assert.Equal(45, point.CpuLoad); Assert.Equal(65, point.GpuLoad); Assert.Equal(72, point.CpuTemperature);
         Assert.Null(point.CpuPower); Assert.Null(point.GpuTemperature);
+        var controlOnly = DashboardSeries.Capture(snapshot, [new("GpuNvidia · Example · Fan", 80, "%", "LibreHardwareMonitor", "Disponível", now, "Control")], 3);
+        Assert.Null(controlOnly.GpuLoad);
         Assert.True(SensorCategory.Matches(readings[0], "Temperature")); Assert.False(SensorCategory.Matches(readings[0], "Load"));
         Assert.True(SensorSearch.Matches(readings[0], "Temperature"));
+    }
+    [Fact] public async Task WindowsInventoryIncludesMigratedReferenceCollectors()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var result = await new HardwareDetails().ReadAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
+        Assert.Contains(result.Facts, f => f.Source == "ResetExplode · WMI");
+        Assert.Contains(result.Facts, f => f.Source == "ResetExplode · WMI Storage/S.M.A.R.T.");
     }
     [Fact] public void DiskHealthNeverAssociatesAmbiguousSerialsOrTreatsMissingHealthAsHealthy()
     {
