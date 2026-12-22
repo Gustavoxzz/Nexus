@@ -28,6 +28,8 @@ public sealed class MainWindow : Window
     private IReadOnlyList<HistorySample> _history = [];
     private readonly Queue<HistorySample> _recent = new();
     private readonly Dictionary<string, SensorSeries> _sensorHistory = new(StringComparer.Ordinal);
+    private readonly SensorAlertTracker _alertTracker = new();
+    private readonly Dictionary<string, SensorAlertObservation> _alertStates = new(StringComparer.Ordinal);
     private ILocalStore? _store;
     private UserSettings _settings = new();
     private DateTimeOffset _lastStored = DateTimeOffset.MinValue;
@@ -42,6 +44,9 @@ public sealed class MainWindow : Window
     private TextBlock? _temperatureText;
     private ComboBox? _sensorChoices;
     private Button? _favoriteButton;
+    private TextBox? _alertThreshold;
+    private TextBox? _alertHysteresis;
+    private TextBlock? _alertsText;
     private bool _busy;
     private bool _hardwareBusy;
     private bool _demo;
@@ -120,7 +125,7 @@ public sealed class MainWindow : Window
     }
     private void Navigate(string route)
     {
-        _route = route; _nav.Children.Clear(); _contentText = null; _secondaryText = null; _metricCpu = null; _metricMemory = null; _metricGpu = null; _temperatureText = null; _sensorChoices = null; _favoriteButton = null;
+        _route = route; _nav.Children.Clear(); _contentText = null; _secondaryText = null; _metricCpu = null; _metricMemory = null; _metricGpu = null; _temperatureText = null; _sensorChoices = null; _favoriteButton = null; _alertThreshold = null; _alertHysteresis = null; _alertsText = null;
         _nav.Children.Add(new TextBlock { Text = "NEXUS", FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Accent, Margin = new Thickness(8, 8, 0, 2) });
         _nav.Children.Add(new TextBlock { Text = Tr("OBSERVE • ENTENDA", "OBSERVE • UNDERSTAND"), FontSize = 10, Opacity = 0.65, Margin = new Thickness(8, 0, 0, 20) });
         foreach (var (id, pt, en) in new[] { ("overview", "Visão geral", "Overview"), ("hardware", "Hardware", "Hardware"), ("sensors", "Sensores", "Sensors"), ("diagnosis", "Diagnóstico", "Diagnosis"), ("history", "Histórico", "History"), ("reports", "Relatórios", "Reports"), ("settings", "Configurações", "Settings") })
@@ -143,9 +148,17 @@ public sealed class MainWindow : Window
                 search.TextChanged += (_, _) => { _sensorFilter = search.Text ?? ""; UpdatePage(); }; stack.Children.Add(search);
                 _sensorChoices = new ComboBox { MinWidth = 260, IsEnabled = !_demo };
                 _favoriteButton = new Button { Content = Tr("Marcar favorito", "Add favorite"), IsEnabled = !_demo };
-                _sensorChoices.SelectionChanged += (_, _) => UpdateFavoriteButton();
+                _sensorChoices.SelectionChanged += (_, _) => { UpdateFavoriteButton(); UpdateAlertFields(); };
                 _favoriteButton.Click += async (_, _) => await ToggleFavoriteAsync();
                 stack.Children.Add(new WrapPanel { Children = { _sensorChoices, _favoriteButton } });
+                _alertThreshold = new TextBox { PlaceholderText = Tr("Limite superior", "Upper threshold"), MinWidth = 150, IsEnabled = !_demo };
+                _alertHysteresis = new TextBox { PlaceholderText = Tr("Histerese", "Hysteresis"), MinWidth = 150, IsEnabled = !_demo };
+                var saveAlert = new Button { Content = Tr("Salvar alerta", "Save alert"), IsEnabled = !_demo };
+                saveAlert.Click += async (_, _) => await SaveAlertAsync(false);
+                var removeAlert = new Button { Content = Tr("Remover alerta", "Remove alert"), IsEnabled = !_demo };
+                removeAlert.Click += async (_, _) => await SaveAlertAsync(true);
+                stack.Children.Add(new TextBlock { Text = Tr("Alerta superior para o sensor selecionado, na unidade exibida. Sem ação automática.", "Upper alert for the selected sensor, in its displayed unit. No automatic action."), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
+                stack.Children.Add(new WrapPanel { Children = { _alertThreshold, _alertHysteresis, saveAlert, removeAlert } });
             }
             _contentText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
             stack.Children.Add(Card(route == "overview" ? Tr("ESTE COMPUTADOR", "THIS COMPUTER") : title.ToUpperInvariant(), _contentText));
@@ -161,6 +174,11 @@ public sealed class MainWindow : Window
                 stack.Children.Add(cards);
                 _temperatureText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
                 stack.Children.Add(Card(Tr("TEMPERATURAS DISPONÍVEIS", "AVAILABLE TEMPERATURES"), _temperatureText));
+                if ((_settings.SensorAlerts ?? []).Length > 0)
+                {
+                    _alertsText = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
+                    stack.Children.Add(Card(Tr("ALERTAS CONFIGURADOS", "CONFIGURED ALERTS"), _alertsText));
+                }
             }
             if (route == "hardware")
             {
@@ -257,6 +275,44 @@ public sealed class MainWindow : Window
         UpdateFavoriteButton(); UpdatePage();
     }
     private static string SensorSeriesKey(SensorSample sensor) => SensorKey(sensor) + " | " + sensor.Unit;
+    private SensorSample? SelectedSensor() => _sensorChoices?.SelectedItem is string key ? _sensors.FirstOrDefault(sensor => SensorKey(sensor) == key) : null;
+    private void UpdateAlertFields()
+    {
+        if (_alertThreshold is null || _alertHysteresis is null) return;
+        var sensor = SelectedSensor();
+        var rule = sensor is null ? null : (_settings.SensorAlerts ?? []).FirstOrDefault(x => x.Key == SensorSeriesKey(sensor));
+        _alertThreshold.Text = rule?.Threshold.ToString("G", System.Globalization.CultureInfo.CurrentCulture) ?? "";
+        _alertHysteresis.Text = rule?.Hysteresis.ToString("G", System.Globalization.CultureInfo.CurrentCulture) ?? "";
+    }
+    private void UpdateAlertStates()
+    {
+        var rules = _settings.SensorAlerts ?? [];
+        _alertTracker.KeepOnly(rules.Select(rule => rule.Key)); _alertStates.Clear();
+        foreach (var rule in rules)
+        {
+            var sample = _sensors.FirstOrDefault(sensor => SensorSeriesKey(sensor) == rule.Key);
+            double? value = sample is not null && IsFresh(sample.At) ? sample.Value : null;
+            _alertStates[rule.Key] = _alertTracker.Observe(rule, value);
+        }
+    }
+    private async Task SaveAlertAsync(bool remove)
+    {
+        var sensor = SelectedSensor();
+        if (sensor is null) { _status.Text = Tr("Selecione um sensor.", "Select a sensor."); return; }
+        string key = SensorSeriesKey(sensor);
+        var rules = (_settings.SensorAlerts ?? []).ToList();
+        bool existed = rules.RemoveAll(rule => rule.Key == key) > 0;
+        if (!remove)
+        {
+            var culture = System.Globalization.CultureInfo.CurrentCulture;
+            if (key.Length > 300 || !double.TryParse(_alertThreshold?.Text, System.Globalization.NumberStyles.Float, culture, out double threshold) || !double.TryParse(_alertHysteresis?.Text, System.Globalization.NumberStyles.Float, culture, out double hysteresis) || !double.IsFinite(threshold) || !double.IsFinite(hysteresis) || Math.Abs(threshold) > 1000000000 || hysteresis < 0 || hysteresis > 1000000000)
+            { _status.Text = Tr("Informe limite e histerese numéricos válidos.", "Enter a valid numeric threshold and hysteresis."); return; }
+            if (!existed && rules.Count >= 64) { _status.Text = Tr("Limite de 64 alertas atingido.", "The 64-alert limit was reached."); return; }
+            rules.Add(new(key, threshold, hysteresis));
+        }
+        await SaveSettingsAsync(_settings with { SensorAlerts = rules.ToArray() });
+        UpdateAlertFields(); UpdatePage();
+    }
     private void UpdateSensorHistory(IReadOnlyList<SensorSample> samples)
     {
         var cutoff = DateTimeOffset.UtcNow.AddMinutes(-5);
@@ -279,6 +335,8 @@ public sealed class MainWindow : Window
         string star = IsFavorite(sensor) ? "★ " : "";
         if (!detailed) return $"{star}{name}: {value}";
         string details = $"{star}{name}: {value}  [{sensor.Source} · {sensor.At.ToLocalTime():T}]";
+        if (_alertStates.TryGetValue(SensorSeriesKey(sensor), out var alert))
+            details += !alert.Known ? Tr(" · alerta sem leitura atual", " · alert has no current reading") : alert.Active ? Tr(" · ALERTA: limite atingido", " · ALERT: threshold reached") : Tr(" · limite não atingido", " · threshold not reached");
         if (sensor.Value is not null && IsFresh(sensor.At) && _sensorHistory.TryGetValue(SensorSeriesKey(sensor), out var series) && series.Statistics() is { } stats)
             details += $"\n  {Tr("mín/média/máx", "min/mean/max")}: {stats.Minimum:F1} / {stats.Mean:F1} / {stats.Maximum:F1} {sensor.Unit} · {series.Trend()} ({Tr("escala relativa", "relative scale")})";
         return details;
@@ -294,8 +352,15 @@ public sealed class MainWindow : Window
             if (_metricMemory is not null) _metricMemory.Text = "6 / 16 GiB\nDEMO";
             if (_metricGpu is not null) _metricGpu.Text = Tr("Indisponível\nDEMO", "Unavailable\nDEMO");
             if (_temperatureText is not null) _temperatureText.Text = Tr("Indisponível · DEMO", "Unavailable · DEMO");
+            if (_alertsText is not null) _alertsText.Text = Tr("Alertas reais desativados no DEMO.", "Real alerts are disabled in DEMO.");
             if (_secondaryText is not null) _secondaryText.Text = Tr("Diagnóstico e exportação desativados no modo DEMO.", "Diagnosis and export are disabled in DEMO mode.");
             return;
+        }
+        UpdateAlertStates();
+        if (_alertsText is not null)
+        {
+            int active = _alertStates.Values.Count(x => x.Known && x.Active), unknown = _alertStates.Values.Count(x => !x.Known);
+            _alertsText.Text = Tr($"{active} alerta(s) ativo(s) · {unknown} sem leitura atual", $"{active} active alert(s) · {unknown} without a current reading");
         }
         if (s is null)
         {
@@ -401,6 +466,7 @@ public sealed class MainWindow : Window
             UpdatePage();
             _sensors = await _sensorProvider.ReadSensorsAsync(_stop.Token);
             UpdateSensorHistory(_sensors);
+            if (!_demo) UpdateAlertStates();
             if (!_demo && _store is { } store && _snapshot.CollectedAt - _lastStored >= TimeSpan.FromMinutes(1))
             {
                 var s = _snapshot;

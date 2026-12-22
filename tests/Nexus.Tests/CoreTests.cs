@@ -55,6 +55,24 @@ public sealed class CoreTests
         Assert.NotNull(stats); Assert.Equal(0, stats.Value.Minimum); Assert.Equal(50, stats.Value.Mean); Assert.Equal(100, stats.Value.Maximum);
         Assert.Null(HistoryTrend.Statistics(new double?[] { null, -1, 101 }));
     }
+    [Fact] public void SensorAlertHysteresisDoesNotClearOnMissingReadings()
+    {
+        var tracker = new SensorAlertTracker(); var rule = new SensorAlertRule("cpu", 80, 5);
+        Assert.False(tracker.Observe(rule, 79).Active);
+        Assert.True(tracker.Observe(rule, 80).Active);
+        var missing = tracker.Observe(rule, null); Assert.False(missing.Known); Assert.True(missing.Active);
+        Assert.True(tracker.Observe(rule, 76).Active);
+        Assert.True(tracker.Observe(rule, 75).Active);
+        Assert.False(tracker.Observe(rule, 74.9).Active);
+        var zeroHysteresis = new SensorAlertRule("zero", 50, 0);
+        Assert.True(tracker.Observe(zeroHysteresis, 50).Active);
+        Assert.True(tracker.Observe(zeroHysteresis, 50).Active);
+    }
+    [Fact] public void InvalidAndDuplicateAlertRulesAreRejected()
+    {
+        var s = new UserSettings(SensorAlerts: [new("cpu", 80, 5), new("cpu", 90, 2), new("gpu", double.NaN, 1), new("other", 20, -1)]).Validate();
+        Assert.Single(s.SensorAlerts!); Assert.Equal(80, s.SensorAlerts![0].Threshold);
+    }
     [Fact] public void SensorHistoryIsBoundedAndExcludesMissingValues()
     {
         var series = new SensorSeries(); var now = DateTimeOffset.UtcNow;

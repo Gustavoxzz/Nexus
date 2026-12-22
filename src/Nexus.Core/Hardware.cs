@@ -25,13 +25,14 @@ public static class ReadingFreshness
         return age >= TimeSpan.Zero && age <= TimeSpan.FromSeconds(Math.Max(10, Math.Clamp(intervalSeconds, 1, 10) * 3));
     }
 }
-public sealed record UserSettings(string Language = "pt-BR", string Profile = "balanced", int IntervalSeconds = 3, bool DarkTheme = true, int RetentionDays = 30, string[]? FavoriteSensors = null)
+public sealed record UserSettings(string Language = "pt-BR", string Profile = "balanced", int IntervalSeconds = 3, bool DarkTheme = true, int RetentionDays = 30, string[]? FavoriteSensors = null, SensorAlertRule[]? SensorAlerts = null)
 {
     public static readonly string[] Profiles = ["balanced", "gaming", "office", "development", "creator", "laptop", "enthusiast", "support", "custom"];
     public UserSettings Validate()
     {
         var favorites = (FavoriteSensors ?? []).Where(x => !string.IsNullOrWhiteSpace(x) && x.Length <= 256).Distinct(StringComparer.Ordinal).Take(64).ToArray();
-        return new(Language is "en-US" ? "en-US" : "pt-BR", Profiles.Contains(Profile, StringComparer.Ordinal) ? Profile : "balanced", Math.Clamp(IntervalSeconds, 1, 10), DarkTheme, Math.Clamp(RetentionDays, 1, 90), favorites);
+        var alerts = (SensorAlerts ?? []).Where(a => a is not null && !string.IsNullOrWhiteSpace(a.Key) && a.Key.Length <= 300 && double.IsFinite(a.Threshold) && Math.Abs(a.Threshold) <= 1000000000 && double.IsFinite(a.Hysteresis) && a.Hysteresis >= 0 && a.Hysteresis <= 1000000000).DistinctBy(a => a.Key, StringComparer.Ordinal).Take(64).ToArray();
+        return new(Language is "en-US" ? "en-US" : "pt-BR", Profiles.Contains(Profile, StringComparer.Ordinal) ? Profile : "balanced", Math.Clamp(IntervalSeconds, 1, 10), DarkTheme, Math.Clamp(RetentionDays, 1, 90), favorites, alerts);
     }
 }
 public sealed record HistorySample(DateTimeOffset At, double? CpuPercent, ulong? MemoryTotalBytes, ulong? MemoryAvailableBytes);
