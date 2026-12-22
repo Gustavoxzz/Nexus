@@ -16,6 +16,13 @@ jobs:
       - run: dotnet build src/Nexus.App/Nexus.App.csproj -c Release
       - run: dotnet list src/Nexus.App/Nexus.App.csproj package --vulnerable --include-transitive
       - run: dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: dependency-lockfiles
+          path: '**/packages.lock.json'
+          retention-days: 1
+          if-no-files-found: error
   test-x86:
     runs-on: windows-latest
     env:
