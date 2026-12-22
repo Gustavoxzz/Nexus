@@ -1,0 +1,78 @@
+using System.Runtime.InteropServices;
+using Nexus.Core;
+
+namespace Nexus.Platform;
+public sealed class SystemInventory : IHardwareInventory
+{
+    private (ulong Idle, ulong Total)? _previous;
+    public async Task<Snapshot> CollectAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var at = DateTimeOffset.UtcNow;
+        ulong? total = null, available = null;
+        double? cpu = null;
+        string memoryStatus = "Indisponível", cpuStatus = "Indisponível";
+        string memorySource = OperatingSystem.IsWindows() ? "GlobalMemoryStatusEx" : "/proc/meminfo";
+        string cpuSource = OperatingSystem.IsWindows() ? "GetSystemTimes" : "/proc/stat";
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                var m = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
+                if (GlobalMemoryStatusEx(ref m)) { total = m.TotalPhys; available = m.AvailPhys; }
+            }
+            else if (OperatingSystem.IsLinux())
+            {
+                var lines = await File.ReadAllLinesAsync("/proc/meminfo", cancellationToken);
+                total = ParseMemory(lines, "MemTotal:"); available = ParseMemory(lines, "MemAvailable:");
+            }
+            if (total.HasValue && available.HasValue) memoryStatus = "Disponível";
+        }
+        catch (UnauthorizedAccessException) { memoryStatus = "Sem permissão"; }
+        catch (IOException) { memoryStatus = "Falha de leitura"; }
+        try
+        {
+            (ulong Idle, ulong Total)? current = null;
+            if (OperatingSystem.IsWindows() && GetSystemTimes(out var idle, out var kernel, out var user))
+                current = (idle, checked(kernel + user));
+            else if (OperatingSystem.IsLinux())
+                current = ParseCpu(await File.ReadAllTextAsync("/proc/stat", cancellationToken));
+            if (current is { } now)
+            {
+                if (_previous is { } prev && now.Total > prev.Total && now.Idle >= prev.Idle)
+                {
+                    ulong elapsed = now.Total - prev.Total, idleElapsed = now.Idle - prev.Idle;
+                    if (idleElapsed <= elapsed) { cpu = 100.0 * (elapsed - idleElapsed) / elapsed; cpuStatus = "Disponível"; }
+                }
+                else cpuStatus = "Aguardando segunda amostra";
+                _previous = now;
+            }
+        }
+        catch (UnauthorizedAccessException) { cpuStatus = "Sem permissão"; }
+        catch (IOException) { cpuStatus = "Falha de leitura"; }
+        catch (OverflowException) { cpuStatus = "Leitura inválida"; }
+        return new(RuntimeInformation.OSDescription, RuntimeInformation.OSArchitecture.ToString(), Environment.ProcessorCount,
+            new(total, memoryStatus, memorySource, at), new(available, memoryStatus, memorySource, at),
+            new(cpu, cpuStatus, cpuSource, at), at);
+    }
+    public static ulong? ParseMemory(IEnumerable<string> lines, string key)
+    {
+        var line = lines.FirstOrDefault(x => x.StartsWith(key, StringComparison.Ordinal));
+        if (line is null) return null;
+        var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 3 && parts[2] == "kB" && ulong.TryParse(parts[1], out var kb) && kb <= ulong.MaxValue / 1024 ? kb * 1024 : null;
+    }
+    public static (ulong Idle, ulong Total)? ParseCpu(string text)
+    {
+        var first = text.Split('\n')[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (first.Length < 5 || first[0] != "cpu") return null;
+        var values = new List<ulong>();
+        foreach (var part in first.Skip(1).Take(8)) { if (!ulong.TryParse(part, out var n)) return null; values.Add(n); }
+        try { return (checked(values[3] + (values.Count > 4 ? values[4] : 0)), values.Aggregate(0UL, (a,b) => checked(a+b))); }
+        catch (OverflowException) { return null; }
+    }
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MemoryStatus { public uint Length, MemoryLoad; public ulong TotalPhys, AvailPhys, TotalPageFile, AvailPageFile, TotalVirtual, AvailVirtual, AvailExtendedVirtual; }
+    [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
+    [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetSystemTimes(out ulong idle, out ulong kernel, out ulong user);
+}

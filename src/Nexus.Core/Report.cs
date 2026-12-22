@@ -1,0 +1,19 @@
+using System.Net;
+using System.Text.Json;
+
+namespace Nexus.Core;
+public record AnonymousReport(string Version, string OperatingSystem, string Architecture, int LogicalProcessors,
+    Reading<ulong?> TotalMemoryBytes, Reading<ulong?> AvailableMemoryBytes, Reading<double?> CpuPercent,
+    DateTimeOffset CollectedAt, IReadOnlyList<Finding> Findings);
+public static class Report
+{
+    public static AnonymousReport Create(Snapshot s) => new("0.1.0-dev", s.OperatingSystem, s.Architecture,
+        s.LogicalProcessors, s.TotalMemoryBytes, s.AvailableMemoryBytes, s.CpuPercent, s.CollectedAt, Diagnosis.Evaluate(s));
+    public static string Json(Snapshot s) => JsonSerializer.Serialize(Create(s), new JsonSerializerOptions { WriteIndented = true });
+    public static string Html(Snapshot s)
+    {
+        string data = WebUtility.HtmlEncode(Json(s));
+        return "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><title>Nexus — relatório</title>" +
+            "<body><h1>Relatório Nexus</h1><p>Dados locais selecionados; diagnóstico parcial.</p><pre>" + data + "</pre></body></html>";
+    }
+}
