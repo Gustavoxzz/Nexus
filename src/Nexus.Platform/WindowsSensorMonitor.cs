@@ -48,7 +48,7 @@ public sealed class WindowsSensorMonitor : IAdditionalSensorProvider, IDisposabl
             if (samples.Count >= 400) break;
             var raw = sensor.Value;
             double? value = raw.HasValue && float.IsFinite(raw.Value) ? raw.Value : null;
-            samples.Add(new($"{hardware.Name} · {sensor.Name}", value, Unit(sensor.SensorType), "LibreHardwareMonitor", value.HasValue ? "Disponível" : "Indisponível", at));
+            samples.Add(new($"{hardware.HardwareType} · {hardware.Name} · {sensor.Name}", value, Unit(sensor.SensorType), "LibreHardwareMonitor", value.HasValue ? "Disponível" : "Indisponível", at));
         }
         foreach (var child in hardware.SubHardware) Walk(child, samples, at, ct);
     }

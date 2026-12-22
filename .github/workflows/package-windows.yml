@@ -1,0 +1,63 @@
+name: Package Windows x64 Alpha
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - name: Service tests
+        run: dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release
+      - name: Headless UI tests
+        run: dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release
+      - name: Check package vulnerabilities
+        run: dotnet list src/Nexus.App/Nexus.App.csproj package --vulnerable --include-transitive
+      - name: Publish complete self-contained app
+        run: dotnet publish src/Nexus.App/Nexus.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/win-x64
+      - name: Collect notices
+        shell: pwsh
+        run: ./packaging/collect-licenses.ps1
+      - name: Validate published application
+        shell: pwsh
+        run: ./packaging/smoke.ps1 artifacts/win-x64/Nexus.App.exe
+      - name: Build self-contained single-file executable
+        run: dotnet publish src/Nexus.App/Nexus.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -o artifacts/single
+      - name: Validate isolated portable executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/release,artifacts/isolated | Out-Null
+          Copy-Item artifacts/single/Nexus.App.exe artifacts/isolated/Nexus-win-x64.exe
+          ./packaging/smoke.ps1 artifacts/isolated/Nexus-win-x64.exe
+          Copy-Item artifacts/isolated/Nexus-win-x64.exe artifacts/release/Nexus-win-x64.exe
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $compiler)) { throw 'Inno Setup is missing on runner' }
+          & $compiler packaging/Nexus.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup exited $LASTEXITCODE" }
+      - name: Install and smoke test on runner
+        shell: pwsh
+        run: |
+          $setup = (Resolve-Path artifacts/release/Nexus-win-x64-setup.exe).Path
+          $install = Join-Path $env:RUNNER_TEMP 'NexusSmoke'
+          $process = Start-Process $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER',"/DIR=$install") -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exit code $($process.ExitCode)" }
+          ./packaging/smoke.ps1 (Join-Path $install 'Nexus.App.exe')
+          if (-not (Test-Path (Join-Path $install 'licenses/ResetExplode-MIT.txt'))) { throw 'Missing attribution in installed app' }
+      - name: Assemble ZIP and checksums
+        shell: pwsh
+        run: |
+          Copy-Item artifacts/licenses artifacts/win-x64/licenses -Recurse
+          Compress-Archive -Path artifacts/win-x64/* -DestinationPath artifacts/release/Nexus-win-x64.zip
+          Compress-Archive -Path artifacts/licenses/* -DestinationPath artifacts/release/Nexus-licenses.zip
+          Get-ChildItem artifacts/release -File | Where-Object Name -ne 'SHA256SUMS.txt' | Sort-Object Name | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name } | Set-Content artifacts/release/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nexus-windows-x64-release-candidate
+          path: artifacts/release/*
+          retention-days: 7
+          if-no-files-found: error

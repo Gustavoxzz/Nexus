@@ -1,10 +1,11 @@
 # Changelog
 
-## Não lançado
-- Inventário parcial Windows WMI e Linux procfs/sysfs, com limitações explícitas.
-- Sensores CPU/RAM, CPU por processador lógico no Linux, temperaturas hwmon e telemetria GPU/VRAM quando disponíveis; leituras antigas são sinalizadas.
-- Navegação, temas, perfis, busca e favoritos, alertas de sensor configuráveis sem ações automáticas, modo DEMO e opções parciais pt-BR/en-US.
-- SQLite para preferências e histórico limitado de CPU/memória/perfil; backup manual e migração com cópia prévia em validação.
-- Testes de serviços e interface headless, inclusive em processo Windows x86; lockfiles para os três RIDs e auditoria da referência ampliada.
+## 0.1.0-alpha.1 — em preparação
 
-Esta versão não é uma release e não conclui a Fase 1.
+- Prioridade Windows x64, com outras plataformas no roadmap.
+- Adaptação do monitor LibreHardwareMonitor do ResetExplode para leituras de sensores; não instala drivers.
+- Inventário WMI parcial, CPU/RAM, interface Avalonia, temas, perfis informativos e alertas.
+- Exportação filtrada JSON/HTML, histórico SQLite, backup e migração com cópia prévia.
+- Pipeline de build self-contained, aplicativo portátil, instalador por usuário e arquivos de integridade.
+
+Versão Alpha: cobertura de sensores e inventário varia por hardware; benchmarks, stress e mudanças de sistema não estão implementados. Consulte docs/STATUS.md para o estado e limitações.

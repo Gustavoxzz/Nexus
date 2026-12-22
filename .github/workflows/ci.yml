@@ -1,4 +1,4 @@
-name: CI
+name: CI Windows x64
 on: [push, pull_request, workflow_dispatch]
 permissions: { contents: read }
 concurrency:
@@ -6,61 +6,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    strategy:
-      fail-fast: false
-      matrix: { os: [windows-latest, ubuntu-latest] }
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '10.0.x' }
-      - run: dotnet restore tests/Nexus.Tests/Nexus.Tests.csproj
-      - run: dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release --no-restore
-      - run: dotnet build src/Nexus.App/Nexus.App.csproj -c Release
-      - run: dotnet list src/Nexus.App/Nexus.App.csproj package --vulnerable --include-transitive
+      - run: dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release
       - run: dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release
-        env:
-          NEXUS_UI_PREVIEW: ${{ runner.temp }}/nexus-demo.png
-      - uses: actions/upload-artifact@v4
-        if: matrix.os == 'ubuntu-latest'
-        with:
-          name: nexus-demo-preview
-          path: ${{ runner.temp }}/nexus-demo.png
-          retention-days: 1
-          if-no-files-found: error
-  test-x86:
-    runs-on: windows-latest
-    env:
-      DOTNET_INSTALL_DIR: ${{ github.workspace }}/.tools/dotnet-x86
-      NEXUS_EXPECT_X86: '1'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
-          architecture: x86
-          skip-lts-prepass: true
-      - run: dotnet --info
-      - run: dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release --arch x86
-      - run: dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release --arch x86
-  publish:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-latest, rid: win-x64 }
-          - { os: windows-latest, rid: win-x86 }
-          - { os: ubuntu-latest, rid: linux-x64 }
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: '10.0.x' }
-      - run: dotnet publish src/Nexus.App/Nexus.App.csproj -c Release -r ${{ matrix.rid }} --self-contained true -o artifacts/${{ matrix.rid }}
-      - uses: actions/upload-artifact@v4
-        if: matrix.rid == 'win-x64'
-        with:
-          name: nexus-development-win-x64
-          path: artifacts/win-x64/
-          retention-days: 1
-          if-no-files-found: error
+      - run: dotnet list src/Nexus.App/Nexus.App.csproj package --vulnerable --include-transitive
+      - run: dotnet publish src/Nexus.App/Nexus.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/win-x64

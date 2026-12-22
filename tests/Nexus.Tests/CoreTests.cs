@@ -148,6 +148,21 @@ public sealed class CoreTests
         string json = Report.Json(Sample(1024, 512), "en-US", null, sensors);
         Assert.DoesNotContain("secret-serial", json); Assert.DoesNotContain("hwmon9", json); Assert.DoesNotContain("private", json); Assert.DoesNotContain("secret-status", json);
     }
+    [Fact] public void WindowsSensorExportPreservesValueButOmitsHardwareName()
+    {
+        var now = DateTimeOffset.UtcNow;
+        SensorSample[] sensors = [new("GpuNvidia · private device · GPU Core", 58, "°C", "LibreHardwareMonitor", "Disponível", now), new("secret", 10, "invalid-unit", "LibreHardwareMonitor", "Disponível", now)];
+        var report = Report.Create(Sample(1024, 512), "pt-BR", null, sensors);
+        var value = Assert.Single(report.Sensors); Assert.Equal(58, value.Value); Assert.Equal("Sensor de hardware", value.Category);
+        var json = Report.Json(Sample(1024, 512), "pt-BR", null, sensors);
+        Assert.DoesNotContain("private device", json); Assert.DoesNotContain("secret", json);
+    }
+    [Fact] public void WindowsSensorUnitsMatchMeasurements()
+    {
+        Assert.Equal("°C", WindowsSensorMonitor.Unit(LibreHardwareMonitor.Hardware.SensorType.Temperature));
+        Assert.Equal("MHz", WindowsSensorMonitor.Unit(LibreHardwareMonitor.Hardware.SensorType.Clock));
+        Assert.Equal("B/s", WindowsSensorMonitor.Unit(LibreHardwareMonitor.Hardware.SensorType.Throughput));
+    }
     [Fact] public void ReportDropsFreeFormOperatingSystemIdentifiers()
     {
         var json = Report.Json(Sample(1024, 512) with { OperatingSystem = "Linux secret-hostname" });

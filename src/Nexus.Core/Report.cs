@@ -40,6 +40,7 @@ public static class Report
             else if (sensor.Source == "Linux DRM sysfs" && sensor.Name.EndsWith(" · GPU", StringComparison.Ordinal) && sensor.Unit == "%") { category = en ? "GPU utilization" : "Uso de GPU"; source = "Linux DRM sysfs"; }
             else if (sensor.Source == "Linux DRM sysfs" && sensor.Name.EndsWith(" · VRAM usada", StringComparison.Ordinal) && sensor.Unit == "MiB") { category = en ? "VRAM used" : "VRAM usada"; source = "Linux DRM sysfs"; }
             else if (sensor.Source == "Linux DRM sysfs" && sensor.Name.EndsWith(" · VRAM total", StringComparison.Ordinal) && sensor.Unit == "MiB") { category = "VRAM total"; source = "Linux DRM sysfs"; }
+            else if (sensor.Source == "LibreHardwareMonitor" && sensor.Unit is "°C" or "%" or "MHz" or "W" or "V" or "A" or "RPM" or "GB" or "MB" or "B/s" or "Hz" or "mWh" or "L/h") { category = en ? "Hardware sensor" : "Sensor de hardware"; source = "LibreHardwareMonitor"; }
             else if (sensor.Source == "SO" && sensor.Unit == "°C") { category = en ? "Temperature" : "Temperatura"; source = en ? "OS" : "SO"; }
             if (category is null || source is null) continue;
             bool fresh = ReadingFreshness.IsFresh(sensor.At, now, intervalSeconds);

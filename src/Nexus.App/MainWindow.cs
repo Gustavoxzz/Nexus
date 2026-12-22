@@ -379,7 +379,7 @@ public sealed class MainWindow : Window
         string memory = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.TotalMemoryBytes.Value is { } total && s.AvailableMemoryBytes.Value is { } free ? $"{free / 1073741824d:F2} / {total / 1073741824d:F2} GiB" : Status(s.TotalMemoryBytes.Status);
         string cpu = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.CpuPercent.Value is { } c ? $"{c:F1}%" : Status(s.CpuPercent.Status);
         string temperatures = string.Join(" · ", _sensors.Where(x => x.Unit == "°C").Take(4).Select(x => FormatSensor(x, false)));
-        string gpuSensors = string.Join(" · ", _sensors.Where(x => x.Source == "Linux DRM sysfs").Take(6).Select(x => FormatSensor(x, false)));
+        string gpuSensors = string.Join(" · ", _sensors.Where(x => x.Source == "Linux DRM sysfs" || (x.Source == "LibreHardwareMonitor" && x.Name.StartsWith("Gpu", StringComparison.OrdinalIgnoreCase))).Take(6).Select(x => FormatSensor(x, false)));
         UpdateFavoriteChoices();
         string sensorDetails = string.Join("\n", _sensors.Where(x => SensorSearch.Matches(x, _sensorFilter)).OrderByDescending(IsFavorite).Take(400).Select(x => FormatSensor(x, true)));
         if (temperatures.Length == 0) temperatures = Tr("Indisponível", "Unavailable");
