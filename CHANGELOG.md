@@ -1,5 +1,9 @@
 # Changelog
 
+## Em desenvolvimento
+
+- Migração inicial dos coletores WMI e do catálogo GPU da base ResetExplode, com correções para incerteza e atribuição preservada.
+
 ## 0.1.0-alpha.1
 
 - Prioridade Windows x64, com outras plataformas no roadmap.

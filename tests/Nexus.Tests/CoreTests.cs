@@ -172,6 +172,15 @@ public sealed class CoreTests
             if (reading.Status == "Disponível") Assert.NotNull(reading.Value);
         });
     }
+    [Fact] public void ReferenceGpuCatalogDoesNotGuessAmbiguousVariants()
+    {
+        Assert.Null(ResetExplode.GpuSpecDb.Find("1002", "7550", "Unknown GPU"));
+        Assert.Equal("RDNA 4", ResetExplode.GpuSpecDb.Find("1002", "7550", "Radeon RX 9070 XT")?.Arch);
+        var facts = new List<HardwareFact> { new("GPU", "1 · Name", "Radeon RX 9070 XT", "WMI", "Disponível"), new("GPU", "1 · PNPDeviceID", @"PCI\VEN_1002&DEV_7550", "WMI", "Disponível") };
+        HardwareDetails.AppendReferenceGpuSpecifications(facts);
+        Assert.Contains(facts, x => x.Name.Contains("Arquitetura (referência)", StringComparison.Ordinal) && x.Value == "RDNA 4");
+        Assert.Contains(facts, x => x.Source == "ResetExplode · catálogo GPU");
+    }
     [Fact] public void WindowsSensorUnitsMatchMeasurements()
     {
         Assert.Equal("°C", WindowsSensorMonitor.Unit(LibreHardwareMonitor.Hardware.SensorType.Temperature));

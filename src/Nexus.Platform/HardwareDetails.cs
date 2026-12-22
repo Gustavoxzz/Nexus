@@ -60,6 +60,46 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         Query(facts, ct, "Memória", "Win32_PhysicalMemory", ["Manufacturer", "PartNumber", "Capacity", "Speed", "ConfiguredClockSpeed", "FormFactor", "SMBIOSMemoryType"]);
         Query(facts, ct, "Discos físicos", "Win32_DiskDrive", ["Model", "InterfaceType", "Size"]);
         Query(facts, ct, "USB", "Win32_USBController", ["Name", "Manufacturer"]);
+        AppendReferenceInventory(facts, ct);
+        AppendReferenceGpuSpecifications(facts);
+
+    }
+    [SupportedOSPlatform("windows")]
+    private static void AppendReferenceInventory(List<HardwareFact> facts, CancellationToken ct)
+    {
+        foreach (var root in ResetExplode.SystemInfoCollector.Collect())
+        {
+            ct.ThrowIfCancellationRequested();
+            string category = root.Header switch { "Sistema operacional" => "Sistema", "Placa-mãe e BIOS" => "Placa-mãe", "Processador" => "CPU", "Memória RAM" => "Memória", "Placa de vídeo" => "GPU", "Armazenamento" => "Discos físicos", _ => root.Header };
+            AppendReferenceNode(facts, category, "", root, ct);
+        }
+    }
+    private static void AppendReferenceNode(List<HardwareFact> facts, string category, string prefix, ResetExplode.InfoNode node, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        string path = string.IsNullOrEmpty(prefix) ? node.Header : prefix + " / " + node.Header;
+        if (!string.IsNullOrWhiteSpace(node.Value))
+        {
+            bool unavailable = node.Value == "—" || node.Value.StartsWith("Indisponível", StringComparison.Ordinal);
+            facts.Add(new(category, path, unavailable ? null : node.Value, "ResetExplode · WMI", unavailable ? "Indisponível" : "Disponível"));
+        }
+        foreach (var child in node.Children) AppendReferenceNode(facts, category, path, child, ct);
+    }
+    public static void AppendReferenceGpuSpecifications(List<HardwareFact> facts)
+    {
+        // A tabela é referência por PCI ID: não representa leitura nem garante uma variante específica.
+        foreach (var id in facts.Where(f => f.Category == "GPU" && f.Name.EndsWith(" · PNPDeviceID", StringComparison.Ordinal) && f.Value is not null).ToArray())
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(id.Value!, @"VEN_([0-9A-F]{4})&DEV_([0-9A-F]{4})", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (!match.Success) continue;
+            var prefix = id.Name[..id.Name.IndexOf(" · ", StringComparison.Ordinal)];
+            var name = facts.FirstOrDefault(f => f.Category == "GPU" && f.Name == prefix + " · Name")?.Value ?? "";
+            var spec = ResetExplode.GpuSpecDb.Find(match.Groups[1].Value, match.Groups[2].Value, name);
+            if (spec is null) { facts.Add(new("GPU", prefix + " · Especificações de referência", null, "ResetExplode · catálogo GPU", "Indisponível")); continue; }
+            void Add(string label, string value) => facts.Add(new("GPU", prefix + " · " + label + " (referência)", value, "ResetExplode · catálogo GPU", "Disponível"));
+            Add("Chip", spec.Chip); Add("Arquitetura", spec.Arch); Add("Processo", spec.Process); Add("Shaders", spec.Shaders.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Add("Tipo de memória", spec.MemType); Add("Clock base nominal", spec.BaseMHz + " MHz"); Add("Clock boost nominal", spec.BoostMHz + " MHz");
+        }
     }
     [SupportedOSPlatform("windows")]
     private static void Query(List<HardwareFact> facts, CancellationToken ct, string category, string table, string[] columns)
