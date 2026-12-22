@@ -287,6 +287,16 @@ public static class DiskHealth
         var matches = disks.Where(d => !string.IsNullOrWhiteSpace(d.Serial) && string.Equals(d.Serial.Trim(), serial.Trim(), StringComparison.OrdinalIgnoreCase)).Take(2).ToArray();
         return matches.Length == 1 ? matches[0].Index : null;
     }
+    public static string Summary(IEnumerable<DiskVerdict> verdicts)
+    {
+        var results = verdicts.ToArray();
+        if (results.Length == 0) return "Nenhum disco encontrado.";
+        int unknown = results.Count(v => v == DiskVerdict.Unknown);
+        int alerts = results.Count(v => v is DiskVerdict.Warning or DiskVerdict.Critical);
+        if (unknown == 0 && alerts == 0) return $"{results.Length} disco(s) sem alertas nas fontes consultadas";
+        return $"{alerts} com alerta · {unknown} com saúde inconclusiva · {results.Length} registro(s)";
+    }
+
     public static bool HasHealthAssessment(int health, bool? predictedFailure) => health is 0 or 1 or 2 || predictedFailure.HasValue;
 
     private static string FmtSize(long b)

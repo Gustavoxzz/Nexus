@@ -361,7 +361,7 @@ public partial class MainWindow
         {
             var sensors = _monitor.DiagnoseCpuSensors();
             list.Add(Item(sensors == SensorMonitor.CpuSensorProblem.None, "Sensores da CPU",
-                          "Temperatura e consumo disponíveis.", SensorMonitor.Explain(sensors).Split('.')[0] + "."));
+                          _monitor.CpuPower.HasValue ? "Temperatura e consumo disponíveis." : "Temperatura disponível. Consumo indisponível.", SensorMonitor.Explain(sensors).Split('.')[0] + "."));
         }
 
         var errs = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7));

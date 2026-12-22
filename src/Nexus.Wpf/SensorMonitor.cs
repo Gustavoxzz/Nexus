@@ -33,13 +33,24 @@ public sealed class SensorMonitor : IDisposable
     public void Refresh()
     {
         if (!_open) return;
-        foreach (var hw in _computer.Hardware)
-            Walk(hw);
+        var missing = new HashSet<string>(_index.Keys);
+        try
+        {
+            foreach (var hw in _computer.Hardware)
+                Walk(hw, missing);
+        }
+        catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Nexus: {0}", ex.Message); }
+        finally
+        {
+            // Uma desconexão ou exceção não deve manter leituras antigas na proteção térmica.
+            foreach (var id in missing) _index[id].Update(null, null, null);
+        }
     }
 
-    private void Walk(IHardware hw)
+    private void Walk(IHardware hw, HashSet<string> missing)
     {
-        hw.Update();
+        try { hw.Update(); }
+        catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Nexus: {0}", ex.Message); return; }
         foreach (var s in hw.Sensors)
         {
             string id = s.Identifier.ToString();
@@ -58,9 +69,10 @@ public sealed class SensorMonitor : IDisposable
                 Rows.Add(row);
             }
             row.Update(s.Value, s.Min, s.Max);
+            missing.Remove(id);
         }
         foreach (var sub in hw.SubHardware)
-            Walk(sub);
+            Walk(sub, missing);
     }
 
     /// <summary>Temperatura principal da CPU: Package (Intel) / Tctl-Tdie (AMD), senão a maior entre os núcleos.</summary>

@@ -21,7 +21,8 @@ public sealed record GpuRtResult(IReadOnlyList<RtPass> Passes, int Width, int He
     public double MedianLow1 => Median(Passes.Select(p => p.Low1Fps));
     /// <summary>(maior − menor) ÷ mediana, em %.</summary>
     public double VariationPct => Passes.Count < 2 || MedianFps <= 0 ? 0 : (Passes.Max(p => p.AvgFps) - Passes.Min(p => p.AvgFps)) / MedianFps * 100;
-    public bool Reliable => Passes.Count >= 3 && VariationPct < 3;
+    public bool Reliable => Passes.Count >= 3 && Passes.All(p => p.Frames > 0 && double.IsFinite(p.AvgFps) && p.AvgFps > 0)
+        && VariationPct < 3;
     /// <summary>Nota = FPS mediano × 10 (mesma escala da cena de jogo).</summary>
     public double Score => MedianFps * 10;
 

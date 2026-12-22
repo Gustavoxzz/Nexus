@@ -155,7 +155,7 @@ public partial class MainWindow
         if (MessageBox.Show(this, $"Aplicar limite de energia de {OcPower.Value:0} W e o teto de clock selecionado? Os ajustes podem afetar estabilidade e não são automaticamente restaurados após uma falha.", "Confirmar ajuste de GPU", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         List<string> list = new List<string>();
         int code = Nvml.SetPowerLimitMw(ocGpu, (uint)(OcPower.Value * 1000.0));
-        string text = Nvml.Explain(code);
+        string? text = Nvml.Explain(code);
         list.Add((text != null) ? ("Energia: não aplicado (" + text + ").") : $"Energia: {OcPower.Value:0} W aplicado.");
         uint? ocPendingCap = _ocPendingCap;
         int code2;
@@ -168,7 +168,7 @@ public partial class MainWindow
         {
             code2 = Nvml.ResetGpuClocks(ocGpu);
         }
-        string text2 = Nvml.Explain(code2);
+        string? text2 = Nvml.Explain(code2);
         if (text2 != null)
         {
             list.Add("Teto de clock: não aplicado (" + text2 + ").");
@@ -228,7 +228,7 @@ public partial class MainWindow
             _ocClockCap = null;
         }
         TextBlock ocGpuResult = OcGpuResult;
-        string text = Nvml.Explain(code) ?? Nvml.Explain(num3);
+        string? text = Nvml.Explain(code) ?? Nvml.Explain(num3);
         ocGpuResult.Text = ((text != null) ? ("Restauração parcial: " + text + ".") : "GPU de volta ao padrão de fábrica.");
         UpdateOcGpuState();
     }
@@ -288,7 +288,7 @@ public partial class MainWindow
         double sumGpuW = 0.0;
         int nCpuW = 0;
         int nGpuW = 0;
-        string fail = null;
+        string? fail = null;
         StressTester stress = new StressTester();
         GpuBurn burn = new GpuBurn();
         try
@@ -313,7 +313,7 @@ public partial class MainWindow
                 _gpuBenchActive = true;
                 using (ct.Register(gb.Cancel))
                 {
-                    GpuGameResult gpuGameResult = await Task.Factory.StartNew((Func<GpuGameResult>)gb.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                    GpuGameResult? gpuGameResult = await Task.Factory.StartNew((Func<GpuGameResult?>)gb.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
                     if (gpuGameResult != null)
                     {
                         gpuScore = gpuGameResult.Score;
@@ -454,6 +454,11 @@ public partial class MainWindow
             return;
         }
         HardwareErrors hardwareErrors2 = OcCheck.ErrorsSince(start);
+        if (fail == null && hardwareErrors2.Error != null)
+        {
+            OcStatus.Text = "Inconclusivo. Registro de erros de hardware indisponível.";
+            return;
+        }
         if (fail == null && hardwareErrors2.Total > 0)
         {
             fail = $"o Windows registrou {hardwareErrors2.Whea} erros WHEA e {hardwareErrors2.GpuResets} reinícios do driver de vídeo";
@@ -505,8 +510,8 @@ public partial class MainWindow
             flag4 ? "estável" : "INSTÁVEL",
             " · ",
             label,
-            null,
-            null
+            "",
+            ""
         };
         object obj2;
         if (cpuScore.HasValue)

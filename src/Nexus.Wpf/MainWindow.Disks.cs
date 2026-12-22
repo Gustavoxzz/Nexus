@@ -26,12 +26,7 @@ public partial class MainWindow
             var sensors = _monitor.Rows.ToList();
             var cards = await Task.Run(() => DiskHealth.Read(sensors));
             DiskCards.ItemsSource = cards;
-            int bad = cards.Count(c => c.Verdict is DiskVerdict.Warning or DiskVerdict.Critical);
-            DiskHealthStatus.Text = cards.Count == 0
-                ? "Nenhum disco encontrado."
-                : bad == 0
-                    ? $"{cards.Count} disco(s) · nenhum problema encontrado · lido às {DateTime.Now:HH:mm:ss}"
-                    : $"{cards.Count} disco(s) · {bad} precisa(m) de atenção · lido às {DateTime.Now:HH:mm:ss}";
+            DiskHealthStatus.Text = DiskHealth.Summary(cards.Select(c => c.Verdict)) + $" · {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex) { DiskHealthStatus.Text = "Falhou: " + ex.Message; }
         finally

@@ -29,7 +29,17 @@ public class SensorRow : INotifyPropertyChanged
 
     public void Update(float? value, float? min, float? max)
     {
-        _value = value; _min = min; _max = max;
+        float? Valid(float? reading)
+        {
+            if (reading is not float n || !float.IsFinite(n)) return null;
+            if (Type == SensorType.Temperature && n <= 0 && HardwareType is HardwareType.Cpu
+                or HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel) return null;
+            if (Type == SensorType.Load && (n < 0 || n > 100)) return null;
+            return n;
+        }
+        _value = Valid(value);
+        _min = Valid(min);
+        _max = Valid(max);
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Min)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Max)));
