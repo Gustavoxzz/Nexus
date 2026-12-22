@@ -52,11 +52,11 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
     {
         Query(facts, ct, "Sistema", "Win32_OperatingSystem", ["Caption", "Version", "BuildNumber", "OSArchitecture"]);
         Query(facts, ct, "Computador", "Win32_ComputerSystem", ["Manufacturer", "Model"]);
-        Query(facts, ct, "CPU", "Win32_Processor", ["Name", "NumberOfCores", "NumberOfLogicalProcessors", "MaxClockSpeed"]);
-        Query(facts, ct, "GPU", "Win32_VideoController", ["Name", "AdapterRAM", "DriverVersion", "PNPDeviceID"]);
+        Query(facts, ct, "CPU", "Win32_Processor", ["Name", "Manufacturer", "NumberOfCores", "NumberOfLogicalProcessors", "MaxClockSpeed", "L2CacheSize", "L3CacheSize"]);
+        Query(facts, ct, "GPU", "Win32_VideoController", ["Name", "AdapterRAM", "DriverVersion", "PNPDeviceID", "ConfigManagerErrorCode"]);
         Query(facts, ct, "Placa-mãe", "Win32_BaseBoard", ["Manufacturer", "Product"]);
         Query(facts, ct, "BIOS", "Win32_BIOS", ["Manufacturer", "SMBIOSBIOSVersion"]);
-        Query(facts, ct, "Memória", "Win32_PhysicalMemory", ["Manufacturer", "Capacity", "Speed", "ConfiguredClockSpeed"]);
+        Query(facts, ct, "Memória", "Win32_PhysicalMemory", ["Manufacturer", "PartNumber", "Capacity", "Speed", "ConfiguredClockSpeed", "FormFactor", "SMBIOSMemoryType"]);
         Query(facts, ct, "Discos físicos", "Win32_DiskDrive", ["Model", "InterfaceType", "Size"]);
         Query(facts, ct, "USB", "Win32_USBController", ["Name", "Manufacturer"]);
     }
@@ -98,9 +98,13 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         }
         try
         {
-            string? model = File.ReadLines("/proc/cpuinfo").FirstOrDefault(line => line.StartsWith("model name", StringComparison.Ordinal));
-            var value = model?.Split(':', 2).Last().Trim();
-            facts.Add(new("CPU", "Modelo", value, "/proc/cpuinfo", value is null ? "Indisponível" : "Disponível"));
+            var lines = File.ReadAllLines("/proc/cpuinfo");
+            foreach (var (key, label) in new[] { ("model name", "Modelo"), ("vendor_id", "Fabricante"), ("cpu cores", "Núcleos por pacote relatados"), ("cache size", "Cache relatado") })
+            {
+                var line = lines.FirstOrDefault(row => row.StartsWith(key, StringComparison.Ordinal));
+                var value = line?.Split(':', 2).Last().Trim();
+                facts.Add(new("CPU", label, string.IsNullOrEmpty(value) ? null : value, "/proc/cpuinfo", string.IsNullOrEmpty(value) ? "Indisponível" : "Disponível"));
+            }
         }
         catch (IOException) { facts.Add(new("CPU", "Modelo", null, "/proc/cpuinfo", "Falha de leitura")); }
         catch (UnauthorizedAccessException) { facts.Add(new("CPU", "Modelo", null, "/proc/cpuinfo", "Sem permissão")); }
