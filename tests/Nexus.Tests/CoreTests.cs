@@ -12,6 +12,13 @@ public sealed class CoreTests
         Assert.False(SystemInventory.IsValidMemory(1024, 1025));
     }
     [Fact] public void CpuParserIncludesIowaitInIdleAndExcludesGuest() { var x = SystemInventory.ParseCpu("cpu 10 2 3 40 5 1 2 3 999 999\n"); Assert.NotNull(x); Assert.Equal(45UL, x.Value.Idle); Assert.Equal(66UL, x.Value.Total); }
+    [Fact] public void CpuDeltaRejectsCounterResetAndImpossibleIdle()
+    {
+        Assert.Equal(75d, SystemInventory.CalculateCpuPercent((100, 1000), (125, 1100)));
+        Assert.Null(SystemInventory.CalculateCpuPercent((100, 1000), (125, 1000)));
+        Assert.Null(SystemInventory.CalculateCpuPercent((100, 1000), (300, 1100)));
+        Assert.Null(SystemInventory.CalculateCpuPercent((100, 1000), (99, 1100)));
+    }
     [Fact] public void MissingMemoryIsNotAHealthPass() { var s = Sample(null, null); Assert.Contains(Diagnosis.Evaluate(s), f => f.Severity == "Desconhecido"); }
     [Fact] public void LowMemoryProducesWarning() { Assert.Contains(Diagnosis.Evaluate(Sample(1000, 50)), f => f.Severity == "Atenção"); }
     [Fact] public void DiagnosisAndHtmlRespectSelectedLanguage()
@@ -126,6 +133,15 @@ public sealed class CoreTests
         Assert.Equal("Disponível", sample.TotalMemoryBytes.Status);
         Assert.True(sample.TotalMemoryBytes.Value > 0);
         Assert.True(sample.AvailableMemoryBytes.Value <= sample.TotalMemoryBytes.Value);
+    }
+    [Fact] public async Task LinuxPerCoreReadingsUseTwoRealSamples()
+    {
+        if (!OperatingSystem.IsLinux()) return;
+        var hardware = new HardwareDetails();
+        await hardware.ReadSensorsAsync(CancellationToken.None);
+        await Task.Delay(250);
+        var sensors = await hardware.ReadSensorsAsync(CancellationToken.None);
+        Assert.Contains(sensors, s => s.Source == "Linux /proc/stat" && s.Value is >= 0 and <= 100);
     }
     [Fact] public async Task CancellationIsHonoredBeforeCollecting()
     {

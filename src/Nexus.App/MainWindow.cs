@@ -147,7 +147,7 @@ public sealed class MainWindow : Window
     }
     private Border Card(string label, Control body) => new() { Background = Surface, CornerRadius = new CornerRadius(10), Padding = new Thickness(19), Child = new StackPanel { Spacing = 10, Children = { new TextBlock { Text = label, FontSize = 11, Foreground = Accent, FontWeight = FontWeight.SemiBold }, body } } };
     private static string Value(HardwareFact f) => f.Value is { Length: > 0 } v ? v : f.Status;
-    private string Status(string value) => En ? value switch { "Disponível" => "Available", "Indisponível" => "Unavailable", "Desconhecido" => "Unknown", "Sem permissão" => "Permission denied", "Não suportado" => "Unsupported", "Não implementado" => "Not implemented", "Falha de leitura" => "Read error", "Falha do sensor" => "Sensor fault", "Aguardando segunda amostra" => "Waiting for second sample", "Não suportado nesta versão" => "Unsupported in this version", "Leitura inválida" => "Invalid reading", _ => value } : value;
+    private string Status(string value) => En ? value switch { "Disponível" => "Available", "Indisponível" => "Unavailable", "Desconhecido" => "Unknown", "Sem permissão" => "Permission denied", "Não suportado" => "Unsupported", "Não implementado" => "Not implemented", "Falha de leitura" => "Read error", "Falha do sensor" => "Sensor fault", "Limitado" => "Limited", "Aguardando segunda amostra" => "Waiting for second sample", "Não suportado nesta versão" => "Unsupported in this version", "Leitura inválida" => "Invalid reading", _ => value } : value;
     private string HardwareCategory(string category) => En ? category switch
     {
         "Sistema" => "System", "Computador" => "Computer", "Placa-mãe" => "Motherboard", "Memória" => "Memory", "Discos físicos" => "Physical disks", "Volumes" => "Volumes", "Rede" => "Network", _ => category
@@ -159,7 +159,7 @@ public sealed class MainWindow : Window
     }
     private string FormatSensor(SensorSample sensor, bool detailed)
     {
-        string name = En ? sensor.Name.Replace("Temperaturas", "Temperatures", StringComparison.Ordinal).Replace("VRAM usada", "VRAM used", StringComparison.Ordinal) : sensor.Name;
+        string name = En ? sensor.Name.Replace("CPU por núcleo", "CPU per core", StringComparison.Ordinal).Replace("Temperaturas", "Temperatures", StringComparison.Ordinal).Replace("VRAM usada", "VRAM used", StringComparison.Ordinal) : sensor.Name;
         string value = !IsFresh(sensor.At) ? Tr("Obsoleto", "Stale") : sensor.Value is { } n ? $"{n:F1} {sensor.Unit}" : Status(sensor.Status);
         return detailed ? $"{name}: {value}  [{sensor.Source} · {sensor.At.ToLocalTime():T}]" : $"{name}: {value}";
     }
@@ -190,7 +190,7 @@ public sealed class MainWindow : Window
         string cpu = !IsFresh(s.CollectedAt) ? Tr("Obsoleto", "Stale") : s.CpuPercent.Value is { } c ? $"{c:F1}%" : Status(s.CpuPercent.Status);
         string temperatures = string.Join(" · ", _sensors.Where(x => x.Unit == "°C").Take(4).Select(x => FormatSensor(x, false)));
         string gpuSensors = string.Join(" · ", _sensors.Where(x => x.Source == "Linux DRM sysfs").Take(6).Select(x => FormatSensor(x, false)));
-        string sensorDetails = string.Join("\n", _sensors.Take(64).Select(x => FormatSensor(x, true)));
+        string sensorDetails = string.Join("\n", _sensors.Take(400).Select(x => FormatSensor(x, true)));
         if (temperatures.Length == 0) temperatures = Tr("Indisponível", "Unavailable");
         if (gpuSensors.Length == 0) gpuSensors = Tr("Indisponível", "Unavailable");
         if (sensorDetails.Length == 0) sensorDetails = Tr("Aguardando coleta", "Waiting for readings");

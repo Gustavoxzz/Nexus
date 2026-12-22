@@ -5,6 +5,7 @@ using Nexus.Core;
 namespace Nexus.Platform;
 public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSensorProvider
 {
+    private readonly Dictionary<string, (ulong Idle, ulong Total)> _previousCores = new(StringComparer.Ordinal);
     public Task<HardwareInventory> ReadAsync(CancellationToken ct) => Task.Run(() => Read(ct), ct);
     private static HardwareInventory Read(CancellationToken ct)
     {
@@ -168,7 +169,7 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         if (!ulong.TryParse(input, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var raw) || (percent && raw > 100)) return (null, "Leitura inválida");
         return (percent ? raw : raw / 1048576d, "Disponível");
     }
-    private static IReadOnlyList<SensorSample> ReadSensors(CancellationToken ct)
+    private IReadOnlyList<SensorSample> ReadSensors(CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow; var result = new List<SensorSample>();
         if (!OperatingSystem.IsLinux()) return [new("Temperaturas", null, "°C", "SO", "Não suportado nesta versão", now)];
@@ -178,9 +179,11 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
             foreach (var dir in Directory.EnumerateDirectories(root).Take(32))
             {
                 ct.ThrowIfCancellationRequested();
+                if (result.Count >= 64) break;
                 foreach (var path in Directory.EnumerateFiles(dir, "temp*_input").Take(32))
                 {
                     ct.ThrowIfCancellationRequested();
+                    if (result.Count >= 64) break;
                     var id = Path.GetFileNameWithoutExtension(path).Replace("_input", "", StringComparison.Ordinal);
                     var nameFact = ReadFact("", "", Path.Combine(dir, "name"));
                     var labelFact = ReadFact("", "", Path.Combine(dir, id + "_label"));
@@ -196,6 +199,27 @@ public sealed class HardwareDetails : IHardwareDetailsProvider, IAdditionalSenso
         catch (UnauthorizedAccessException) { result.Add(new("Temperaturas", null, "°C", "Linux hwmon", "Sem permissão", now)); }
         catch (IOException) { result.Add(new("Temperaturas", null, "°C", "Linux hwmon", "Falha de leitura", now)); }
         if (result.Count == 0) result.Add(new("Temperaturas", null, "°C", "Linux hwmon", "Indisponível", now));
+        else if (result.Count >= 64) result.Add(new("Temperaturas: limite de 64 por ciclo", null, "°C", "Linux hwmon", "Limitado", now));
+        try
+        {
+            int count = 0;
+            foreach (var line in File.ReadLines("/proc/stat"))
+            {
+                ct.ThrowIfCancellationRequested();
+                var fields = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (fields.Length < 5 || !fields[0].StartsWith("cpu", StringComparison.Ordinal) || !int.TryParse(fields[0].AsSpan(3), out int core)) continue;
+                if (++count > 256) break;
+                var current = SystemInventory.ParseCpu("cpu " + string.Join(' ', fields.Skip(1)));
+                if (current is not { } counters) { result.Add(new($"CPU {core}", null, "%", "Linux /proc/stat", "Leitura inválida", now)); continue; }
+                double? value = _previousCores.TryGetValue(fields[0], out var previous) ? SystemInventory.CalculateCpuPercent(previous, counters) : null;
+                string status = value.HasValue ? "Disponível" : _previousCores.ContainsKey(fields[0]) ? "Leitura inválida" : "Aguardando segunda amostra";
+                _previousCores[fields[0]] = counters;
+                result.Add(new($"CPU {core}", value, "%", "Linux /proc/stat", status, now));
+            }
+            if (count == 0) result.Add(new("CPU por núcleo", null, "%", "Linux /proc/stat", "Indisponível", now));
+        }
+        catch (IOException) { result.Add(new("CPU por núcleo", null, "%", "Linux /proc/stat", "Falha de leitura", now)); }
+        catch (UnauthorizedAccessException) { result.Add(new("CPU por núcleo", null, "%", "Linux /proc/stat", "Sem permissão", now)); }
         try
         {
             var cards = Directory.EnumerateDirectories("/sys/class/drm", "card*").Where(d => int.TryParse(Path.GetFileName(d).AsSpan(4), out _)).Take(16).ToArray();

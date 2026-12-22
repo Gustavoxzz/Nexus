@@ -43,10 +43,10 @@ public sealed class SystemInventory : IHardwareInventory
                 current = ParseCpu(await File.ReadAllTextAsync("/proc/stat", cancellationToken));
             if (current is { } now)
             {
-                if (_previous is { } prev && now.Total > prev.Total && now.Idle >= prev.Idle)
+                if (_previous is { } prev)
                 {
-                    ulong elapsed = now.Total - prev.Total, idleElapsed = now.Idle - prev.Idle;
-                    if (idleElapsed <= elapsed) { cpu = 100.0 * (elapsed - idleElapsed) / elapsed; cpuStatus = "Disponível"; }
+                    cpu = CalculateCpuPercent(prev, now);
+                    cpuStatus = cpu.HasValue ? "Disponível" : "Leitura inválida";
                 }
                 else cpuStatus = "Aguardando segunda amostra";
                 _previous = now;
@@ -59,6 +59,12 @@ public sealed class SystemInventory : IHardwareInventory
         return new(os, RuntimeInformation.OSArchitecture.ToString(), Environment.ProcessorCount,
             new(total, memoryStatus, memorySource, at), new(available, memoryStatus, memorySource, at),
             new(cpu, cpuStatus, cpuSource, at), at);
+    }
+    public static double? CalculateCpuPercent((ulong Idle, ulong Total) previous, (ulong Idle, ulong Total) current)
+    {
+        if (current.Total <= previous.Total || current.Idle < previous.Idle) return null;
+        ulong elapsed = current.Total - previous.Total, idleElapsed = current.Idle - previous.Idle;
+        return idleElapsed <= elapsed ? 100.0 * (elapsed - idleElapsed) / elapsed : null;
     }
     public static bool IsValidMemory(ulong total, ulong available) => total > 0 && available <= total;
     public static ulong? ParseMemory(IEnumerable<string> lines, string key)
