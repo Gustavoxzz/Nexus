@@ -158,10 +158,32 @@ public sealed class MainWindow : Window
     {
         "Sistema" => "System", "Computador" => "Computer", "Placa-mãe" => "Motherboard", "Memória" => "Memory", "Discos físicos" => "Physical disks", "Volumes" => "Volumes", "Rede" => "Network", _ => category
     } : category;
-    private string HardwareName(string name)
+    private string HardwareName(HardwareFact fact)
     {
-        if (!En) return name.Replace("Manufacturer", "Fabricante", StringComparison.Ordinal).Replace("NumberOfLogicalProcessors", "Processadores lógicos", StringComparison.Ordinal).Replace("NumberOfCores", "Núcleos", StringComparison.Ordinal).Replace("DriverVersion", "Versão do driver", StringComparison.Ordinal).Replace("Model", "Modelo", StringComparison.Ordinal).Replace("Name", "Nome", StringComparison.Ordinal);
-        return name.Replace("Tempo ligado (aproximado)", "Uptime (approximate)", StringComparison.Ordinal).Replace("Fabricante", "Manufacturer", StringComparison.Ordinal).Replace("Modelo", "Model", StringComparison.Ordinal).Replace("Dispositivos", "Devices", StringComparison.Ordinal).Replace("Módulos individuais", "Individual modules", StringComparison.Ordinal).Replace("setores de 512 bytes", "512-byte sectors", StringComparison.Ordinal).Replace("pode ser truncado", "may be truncated", StringComparison.Ordinal).Replace("produto ID", "product ID", StringComparison.Ordinal).Replace("fabricante ID", "vendor ID", StringComparison.Ordinal);
+        string name = fact.Name;
+        if (fact.Source.StartsWith("WMI ", StringComparison.Ordinal))
+        {
+            int split = name.IndexOf(" · ", StringComparison.Ordinal);
+            if (split < 0) return name;
+            string prefix = name[..(split + 3)], field = name[(split + 3)..];
+            var names = new Dictionary<string, (string Pt, string En)>(StringComparer.Ordinal)
+            {
+                ["Caption"] = ("Edição", "Edition"), ["Version"] = ("Versão", "Version"), ["BuildNumber"] = ("Build", "Build"),
+                ["OSArchitecture"] = ("Arquitetura do SO", "OS architecture"), ["Name"] = ("Nome", "Name"),
+                ["Manufacturer"] = ("Fabricante", "Manufacturer"), ["Model"] = ("Modelo", "Model"), ["Product"] = ("Produto", "Product"),
+                ["NumberOfCores"] = ("Núcleos", "Cores"), ["NumberOfLogicalProcessors"] = ("Processadores lógicos", "Logical processors"),
+                ["MaxClockSpeed"] = ("Frequência máxima (MHz)", "Maximum frequency (MHz)"), ["L2CacheSize"] = ("Cache L2 (KiB)", "L2 cache (KiB)"), ["L3CacheSize"] = ("Cache L3 (KiB)", "L3 cache (KiB)"),
+                ["AdapterRAM · bytes (WMI uint32, pode ser truncado)"] = ("VRAM WMI em bytes (uint32; pode ser truncado)", "WMI VRAM in bytes (uint32; may be truncated)"),
+                ["DriverVersion"] = ("Versão do driver", "Driver version"), ["PNPDeviceID"] = ("ID PnP", "PnP ID"), ["ConfigManagerErrorCode"] = ("Código do dispositivo", "Device error code"),
+                ["SMBIOSBIOSVersion"] = ("Versão BIOS", "BIOS version"), ["PartNumber"] = ("Número da peça", "Part number"),
+                ["Capacity"] = ("Capacidade (bytes)", "Capacity (bytes)"), ["Size"] = ("Tamanho (bytes)", "Size (bytes)"),
+                ["Speed"] = ("Velocidade nominal", "Rated speed"), ["ConfiguredClockSpeed"] = ("Velocidade configurada", "Configured speed"),
+                ["FormFactor"] = ("Formato SMBIOS", "SMBIOS form factor"), ["SMBIOSMemoryType"] = ("Tipo SMBIOS", "SMBIOS type"), ["InterfaceType"] = ("Interface", "Interface")
+            };
+            return names.TryGetValue(field, out var labels) ? prefix + (En ? labels.En : labels.Pt) : name;
+        }
+        if (!En || fact.Category == "Rede") return name;
+        return name.Replace("Tempo ligado (aproximado)", "Uptime (approximate)", StringComparison.Ordinal).Replace("Fabricante", "Manufacturer", StringComparison.Ordinal).Replace("Modelo", "Model", StringComparison.Ordinal).Replace("Núcleos por pacote relatados", "Reported cores per package", StringComparison.Ordinal).Replace("Cache relatado", "Reported cache", StringComparison.Ordinal).Replace("Dispositivos", "Devices", StringComparison.Ordinal).Replace("Módulos individuais", "Individual modules", StringComparison.Ordinal).Replace("setores de 512 bytes", "512-byte sectors", StringComparison.Ordinal).Replace("produto ID", "product ID", StringComparison.Ordinal).Replace("fabricante ID", "vendor ID", StringComparison.Ordinal);
     }
     private string FormatSensor(SensorSample sensor, bool detailed)
     {
@@ -210,7 +232,7 @@ public sealed class MainWindow : Window
         if (_temperatureText is not null) _temperatureText.Text = temperatures;
         _contentText.Text = _route switch
         {
-            "hardware" => _details is null ? Tr("Inventário em andamento…", "Inventory in progress…") : string.Join("\n", _details.Facts.Select(f => $"{HardwareCategory(f.Category)} · {HardwareName(f.Name)}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
+            "hardware" => _details is null ? Tr("Inventário em andamento…", "Inventory in progress…") : string.Join("\n", _details.Facts.Select(f => $"{HardwareCategory(f.Category)} · {HardwareName(f)}: {(f.Value is null ? Status(f.Status) : Value(f))}  [{f.Source}]")),
             "sensors" => $"CPU: {cpu}  [{s.CpuPercent.Source}] · {cpuStats}\n{Tr("Memória física disponível", "Available physical memory")}: {memory}  [{s.TotalMemoryBytes.Source}]\n\n" + sensorDetails + "\n\n" + Tr("Sensores de baixo nível não disponíveis são indicados acima; nem toda GPU expõe telemetria.", "Unavailable low-level sensors are indicated above; not every GPU exposes telemetry."),
             "diagnosis" => Tr("Análise local e somente leitura. A ausência de alertas não comprova estabilidade ou integridade.", "Local read-only analysis. No alerts do not prove stability or integrity."),
             "history" => _history.Count == 0 ? Tr("Nenhuma amostra persistida. A coleta é limitada a uma amostra por minuto.", "No saved samples. Collection is limited to one sample per minute.") : Tr("CPU · série de 0 a 100% (· = ausente)", "CPU · 0 to 100% series (· = missing)") + "\n" + HistoryTrend.Cpu(_history.Reverse().Select(h => h.CpuPercent)) + "\n\n" + string.Join("\n", _history.Take(60).Select(h => $"{h.At.ToLocalTime():g}  ·  CPU {(h.CpuPercent is { } historicalCpu ? historicalCpu.ToString("F1") + "%" : "—")}  ·  RAM {(h.MemoryAvailableBytes is { } a ? (a / 1073741824d).ToString("F2") + " GiB" : "—")}")),
