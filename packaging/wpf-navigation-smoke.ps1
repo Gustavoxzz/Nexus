@@ -50,6 +50,20 @@ try {
     }
     Capture $Screenshot
     if ($p.MainWindowTitle -ne 'Nexus') { throw "Título inesperado: $($p.MainWindowTitle)" }
+    (Node 'OpenAbout').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $nameProperty = [System.Windows.Automation.AutomationElement]::NameProperty
+    $title = [System.Windows.Automation.PropertyCondition]::new($nameProperty, 'Sobre o Nexus')
+    $credit = [System.Windows.Automation.PropertyCondition]::new($nameProperty, 'Criado e desenvolvido por Gustavo Stelzer')
+    $scope = [System.Windows.Automation.TreeScope]::Descendants
+    for ($i=0; $i -lt 20; $i++) {
+        Start-Sleep -Milliseconds 250
+        $about = $window.FindFirst($scope, $title)
+        if (!$about) { $about = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Children, $title) }
+        if ($about -and $about.Current.ProcessId -eq $p.Id -and $about.FindFirst($scope, $credit)) { break }
+    }
+    if (!$about -or $about.Current.ProcessId -ne $p.Id -or !$about.FindFirst($scope, $credit)) { throw 'Crédito ausente em Sobre' }
+    $about.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+    Write-Host 'Sobre OK: Gustavo Stelzer'
     OpenPage 'NavDash'
     # Exercitar a gravação de preferências apenas no perfil descartável do CI.
     if ($env:GITHUB_ACTIONS -eq 'true') {

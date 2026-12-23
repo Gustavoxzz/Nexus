@@ -128,7 +128,7 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
                         WindowChrome.IsHitTestVisibleInChrome="True">
                 <Button x:Name="PinTool" Click="PinTool_Click" Style="{StaticResource CaptionButton}" FontSize="16" Content="&#xE734;" AutomationProperties.Name="Favorito"/>
-                <Button Content="SOBRE" Click="About_Click" Style="{StaticResource OutlineButton}" Padding="10,4" Margin="4,5"/>
+                <Button AutomationProperties.AutomationId="OpenAbout" Content="SOBRE" Click="About_Click" Style="{StaticResource OutlineButton}" Padding="10,4" Margin="4,5"/>
                 <Button Content="ADMIN" Click="Elevate_Click" Style="{StaticResource OutlineButton}" Padding="10,4" Margin="4,5" ToolTip="Reabrir como administrador quando necessário"/>
                 <Button x:Name="BtnTheme" Style="{StaticResource CaptionButton}" Content="&#xE706;" Click="Theme_Click" ToolTip="Modo claro"/>
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Min_Click" ToolTip="Minimizar"/>

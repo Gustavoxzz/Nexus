@@ -13,6 +13,13 @@ public partial class MainWindow
         content.Children.Add(new TextBlock { Text = "NEXUS", FontSize = 24, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Accent") });
         content.Children.Add(new TextBlock { Text = $"Windows x64 · v{typeof(App).Assembly.GetName().Version?.ToString(3)}", Margin = new Thickness(0, 6, 0, 14) });
         content.Children.Add(new TextBlock { Text = "Monitoramento e diagnóstico de hardware para Windows.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
+        content.Children.Add(new TextBlock
+        {
+            Text = "Criado e desenvolvido por Gustavo Stelzer",
+            FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 16)
+        });
         content.Children.Add(new TextBlock { Text = "Licenças e avisos de terceiros estão disponíveis na pasta de licenças distribuída com o Nexus. Drivers de terceiros não estão incluídos nesta versão.", TextWrapping = TextWrapping.Wrap });
         new Window { Title = "Sobre o Nexus", Owner = this, Width = 510, SizeToContent = SizeToContent.Height, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = content, Background = (Brush)FindResource("Bg"), Foreground = (Brush)FindResource("Fg") }.ShowDialog();
     }
