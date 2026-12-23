@@ -1,0 +1,36 @@
+name: Publicar Nexus 1.1.2 verificado
+on:
+  push:
+    branches: [release/nexus-1.1.2]
+    paths: ['.github/workflows/release-112.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  distribute:
+    if: github.repository == 'Gustavoxzz/Nexus' && github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Conferir a versão já testada e publicar no repositório privado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          sha=ace40d3033aff0199056a8566aabc544b83b96c4
+          test "$(gh api "$api/git/ref/tags/v1.1.2" --jq .object.sha)" = "$sha"
+          test "$(gh api "$api/actions/runs/51320553166" --jq '.head_sha+"-"+.conclusion')" = "$sha-success"
+          gh api "$api/actions/artifacts/17657169139/zip" > Nexus-Setup-1.1.2-x64.exe
+          gh api "$api/actions/artifacts/17657537844/zip" > Nexus-Setup-1.1.2-x64.exe.sha256
+          echo "7e1749f1489d537458865d86e36ca0017f1abb4d7ee101fae143ad5d30fe9a03  Nexus-Setup-1.1.2-x64.exe.sha256" | sha256sum -c -
+          echo "3edee0cb7fa2afa88bdba6d63c296431095fa0f6d3750af99ad654cb17ef67f2  Nexus-Setup-1.1.2-x64.exe" | sha256sum -c -
+          sha256sum -c Nexus-Setup-1.1.2-x64.exe.sha256
+          gh release create v1.1.2 --verify-tag --latest --title "Nexus 1.1.2 — Sobre o Nexus" --notes-file docs/RELEASE_1.1.2.md Nexus-Setup-1.1.2-x64.exe Nexus-Setup-1.1.2-x64.exe.sha256
+          gh release download v1.1.2 --dir verify
+          cd verify
+          cmp ../Nexus-Setup-1.1.2-x64.exe.sha256 Nexus-Setup-1.1.2-x64.exe.sha256
+          sha256sum -c Nexus-Setup-1.1.2-x64.exe.sha256
