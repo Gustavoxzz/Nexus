@@ -232,7 +232,12 @@ public partial class MainWindow : Window
                 chip.Checked += (_, _) => ShowGpu(g);
                 GpuChips.Children.Add(chip);
             }
-            if (_gpus.Count > 0) ShowGpu(_gpus[0]);
+            StressAdapter.ItemsSource = _gpus;
+            if (_gpus.Count > 0)
+            {
+                StressAdapter.SelectedIndex = 0;
+                ShowGpu(_gpus[0]);
+            }
 
             // Dependem do nome da GPU/CPU
             InitGames();
@@ -497,7 +502,7 @@ public partial class MainWindow : Window
     private void ShowGpu(GpuInfo g)
     {
         _gpu = g;
-        GpuName.Tag = g; GpuName.Text = g.Name + " · " + g.Kind;
+        GpuOrigin.Text = GpuReading(g); GpuName.Text = g.Name + " · " + g.Kind;
         GpuSubtitle.Text = g.Subtitle;
         GpuVendor.Text = g.Vendor;
         GpuSections.ItemsSource = g.Sections;
@@ -505,7 +510,7 @@ public partial class MainWindow : Window
         // Sensores do LibreHardwareMonitor deste hardware, em ordem fixa (clock, temperatura, carga...).
         var live = new ListCollectionView(_monitor.Rows)
         {
-            Filter = o => ((SensorRow)o).Hardware == g.Name
+            Filter = o => UniqueAdapter(g) && ((SensorRow)o).Hardware == g.Name
         };
         live.SortDescriptions.Add(new SortDescription(nameof(SensorRow.Order), ListSortDirection.Ascending));
         live.SortDescriptions.Add(new SortDescription(nameof(SensorRow.Name), ListSortDirection.Ascending));
@@ -1616,6 +1621,16 @@ public partial class MainWindow : Window
     private static string? CheckedTag(Panel panel)
         => panel.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true)?.Tag as string;
 
+    private GpuInfo? TargetGpu => StressAdapter.SelectedItem as GpuInfo;
+    private float? TargetTemp() => TargetGpu is GpuInfo g ? OwnTemperature(g) : null;
+
+    private void StressAdapterChanged(object sender, SelectionChangedEventArgs e)
+    {
+        _gpuTempHistory.Clear();
+        _gpuMaxTemp = 0;
+        UpdateStressHardware();
+    }
+
     private void StartStress()
     {
         if (_optimizing || AnyBenchRunning) { StressHint.Text = "Termine o outro teste antes."; return; }
@@ -1623,14 +1638,14 @@ public partial class MainWindow : Window
         bool cpu = ChkCpu.IsChecked == true, ram = ChkRam.IsChecked == true, gpu = ChkGpu.IsChecked == true;
         if (!cpu && !ram && !gpu) { StressHint.Text = "Ative CPU, RAM ou GPU."; return; }
 
-        if ((cpu || ram) && (!double.TryParse(TempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _tempLimit)
-            || !double.IsFinite(_tempLimit) || _tempLimit < 40 || _tempLimit > 95))
+        double.TryParse(TempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double cpuLimit);
+        double.TryParse(GpuTempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double gpuLimit);
+        if ((cpu || ram) && (!double.IsFinite(cpuLimit) || cpuLimit < 40 || cpuLimit > 95))
         {
             StressHint.Text = "Limite da CPU deve estar entre 40 e 95 °C.";
             return;
         }
-        if (gpu && (!double.TryParse(GpuTempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _gpuTempLimit)
-                    || !double.IsFinite(_gpuTempLimit) || _gpuTempLimit < 40 || _gpuTempLimit > 88))
+        if (gpu && (!double.IsFinite(gpuLimit) || gpuLimit < 40 || gpuLimit > 88))
         {
             StressHint.Text = "Limite da GPU deve estar entre 40 e 88 °C.";
             return;
@@ -1647,8 +1662,10 @@ public partial class MainWindow : Window
             StressHint.Text = "Teste bloqueado. " + SensorMonitor.Explain(reason);
             return;
         }
+        if (cpu || ram) _tempLimit = cpuLimit;
+        if (gpu) _gpuTempLimit = gpuLimit;
         string? Check() => StressPolicy.Block(cpu || ram, gpu, _monitor.Fresh,
-            _monitor.CpuTemperature, MainGpuTemp(), _tempLimit, _gpuTempLimit);
+            _monitor.CpuTemperature, TargetTemp(), _tempLimit, _gpuTempLimit);
         if (Check() is string before) { StressHint.Text = before; return; }
         if (MessageBox.Show(this, "Este teste aplica carga intensa ao hardware. Acompanhe as temperaturas e interrompa se houver problemas. Deseja iniciar?", "Confirmar stress test", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
@@ -1658,7 +1675,7 @@ public partial class MainWindow : Window
         _stressDuration = TimeSpan.FromMinutes(minutes);
         _stressStart = DateTime.Now;
         _stressMaxTemp = _monitor.CpuTemperature ?? 0;
-        _gpuMaxTemp = MainGpuTemp() ?? 0;
+        _gpuMaxTemp = TargetTemp() ?? 0;
         _tempHistory.Clear();
         _gpuTempHistory.Clear();
 
@@ -1678,7 +1695,7 @@ public partial class MainWindow : Window
             {
                 Fullscreen = full, Width = size[0], Height = size[1], Msaa = msaa,
                 Shells = intensity[0], Iterations = intensity[1],
-                AdapterName = _gpus.Count > 0 ? _gpus[0].Name : ""
+                AdapterName = TargetGpu?.Name ?? ""
             });
             _gpuBurnOn = true;
             if (_stressGuard.Expired) throw new InvalidOperationException(Stale);
@@ -1695,6 +1712,8 @@ public partial class MainWindow : Window
 
     private void StopStress(string reason)
     {
+        _stress.RequestStop();
+        _burn.RequestStop();
         _stressGuard?.Dispose();
         if (_stressGuard?.Expired == true) reason = "ABORTADO: " + Stale;
         _stressGuard = null;
@@ -1767,8 +1786,8 @@ public partial class MainWindow : Window
         float? temp = _monitor.CpuTemperature;
         float? load = _monitor.CpuLoad;
         float? power = _monitor.CpuPower;
-        float? gTemp = MainGpuTemp();
-        float? gPower = MainGpuPower();
+        float? gTemp = TargetTemp();
+        float? gPower = TargetGpu == _gpus.FirstOrDefault() ? MainGpuPower() : null;
 
         if (!temp.HasValue) _tempHistory.Clear();
         if (!gTemp.HasValue) _gpuTempHistory.Clear();
@@ -1795,14 +1814,18 @@ public partial class MainWindow : Window
         {
             var g = _gpus[0];
             var label = g.Kind + " · " + GpuReading(g);
-            StGpuTemp.ToolTip = DashGpuName.ToolTip = CpuReportButton.ToolTip = SideGpuTemp.ToolTip = label;
-            StGpuTempMax.ToolTip = label;
-            if (GpuName.Tag is GpuInfo selected) GpuName.ToolTip = selected.Kind + " · " + GpuReading(selected);
+            DashGpuName.ToolTip = CpuReportButton.ToolTip = SideGpuTemp.ToolTip = label;
+            StGpuTemp.ToolTip = StGpuTempMax.ToolTip = TargetGpu is GpuInfo target ? target.Kind + " · " + GpuReading(target) : "Sem adaptador";
+            if (_gpu is GpuInfo selected)
+            {
+                GpuOrigin.Text = GpuReading(selected);
+                GpuName.ToolTip = selected.Kind + " · " + GpuOrigin.Text;
+            }
         }
         StGpuTemp.Text = gTemp == null ? "—" : $"{gTemp:0.#} °C";
         StGpuTempMax.Text = _gpuMaxTemp > 0 ? $"máx. {_gpuMaxTemp:0.#} °C" : "máx. —";
         StGpuPower.Text = gPower == null ? "—" : $"{gPower:0.#} W";
-        string cap = MainGpuPerfCap();
+        string cap = TargetGpu == _gpus.FirstOrDefault() ? MainGpuPerfCap() : "";
         StGpuCap.Text = cap.Length > 0 ? $"limitador: {cap}" : "—";
         StFps.Text = _gpuBurnOn && _burn.Fps > 0 ? $"{_burn.Fps:0}" : "—";
         StFpsAvg.Text = _gpuBurnOn && _burn.AverageFps > 0 ? $"média {_burn.AverageFps:0}" : "média —";
@@ -1834,7 +1857,7 @@ public partial class MainWindow : Window
     private void UpdateStressHardware()
     {
         var (total, _) = Optimizer.MemoryStatus();
-        string gpus = _gpus.Count > 0 ? string.Join(" + ", _gpus.Select(g => g.Name)) : "—";
+        string gpus = TargetGpu?.Name ?? "—";
         string ram = total > 0 ? $"{total / 1073741824.0:0.#} GB" : "—";
         StressHw.Text = $"CPU: {(_cpuName.Length > 0 ? _cpuName : "—")}  ·  GPU: {gpus}  ·  RAM: {ram}";
     }

@@ -37,4 +37,15 @@ public class StressPolicyTests
         Assert.Null(StressPolicy.Package("10DE:2684",row.Hardware,[row],true));
         Assert.NotNull(StressPolicy.Block(false,true,true,55,null,90,85));
     }
+
+    [Fact]
+    public void HybridAdaptersRequireUniqueAssociation()
+    {
+        var intel = new GpuInfo { Name="Intel", Pci="8086:9BC5", Matched=true };
+        var nv = new GpuInfo { Name="NVIDIA", Pci="10DE:2684", Matched=true };
+        Assert.True(StressPolicy.Unique(intel,[intel,nv]));
+        Assert.True(StressPolicy.Unique(nv,[intel,nv]));
+        Assert.False(StressPolicy.Unique(nv,[intel,nv,nv]));
+        Assert.False(StressPolicy.Unique(new GpuInfo(),[intel,nv]));
+    }
 }

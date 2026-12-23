@@ -21,7 +21,7 @@ public class StoreViewTests
         Assert.Equal(96,all.Select(x=>x.Item.Id).Distinct().Count());
         Assert.All(all,x=>Assert.NotEmpty(x.Item.Initials));
         Assert.Equal(2,all.Count(x=>x.Matches(5)));
-        Assert.Single(all.Where(x=>x.Matches(4)));
+        Assert.Single(all,x=>x.Matches(4));
         Assert.Equal("Atualizar",all.Single(x=>x.Matches(3)).Action);
         Assert.Equal(95,all.Count(x=>x.Matches(2)));
     }

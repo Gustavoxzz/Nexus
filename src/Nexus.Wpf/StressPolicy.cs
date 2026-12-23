@@ -4,6 +4,9 @@ namespace ResetExplode;
 
 internal static class StressPolicy
 {
+    internal static bool Unique(GpuInfo g, IEnumerable<GpuInfo> devices) =>
+        g.Matched && devices.Count(a => a.Pci == g.Pci || a.Name.Equals(g.Name,StringComparison.OrdinalIgnoreCase)) == 1;
+
     internal static string Type(string pci) => pci switch
     {
         "8086:9BC5" or "8086:9BC8" or "8086:9BC4" or "8086:3E92" or "8086:3E98"
@@ -46,8 +49,7 @@ public partial class MainWindow
         return "Sensor próprio e referência indisponíveis";
     }
 
-    private bool UniqueAdapter(GpuInfo g) => g.Matched && _gpus.Count(a => a.Pci == g.Pci ||
-        a.Name.Equals(g.Name, StringComparison.OrdinalIgnoreCase)) == 1;
+    private bool UniqueAdapter(GpuInfo g) => StressPolicy.Unique(g,_gpus);
 
     private float? OwnTemperature(GpuInfo g)
     {
@@ -64,10 +66,10 @@ public partial class MainWindow
         bool cpu = ChkCpu.IsChecked == true || ChkRam.IsChecked == true, gpu = ChkGpu.IsChecked == true;
         _ = double.TryParse(TempLimit.Text, out double cl);
         _ = double.TryParse(GpuTempLimit.Text, out double gl);
-        var block = StressPolicy.Block(cpu,gpu,_monitor.Fresh,_monitor.CpuTemperature,MainGpuTemp(),cl,gl);
-        var devices = _gpus.Select((g,i) => $"{(i==0?"Principal":"Adicional")} · {g.Name} · {g.Pci} · {g.Kind} · {GpuReading(g)}");
+        var block = StressPolicy.Block(cpu,gpu,_monitor.Fresh,_monitor.CpuTemperature,TargetTemp(),cl,gl);
+        var devices = _gpus.Select(g => $"{(g==TargetGpu?"Selecionada":"Adicional")} · {g.Name} · {g.Pci} · {g.Kind} · {GpuReading(g)}");
         return $"Pré-verificação térmica sem carga · {_cpuName}\n" + string.Join("\n", devices) +
-            $"\nExige CPU (CPU/RAM) · {cpu} · GPU principal · {gpu}\n" +
+            $"\nExige CPU (CPU/RAM) · {cpu} · GPU selecionada · {gpu}\n" +
             (block == null ? "Proteção térmica disponível" : "Bloqueado · " + block) +
             "\nA referência de pacote é informativa e não autoriza carga gráfica.\n\n";
     }
