@@ -15,3 +15,9 @@ Na 1.1.0, instale, atualize e desinstale apenas o Nexus no runner Windows descar
 ## Continuidade após a 1.2.0
 
 Leia o guia em docs/WINDOWS_ENHANCEMENT.md e docs/SENSORES.md. Mantenha separadas a descoberta de um pacote e a autorização para executá-lo. Confira a identidade na fonte, as proteções, o limite da fila e os testes em ControlTests.cs. Não habilite a expansão de escopos administrativos com base apenas na existência de um desinstalador. Teste operações sensíveis com provedores isolados. Nunca valide uma carga com margem térmica ou média antiga. Cada nova entrega precisa de autorização própria.
+
+## Continuidade após a 1.2.2
+
+A lógica térmica está em SensorMonitor, LoadGuard e StressPolicy. O Dispatcher só aplica snapshots para exibição. Não renovar o prazo com callbacks de tela. Não introduzir um segundo Computer. Testar falhas pela fonte controlada em SupervisorTests. Não iniciar carga no CI. A captura física de 59 °C em repouso e o aborto próximo de 63 °C são evidências da 1.2.1, sem comprovação da causa nativa. Registrar nova evidência por perfil e versão.
+
+Verificar a presença efetiva de imagens na árvore WPF e nas capturas. Incluir licença e hash por ID ao ampliar BrandIndex. Nunca passar saídas livres do WinGet, segredos ou argumentos de usuário ao JournalLog. O histórico de operações protegido e os logs de diagnóstico são independentes. Preservar os limites de operação registrados no guia do Windows.

@@ -17,4 +17,8 @@ O README e a licença do Winhance enviado pelo proprietário foram consultados c
 
 ## Catálogo 1.2.0
 
-Nomes e identificadores foram conferidos no índice da fonte comunitária WinGet da Microsoft. Nenhum aplicativo do catálogo, logotipo de fabricante ou instalador externo integra a distribuição do Nexus. As licenças e os termos de cada produto continuam aplicáveis. A consulta ao índice não equivale a auditoria dos respectivos pacotes. Não foram adicionadas bibliotecas NuGet neste ciclo.
+Nomes e identificadores foram conferidos no índice da fonte comunitária WinGet da Microsoft. A distribuição 1.2.0 não incluía aplicativos, logotipos de fabricantes ou instaladores externos. As licenças e os termos de cada produto continuam aplicáveis. A consulta ao índice não equivale a auditoria dos respectivos pacotes. Não foram adicionadas bibliotecas NuGet neste ciclo.
+
+## Recursos gráficos da 1.2.2
+
+Os [21 vetores identificados por ID](LOGOS.md) incluem Font Awesome Free 6.7.2, © 2024 Fonticons, Inc. sob CC BY 4.0, e quatro ícones do Simple Icons 16.41.0 com licenças individuais. [Atribuições, fontes e licenças](licenses/Nexus-Icons.txt) acompanham o instalador. A exibição altera escala e cor. As marcas identificam os produtos de seus titulares. Não existe indicação de patrocínio ou parceria. Nenhum executável desses aplicativos acompanha a distribuição.

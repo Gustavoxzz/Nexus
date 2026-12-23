@@ -43,6 +43,14 @@ Validação física da nova interface, operações avançadas, gerenciamento de 
 
 - **1.2.1 — Hardware & Software Center Update** · diagnóstico sem carga, seleção de adaptador, proteção por componente e catálogo em cards com ícones locais. Validar as leituras no i5-10400T e em sistemas híbridos com autorização.
 
+- **1.2.2 — Full Control Refinement** · coleta térmica, registros, diagnóstico do WinGet, imagens e temas do Software Center.
+
+## Pendências da próxima atualização
+
+Validar o i5-10400T em repouso, a transição para carga apenas em laboratório autorizado, WinGet real em Windows cliente e o atualizador privado. Investigar contadores gráficos por engine e a cobertura dos demais logos com permissão documentada. Antes de uma retomada parcial do instalador, validar identidade do objeto, integridade do prefixo e respostas Range. Manter download integral com conferência SHA-256 até lá.
+
+O escopo P2 foi adiado. Inclui expansão do catálogo e das desinstalações, execução externa validada, progresso avançado da fila, redesign do Debloat, componentes do Windows, armazenamento com exclusão, reversão ampliada, opções de privacidade, otimização e personalização, personalização de atalhos e recuperação. Nenhuma dessas pendências habilita remoções forçadas.
+
 Antes de ampliar o escopo, validar os fluxos de recuperação em Windows cliente, políticas, WinGet e atualização online com conta autorizada. Avaliar instalação a partir de novos IDs descobertos online, remoção suportada de outros componentes, perfis adicionais, backup de configurações mais amplo e revisão segura de caches com contabilização de espaço. Não forçar remoção da Store nem contornar componentes essenciais.
 
 ## Planejamento futuro, sem implementação antecipada

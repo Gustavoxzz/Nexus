@@ -21,3 +21,11 @@ Consulte o [guia de instalação](docs/INSTALLATION.md), a [central de operaçõ
 O catálogo usa IDs revistos e argumentos separados. Aplicativos de acesso remoto podem expor sua sessão a terceiros. Instale apenas se reconhecer a origem e a finalidade. A pesquisa online, uma lista importada ou um perfil nunca constituem consentimento. A fila de desinstalação usa uma lista menor. O WinGet pode solicitar elevação conforme o pacote. Não aceite pedidos inesperados.
 
 O histórico registra intenção e resultado. Um registro pendente não comprova sucesso. A restauração de preferências verifica o estado atual e o último registro. Metadados não recuperam dados apagados. A criação de pontos é uma operação isolada, exige elevação autorizada e não altera políticas. O Nexus não desativa o Defender, o SmartScreen ou o controle de conta. O hash detecta divergências com a cópia publicada. Não identifica o autor como faria uma assinatura digital válida.
+
+## Diagnóstico e catálogo da 1.2.2
+
+O registro de diagnóstico é texto local por usuário. O histórico de alterações protegido por DPAPI continua separado. Revise horários, nomes de fontes e caminhos mostrados nos relatórios antes de compartilhar. A limpeza na central de diagnóstico exige confirmação e afeta os logs atuais e rotacionados. Novos eventos podem voltar a criá-los.
+
+O Nexus não executa o alias por usuário com privilégios elevados. O caminho de consulta permanece restrito a Microsoft/WindowsApps no LocalAppData do perfil. Um comando resolvido por PATH em outro contexto pode ter origem diferente. Respeite a política da organização. Nenhuma consulta deve aceitar termos, redefinir fontes ou instalar pacotes automaticamente.
+
+A atualização de um ícone é opcional, individual e confirmada. Ela contata cdn.jsdelivr.net por HTTPS com endereço predefinido, sem cookies ou redirecionamentos. Os bytes precisam corresponder ao SHA-256 revisado. O aplicativo lê somente a geometria prevista. A carga inicial dispensa rede. O instalador sem assinatura deve ser conferido com a soma oficial, mantendo SmartScreen e Defender habilitados.

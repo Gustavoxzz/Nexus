@@ -1,4 +1,4 @@
-# Gerenciamento do Windows na 1.2.1
+# Gerenciamento do Windows na 1.2.2
 
 Abra **Windows** no menu. As oito abas mantêm a mesma navegação. Ações rápidas do dashboard apenas abrem a ferramenta correspondente. Use o Nexus como usuário comum para trabalhar no catálogo e alterar preferências. Em equipamentos gerenciados, respeite as restrições de TI.
 
@@ -8,7 +8,9 @@ A apresentação padrão usa cards. **Lista** alterna para a grade compacta mant
 
 **Verificar** consulta o WinGet nos aplicativos detectados. **Com atualização** inclui somente resultados positivos dessa verificação. Atualizar o catálogo local limpa a informação transitória. Sem WinGet ou com privilégios incompatíveis, a ação do card fica indisponível. **Consultar** mostra os dados dos resultados externos.
 
-Ícones locais são associados ao ID após detecção única, com recursos de instalação conhecidos ou DisplayIcon válido em Arquivos de Programas. A extração de recursos pelo Windows não inicia o aplicativo. O cache de sessão guarda imagens congeladas de 40 pixels, com no máximo duas leituras simultâneas e sem consultas externas de imagem. Sem recurso autorizado, o monograma permanece. Nenhum logo de terceiros é distribuído ou representa parceria.
+Na 1.2.1 a sessão elevada fazia todos os cards conhecidos exibirem a mesma indisponibilidade que um alias ausente. Agora o motivo aparece separado. Se o serviço de sensores exigir elevação, feche o Nexus após o diagnóstico e reabra como usuário comum para o WinGet. Em **Catálogo → Diagnóstico WinGet e logs**, escolha **Diagnosticar WinGet** para consultar a versão, nomes das fontes HTTP e buscas exatas de Steam, Chrome e Discord, sem instalação. Confira o alias do perfil e os códigos de saída. **Detalhes** solicita uma consulta individual e permite tentar novamente. A disponibilidade da fonte difere da detecção local por nome. Pode haver resultados inconclusivos em tabelas truncadas.
+
+Um ícone local válido tem preferência. Na ausência dele, há 21 vetores incluídos no EXE e monogramas nos demais casos. Veja [origens por ID](LOGOS.md). Para renovar uma cópia, selecione um item e escolha **Catálogo → Atualizar logo da seleção via HTTPS**. O arquivo validado dura 30 dias em %LOCALAPPDATA%\Nexus\Icons. Há no máximo um arquivo definitivo por vetor de até 64 KiB, duas operações simultâneas e imagens congeladas em memória. Falhas ou expiração conservam a versão embutida. Mudanças de desenho exigem nova revisão do hash.
 
 1. Consulte o catálogo local. São 96 identificadores verificados no índice da [fonte WinGet](https://cdn.winget.microsoft.com/cache/source.msix) em 23/12/2026, divididos em 12 categorias. Os cards são agrupados por categoria. Nome e prefixo no registro local indicam uma possível instalação. Uma instalação portátil pode não aparecer. Versão e editor ficam sem valor quando não há identificação única.
 2. Busque por nome, ID, categoria, descrição, editor disponível ou estado. Clique no título da coluna para ordenar. Use Ctrl ou Shift para selecionar. Em **Catálogo**, alterne favoritos ou filtre por eles. A tela antiga Instalar apps conserva os sete essenciais para evitar que Selecionar todos inclua acesso remoto.

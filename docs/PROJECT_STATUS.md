@@ -1,3 +1,15 @@
+# Nexus 1.2.2 · [Full Control Refinement](RELEASE_1.2.2.md)
+
+Branch fix/full-control-122, revisão 3234fd7, 208 testes. A 1.2.2 separa a coleta e a supervisão térmica da interface, registra eventos em **%LOCALAPPDATA%\Nexus\Logs** e diferencia falhas do WinGet de restrições por elevação. Veja [diagnóstico sem carga](https://github.com/Gustavoxzz/Nexus/blob/main/docs/SENSORES.md).
+
+A 1.2.1 dependia de uma continuação do ThreadPool e do Dispatcher para publicar as leituras. A confirmação do supervisor ocorria depois das atualizações visuais. Corrigimos essa dependência compartilhada pelo stress e pelos benchmarks. A validade permanece em quatro segundos. A reprodução controlada cobre atraso da interface, perda e recuperação de leitura. O motivo exato do incidente físico no i5-10400T permanece inconclusivo. CPU Package continua informativo para a UHD 630.
+
+O Software Center mantém 96 aplicativos em 12 categorias, com filtros temáticos, consulta individual, diagnóstico do alias por perfil e 21 vetores licenciados disponíveis offline. Veja [origens e limitações por aplicativo](https://github.com/Gustavoxzz/Nexus/blob/main/docs/LOGOS.md). WinGet requer sessão comum. Não houve instalação de terceiros ou validação do cliente WinGet no computador do proprietário.
+
+Escopo reduzido às correções prioritárias. As expansões do Windows Full Control, as imagens restantes e a retomada parcial de downloads ficam pendentes. Veja o [roadmap](https://github.com/Gustavoxzz/Nexus/blob/main/docs/ROADMAP.md).
+
+No runner, 6 ícones locais e 17 vetores adicionais identificaram 23 aplicativos, com 73 monogramas. A cobertura local varia por instalação. O CI confirmou os logos de Steam e Battle.net na interface.
+
 # Nexus 1.2.1 · [Hardware & Software Center Update](RELEASE_1.2.1.md)
 
 Branch feat/hardware-center-121, revisão 0ed9c1a, 186 testes. A **pré-verificação** mostra as exigências da seleção e permite copiar o diagnóstico sem iniciar carga. CPU e RAM usam a proteção da CPU. O teste gráfico exige leitura própria associada ao adaptador selecionado. O teste combinado verifica ambas.

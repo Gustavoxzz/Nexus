@@ -1,6 +1,25 @@
 # Diagnóstico térmico da CPU
 
-Abra **Sensores → Diagnóstico CPU** sem iniciar uma carga. Use **Copiar relatório** para guardar uma captura em texto. Revise o modelo, caminho do driver e horários antes de compartilhar. O diagnóstico não instala drivers, não altera políticas e não exige elevação para abrir. O botão **Ver opções** no aviso lateral e um início bloqueado por ausência de leitura também solicitam um registro resumido em `%APPDATA%\Nexus\Wpf\sensors.log`.
+Abra **Sensores → Diagnóstico CPU** sem iniciar uma carga. Use **Copiar relatório** para guardar uma captura em texto. Revise o modelo, caminho do driver e horários antes de compartilhar. O diagnóstico não instala drivers, não altera políticas e não exige elevação para abrir.
+## 1.2.2 · monitoramento e diagnóstico
+
+Em 23/12/2026 o proprietário identificou na 1.2.1 seis núcleos válidos entre 53 e 59 °C, CPU Package a 59 °C, Intel UHD 630 PCI 8086:9BC8 e PawnIO 2.2.0 com serviço ativo e dispositivo acessível. A pré-verificação da CPU passou. O aborto ocorreu próximo de 63 °C com limite de 90 °C, e o benchmark também perdeu a atualização. Isso não demonstra superaquecimento, falha do driver ou falta de sensor gráfico. Não há série temporal para distinguir atraso de agendamento, erro nativo e pressão de memória naquele incidente.
+
+A versão anterior iniciava a leitura em Task.Run a partir do DispatcherTimer. A publicação aguardava o Dispatcher e a renovação do supervisor ocorria depois das atualizações visuais. A falta de sensores na inicialização e o botão de opções podiam solicitar sensors.log em %APPDATA%\Nexus\Wpf. Uma pré-verificação bem-sucedida seguida de aborto não acionava necessariamente a gravação. Uma falha de escrita ficava apenas no Trace.
+
+Agora uma thread é proprietária do único Computer. Ela coleta em ciclos de aproximadamente 900 ms e publica um snapshot com o início monotônico da tentativa, duração e erro. Durante as cargas monitoradas a coleta prioriza CPU e GPUs e suspende a atualização de dispositivos auxiliares. Os valores ausentes deixam de aparecer. O supervisor avalia o snapshot diretamente e uma segunda thread cancela se a coleta bloquear ou o prazo de quatro segundos vencer. A interface não renova esse prazo. O mecanismo não corrige travamentos internos do driver e não garante resposta em tempo real sob falha do Windows.
+
+O stress reserva um processador lógico quando possível. Para alocação de RAM preserva pelo menos 1 GiB livre no cálculo inicial e limita a fração a 80%. O benchmark de memória confere 3 GiB livres antes de iniciar e antes da fase de banda. Outras aplicações podem consumir memória após essas verificações.
+
+### Roteiro sem carga
+
+1. Confira a versão em Sobre. Abra o teste de estresse, deixe apenas CPU marcada e escolha **Pré-verificação**. Não pressione Iniciar.
+2. Verifique a placa selecionada, o modelo da CPU, a versão do driver, acesso, idades e duração da coleta. Repita após 10 segundos e confira se o horário mudou.
+3. Confira as leituras da GPU no painel e no relatório. A referência de pacote não entra no histórico de temperaturas gráficas. Com a GPU selecionada na pré-verificação, a carga gráfica deve continuar bloqueada se não houver sensor próprio confiável.
+4. Em **Logs e WinGet**, filtre por sensors e escolha **Ler logs**. Para consultar o WinGet, use uma sessão comum. Não é necessário alterar serviços, fontes ou política. Revise o conteúdo antes de exportar.
+5. Se um aborto voltar a ocorrer durante uso autorizado, consulte stress ou benchmark e ERRO. Compare a idade da última amostra, o último valor registrado e a duração. Não repita cargas no computador corporativo para produzir evidência.
+
+A central usa %LOCALAPPDATA%\Nexus\Logs\nexus.log e nexus.log.1 do perfil efetivo, inclusive se outra conta iniciar o processo elevado. Cada arquivo tem limite de 512 KiB. A fila de 512 entradas é assíncrona. Eventos ainda pendentes podem se perder em encerramento abrupto. A central mostra até 500 eventos filtrados e o caminho efetivo. O botão de limpeza exclui os dois arquivos após confirmação. O histórico de recuperação e o log antigo não são apagados.
 
 ## Interpretar o resultado
 
@@ -14,7 +33,7 @@ Abra **Sensores → Diagnóstico CPU** sem iniciar uma carga. Use **Copiar relat
 
 No i5-10400T corporativo, aguarde a primeira coleta e compare duas capturas em repouso. Se o serviço iniciou depois do aplicativo, feche e reabra o Nexus. Compare uma sessão comum com uma sessão elevada somente quando a política da organização permitir. Se o acesso funcionar sem temperatura válida, encaminhe o relatório revisado à equipe autorizada. Não desative proteções e não inicie uma carga para testar o diagnóstico.
 
-## Pré-verificação da 1.2.1
+## Requisitos por componente
 
 No teste de estresse, selecione os componentes, o adaptador gráfico quando necessário e os limites. **Pré-verificação** abre o relatório em repouso. O diagnóstico registra as condições naquele instante. O início da carga depende de confirmação e nova validação. A falta de memória livre pode bloquear a alocação mesmo após aprovação térmica.
 
