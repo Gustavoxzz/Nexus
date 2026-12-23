@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 — Sobre o Nexus
+
+- Crédito a Gustavo Stelzer na janela Sobre e verificação do texto no aplicativo instalado.
+
 ## 1.1.1 — Quick Actions Update
 
 - Cinco atalhos no dashboard, sem alterações automáticas.

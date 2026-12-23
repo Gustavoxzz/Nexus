@@ -1,3 +1,7 @@
+# Nexus 1.1.2 · [Sobre o Nexus](RELEASE_1.1.2.md)
+
+Revisão ace40d3 em feat/sobre-gustavo. A validação do atualizador online com conta privada segue pendente.
+
 # Nexus 1.1.1 · Quick Actions Update
 
 [Notas, CI e pendências](RELEASE_1.1.1.md). Branch feat/quick-actions-1.1.1, revisão 6045caa. Validar em seguida os dois painéis do Windows e a atualização integrada com conta autorizada.
