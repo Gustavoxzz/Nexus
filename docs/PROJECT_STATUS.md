@@ -2,9 +2,24 @@
 
 Branch feat/windows-enhancement-1.1.0, revisão validada `04d211e`. [CI e resultados](https://github.com/Gustavoxzz/Nexus/actions/runs/51302156947). [Release privada](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.1.0) e [notas](RELEASE_1.1.0.md). A versão anterior continua em [v1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0), commit 6d9ec73. A integração 1fe5320 contém 6b6510e e a apresentação da main até febc59d.
 
-Retomada recomendada em nova branch a partir da main. Conferir o log de publicação e a tag estável. Seguir o [roteiro físico e riscos](AUDIT_1.1.0.md), priorizar homologação da recuperação, ciclo de atualização privada posterior e ampliação da cobertura de operações sensíveis. Consultar o [roadmap](ROADMAP.md). A validação física anterior pertence à 0.3.0.
+## Publicação confirmada
+
+A [publicação privada](https://github.com/Gustavoxzz/Nexus/actions/runs/51303547196) em 23/12/2026 marcou v1.1.0 como a versão mais recente e conferiu os dois arquivos após novo download. A tag aponta para o commit do binário. A main inclui também as notas e capturas de tela do commit `805d571`. O workflow de publicação está em `release/nexus-1.1.0`, commit `e9cfc52`. A distribuição oficial é o EXE de 60.575.825 bytes registrado na release. Builds posteriores do mesmo código podem gerar outra soma.
+
+Foram aprovados 133 testes e verificados 22 destinos de navegação, 8 abas e o ciclo do instalador. A 1.0.0 era portátil. O ensaio de upgrade utilizou seus binários oficiais em uma instalação criada no runner. Consulte o [guia de instalação](INSTALLATION.md) antes de migrar.
+
+A [nova execução na main](https://github.com/Gustavoxzz/Nexus/actions/runs/51303532987) também passou, incluindo os mesmos 133 testes e a validação do instalador. Ela não substitui o EXE já publicado. O [workflow legado da tag](https://github.com/Gustavoxzz/Nexus/actions/runs/51303539935) é uma verificação separada.
+
+## Retomada
+
+1. Abra nova branch a partir da main. Confira a tag, o [SHA-256](RELEASE_1.1.0.md) e os logs acima.
+2. Siga o [roteiro físico](AUDIT_1.1.0.md). Comece pela instalação e pelas telas de leitura. A validação física anterior pertence à 0.3.0.
+3. Em ambiente descartável, priorize recuperação, operações AppX e WinGet e o ciclo de atualização privada com uma release posterior. Consulte o [guia técnico](WINDOWS_ENHANCEMENT.md) e o [roadmap](ROADMAP.md).
 
 ## Histórico anterior à 1.1.0
+
+<details>
+<summary>Versões anteriores, testes e instruções para os antigos pacotes ZIP</summary>
 
 ## Validação física inicial concluída
 
@@ -101,3 +116,5 @@ A [execução 9](https://github.com/Gustavoxzz/Nexus/actions/runs/51184737574) p
 6. [ ] Troque o tema, feche e reabra. Exporte HTML e JSON para arquivos novos e confira o conteúdo localmente. Remova dados pessoais antes de compartilhar.
 7. [ ] Confira telas de manutenção, configurações de overlay e mensagens de indisponibilidade sem confirmar instalação, limpeza, restauração, ajuste ou carga. Registre se o overlay real requer permissões.
 8. [ ] Anote eventuais travamentos e mensagens, incluindo a ação anterior, hardware e versão. Separe os casos que exigem laboratório descartável ou permissão administrativa.
+
+</details>
