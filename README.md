@@ -73,11 +73,6 @@ dotnet publish src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --self-conta
 
 O [workflow WPF](.github/workflows/wpf-ci.yml) verifica licenças, empacota a pasta, confere os arquivos extraídos e testa a navegação antes de disponibilizar o ZIP. A publicação local simples não contém todos os avisos exigidos para distribuição. O [roadmap](docs/ROADMAP.md) registra os próximos passos.
 
-## Créditos
-
-Base ResetExplode v0.17, copyright 2026 Gustavo (GustavoReset), [licença MIT](docs/licenses/ResetExplode-MIT.txt). O código e o XAML adaptados preservam o namespace original. Consulte [avisos de terceiros](docs/THIRD_PARTY_NOTICES.md) e a pasta `licenses` do ZIP. A versão anterior permanece em `backup/avalonia-v0.2.0-alpha.1`.
-
-
 ---
 
 <div align="center">
