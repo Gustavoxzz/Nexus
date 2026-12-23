@@ -135,13 +135,13 @@ try {
     foreach ($id in @('NavLauncher','NavGames','NavBottleneck','NavOverlay')) { OpenPage $id }
     OpenGroup 'GrpTools'
     foreach ($id in @('NavOptimize','NavStartup','NavApps','NavDriver','NavInteg')) { OpenPage $id }
-    foreach ($route in @('Startup','Updates','Debloat')) {
+    foreach ($route in @('Startup','Updates','Debloat','Temp','Restore')) {
         OpenPage 'NavDash'
         [void](Node 'DashTemp')
         [void](Node 'DashRestore')
         (Node "Dash$route").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Start-Sleep -Milliseconds 700
-        $targets = if ($route -eq 'Startup') { 'NavStartup' } else { 'NavWindows', "Tab$route" }
+        $targets = if ($route -eq 'Startup') { 'NavStartup' } elseif ($route -eq 'Temp') { 'NavWindows','TabOptimize' } elseif ($route -eq 'Restore') { 'NavWindows','TabHistory' } else { 'NavWindows', "Tab$route" }
         foreach ($target in $targets) {
             if (!(Node $target).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { throw "Destino incorreto: $target" }
         }
