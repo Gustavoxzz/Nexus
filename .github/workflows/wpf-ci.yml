@@ -24,11 +24,6 @@ jobs:
         run: dotnet build src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --no-restore -warnaserror
       - name: Test WPF services and safety guards
         run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release
-      - name: Run existing core and legacy UI tests
-        run: |
-          dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release
       - name: Check package vulnerabilities
         run: |
           $json = dotnet list src/Nexus.Wpf/Nexus.Wpf.csproj package --vulnerable --include-transitive --format json --no-restore
@@ -41,9 +36,11 @@ jobs:
       - name: Verify distribution, collect licenses and create ZIP
         shell: pwsh
         run: ./packaging/wpf-package.ps1
-      - name: Validate setup, navigation, upgrade and uninstall on hosted Windows
+      - name: Fetch portable 1.0 baseline
         env:
           GH_TOKEN: ${{ github.token }}
+        run: gh release download v1.0.0 --pattern Nexus-Windows-x64.zip --dir artifacts/previous
+      - name: Validate setup, navigation, upgrade and uninstall on hosted Windows
         run: ./packaging/wpf-install-test.ps1
       - uses: actions/upload-artifact@v7
         with:
@@ -68,3 +65,15 @@ jobs:
         shell: pwsh
         run: |
           'Distribuição bloqueada. Consulte a primeira etapa com erro nos logs do job Windows.' >> $env:GITHUB_STEP_SUMMARY
+  legacy:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: '10.0.x' }
+      - name: Run existing core and legacy UI tests
+        run: |
+          dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release

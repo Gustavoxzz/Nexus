@@ -1,9 +1,9 @@
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Somente em runner descartável do GitHub.' }
 $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /out:artifacts/InstallGuard.exe packaging/wpf-guard.cs
+& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /out:artifacts\InstallGuard.exe packaging\wpf-guard.cs
 if ($LASTEXITCODE) { throw 'InstallGuard' }
-& $compiler /Qp packaging/wpf-setup.iss
+& $compiler /Qp packaging\wpf-setup.iss
 if ($LASTEXITCODE) { throw 'Inno Setup' }
 $setup = (Resolve-Path artifacts/setup/Nexus-Setup-1.1.0-x64.exe).Path
 $root = 'C:\Nexus'
@@ -38,12 +38,10 @@ $before = (Get-FileHash $settings).Hash
 Invoke-Setup "$root\unins000.exe" remove
 if ((Test-Path "$root\Nexus.exe") -or (Test-Path $key) -or (Test-Path $desktop) -or (Test-Path $menu)) { throw 'Desinstalação incompleta' }
 # A 1.0 oficial era portátil. Usar seus binários reais em uma instalação de ensaio.
-gh release download v1.0.0 --pattern Nexus-Windows-x64.zip --dir artifacts/previous
-if ($LASTEXITCODE) { throw 'Release anterior indisponível' }
 $zip = 'artifacts/previous/Nexus-Windows-x64.zip'
 if ((Get-FileHash $zip).Hash -ne '943022c4c4474ea5292a67c6b3dbb93593de555f29ef6b5f3fe66f683d32e394') { throw 'SHA da versão anterior' }
 [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $zip).Path, "$PWD\artifacts\baseline")
-& $compiler /Qp /DProductVersion=1.0.0 /DPayload=baseline packaging/wpf-setup.iss
+& $compiler /Qp /DProductVersion=1.0.0 /DPayload=baseline packaging\wpf-setup.iss
 if ($LASTEXITCODE) { throw 'Compilação da base' }
 Invoke-Setup ./artifacts/setup/Nexus-Setup-1.0.0-x64.exe baseline
 Verify-Install '1.0.0'
