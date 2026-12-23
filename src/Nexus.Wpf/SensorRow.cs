@@ -14,6 +14,8 @@ public class SensorRow : INotifyPropertyChanged
     public HardwareType HardwareType { get; init; }
 
     private float? _value, _min, _max;
+    internal bool IsMargin => Type == SensorType.Temperature && HardwareType == HardwareType.Cpu &&
+        Name.Contains("Distance to TjMax", StringComparison.OrdinalIgnoreCase);
     public float? RawValue => _value;
 
     internal SensorRow Snapshot()
@@ -39,6 +41,7 @@ public class SensorRow : INotifyPropertyChanged
         float? Valid(float? reading)
         {
             if (reading is not float n || !float.IsFinite(n)) return null;
+            if (IsMargin) return n is >= 0 and <= 127 ? n : null;
             if (Type == SensorType.Temperature && n <= 0 && HardwareType is HardwareType.Cpu
                 or HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel) return null;
             if (HardwareType == HardwareType.Cpu && Type == SensorType.Power &&
@@ -62,6 +65,7 @@ public class SensorRow : INotifyPropertyChanged
         if (v == null) return "—";
         return Type switch
         {
+            SensorType.Temperature when IsMargin => $"{v:0.#} Δ°C",
             SensorType.Temperature => $"{v:0.#} °C",
             SensorType.Load or SensorType.Control or SensorType.Level or SensorType.Humidity => $"{v:0.#} %",
             SensorType.Clock => $"{v:0} MHz",

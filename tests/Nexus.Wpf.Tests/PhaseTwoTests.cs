@@ -134,3 +134,46 @@ public class IntelThermalTests
         Assert.Null(monitor.CpuTemperature);
     }
 }
+
+public class SensorReportTests
+{
+    [Fact]
+    public void ResolveDriverStoreWithoutFixedDirectory()
+    {
+        const string suffix = @"System32\DriverStore\FileRepository\pawnio.inf_amd64_123\PawnIO.sys";
+        foreach (var prefix in new[] { @"\SystemRoot\", @"\??\D:\Win\", @"%SystemRoot%\", "" })
+            Assert.Equal(@"D:\Win\" + suffix, DriverProbe.SystemDriver(prefix + suffix, @"D:\Win"));
+        Assert.Null(DriverProbe.SystemDriver(@"D:\Win\System32\..\PawnIO.sys", @"D:\Win"));
+        Assert.Null(DriverProbe.SystemDriver(@"\\host\share\PawnIO.sys", @"D:\Win"));
+    }
+
+    [Theory]
+    [InlineData("Stopped", null, "não consultado")]
+    [InlineData("Running", 5, "negado")]
+    [InlineData("Running", 2, "falha")]
+    [InlineData("Running", 0, "não comprova")]
+    public void ServiceStateIsNotCommunication(string state, int? code, string expected) =>
+        Assert.Contains(expected, DriverProbe.AccessResult(state, code));
+
+    [Fact]
+    public void ReportWithoutLoadOrDriver()
+    {
+        using var monitor = new SensorMonitor();
+        var probe = new DriverProbe("Running", "PawnIO.sys", "2.2.0", "negado", "i5-10400T");
+        var report = monitor.CpuReport(probe);
+        Assert.Contains("Sem temperatura confiável", report);
+        Assert.Contains("2.2.0", report);
+        Assert.Contains("negado", report);
+        Assert.False(monitor.IsOpen);
+    }
+
+    [Fact]
+    public void StopImmediatelyOnLossOrExpiry()
+    {
+        Assert.False(SensorMonitor.MustStopCpu(true, 48, 90));
+        Assert.True(SensorMonitor.MustStopCpu(false, 48, 90));
+        Assert.True(SensorMonitor.MustStopCpu(true, null, 90));
+        Assert.True(SensorMonitor.MustStopCpu(true, float.NaN, 90));
+        Assert.True(SensorMonitor.MustStopCpu(true, 90, 90));
+    }
+}

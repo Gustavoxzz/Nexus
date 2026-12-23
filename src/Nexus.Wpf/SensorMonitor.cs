@@ -5,7 +5,7 @@ using LibreHardwareMonitor.Hardware;
 namespace ResetExplode;
 
 /// <summary>Encapsula o LibreHardwareMonitorLib e mantém a lista de sensores atualizada.</summary>
-public sealed class SensorMonitor : IDisposable
+public sealed partial class SensorMonitor : IDisposable
 {
     private readonly Computer _computer;
     private readonly Dictionary<string, SensorRow> _index = new();
@@ -18,6 +18,9 @@ public sealed class SensorMonitor : IDisposable
 
     internal static bool SafeForLoad(float? temperature, double limit) =>
         temperature is float t && float.IsFinite(t) && t > 0 && t < limit;
+
+    internal static bool MustStopCpu(bool fresh, float? value, double limit) =>
+        !fresh || !SafeForLoad(value, limit);
 
     public SensorMonitor()
     {
@@ -81,7 +84,10 @@ public sealed class SensorMonitor : IDisposable
         });
         if (_disposed) return;
         _last = started;
+        _sampleTime = DateTimeOffset.Now.AddMilliseconds(started - Environment.TickCount64);
         if (!Fresh) readings.Clear();
+        readings.RemoveAll(s => s.Device == HardwareType.Cpu && s.Type == SensorType.Temperature &&
+            s.Name is "Core Max" or "Core Average");
         var missing = new HashSet<string>(_index.Keys);
         foreach (var s in readings)
         {
@@ -124,7 +130,7 @@ public sealed class SensorMonitor : IDisposable
                                      && r.Type == SensorType.Temperature
                                      // IntelCpu 0.9.6 retains aggregates when all core reads fail.
                                      && r.Name is not ("Core Max" or "Core Average")
-                                     && !r.Name.Contains("Distance to TjMax", StringComparison.OrdinalIgnoreCase)
+                                     && !r.IsMargin
                                      && r.RawValue is > 0).ToList();
             return temps.Max(r => r.RawValue);
         }

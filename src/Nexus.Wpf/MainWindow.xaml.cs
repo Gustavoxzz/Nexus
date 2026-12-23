@@ -1820,11 +1820,11 @@ public partial class MainWindow : Window
                 : "—";
 
             if (_stressGuard?.Expired == true) StopStress("ABORTADO: " + Stale);
-            else if (_stress.Running && temp == null)
+            else if (_stress.Running && (!_monitor.Fresh || temp == null))
                 StopStress("ABORTADO: leitura térmica da CPU indisponível");
             else if (_gpuBurnOn && gTemp == null)
                 StopStress("ABORTADO: leitura térmica da GPU indisponível");
-            else if (_stress.Running && temp >= _tempLimit)
+            else if (_stress.Running && SensorMonitor.MustStopCpu(_monitor.Fresh, temp, _tempLimit))
                 StopStress($"ABORTADO: CPU a {temp:0.#} °C atingiu o limite de {_tempLimit:0} °C");
             else if (_gpuBurnOn && gTemp >= _gpuTempLimit)
                 StopStress($"ABORTADO: GPU a {gTemp:0.#} °C atingiu o limite de {_gpuTempLimit:0} °C");
