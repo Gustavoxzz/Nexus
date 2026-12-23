@@ -39,6 +39,8 @@ Source: "..\artifacts\{#Payload}\*"; DestDir: "{app}"; Flags: ignoreversion recu
 [Icons]
 Name: "{commondesktop}\Nexus"; Filename: "{app}\Nexus.exe"; WorkingDir: "{app}"
 Name: "{commonprograms}\Nexus"; Filename: "{app}\Nexus.exe"; WorkingDir: "{app}"
+[UninstallDelete]
+Type: dirifempty; Name: "{app}"
 [Run]
 Filename: "{app}\Nexus.exe"; Description: "Abrir Nexus"; Flags: nowait postinstall skipifsilent unchecked runasoriginaluser
 [Code]

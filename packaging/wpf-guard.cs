@@ -49,7 +49,15 @@ internal static class InstallGuard
                     return 0;
                 }
             }
-            if (dir.Exists || File.Exists(path)) return 5;
+            if (File.Exists(path)) return 5;
+            // Reuse only an empty folder with the same protection after uninstall.
+            if (dir.Exists)
+            {
+                if ((dir.Attributes & FileAttributes.ReparsePoint) != 0 ||
+                    !dir.GetAccessControl().AreAccessRulesProtected || dir.GetFileSystemInfos().Length != 0) return 5;
+                Check(dir);
+                return 0;
+            }
             var acl = new DirectorySecurity();
             acl.SetAccessRuleProtection(true, false);
             acl.SetOwner(Admin);
