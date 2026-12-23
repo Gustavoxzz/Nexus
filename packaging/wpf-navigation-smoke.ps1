@@ -95,9 +95,17 @@ try {
         OpenPage $tab
     }
     if ($env:GITHUB_ACTIONS -eq 'true') {
+        $refresh = (Node 'WinRefresh').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+        $refresh.Invoke()
+        Start-Sleep -Milliseconds 750
+        for ($i=0; $i -lt 240 -and !(Node 'WinRefresh').Current.IsEnabled; $i++) { Start-Sleep -Milliseconds 500 }
+        $state = (Node 'WinStatus').Current.Name
+        if ($state -notmatch '^[1-9][0-9]* itens') { throw "Inventário não confirmado: $state" }
+        Write-Host "Inventário real somente leitura: $state"
         $search = (Node 'WindowsSearch').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
         $search.SetValue('Microsoft')
         $search.SetValue('')
+        Start-Sleep -Milliseconds 500
         Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-windows.png')
     }
     OpenGroup 'GrpExplode'

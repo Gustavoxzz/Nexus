@@ -43,6 +43,7 @@ if ((Get-FileHash $zip).Hash -ne '943022c4c4474ea5292a67c6b3dbb93593de555f29ef6b
 [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $zip).Path, "$PWD\artifacts\baseline")
 & $compiler /Qp /DProductVersion=1.0.0 /DPayload=baseline packaging\wpf-setup.iss
 if ($LASTEXITCODE) { throw 'Compilação da base' }
+if (Test-Path $root) { Get-ChildItem -LiteralPath $root -Force | Select-Object Name,Attributes }
 Invoke-Setup ./artifacts/setup/Nexus-Setup-1.0.0-x64.exe baseline
 Verify-Install '1.0.0'
 Set-Content "$root\unrelated.txt" 'preserve'
