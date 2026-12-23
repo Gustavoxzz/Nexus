@@ -77,4 +77,27 @@ public class PhaseTwoTests
         }
         finally { root.Delete(true); }
     }
+
+    [Fact]
+    public void NoActionOnDifferentSessionOrReusedPid()
+    {
+        var app = new BackgroundApp { Instances = new() { (23, 50) } };
+        Assert.False(app.Selected);
+        Assert.False(app.Matches(3, 2, 23, 50));
+        Assert.False(app.Matches(3, 3, 23, 51));
+        Assert.False(app.Matches(3, 3, 24, 50));
+        Assert.True(app.Matches(3, 3, 23, 50));
+    }
+
+    [Fact]
+    public void LaterUpdatesDoNotRewriteReportSnapshot()
+    {
+        var row = new SensorRow { Type = SensorType.Load };
+        row.Update(25, 10, 80);
+        var copy = row.Snapshot();
+        row.Update(null, null, null);
+        Assert.Equal(25f, copy.RawValue);
+        Assert.Equal("10 %", copy.Min);
+        Assert.Equal("80 %", copy.Max);
+    }
 }

@@ -121,26 +121,35 @@ public partial class MainWindow : Window
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += async (_, _) =>
         {
-            if (_polling) return;
+            if (_polling)
+            {
+                if (_monitor.ExpireStaleReadings())
+                {
+                    StatusText.Text = "Coleta atrasada. Leituras suspensas.";
+                    UpdateStressPanel();
+                    CollectDashSample();
+                }
+                return;
+            }
             _polling = true;
             try
             {
-            await _monitor.RefreshAsync();
-            if (_closing) return;
-            if (AnyBenchRunning && !ThermalReady(_watchCpu, _watchGpu))
-            {
-                _thermalStop = "Interrompido por temperatura alta ou indisponível.";
-                CancelBenchmarks();
-            }
-            if (_monitor.IsOpen) StatusText.Text = $"{_monitor.Rows.Count} sensores · atualizado {DateTime.Now:HH:mm:ss}";
-            UpdateStressPanel();
-            UpdateGpuLive();
-            UpdateCpuSensorWarning();
-            CollectDashSample();
-            UpdateBottleneck();
-            if (PageBench.IsVisible) UpdateBenchLive();
-            if (PageOptimize.IsVisible) UpdateRamStatus();
-            if (_monitor.Fresh && (TestRunning || AnyBenchRunning)) _guard?.Pulse();
+                await _monitor.RefreshAsync();
+                if (_closing) return;
+                if (AnyBenchRunning && !ThermalReady(_watchCpu, _watchGpu))
+                {
+                    _thermalStop = "Interrompido por temperatura alta ou indisponível.";
+                    CancelBenchmarks();
+                }
+                if (_monitor.IsOpen) StatusText.Text = !_monitor.Fresh ? "Coleta atrasada." : $"{_monitor.Rows.Count} sensores · atualizado {DateTime.Now:HH:mm:ss}";
+                UpdateStressPanel();
+                UpdateGpuLive();
+                UpdateCpuSensorWarning();
+                CollectDashSample();
+                UpdateBottleneck();
+                if (PageBench.IsVisible) UpdateBenchLive();
+                if (PageOptimize.IsVisible) UpdateRamStatus();
+                if (_monitor.Fresh && (TestRunning || AnyBenchRunning)) _guard?.Pulse();
             }
             catch (Exception ex) { StatusText.Text = $"Falha ao atualizar sensores: {ex.Message}"; }
             finally { _polling = false; }
@@ -920,43 +929,54 @@ public partial class MainWindow : Window
         OptRamBar.ScaleX = used / total;
     }
 
-    private void RefreshApps()
+    private int _appsRevision;
+    private async void RefreshApps()
     {
-        _apps = Optimizer.ListApps();
-        OptApps.ItemsSource = _apps;
+        int revision = ++_appsRevision;
+        try
+        {
+            var apps = await Task.Run(Optimizer.ListApps);
+            if (_closing || revision != _appsRevision) return;
+            _apps = apps;
+            OptApps.ItemsSource = _apps;
+        }
+        catch (Exception ex) { OptResult.Text = $"Leitura incompleta: {ex.Message}"; }
     }
 
     private void BtnRefreshApps_Click(object sender, RoutedEventArgs e) => RefreshApps();
 
     private async void BtnOptimize_Click(object sender, RoutedEventArgs e)
     {
+        if (TestRunning || AnyBenchRunning) { OptResult.Text = "Termine o teste antes de continuar."; return; }
         var toClose = _apps.Where(a => a.Selected).ToList();
-        string list = toClose.Count == 0 ? "nenhum programa marcado"
-                                         : string.Join("\n", toClose.Select(a => $"  • {a.Title}"));
-        var r = MessageBox.Show("O NEXUS OTIMIZA vai:\n\n" +
-                                "1. Limpar a memória em espera e enxugar a RAM dos programas.\n" +
-                                $"2. Fechar os programas marcados:\n{list}\n\n" +
-                                "Salve o que estiver aberto nesses programas antes. Continuar?",
-                                "NEXUS OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (r != MessageBoxResult.Yes) return;
+        bool trim = TrimMemory.IsChecked == true;
+        bool purge = trim && PurgeStandby.IsChecked == true;
+        if (!trim && toClose.Count == 0) { OptResult.Text = "Selecione programas ou uma opção de memória."; return; }
+        string list = string.Join("\n", toClose.Select(a => $"  • {a.Title} ({a.ProcessName})"));
+        string description = toClose.Count > 0 ? $"Solicitar fechamento de programas. Salve o trabalho aberto.\n{list}\n" : "";
+        if (trim) description += "Reduzir a memória residente dos programas com janela nesta sessão. Isso pode aumentar a latência.\n";
+        if (purge) description += "Solicitar ao Windows a limpeza da memória em espera de todo o sistema.\n";
+        if (!ConfirmChange(description + "Continuar?")) return;
 
         BtnOptimize.IsEnabled = false;
-        BtnOptimize.Content = "OTIMIZANDO…";
+        BtnOptimize.Content = "PROCESSANDO…";
         OptResult.Text = "";
         _optimizing = true;
         try
         {
-        var closeResult = await Task.Run(() => Optimizer.CloseApps(toClose));
-        var mem = await Task.Run(Optimizer.CleanMemory); // depois de fechar, para contar a memória liberada por eles também
-
-
-        var parts = new List<string> { $"Memória liberada: {mem.FreedBytes / 1048576.0:N0} MB" };
-        parts.Add(mem.StandbyPurged ? "memória em espera limpa" : $"memória em espera não limpa ({mem.StandbyError})");
-        if (closeResult.Closed.Count > 0) parts.Add($"fechados: {string.Join(", ", closeResult.Closed)}");
-        if (closeResult.NotClosed.Count > 0)
-            parts.Add($"não fecharam (podem ter algo não salvo ou pedir confirmação): {string.Join(", ", closeResult.NotClosed)}");
-        OptResult.Text = string.Join(" · ", parts) + ".";
-        RefreshApps();
+            var closeResult = await Task.Run(() => Optimizer.CloseApps(toClose));
+            var parts = new List<string>();
+            if (trim)
+            {
+                var mem = await Task.Run(() => Optimizer.CleanMemory(purge));
+                parts.Add($"{mem.Trimmed} conjuntos de trabalho reduzidos");
+                if (mem.AvailableDelta is long delta) parts.Add($"Variação da RAM disponível: {delta / 1048576.0:+0;-0;0} MB");
+                if (purge) parts.Add(mem.StandbyPurged ? "memória em espera limpa" : $"memória em espera preservada ({mem.StandbyError})");
+            }
+            if (closeResult.Closed.Count > 0) parts.Add($"fechados: {string.Join(", ", closeResult.Closed)}");
+            if (closeResult.NotClosed.Count > 0) parts.Add($"fechamento não confirmado: {string.Join(", ", closeResult.NotClosed)}");
+            OptResult.Text = string.Join(" · ", parts) + ".";
+            RefreshApps();
         }
         catch (Exception ex) { OptResult.Text = $"Operação incompleta: {ex.Message}"; }
         finally
@@ -1133,7 +1153,7 @@ public partial class MainWindow : Window
 
     private bool ConfirmLoad(bool cpu, bool gpu, string description)
     {
-        if (AnyBenchRunning || TestRunning) return false;
+        if (_optimizing || AnyBenchRunning || TestRunning) return false;
         if (!ConfirmChange(description + " Acompanhe o teste e interrompa-o se necessário. Iniciar?")) return false;
         if (!_monitor.Fresh || !ThermalReady(cpu, gpu))
         {
@@ -1600,7 +1620,7 @@ public partial class MainWindow : Window
 
     private void StartStress()
     {
-        if (AnyBenchRunning) { StressHint.Text = "Termine o outro teste antes."; return; }
+        if (_optimizing || AnyBenchRunning) { StressHint.Text = "Termine o outro teste antes."; return; }
         StressHint.Text = "";
         bool cpu = ChkCpu.IsChecked == true, ram = ChkRam.IsChecked == true, gpu = ChkGpu.IsChecked == true;
         if (!cpu && !ram && !gpu) { StressHint.Text = "Ative CPU, RAM ou GPU."; return; }
@@ -1725,7 +1745,7 @@ public partial class MainWindow : Window
     private void SetStatus(string text, bool alert)
     {
         StStatus.Text = text;
-        StatusCard.Background = alert ? Fg : Card;
+        StatusCard.Background = alert ? (Brush)FindResource("Danger") : Card;
         StStatus.Foreground = alert ? Ink : Fg;
         StStatusLabel.Foreground = alert ? Ink : Muted;
     }
@@ -1762,6 +1782,8 @@ public partial class MainWindow : Window
         float? gTemp = MainGpuTemp();
         float? gPower = MainGpuPower();
 
+        if (!temp.HasValue) _tempHistory.Clear();
+        if (!gTemp.HasValue) _gpuTempHistory.Clear();
         if (temp is float t)
         {
             _tempHistory.Add(t);
@@ -1883,7 +1905,7 @@ public partial class MainWindow : Window
             }
             TempChart.Children.Add(line);
         }
-        Series(_gpuTempHistory, Muted, fill: false);
-        Series(_tempHistory, Fg, fill: true);
+        Series(_gpuTempHistory, (Brush)FindResource("Cyan"), fill: false);
+        Series(_tempHistory, (Brush)FindResource("Accent"), fill: true);
     }
 }

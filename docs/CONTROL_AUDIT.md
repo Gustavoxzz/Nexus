@@ -236,6 +236,8 @@ Revisão estática da janela principal. A presença de um manipulador não compr
 
 ## PageOptimize
 
+- CheckBox TrimMemory · estado / associação
+- CheckBox PurgeStandby · estado / associação
 - Button BtnOptimize · Click → BtnOptimize_Click
 - Button ATUALIZAR · Click → BtnRefreshApps_Click
 - CheckBox modelo · estado / associação

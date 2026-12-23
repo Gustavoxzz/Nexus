@@ -14,6 +14,7 @@ public partial class ToastWindow : Window
     public ToastWindow()
     {
         InitializeComponent();
+        Closed += (_, _) => _hide.Stop();
         SourceInitialized += (_, _) =>
         {
             var h = new WindowInteropHelper(this).Handle;

@@ -18,7 +18,7 @@ public partial class MainWindow
         EnergyStatus.Text = "Lendo bateria e energia…";
         try
         {
-            var sensors = _monitor.Rows.ToList();
+            var sensors = _monitor.Rows.Select(row => row.Snapshot()).ToList();
             var cards = await Task.Run(() => BatteryInfo.Read(sensors));
             EnergyCards.ItemsSource = cards;
             bool hasBattery = cards.Count > 1;

@@ -226,8 +226,12 @@ public static class GameLauncher
             }
             foreach (var (proc, close) in helpers)
             {
-                if (!close) continue;
-                try { if (!proc.HasExited) { proc.CloseMainWindow(); /* O programa decide se pode fechar sem perder dados. */ } } catch { }
+                using (proc)
+                {
+                    if (!close) continue;
+                    try { if (!proc.HasExited) proc.CloseMainWindow(); }
+                    catch (Exception ex) { status($"Não foi possível solicitar o fechamento: {ex.Message}"); }
+                }
             }
         }
     }
