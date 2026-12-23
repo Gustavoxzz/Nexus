@@ -11,7 +11,7 @@
     <Product>Nexus</Product>
     <ApplicationIcon>Nexus.ico</ApplicationIcon>
     <Description>Monitoramento e diagnóstico de hardware para Windows x64</Description>
-    <Version>1.1.1</Version>
+    <Version>1.1.2</Version>
     <!-- Sempre otimizado: o NEXUS BENCH e os stress tests precisam do JIT otimizado também em Debug -->
     <Optimize>true</Optimize>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
