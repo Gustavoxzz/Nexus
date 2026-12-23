@@ -14,17 +14,18 @@ internal static class InstallGuard
 
     static void Check(FileSystemInfo entry)
     {
-        if ((entry.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException();
+        entry.Refresh();
+        if ((entry.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("link");
         var dir = entry as DirectoryInfo;
         FileSystemSecurity acl = dir == null ? (FileSystemSecurity)((FileInfo)entry).GetAccessControl() : dir.GetAccessControl();
         var owner = acl.GetOwner(typeof(SecurityIdentifier));
-        if (!Admin.Equals(owner) && !SystemAccount.Equals(owner)) throw new UnauthorizedAccessException();
+        if (!Admin.Equals(owner) && !SystemAccount.Equals(owner)) throw new UnauthorizedAccessException("owner");
         foreach (FileSystemAccessRule rule in acl.GetAccessRules(true, true, typeof(SecurityIdentifier)))
         {
             if (rule.AccessControlType != AccessControlType.Allow || Admin.Equals(rule.IdentityReference) ||
                 SystemAccount.Equals(rule.IdentityReference)) continue;
             if ((rule.FileSystemRights & ~(FileSystemRights.ReadAndExecute | FileSystemRights.Synchronize)) != 0)
-                throw new UnauthorizedAccessException();
+                throw new UnauthorizedAccessException("acl");
         }
         if (dir != null) foreach (var sub in dir.EnumerateFileSystemInfos()) Check(sub);
     }
@@ -60,6 +61,8 @@ internal static class InstallGuard
             Check(dir);
             return 0;
         }
-        catch { return 7; }
+        catch (UnauthorizedAccessException e) { return e.Message == "owner" ? 8 : e.Message == "acl" ? 9 : 10; }
+        catch (IOException e) { return e.Message == "link" ? 11 : 12; }
+        catch (Exception e) { return e.HResult; }
     }
 }
