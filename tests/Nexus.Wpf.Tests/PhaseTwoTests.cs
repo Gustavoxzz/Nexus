@@ -101,3 +101,36 @@ public class PhaseTwoTests
         Assert.Equal("80 %", copy.Max);
     }
 }
+
+public class IntelThermalTests
+{
+    [Fact]
+    public void DriverStoreRegistrationDoesNotRequireUninstaller()
+    {
+        Assert.Equal(SensorMonitor.CpuSensorProblem.ReadFailed, SensorMonitor.ClassifyPawn(true, false));
+        Assert.Equal(SensorMonitor.CpuSensorProblem.Unknown, SensorMonitor.ClassifyPawn(null, false));
+        Assert.Equal(SensorMonitor.CpuSensorProblem.PawnIOMissing, SensorMonitor.ClassifyPawn(false, false));
+    }
+
+    [Fact]
+    public void OnlyCurrentAbsoluteReadingsAuthorizeLoad()
+    {
+        using var monitor = new SensorMonitor();
+        foreach (var name in new[] { "CPU Core #1 Distance to TjMax", "Core Max", "Core Average" })
+        {
+            var row = new SensorRow { Name = name, HardwareType = HardwareType.Cpu, Type = SensorType.Temperature };
+            row.Update(75, null, null);
+            monitor.Rows.Add(row);
+        }
+        Assert.Null(monitor.CpuTemperature);
+        Assert.False(SensorMonitor.SafeForLoad(monitor.CpuTemperature, 95));
+        var core = new SensorRow { Name = "CPU Core #1", HardwareType = HardwareType.Cpu, Type = SensorType.Temperature };
+        monitor.Rows.Add(core);
+        core.Update(25, null, null);
+        Assert.Equal(25f, monitor.CpuTemperature);
+        core.Update(96, null, null);
+        Assert.False(SensorMonitor.SafeForLoad(monitor.CpuTemperature, 95));
+        core.Update(null, null, null);
+        Assert.Null(monitor.CpuTemperature);
+    }
+}

@@ -250,9 +250,9 @@ public partial class MainWindow : Window
         CpuSensorWarnText.Text = p switch
         {
             SensorMonitor.CpuSensorProblem.NotElevated => "Sem permissão de administrador.",
-            SensorMonitor.CpuSensorProblem.PawnIOMissing => "Falta o driver PawnIO.",
-            SensorMonitor.CpuSensorProblem.ReadFailed => "O driver não respondeu.",
-            _ => ""
+            SensorMonitor.CpuSensorProblem.PawnIOMissing => "PawnIO não detectado.",
+            SensorMonitor.CpuSensorProblem.ReadFailed => "PawnIO registrado. Sem leitura.",
+            _ => SensorMonitor.Explain(p)
         };
     }
 
@@ -1634,9 +1634,9 @@ public partial class MainWindow : Window
             StressHint.Text = "Defina duração maior que zero e de no máximo 120 minutos.";
             return;
         }
-        if ((cpu || ram) && _monitor.CpuTemperature == null)
+        if ((cpu || ram) && (!_monitor.Fresh || _monitor.CpuTemperature == null))
         {
-            StressHint.Text = "Temperatura da CPU indisponível; o teste não pode iniciar sem monitoramento térmico.";
+            StressHint.Text = _monitor.BlockReason();
             return;
         }
         if (gpu && MainGpuTemp() == null)
