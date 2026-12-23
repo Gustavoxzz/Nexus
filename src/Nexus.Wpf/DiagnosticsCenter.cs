@@ -14,6 +14,20 @@ internal static class WingetHealth
     internal static string? RestrictionNow => Restriction(AppInstaller.WingetAvailable,SensorMonitor.IsElevated);
     internal static string Clean(string value) => Regex.Replace(value,@"\x1B\[[0-?]*[ -/]*[@-~]","",
         RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(300)).Replace('\r','\n');
+    internal static string Describe(string id,int code,string output)
+    {
+        if(code!=0) return State(code,output,id);
+        var clean=Clean(output);
+        var value=id switch
+        {
+            "versão" => Regex.Match(clean,@"\bv\d+\.\d+\.\d+\b").Value,
+            "fontes" => string.Join(", ",clean.Split('\n').Select(line=>
+                Regex.Match(line.Trim(),@"^([\w.-]+)\s+https?://").Groups[1].Value).Where(x=>x.Length>0)),
+            _=>State(code,clean,id)
+        };
+        return value.Length==0?"Resposta inconclusiva":value;
+    }
+
     internal static string State(int code,string output,string id) => unchecked((uint)code) switch
     {
         0 when Software.Parse(output).Any(x=>x.Id.Equals(id,StringComparison.OrdinalIgnoreCase)) => "Disponível",
@@ -54,14 +68,7 @@ internal static class WingetHealth
             try
             {
                 var r=await Software.Run(args,token,raw:true);
-                string status=id switch
-                {
-                    "versão" when r.Code==0 => Regex.Match(r.Output,@"\bv\d+\.\d+\.\d+\b").Value,
-                    "fontes" when r.Code==0 => string.Join(", ",Clean(r.Output).Split('\n').Select(line=>
-                        Regex.Match(line.Trim(),@"^([\w.-]+)\s+https?://").Groups[1].Value).Where(x=>x.Length>0)),
-                    _=>State(r.Code,r.Output,id)
-                };
-                if(status.Length==0) status="Resposta inconclusiva";
+                string status=Describe(id,r.Code,r.Output);
                 sb.AppendLine($"{id} · {status} · 0x{r.Code:X8} · {sw.ElapsedMilliseconds} ms");
             }
             catch(OperationCanceledException) { throw; }

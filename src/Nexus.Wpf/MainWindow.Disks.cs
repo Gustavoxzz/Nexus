@@ -151,7 +151,7 @@ public partial class MainWindow
                 LogoBase64 = LoadLogoBase64(),
                 System = (InfoCategories.ItemsSource as IEnumerable<InfoNode> ?? Enumerable.Empty<InfoNode>())
                          .Select(ReportBuilder.ToNode).Where(n => n != null).Cast<ReportNode>().ToList(),
-                Gpus = _gpus.Select(g => new ReportGpu(g.Name, g.Subtitle,
+                Gpus = _gpus.Select(g => new ReportGpu(g.Name, g.Subtitle+" · "+GpuReading(g),
                          g.Sections.Select(ReportBuilder.ToNode).Where(n => n != null).Cast<ReportNode>().ToList())).ToList(),
                 Sensors = sensorsSnapshot.Select(s => new ReportSensor(s.Hardware, s.Category, s.Name, s.Value, s.Min, s.Max)).ToList(),
                 Benchmarks = BuildBenchList(),

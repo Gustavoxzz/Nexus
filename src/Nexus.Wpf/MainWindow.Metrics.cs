@@ -24,7 +24,7 @@ public partial class MainWindow
         var cpu = _monitor.CpuTemperature;
         var gpu = MainGpuTemp();
         Show(TileCpu, TileCpuSub, TileCpuBar, _monitor.CpuLoad, F(cpu, "0", " °C"));
-        Show(TileGpu, TileGpuSub, TileGpuBar, MainGpuLoad(), F(gpu, "0", " °C"));
+        Show(TileGpu, TileGpuSub, TileGpuBar, MainGpuLoad(), ThermalLabel());
         TileCpuSub.Foreground = cpu >= 90 ? (Brush)FindResource("Danger") : Muted;
         TileGpuSub.Foreground = gpu >= 85 ? (Brush)FindResource("Danger") : Muted;
         var (total, free) = Optimizer.MemoryStatus();

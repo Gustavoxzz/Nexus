@@ -727,14 +727,14 @@
             <StackPanel>
               <DockPanel Height="42">
                 <Button DockPanel.Dock="Right" Content="{Binding Star}" Tag="Star" ToolTip="Favorito" Click="CardClick" IsEnabled="{Binding Known}" Style="{StaticResource OutlineButton}" Padding="6,3"/>
-                <ContentControl Content="{Binding Item}" DockPanel.Dock="Left"><ContentControl.ContentTemplate><DataTemplate><Grid Width="38" Height="38" Margin="0,0,9,0">
+                <ContentControl Content="{Binding Item}" DockPanel.Dock="Left"><ContentControl.ContentTemplate><DataTemplate><Grid Width="42" Height="42" Margin="0,0,10,0">
   <Border Background="{DynamicResource Bg}" CornerRadius="9">
     <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Hidden"/>
       <Style.Triggers><DataTrigger Binding="{Binding Source,ElementName=LocalLogo}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
     </Style></Border.Style>
     <TextBlock Text="{Binding Initials}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
   </Border>
-  <Image x:Name="LocalLogo" DataContextChanged="IconChanged" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+  <Image x:Name="LocalLogo" Loaded="IconLoaded" DataContextChanged="IconChanged" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
 </Grid></DataTemplate></ContentControl.ContentTemplate></ContentControl>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,4,0">
                   <TextBlock Text="{Binding Item.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Item.Name}"/>
@@ -742,10 +742,10 @@
                 </StackPanel>
               </DockPanel>
               <TextBlock Margin="0,7,0,0" Text="{Binding Item.Dependencies}" ToolTip="{Binding Item.Dependencies}" TextTrimming="CharacterEllipsis"/>
-              <TextBlock Text="{Binding Item.Vendor}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" FontSize="11"/>
+              <TextBlock Text="{Binding Item.Vendor}" ToolTip="{Binding Item.Scope}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" FontSize="11"/>
               <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" Margin="0,5" FontSize="12"/>
               <DockPanel>
-                <Button DockPanel.Dock="Right" Click="CardClick" Content="{Binding ActionText}" IsEnabled="{Binding ActionEnabled}" ToolTip="{Binding ActionHint}" ToolTipService.ShowOnDisabled="True" Style="{StaticResource PrimaryButton}" Padding="8,5"/>
+                <Button DockPanel.Dock="Right" Click="CardClick" Content="{Binding ActionText}" IsEnabled="{Binding ActionEnabled}" ToolTip="{Binding ActionHint}" ToolTipService.ShowOnDisabled="True" Style="{StaticResource OutlineButton}" Padding="8,5"/>
                 <CheckBox AutomationProperties.AutomationId="{Binding Item.Id}" IsChecked="{Binding Selected,Mode=OneWay}" Checked="SelectCard" Unchecked="SelectCard" IsEnabled="{Binding Known}" Content="Selecionar" VerticalAlignment="Center"/>
               </DockPanel>
             </StackPanel>
@@ -766,7 +766,7 @@
     </Style></Border.Style>
     <TextBlock Text="{Binding Initials}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
   </Border>
-  <Image x:Name="LocalLogo" DataContextChanged="IconChanged" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+  <Image x:Name="LocalLogo" Loaded="IconLoaded" DataContextChanged="IconChanged" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
 </Grid><TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                                         <DataGridTextColumn Header="Origem" Binding="{Binding Source}" Width="*"/>
                                         <DataGridTextColumn Header="Versão" Binding="{Binding Version}" Width="*"/>

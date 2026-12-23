@@ -30,7 +30,7 @@ public partial class MainWindow
 
     // ---------------- coleta (a cada segundo, mesmo com a página fechada) ----------------
 
-    private float? MainGpuLoad() => _gpus.Count == 0 ? null :
+    private float? MainGpuLoad() => PrimaryDevice==null || !_monitor.Fresh ? null :
         _monitor.Rows.FirstOrDefault(r => r.Hardware == _gpus[0].Name && r.Type == SensorType.Load && r.Name == "GPU Core")?.RawValue;
 
     /// <summary>
@@ -166,7 +166,7 @@ public partial class MainWindow
         {
             uint? clk = _gpus[0].NvmlHandle != IntPtr.Zero ? Nvml.Clock(_gpus[0].NvmlHandle, Nvml.ClockGraphics) : null;
             rows.Add(new("", "Placa de vídeo", GameCatalog.ShortGpuName(_gpus[0].Name),
-                         MainGpuTemp() == null && UniqueAdapter(_gpus[0]) && StressPolicy.Package(_gpus[0].Pci,_cpuName,_monitor.Rows,_monitor.Fresh) is float reference ? $"Ref. CPU {reference:0} °C" : F(MainGpuTemp(), "0", " °C"), F(MainGpuLoad(), "0", " %"), clk is uint c ? $"{c} MHz" : "—",
+                         ThermalLabel(), F(MainGpuLoad(), "0", " %"), clk is uint c ? $"{c} MHz" : "—",
                          F(MainGpuPower(), "0", " W"), "PageGpu"));
         }
         var (total, avail) = Optimizer.MemoryStatus();

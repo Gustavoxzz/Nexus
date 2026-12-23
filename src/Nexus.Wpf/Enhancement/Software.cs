@@ -38,7 +38,12 @@ internal static class Software
 
     internal static async Task<(int Code, string Output)> Run(string[] args, CancellationToken ct, bool mutation = false,bool raw=false)
     {
-        if (WingetHealth.RestrictionNow is string reason) throw new InvalidOperationException(reason);
+        ct.ThrowIfCancellationRequested();
+        if (WingetHealth.RestrictionNow is string reason)
+        {
+            JournalLog.Write("winget",reason,true);
+            throw new InvalidOperationException(reason);
+        }
         var info = new ProcessStartInfo(AppInstaller.WingetPath) { CreateNoWindow = true, UseShellExecute = false,
             RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory=Environment.SystemDirectory, StandardErrorEncoding=Encoding.UTF8, StandardOutputEncoding = Encoding.UTF8 };
         foreach (var arg in raw ? args : args.Concat(new[] { "--source", "winget", "--disable-interactivity" })) info.ArgumentList.Add(arg);

@@ -526,7 +526,8 @@ public partial class MainWindow : Window
         {
             var load = _monitor.Rows.FirstOrDefault(r => r.Hardware == _gpus[0].Name && r.Type == SensorType.Load
                                                          && r.Name == "GPU Core");
-            SideGpuTemp.Text = MainGpuTemp() is float t ? $"{t:0.#} °C" : "—";
+            SideGpuTemp.Text = ThermalLabel(true);
+            if (PrimaryDevice==null) load=null;
             SideGpuLoad.Text = load?.RawValue is float l ? $"{l:0} %" : "—";
         }
         if (_gpu != null && PageGpu.IsVisible) GpuExtras.ItemsSource = _gpu.LiveExtras();
@@ -682,7 +683,7 @@ public partial class MainWindow : Window
     private void UpdateBottleneck()
     {
         var frames = _frames.GetForegroundStats();
-        var s = BottleneckAnalyzer.Sample(_monitor, _gpus.FirstOrDefault(), frames);
+        var s = BottleneckAnalyzer.Sample(_monitor, PrimaryDevice, frames);
         var lim = s.Classify();
 
         if (PageBottleneck.IsVisible || _bnSession != null)
@@ -1786,8 +1787,7 @@ public partial class MainWindow : Window
     /// <summary>Consumo da GPU principal: NVML quando disponível, senão LibreHardwareMonitor.</summary>
     private float? MainGpuPower()
     {
-        if (_gpus.Count == 0) return null;
-        var g = _gpus[0];
+        if (PrimaryDevice is not GpuInfo g || !_monitor.Fresh) return null;
         if (g.NvmlHandle != IntPtr.Zero && Nvml.PowerUsageMw(g.NvmlHandle) is uint mw) return mw / 1000f;
         return _monitor.Rows.FirstOrDefault(r => r.Hardware == g.Name && r.Type == SensorType.Power)?.RawValue;
     }

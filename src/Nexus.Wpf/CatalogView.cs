@@ -8,8 +8,16 @@ using System.Windows.Media.Imaging;
 
 namespace ResetExplode;
 
-internal sealed record StoreCard(Package Item, bool InitiallySelected, bool Favorite, bool Upgrade)
+internal sealed record StoreCard(Package Item, bool InitiallySelected, bool Favorite, bool Upgrade) : System.ComponentModel.INotifyPropertyChanged
 {
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+    private string? _lookup;
+    internal void SetLookup(string state)
+    {
+        _lookup=state;
+        PropertyChanged?.Invoke(this,new(nameof(Status)));
+    }
+
     public bool Selected { get; set; } = InitiallySelected;
     public string Star => Favorite ? "★" : "☆";
     public string Action => Item.State == "Só consulta" ? "Consultar" : Item.State != "Instalado" ? "Instalar" :
@@ -18,7 +26,7 @@ internal sealed record StoreCard(Package Item, bool InitiallySelected, bool Favo
     public bool ActionEnabled => !Known || (AppInstaller.WingetAvailable && !SensorMonitor.IsElevated);
     public string ActionText => ActionEnabled ? Action : AppInstaller.WingetAvailable ? "Sem elevação" : "Sem WinGet";
     public string ActionHint => ActionEnabled ? Action : WingetHealth.RestrictionNow ?? Action;
-    public string Status => (Upgrade ? "Atualização disponível" : Item.State) + (Item.Version=="—" ? "" : $" · {Item.Version}") + (Item.Available == "—" ? "" : $" → {Item.Available}");
+    public string Status => _lookup ?? (Upgrade ? "Atualização disponível" : Item.State) + (Item.Version=="—" ? "" : $" · {Item.Version}") + (Item.Available == "—" ? "" : $" → {Item.Available}");
     public bool Matches(int filter) => filter switch {
         1 => Item.State == "Instalado", 2 => Item.State == "Não detectado", 3 => Upgrade,
         4 => Favorite, 5 => Selected, _ => true };
@@ -188,15 +196,17 @@ public partial class MainWindow
         _winCts=cancel;
         WinCancel.IsEnabled=true;
         button.IsEnabled=false;
+        card.SetLookup("Consultando…");
         WinStatus.Text="Consultando "+app.Id+"…";
         try
         {
             var status=card.Known ? await WingetHealth.Lookup(app.Id,cancel.Token) : "Somente consulta · "+app.Available;
+            card.SetLookup(status);
             if(_module!="Software") return;
             WinDetail.Text=$"{app.Name} · {app.Scope} · {app.Id} · {app.Source} · {app.Vendor} · {app.State} {app.Version}\n{app.Dependencies}";
             WinStatus.Text=$"{app.Id} · {status} · "+(Software.CanRemove(app.Id)?"Remoção sujeita à confirmação local":"Sem remoção interna");
         }
-        catch(OperationCanceledException){WinStatus.Text="Consulta cancelada.";}
+        catch(OperationCanceledException){card.SetLookup("Consulta cancelada");WinStatus.Text="Consulta cancelada.";}
         finally { _winCts=null; WinCancel.IsEnabled=false; button.IsEnabled=true; }
     }
 
@@ -218,15 +228,27 @@ public partial class MainWindow
         await WindowsCommand(card.Action switch { "Instalar"=>"Install", "Atualizar"=>"Upgrade", _=>"Probe" });
     }
 
-    private async void IconChanged(object sender, DependencyPropertyChangedEventArgs e)
+    private void IconChanged(object sender,DependencyPropertyChangedEventArgs e)
     {
-        var image=(Image)sender;
+        if(sender is Image image && image.IsLoaded) LoadIcon(image);
+    }
+
+    private void IconLoaded(object sender,RoutedEventArgs e) => LoadIcon((Image)sender);
+
+    private async void LoadIcon(Image image)
+    {
+        System.Windows.Automation.AutomationProperties.SetAutomationId(image,"");
         image.Source=null;
-        if (e.NewValue is not Package p || p.Source!="WinGet") return;
+        if (image.DataContext is not Package p || p.Source!="WinGet") return;
         try
         {
             var source=await CatalogIcon.Read(p.Id,p.IconPath) ?? await BrandAssets.Read(p.Id,ThemeManager.IsLight);
-            if (ReferenceEquals(image.DataContext,p)) image.Source=source;
+            if (source!=null && ReferenceEquals(image.DataContext,p))
+            {
+                image.Source=source;
+                System.Windows.Automation.AutomationProperties.SetName(image,"Logo "+p.Name);
+                System.Windows.Automation.AutomationProperties.SetAutomationId(image,"BrandLogo."+p.Id);
+            }
         }
         catch(Exception ex) { JournalLog.Write("nexus",ex.GetType().Name,true); }
     }

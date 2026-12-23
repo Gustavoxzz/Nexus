@@ -58,7 +58,7 @@ public partial class MainWindow
     // ------------------------------------------------------------------ leitura dos sensores
 
     private SensorRow? GpuRow(SensorType type, string name, bool startsWith = false) =>
-        _gpus.Count == 0 ? null : _monitor.Rows.FirstOrDefault(r => r.Hardware == _gpus[0].Name && r.Type == type &&
+        PrimaryDevice==null || !_monitor.Fresh ? null : _monitor.Rows.FirstOrDefault(r => r.Hardware == _gpus[0].Name && r.Type == type &&
                                                                    (startsWith ? r.Name.StartsWith(name) : r.Name == name) && r.RawValue != null);
 
     private uint? MainGpuClock(int nvmlType, string lhmName)
@@ -84,7 +84,7 @@ public partial class MainWindow
     private List<OverlayLine> BuildOverlayLines(FrameStats? f)
     {
         var show = OvShow;
-        var s = BottleneckAnalyzer.Sample(_monitor, _gpus.FirstOrDefault(), f);
+        var s = BottleneckAnalyzer.Sample(_monitor, PrimaryDevice, f);
         var lines = new List<OverlayLine>();
         string T(float? v) => v is float x ? $"{x:0} °C" : "—";
         string P(double? v) => v is double x ? $"{x:0}%" : "—";
@@ -92,7 +92,7 @@ public partial class MainWindow
 
         var gpu = new List<string>();
         if (show.Contains("gpu_load")) gpu.Add(P(s.GpuLoad));
-        if (show.Contains("gpu_temp")) gpu.Add(T(s.GpuTemp));
+        if (show.Contains("gpu_temp")) gpu.Add(ThermalLabel());
         if (show.Contains("gpu_hotspot")) gpu.Add("HS " + T(GpuRow(SensorType.Temperature, "GPU Hot Spot")?.RawValue));
         if (show.Contains("gpu_clock")) gpu.Add(MainGpuClock(Nvml.ClockGraphics, "GPU Core") is uint c ? $"{c} MHz" : "— MHz");
         if (show.Contains("gpu_memclock")) gpu.Add(MainGpuClock(Nvml.ClockMem, "GPU Memory") is uint mc ? $"mem {mc} MHz" : "mem —");

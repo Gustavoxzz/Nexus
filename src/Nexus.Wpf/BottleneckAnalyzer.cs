@@ -38,7 +38,8 @@ public static class BottleneckAnalyzer
         {
             gpuLoad = rows.FirstOrDefault(r => r.Hardware == gpu.Name && r.Type == SensorType.Load && r.Name == "GPU Core")?.RawValue;
             var temps = rows.Where(r => r.Hardware == gpu.Name && r.Type == SensorType.Temperature).ToList();
-            gpuTemp = (temps.FirstOrDefault(r => r.Name == "GPU Core") ?? temps.FirstOrDefault())?.RawValue;
+            var coresGpu=temps.Where(r=>r.Name=="GPU Core").ToArray();
+            gpuTemp=coresGpu.Length==1 ? coresGpu[0].RawValue : null;
 
             if (gpu.NvmlHandle != IntPtr.Zero && Nvml.MemoryInfo(gpu.NvmlHandle) is Nvml.Memory mem && mem.Total > 0)
                 vramPct = 100.0 * mem.Used / mem.Total;

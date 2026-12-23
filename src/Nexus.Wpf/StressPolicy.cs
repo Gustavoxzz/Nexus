@@ -41,13 +41,24 @@ internal static class StressPolicy
 
 public partial class MainWindow
 {
+    private GpuInfo? PrimaryDevice => _gpus.Count>0 && UniqueAdapter(_gpus[0]) ? _gpus[0] : null;
+
+    private string ThermalLabel(bool compact=false)
+    {
+        if (PrimaryDevice is not GpuInfo g) return "—";
+        if (OwnTemperature(g) is float core) return $"{core:0.#} °C";
+        if (StressPolicy.Package(g.Pci,_cpuName,_monitor.Rows,_monitor.Fresh) is float package)
+            return compact ? $"Ref. {package:0}°" : $"Ref. CPU Package {package:0} °C";
+        return "—";
+    }
+
     private string GpuReading(GpuInfo g)
     {
         if (!UniqueAdapter(g)) return "Sem associação única entre WMI e DXGI";
-        if (OwnTemperature(g) is float t) return $"GPU Core {t:0.#} °C";
+        if (OwnTemperature(g) is float t) return $"Temperatura dedicada · GPU Core {t:0.#} °C";
         if (UniqueAdapter(g) && StressPolicy.Package(g.Pci, _cpuName, _monitor.Rows, _monitor.Fresh) is float p)
-            return $"Sem sensor próprio · referência CPU Package {p:0.#} °C (não mede a GPU)";
-        return "Sensor próprio e referência indisponíveis";
+            return $"Sem sensor próprio · Ref. CPU Package {p:0.#} °C (não mede a GPU)";
+        return "Temperatura indisponível · sem leitura própria ou referência válida";
     }
 
     private bool UniqueAdapter(GpuInfo g) => StressPolicy.Unique(g,_gpus);
@@ -71,10 +82,15 @@ public partial class MainWindow
         if (block==null && (!double.TryParse(TxtDuration.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.CurrentCulture,out double duration) ||
             !double.IsFinite(duration) || duration<=0 || duration>120)) block="Duração inválida.";
         if (TestRunning || AnyBenchRunning || _optimizing) block="Já há uma operação em andamento.";
+        var extras = _gpus.Where(UniqueAdapter).SelectMany(g=>_monitor.Rows.Where(r=>
+            r.Hardware==g.Name && r.HardwareType is HardwareType.GpuIntel or HardwareType.GpuNvidia or HardwareType.GpuAmd &&
+            r.Type is SensorType.Load or SensorType.Clock or SensorType.Power or SensorType.SmallData or SensorType.Data &&
+            r.RawValue!=null && _monitor.Fresh).Select(r=>$"{g.Name} · {r.Name} · {r.Value}")).ToArray();
         var devices = _gpus.Select(g => $"{(g==TargetGpu?"Selecionada":"Adicional")} · {g.Name} · {g.Pci} · {g.Kind} · {GpuReading(g)}");
         return $"Pré-verificação térmica sem carga · {_cpuName}\n" + string.Join("\n", devices) +
             $"\nCPU/RAM · {(cpu ? $"exige CPU abaixo de {cl} °C" : "sem carga")} · GPU · {(gpu ? $"exige núcleo abaixo de {gl} °C" : "sem carga")}\n" +
             (block == null ? "Proteção térmica disponível" : "Bloqueado · " + block) +
+            "\n"+(extras.Length==0?"Métricas gráficas sem leitura associada nesta coleta.":string.Join("\n",extras))+
             "\nA referência de pacote é informativa e não autoriza carga gráfica.\n\n";
     }
 }

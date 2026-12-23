@@ -112,6 +112,9 @@ try {
             if ((Node 'WinStatus').Current.Name -notlike '96 aplicativos*') { throw 'Catálogo não carregado' }
             Start-Sleep -Milliseconds 650
             [void](Node 'StoreRows')
+            [void](Node 'BrandLogo.Valve.Steam')
+            [void](Node 'BrandLogo.Blizzard.BattleNet')
+            Write-Host 'Logos carregados nos cards Steam e Battle.net'
             Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-software.png')
             $theme = (Node 'BtnTheme').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $theme.Invoke()
