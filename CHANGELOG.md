@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.3 — Sensor Compatibility Fix
+
+Em **Sensores → Diagnóstico CPU**, consulte o serviço PawnIO, a versão e o caminho registrado, o acesso ao dispositivo e as leituras. Copie o relatório sem iniciar uma carga.
+
+A detecção considera o serviço no DriverStore. A margem até TjMax e agregados antigos não autorizam cargas. Temperatura ausente, inválida, vencida ou no limite mantém o bloqueio. [Guia de diagnóstico](https://github.com/Gustavoxzz/Nexus/blob/main/docs/SENSORES.md).
+
+A validação física no i5-10400T com PawnIO 2.2.0 permanece pendente. A causa específica da falha nessa máquina ainda não foi confirmada.
+
+[Notas](docs/RELEASE_1.1.3.md)
+
 ## 1.1.2 — Sobre o Nexus
 
 - Crédito a Gustavo Stelzer na janela Sobre e verificação do texto no aplicativo instalado.
