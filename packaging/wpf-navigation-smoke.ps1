@@ -113,9 +113,17 @@ try {
             Start-Sleep -Milliseconds 650
             [void](Node 'StoreRows')
             Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-software.png')
+            foreach ($appid in @('Valve.Steam','GOG.Galaxy')) {
+                (Node $appid).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+                Start-Sleep -Milliseconds 350
+            }
+            if ((Node 'StoreCount').Current.Name -notlike '*2 selecionados') { throw 'Seleção em cards' }
             $switch = (Node 'ChangeView').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $switch.Invoke()
             Start-Sleep -Milliseconds 400
+            if ($env:GITHUB_ACTIONS -eq 'true' -and !(Get-Content -Raw $settings | ConvertFrom-Json).CompactCatalog) { throw 'Lista não persistida' }
+            $selection = (Node 'WinPackages').GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern)
+            if ($selection.Current.GetSelection().Length -ne 2) { throw 'Seleção perdida na troca de visualização' }
             $find = (Node 'WindowsSearch').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
             $find.SetValue('Valve.Steam')
             Start-Sleep -Milliseconds 650
@@ -126,6 +134,7 @@ try {
             $switch.Invoke()
             Start-Sleep -Milliseconds 350
             [void](Node 'StoreRows')
+            if ($env:GITHUB_ACTIONS -eq 'true' -and (Get-Content -Raw $settings | ConvertFrom-Json).CompactCatalog) { throw 'Cards não persistidos' }
             Write-Host 'Software Center OK: 96 aplicativos e pesquisa local'
         }
     }
@@ -151,7 +160,23 @@ try {
     if ($filter.Current.Value -ne 'CPU') { throw 'Busca local não recebeu o texto' }
     $filter.SetValue('')
     OpenGroup 'GrpPerf'
-    foreach ($id in @('NavBench','NavStress','NavOc')) { OpenPage $id }
+    OpenPage 'NavBench'
+    OpenPage 'NavStress'
+    (Node 'CheckStress').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $diagTitle = [System.Windows.Automation.PropertyCondition]::new($nameProperty, 'Diagnóstico da CPU')
+    $copyText = [System.Windows.Automation.PropertyCondition]::new($nameProperty, 'Copiar relatório')
+    for ($i=0; $i -lt 60; $i++) {
+        Start-Sleep -Milliseconds 250
+        $diag = $window.FindFirst($scope, $diagTitle)
+        if (!$diag) { $diag = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Children, $diagTitle) }
+        if ($diag -and $diag.Current.ProcessId -eq $p.Id -and $diag.FindFirst($scope,$copyText)) { break }
+    }
+    if (!$diag -or $diag.Current.ProcessId -ne $p.Id -or !$diag.FindFirst($scope,$copyText)) { throw 'Pré-verificação ausente' }
+    $diag.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+    Start-Sleep -Milliseconds 400
+    if ((Node 'BtnStress').Current.Name -ne 'INICIAR') { throw 'Estado inesperado após diagnóstico' }
+    Write-Host 'Pré-verificação sem carga OK'
+    OpenPage 'NavOc'
     OpenGroup 'GrpGames'
     foreach ($id in @('NavLauncher','NavGames','NavBottleneck','NavOverlay')) { OpenPage $id }
     OpenGroup 'GrpTools'

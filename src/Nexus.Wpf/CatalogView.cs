@@ -14,6 +14,9 @@ internal sealed record StoreCard(Package Item, bool Selected, bool Favorite, boo
     public string Action => Item.State == "Só consulta" ? "Consultar" : Item.State != "Instalado" ? "Instalar" :
         Upgrade ? "Atualizar" : "Verificar";
     public bool Known => Software.Known(Item.Id);
+    public bool ActionEnabled => !Known || (AppInstaller.WingetAvailable && !SensorMonitor.IsElevated);
+    public string ActionText => ActionEnabled ? Action : "Indisponível";
+    public string ActionHint => ActionEnabled ? Action : "Verifique o WinGet e abra o Nexus sem elevação.";
     public string Status => $"{Item.State} · {Item.Version}" + (Item.Available == "—" ? "" : $" → {Item.Available}");
     public bool Matches(int filter) => filter switch {
         1 => Item.State == "Instalado", 2 => Item.State == "Não detectado", 3 => Upgrade,
@@ -47,6 +50,35 @@ internal static class CatalogIcon
     private static extern uint ExtractIconEx(string file, int index, out IntPtr large, IntPtr small, uint count);
     [DllImport("user32.dll")]
     private static extern bool DestroyIcon(IntPtr icon);
+
+    // Standard installation resources only. ExtractIconEx reads the icon without launching the app.
+    internal static string? InstalledResource(string id)
+    {
+        var relative = id switch
+        {
+            "Microsoft.PowerShell" => @"PowerShell\7\pwsh.exe",
+            "Microsoft.Edge" => @"Microsoft\Edge\Application\msedge.exe",
+            "Microsoft.VisualStudioCode" => @"Microsoft VS Code\Code.exe",
+            "Valve.Steam" => @"Steam\steam.exe",
+            "EpicGames.EpicGamesLauncher" => @"Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe",
+            "Google.Chrome" => @"Google\Chrome\Application\chrome.exe",
+            "Mozilla.Firefox" => @"Mozilla Firefox\firefox.exe",
+            "Git.Git" => @"Git\git-bash.exe",
+            "7zip.7zip" => @"7-Zip\7zFM.exe",
+            "OpenJS.NodeJS.LTS" => @"nodejs\node.exe",
+            "VideoLAN.VLC" => @"VideoLAN\VLC\vlc.exe",
+            _ => null
+        };
+        if (relative==null) return null;
+        foreach (var folder in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
+        {
+            var dir=Environment.GetFolderPath(folder);
+            if (dir.Length < 4) continue;
+            var candidate=Path.Combine(dir,relative);
+            if (File.Exists(candidate)) return candidate;
+        }
+        return null;
+    }
 
     internal static string? LocalPath(string raw)
     {

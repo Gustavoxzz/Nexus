@@ -197,7 +197,7 @@ public static class AppInstaller
             a.Installed = matches.Length > 0;
             a.DetectedVersion = matches.Length == 1 ? matches[0].Version : "—";
             a.Publisher = matches.Length == 1 ? matches[0].Publisher : "—";
-            a.IconPath = matches.Length == 1 ? matches[0].Icon : "";
+            a.IconPath = matches.Length == 1 ? CatalogIcon.InstalledResource(a.WingetId) ?? matches[0].Icon : "";
             if (a.Installed) a.Selected = false;
         }
     }

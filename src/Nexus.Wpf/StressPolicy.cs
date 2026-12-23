@@ -43,6 +43,7 @@ public partial class MainWindow
 {
     private string GpuReading(GpuInfo g)
     {
+        if (!UniqueAdapter(g)) return "Sem associação única entre WMI e DXGI";
         if (OwnTemperature(g) is float t) return $"GPU Core {t:0.#} °C";
         if (UniqueAdapter(g) && StressPolicy.Package(g.Pci, _cpuName, _monitor.Rows, _monitor.Fresh) is float p)
             return $"Sem sensor próprio · referência CPU Package {p:0.#} °C (não mede a GPU)";
@@ -64,12 +65,15 @@ public partial class MainWindow
     private string Preflight()
     {
         bool cpu = ChkCpu.IsChecked == true || ChkRam.IsChecked == true, gpu = ChkGpu.IsChecked == true;
-        _ = double.TryParse(TempLimit.Text, out double cl);
-        _ = double.TryParse(GpuTempLimit.Text, out double gl);
+        _ = double.TryParse(TempLimit.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out double cl);
+        _ = double.TryParse(GpuTempLimit.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out double gl);
         var block = StressPolicy.Block(cpu,gpu,_monitor.Fresh,_monitor.CpuTemperature,TargetTemp(),cl,gl);
+        if (block==null && (!double.TryParse(TxtDuration.Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.CurrentCulture,out double duration) ||
+            !double.IsFinite(duration) || duration<=0 || duration>120)) block="Duração inválida.";
+        if (TestRunning || AnyBenchRunning || _optimizing) block="Já há uma operação em andamento.";
         var devices = _gpus.Select(g => $"{(g==TargetGpu?"Selecionada":"Adicional")} · {g.Name} · {g.Pci} · {g.Kind} · {GpuReading(g)}");
         return $"Pré-verificação térmica sem carga · {_cpuName}\n" + string.Join("\n", devices) +
-            $"\nExige CPU (CPU/RAM) · {cpu} · GPU selecionada · {gpu}\n" +
+            $"\nCPU/RAM · {(cpu ? $"exige CPU abaixo de {cl} °C" : "sem carga")} · GPU · {(gpu ? $"exige núcleo abaixo de {gl} °C" : "sem carga")}\n" +
             (block == null ? "Proteção térmica disponível" : "Bloqueado · " + block) +
             "\nA referência de pacote é informativa e não autoriza carga gráfica.\n\n";
     }

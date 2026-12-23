@@ -174,7 +174,7 @@
                                 <TextBlock x:Name="SideStress" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="parado" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
                             </Grid>
                         </Border>
-                        <TextBlock x:Name="SideVersion" Text="v1.2.0" Foreground="{DynamicResource Faint}" FontSize="11" Margin="4,10,0,0"/>
+                        <TextBlock x:Name="SideVersion" Text="v1.2.1" Foreground="{DynamicResource Faint}" FontSize="11" Margin="4,10,0,0"/>
                     </StackPanel>
 
                     <!-- Navegação por categorias -->
@@ -729,9 +729,12 @@
                 <Button DockPanel.Dock="Right" Content="{Binding Star}" Tag="Star" ToolTip="Favorito" Click="CardClick" IsEnabled="{Binding Known}" Style="{StaticResource OutlineButton}" Padding="6,3"/>
                 <ContentControl Content="{Binding Item}" DockPanel.Dock="Left"><ContentControl.ContentTemplate><DataTemplate><Grid Width="38" Height="38" Margin="0,0,9,0">
   <Border Background="{DynamicResource Bg}" CornerRadius="9">
+    <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Hidden"/>
+      <Style.Triggers><DataTrigger Binding="{Binding Source,ElementName=LocalLogo}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+    </Style></Border.Style>
     <TextBlock Text="{Binding Initials}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
   </Border>
-  <Image DataContextChanged="IconChanged" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+  <Image x:Name="LocalLogo" DataContextChanged="IconChanged" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
 </Grid></DataTemplate></ContentControl.ContentTemplate></ContentControl>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,4,0">
                   <TextBlock Text="{Binding Item.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Item.Name}"/>
@@ -742,8 +745,8 @@
               <TextBlock Text="{Binding Item.Vendor}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" FontSize="11"/>
               <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" Margin="0,5" FontSize="12"/>
               <DockPanel>
-                <Button DockPanel.Dock="Right" Click="CardClick" Content="{Binding Action}" Style="{StaticResource PrimaryButton}" Padding="10,5"/>
-                <CheckBox IsChecked="{Binding Selected,Mode=OneWay}" Click="SelectCard" IsEnabled="{Binding Known}" Content="Selecionar" VerticalAlignment="Center"/>
+                <Button DockPanel.Dock="Right" Click="CardClick" Content="{Binding ActionText}" IsEnabled="{Binding ActionEnabled}" ToolTip="{Binding ActionHint}" ToolTipService.ShowOnDisabled="True" Style="{StaticResource PrimaryButton}" Padding="8,5"/>
+                <CheckBox AutomationProperties.AutomationId="{Binding Item.Id}" IsChecked="{Binding Selected,Mode=OneWay}" Click="SelectCard" IsEnabled="{Binding Known}" Content="Selecionar" VerticalAlignment="Center"/>
               </DockPanel>
             </StackPanel>
           </Border>
@@ -754,10 +757,16 @@
 </ListBox>
                                     <DataGrid x:Name="WinPackages" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Extended" SelectionUnit="FullRow" EnableRowVirtualization="True" SelectionChanged="WindowsSelection_Changed" CanUserSortColumns="True" AutomationProperties.Name="WinPackages"><DataGrid.Columns>
                                         <DataGridTemplateColumn Header="Aplicativo" SortMemberPath="Name" Width="2*"><DataGridTemplateColumn.CellTemplate><DataTemplate><DockPanel><Grid Width="23" Height="23" Margin="0,0,9,0">
+  <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
+    <DataTrigger Binding="{Binding Source}" Value="WinGet"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+  </Style.Triggers></Style></Grid.Style>
   <Border Background="{DynamicResource Bg}" CornerRadius="9">
+    <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Hidden"/>
+      <Style.Triggers><DataTrigger Binding="{Binding Source,ElementName=LocalLogo}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+    </Style></Border.Style>
     <TextBlock Text="{Binding Initials}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
   </Border>
-  <Image DataContextChanged="IconChanged" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+  <Image x:Name="LocalLogo" DataContextChanged="IconChanged" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
 </Grid><TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                                         <DataGridTextColumn Header="Origem" Binding="{Binding Source}" Width="*"/>
                                         <DataGridTextColumn Header="Versão" Binding="{Binding Version}" Width="*"/>
@@ -3030,7 +3039,7 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" Grid.RowSpan="2" VerticalAlignment="Center" Margin="20,0,0,0">
-                                <Button Style="{StaticResource OutlineButton}" Content="Pré-verificação" Margin="0,0,0,6" Click="CpuReport_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" x:Name="CheckStress" Content="Pré-verificação" Margin="0,0,0,6" Click="CpuReport_Click"/>
                                 <Button x:Name="BtnStress" Style="{StaticResource PrimaryButton}" Content="INICIAR"
                                         MinWidth="150" Click="BtnStress_Click"/>
                                 <TextBlock x:Name="StressHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12"

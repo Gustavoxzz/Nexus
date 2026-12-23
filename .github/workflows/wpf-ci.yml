@@ -26,6 +26,7 @@ jobs:
         run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release
       - name: Check package vulnerabilities
         run: |
+          Get-Content "$env:RUNNER_TEMP/catalog-count.txt"
           $json = dotnet list src/Nexus.Wpf/Nexus.Wpf.csproj package --vulnerable --include-transitive --format json --no-restore
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $json
