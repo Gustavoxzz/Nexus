@@ -89,6 +89,17 @@ try {
         OpenPage 'MetricLoad'
         Write-Host 'Busca, atalhos, favoritos e seleção de métricas OK'
     }
+    OpenPage 'NavWindows'
+    foreach ($tab in @('TabDebloat','TabSoftware','TabPrivacy','TabOptimize','TabGaming','TabCustom','TabHistory','TabUpdates','TabDebloat')) {
+        for ($i = 0; $i -lt 60 -and !(Node $tab).Current.IsEnabled; $i++) { Start-Sleep -Milliseconds 250 }
+        OpenPage $tab
+    }
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        $search = (Node 'WindowsSearch').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+        $search.SetValue('Microsoft')
+        $search.SetValue('')
+        Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-windows.png')
+    }
     OpenGroup 'GrpExplode'
     foreach ($id in @('NavSystem','NavSensors','NavGpu','NavDisks','NavEnergy','NavNet')) { OpenPage $id }
     OpenPage 'NavSensors'
