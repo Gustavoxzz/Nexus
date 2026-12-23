@@ -738,7 +738,7 @@
 </Grid></DataTemplate></ContentControl.ContentTemplate></ContentControl>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,4,0">
                   <TextBlock Text="{Binding Item.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Item.Name}"/>
-                  <TextBlock Text="{Binding Item.Scope}" FontSize="11" Foreground="{DynamicResource Accent}"/>
+                  <Button Content="Detalhes ↗" Click="InspectPackage" HorizontalAlignment="Left" Padding="0" Background="Transparent" BorderThickness="0" FontSize="11" Foreground="{DynamicResource Accent}"/>
                 </StackPanel>
               </DockPanel>
               <TextBlock Margin="0,7,0,0" Text="{Binding Item.Dependencies}" ToolTip="{Binding Item.Dependencies}" TextTrimming="CharacterEllipsis"/>

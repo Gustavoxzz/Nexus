@@ -16,9 +16,9 @@ internal sealed record StoreCard(Package Item, bool InitiallySelected, bool Favo
         Upgrade ? "Atualizar" : "Verificar";
     public bool Known => Software.Known(Item.Id);
     public bool ActionEnabled => !Known || (AppInstaller.WingetAvailable && !SensorMonitor.IsElevated);
-    public string ActionText => ActionEnabled ? Action : "Indisponível";
-    public string ActionHint => ActionEnabled ? Action : "Verifique o WinGet e abra o Nexus sem elevação.";
-    public string Status => $"{Item.State} · {Item.Version}" + (Item.Available == "—" ? "" : $" → {Item.Available}");
+    public string ActionText => ActionEnabled ? Action : AppInstaller.WingetAvailable ? "Sem elevação" : "Sem WinGet";
+    public string ActionHint => ActionEnabled ? Action : WingetHealth.RestrictionNow ?? Action;
+    public string Status => (Upgrade ? "Atualização disponível" : Item.State) + (Item.Version=="—" ? "" : $" · {Item.Version}") + (Item.Available == "—" ? "" : $" → {Item.Available}");
     public bool Matches(int filter) => filter switch {
         1 => Item.State == "Instalado", 2 => Item.State == "Não detectado", 3 => Upgrade,
         4 => Favorite, 5 => Selected, _ => true };
@@ -178,6 +178,26 @@ public partial class MainWindow
         else WinPackages.SelectedItems.Remove(card.Item);
         if (StoreFilter.SelectedIndex==5) FilterWindows();
         else UpdateStoreCount();
+    }
+
+    private async void InspectPackage(object sender,RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: StoreCard card } button || _winCts!=null) return;
+        var app=card.Item;
+        using var cancel=new CancellationTokenSource();
+        _winCts=cancel;
+        WinCancel.IsEnabled=true;
+        button.IsEnabled=false;
+        WinStatus.Text="Consultando "+app.Id+"…";
+        try
+        {
+            var status=card.Known ? await WingetHealth.Lookup(app.Id,cancel.Token) : "Somente consulta · "+app.Available;
+            if(_module!="Software") return;
+            WinDetail.Text=$"{app.Name} · {app.Scope} · {app.Id} · {app.Source} · {app.Vendor} · {app.State} {app.Version}\n{app.Dependencies}";
+            WinStatus.Text=$"{app.Id} · {status} · "+(Software.CanRemove(app.Id)?"Remoção sujeita à confirmação local":"Sem remoção interna");
+        }
+        catch(OperationCanceledException){WinStatus.Text="Consulta cancelada.";}
+        finally { _winCts=null; WinCancel.IsEnabled=false; button.IsEnabled=true; }
     }
 
     private async void CardClick(object sender,RoutedEventArgs e)

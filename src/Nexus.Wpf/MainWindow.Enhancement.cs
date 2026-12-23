@@ -192,6 +192,8 @@ public partial class MainWindow
     private async Task WindowsCommand(string command)
     {
         if (_winCts != null) return;
+        if(command=="DiagnosticsCenter") { OpenDiagnostics(null,new RoutedEventArgs()); return; }
+        JournalLog.Write("operations",command);
         using var cancel = new CancellationTokenSource();
         _winCts = cancel;
         WinCancel.IsEnabled = true;
@@ -320,7 +322,7 @@ public partial class MainWindow
                 : $"{state} · {ok}/{plan.Length} confirmados. Consulte o histórico e atualize o inventário.";
         }
         catch (OperationCanceledException) { WinStatus.Text = "Consulta cancelada."; }
-        catch (Exception ex) { WinStatus.Text = $"Operação incompleta. {ex.Message}"; }
+        catch (Exception ex) { JournalLog.Write("operations",ex.GetType().Name,true); WinStatus.Text = $"Operação incompleta. {ex.Message}"; }
         finally
         {
             WinCancel.IsEnabled = false;
@@ -345,7 +347,7 @@ public partial class MainWindow
             _upgrades.Clear();
             _localSoftware = _packages = catalog.Select(a => new Package(a.Name, a.WingetId, a.DetectedVersion, a.Publisher, "WinGet", a.Category,
                 a.Installed ? "Instalado" : "Não detectado", a.Description) { IconPath=a.IconPath }).ToList();
-            WinStatus.Text = $"{catalog.Count} aplicativos · " + (AppInstaller.WingetAvailable ? "Detecção por nome. O menu Catálogo permite pesquisa no WinGet, listas e favoritos." : "WinGet indisponível.");
+            WinStatus.Text = $"{catalog.Count} aplicativos · " + (WingetHealth.RestrictionNow ?? "Detecção por nome. Verifique o WinGet no menu Catálogo.");
         }
         else
         {

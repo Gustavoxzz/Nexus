@@ -47,7 +47,7 @@ public partial class MainWindow
             RecordRelease(latest);
             if (latest.Version > OfficialUpdates.Installed) Toast("Nova versão do Nexus", $"Versão {latest.Version} em Windows → Atualizações.", "");
         }
-        catch { _updateMessage = "Consulta automática indisponível. Tente novamente."; }
+        catch { JournalLog.Write("updater","consulta automática falhou",true); _updateMessage = "Consulta automática indisponível. Tente novamente."; }
     }
 
     private void RecordRelease(ReleaseInfo release)
@@ -62,6 +62,7 @@ public partial class MainWindow
     private async Task UpdateCommand(string command, CancellationToken token)
     {
         if (command == "Notes") { UpdateNotesText.Text = _available?.Notes ?? ""; return; }
+        JournalLog.Write("updater","ação solicitada");
         if (WindowsBlocked || SensorMonitor.IsElevated || _lightRunning || ChkOverlay.IsChecked == true)
             throw new InvalidOperationException("Conclua operações, desligue integrações e use o Nexus sem elevação.");
         string? staged = null;

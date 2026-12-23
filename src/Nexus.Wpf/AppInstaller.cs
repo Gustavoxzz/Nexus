@@ -206,28 +206,11 @@ public static class AppInstaller
     {
         if (SensorMonitor.IsElevated || !AllowedPackage(id) || !WingetAvailable)
             throw new InvalidOperationException("Verifique o catálogo, o WinGet e execute o Nexus sem elevação.");
-        var info = new ProcessStartInfo(WingetPath) { UseShellExecute = false, CreateNoWindow = true,
-            RedirectStandardOutput = true, RedirectStandardError = true };
-        foreach (var arg in new[] { "list", "--id", id, "--exact", "--upgrade-available", "--source", "winget", "--disable-interactivity" })
-            info.ArgumentList.Add(arg);
-        using var process = Process.Start(info) ?? throw new IOException("WinGet indisponível.");
-        var output = process.StandardOutput.ReadToEndAsync();
-        var errors = process.StandardError.ReadToEndAsync();
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        deadline.CancelAfter(TimeSpan.FromSeconds(45));
-        try { await process.WaitForExitAsync(deadline.Token); }
-        catch (OperationCanceledException)
-        {
-            if (!process.HasExited) process.Kill();
-            throw;
-        }
-        await Task.WhenAll(output, errors);
-        return process.ExitCode switch
-        {
-            0 when output.Result.Contains(id, StringComparison.OrdinalIgnoreCase) => "Atualização encontrada",
-            unchecked((int)0x8A150014) => "Sem atualização detectada",
-            _ => "Consulta inconclusiva"
-        };
+        var result=await Software.Run(["list","--id",id,"--exact","--upgrade-available"],token);
+        if(result.Code==0 && result.Output.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries).Contains(id,StringComparer.OrdinalIgnoreCase))
+            return "Atualização encontrada";
+        return result.Code==unchecked((int)0x8A150014) ? "Sem atualização detectada" :
+            $"{WingetHealth.State(result.Code,result.Output,id)} · 0x{result.Code:X8}";
     }
 
     /// <summary>Instala um app em silêncio. Retorna (ok, mensagem curta).</summary>

@@ -27,7 +27,7 @@ internal static class Software
     internal static IEnumerable<(string Name, string Id, string Version)> Parse(string output)
     {
         // Only consume unambiguous rows. Do not execute any part of returned text.
-        foreach (string line in output.Split('\n'))
+        foreach (string line in WingetHealth.Clean(output).Split('\n'))
         {
             if (line.Length > 512 || line.Contains('…')) continue;
             var match = Regex.Match(line.Trim(), @"\A(.+?)\s+([A-Za-z0-9][A-Za-z0-9_+-]*(?:\.[A-Za-z0-9_+-]+)+)\s+([0-9a-zA-Z][\w.+-]*)(?:\s+(?:Tag|Moniker|Command|Publisher): .*)?\z",
@@ -36,28 +36,28 @@ internal static class Software
         }
     }
 
-    private static async Task<(int Code, string Output)> Run(string[] args, CancellationToken ct, bool mutation = false)
+    internal static async Task<(int Code, string Output)> Run(string[] args, CancellationToken ct, bool mutation = false,bool raw=false)
     {
-        if (SensorMonitor.IsElevated || !AppInstaller.WingetAvailable)
-            throw new InvalidOperationException("Use uma sessão comum com o WinGet instalado.");
+        if (WingetHealth.RestrictionNow is string reason) throw new InvalidOperationException(reason);
         var info = new ProcessStartInfo(AppInstaller.WingetPath) { CreateNoWindow = true, UseShellExecute = false,
-            RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8 };
-        foreach (var arg in args.Concat(new[] { "--source", "winget", "--disable-interactivity" })) info.ArgumentList.Add(arg);
+            RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory=Environment.SystemDirectory, StandardErrorEncoding=Encoding.UTF8, StandardOutputEncoding = Encoding.UTF8 };
+        foreach (var arg in raw ? args : args.Concat(new[] { "--source", "winget", "--disable-interactivity" })) info.ArgumentList.Add(arg);
         ct.ThrowIfCancellationRequested();
         using var process = Process.Start(info) ?? throw new IOException("WinGet indisponível.");
         var output = process.StandardOutput.ReadToEndAsync();
         var errors = process.StandardError.ReadToEndAsync();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         if (!mutation) deadline.CancelAfter(TimeSpan.FromSeconds(50));
-        try { await process.WaitForExitAsync(deadline.Token); }
+        try { await Task.WhenAll(process.WaitForExitAsync(deadline.Token),output,errors).WaitAsync(deadline.Token); }
         catch (OperationCanceledException)
         {
-            if (!mutation && !process.HasExited) process.Kill();
+            if (!mutation && !process.HasExited) process.Kill(true);
             ct.ThrowIfCancellationRequested();
-            throw new IOException("O WinGet não respondeu no prazo.");
+            JournalLog.Write("winget","timeout",true); throw new TimeoutException("O WinGet não respondeu no prazo.");
         }
         await Task.WhenAll(output, errors);
-        return (process.ExitCode, output.Result);
+        JournalLog.Write("winget",$"código=0x{process.ExitCode:X8} stderr={errors.Result.Length>0}",process.ExitCode!=0);
+        return (process.ExitCode, WingetHealth.Clean(output.Result));
     }
 
     internal static async Task<List<Package>> Search(string text, IReadOnlyList<Package> local, CancellationToken ct)
