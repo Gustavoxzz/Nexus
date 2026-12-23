@@ -1,0 +1,286 @@
+using System.Diagnostics;
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace ResetExplode;
+
+public partial class MainWindow
+{
+    private readonly OperationJournal _history = new(Path.Combine(AppSettings.Folder, "Operations"));
+    private List<Package> _packages = [];
+    private List<Entry> _entries = [];
+    private CancellationTokenSource? _winCts;
+    private string _module = "";
+    private bool WindowsBlocked => TestRunning || AnyBenchRunning || _optimizing || _makerBusy || _appsBusy ||
+        _drvBusy || _launchCts != null || _lightBusy || _netRunning || _bnSession != null;
+
+    private async void WindowsTab_Checked(object sender, RoutedEventArgs e)
+    {
+        if (WindowsBody == null) return;
+        _module = (string)((RadioButton)sender).Tag;
+        bool debloat = _module == "Debloat", history = _module == "History", software = _module == "Software";
+        bool list = debloat || history || software;
+        static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+        WinList.Visibility = Show(list);
+        WinGuide.Visibility = Show(!list);
+        WinProfiles.Visibility = WinAllowed.Visibility = WinApply.Visibility = WinPreview.Visibility = Show(debloat);
+        WinFailures.Visibility = WinHistory.Visibility = WinRestore.Visibility = WinExport.Visibility = Show(history);
+        WinInstall.Visibility = WinUpgrade.Visibility = Show(software);
+        WinStore.Visibility = Show(history || debloat);
+        WinPackages.Visibility = Show(!history);
+        WinUpdatePanel.Visibility = Show(_module == "Updates");
+        WindowsSearch.Clear();
+        WinDetail.Text = "";
+        _packages = [];
+        _entries = [];
+        FilterWindows();
+        WinStatus.Text = "";
+        if (debloat)
+        {
+            WinStatus.Text = "Atualize o inventário sob demanda. Use Ctrl ou Shift para selecionar. Perfis apenas selecionam.";
+            return;
+        }
+        if (list) await WindowsCommand("Refresh");
+        else ShowGuide();
+    }
+
+    private void WindowsFilter_Changed(object sender, RoutedEventArgs e)
+    {
+        if (WinPackages != null && WinHistory != null) FilterWindows();
+    }
+
+    private void FilterWindows()
+    {
+        string query = WindowsSearch.Text;
+        WinPackages.ItemsSource = _packages.Where(p =>
+            (_module != "Debloat" || WinAllowed.IsChecked != true || p.Risk != Exposure.Protected) &&
+            MatchesTool($"{p.Name} {p.Title} {p.Id} {p.Vendor} {p.Source} {p.RiskLabel} {p.Scope} {p.State}", query)).ToList();
+        WinHistory.ItemsSource = _entries.Where(h =>
+            (WinFailures.IsChecked != true || h.Result is "Pendente" or "Falhou") && MatchesTool(h.Summary, query)).ToList();
+    }
+
+    private void WindowsSelection_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (WinDetail == null) return;
+        if (_module == "History") WinDetail.Text = (WinHistory.SelectedItem as Entry)?.Summary ?? "";
+        else if (WinPackages.SelectedItem is Package p)
+            WinDetail.Text = $"{WinPackages.SelectedItems.Count} selecionado(s) · " +
+                (_module == "Debloat" ? p.Detail : $"{p.Id} · {p.Dependencies} · Confirme a versão na fonte WinGet.");
+        else WinDetail.Text = "";
+    }
+
+    private void ShowGuide()
+    {
+        WinLinks.Children.Clear();
+        WinGuideTitle.Text = _module switch
+        {
+            "Privacy" => "Privacidade", "Optimize" => "Recursos do Windows", "Gaming" => "Jogos",
+            "Custom" => "Personalização", _ => "Configurações · Atualizações"
+        };
+        WinGuideInfo.Text = "Abra a página oficial para consultar o estado e revisar os impactos antes de alterar. A disponibilidade depende da edição e das políticas. Ajustes externos não entram no histórico do Nexus.";
+        void Link(string label, string action)
+        {
+            var button = new Button { Content = label, Tag = action, Margin = new Thickness(0, 0, 8, 10),
+                Style = (Style)FindResource("OutlineButton"), Padding = new Thickness(15, 9, 15, 9) };
+            button.Click += WindowsAction_Click;
+            WinLinks.Children.Add(button);
+        }
+        switch (_module)
+        {
+            case "Privacy":
+                Link("Publicidade e sugestões", "Privacy");
+                Link("Diagnósticos opcionais", "Diagnostics");
+                Link("Histórico de atividades", "Activity");
+                Link("Permissões da câmera", "Camera");
+                break;
+            case "Gaming":
+                Link("Modo de Jogo", "GameMode");
+                Link("Preferências gráficas", "Graphics");
+                Link("Gargalos", "Bottleneck");
+                Link("Overlay", "Overlay");
+                Link("Jogos", "Launcher");
+                break;
+            case "Optimize":
+                Link("Inicialização", "Startup");
+                Link("Energia", "Power");
+                Link("Armazenamento", "Storage");
+                Link("Notificações", "Notifications");
+                Link("Processos", "Processes");
+                break;
+            case "Custom":
+                Link("Cores e transparência", "Colors");
+                Link("Barra de tarefas", "Taskbar");
+                Link("Iniciar", "Start");
+                Link("Temas", "Themes");
+                try
+                {
+                    int current = ExplorerSetting.Current();
+                    WinGuideInfo.Text += current == 0 ? "\nExtensões de arquivos visíveis." :
+                        "\nExtensões conhecidas ocultas. Exibi-las ajuda a reconhecer o tipo de arquivo. Restauração em Backup e histórico.";
+                    if (current == 1) Link("Revisar exibição de extensões", "Extensions");
+                }
+                catch { WinGuideInfo.Text += "\nExtensões indisponíveis ou gerenciadas por política."; }
+                break;
+            case "Updates":
+                WinGuideInfo.Text = "Use uma conta com leitura do repositório privado. O Nexus nunca baixa ou instala sem confirmação.";
+                Link("Releases no GitHub", "Releases");
+                RenderUpdate();
+                break;
+        }
+    }
+
+    private static string? Destination(string key) => key switch
+    {
+        "Privacy" => "ms-settings:privacy", "Diagnostics" => "ms-settings:privacy-feedback",
+        "Activity" => "ms-settings:privacy-activityhistory", "Camera" => "ms-settings:privacy-webcam",
+        "GameMode" => "ms-settings:gaming-gamemode", "Graphics" => "ms-settings:display-advancedgraphics",
+        "Power" => "ms-settings:powersleep", "Storage" => "ms-settings:storagesense",
+        "Notifications" => "ms-settings:notifications", "Colors" => "ms-settings:colors",
+        "Taskbar" => "ms-settings:taskbar", "Start" => "ms-settings:personalization-start",
+        "Themes" => "ms-settings:themes", "Releases" => "https://github.com/Gustavoxzz/Nexus/releases",
+        _ => null
+    };
+
+    private async void WindowsAction_Click(object sender, RoutedEventArgs e) =>
+        await WindowsCommand((string)((Button)sender).Tag);
+
+    private void WinCancel_Click(object sender, RoutedEventArgs e)
+    {
+        _winCts?.Cancel();
+        WinStatus.Text = "Cancelamento solicitado. Uma alteração já iniciada pode precisar terminar.";
+    }
+
+    private async Task WindowsCommand(string command)
+    {
+        if (_winCts != null) return;
+        using var cancel = new CancellationTokenSource();
+        _winCts = cancel;
+        WinCancel.IsEnabled = true;
+        WindowsBody.IsEnabled = false;
+        WindowsTabs.IsEnabled = false;
+        try
+        {
+            if (Destination(command) is string link)
+            {
+                Process.Start(new ProcessStartInfo(link) { UseShellExecute = true })?.Dispose();
+                return;
+            }
+            switch (command)
+            {
+                case "Processes": NavOptimize.IsChecked = true; return;
+                case "Startup": NavStartup.IsChecked = true; return;
+                case "Launcher": NavLauncher.IsChecked = true; return;
+                case "Overlay": NavOverlay.IsChecked = true; return;
+                case "Bottleneck": NavBottleneck.IsChecked = true; return;
+                case "Notes": case "Check": case "Download": await UpdateCommand(command, cancel.Token); return;
+                case "Clear": WinPackages.UnselectAll(); return;
+                case "Low": case "Moderate": case "High":
+                    if (command == "High" && !ConfirmChange("Incluir na seleção jogos opcionais de maior risco? Revise os dados salvos e as dependências antes da remoção.")) return;
+                    WinPackages.UnselectAll();
+                    foreach (Package item in WinPackages.Items)
+                        if (item.Risk <= Enum.Parse<Exposure>(command)) WinPackages.SelectedItems.Add(item);
+                    WinStatus.Text = $"{WinPackages.SelectedItems.Count} selecionado(s) no filtro atual. Nenhuma ação executada.";
+                    return;
+                case "Refresh":
+                    await RefreshWindows(cancel.Token);
+                    return;
+                case "Store":
+                    string? store = _module == "History" ? (WinHistory.SelectedItem as Entry)?.Action.App?.Name :
+                        (WinPackages.SelectedItem as Package)?.Name;
+                    if (store == null || AppPolicy.Store(store) is not string product) throw new InvalidOperationException("Nenhuma página de reinstalação conhecida.");
+                    Process.Start(new ProcessStartInfo($"ms-windows-store://pdp/?productid={product}") { UseShellExecute = true })?.Dispose();
+                    return;
+                case "Export":
+                    var dialog = new Microsoft.Win32.SaveFileDialog { FileName = $"Nexus-historico-{DateTime.Now:yyyyMMdd-HHmmss}.json", Filter = "JSON|*.json", OverwritePrompt = false };
+                    if (dialog.ShowDialog(this) != true) return;
+                    var rows = WinHistory.Items.Cast<Entry>().ToArray();
+                    await using (var output = new FileStream(dialog.FileName, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                        await JsonSerializer.SerializeAsync(output, rows, cancellationToken: cancel.Token);
+                    WinStatus.Text = $"{rows.Length} registros exportados. Revise antes de compartilhar.";
+                    return;
+            }
+            var ops = Operations.Windows(_history);
+            var selected = WinPackages.SelectedItems.Cast<Package>().ToList();
+            Change[] plan = command switch
+            {
+                "Extensions" => [Change.Extensions()],
+                "Restore" when WinHistory.SelectedItem is Entry row => [ops.Restore(row.Id)],
+                "Install" or "Upgrade" => selected.Where(p => p.State == (command == "Install" ? "Não detectado" : "Instalado"))
+                    .Select(p => Change.Software(p.Id, command == "Upgrade")).ToArray(),
+                "Apply" or "Preview" => selected.Select(Change.Remove).ToArray(),
+                _ => throw new InvalidOperationException("Selecione um backup compatível.")
+            };
+            if (command == "Preview") { Review(Operations.Simulate(plan), false); return; }
+            if (WindowsBlocked) throw new InvalidOperationException("Conclua as outras operações antes de alterar o sistema.");
+            var progress = new Progress<string>(text => { if (_winCts == cancel) WinStatus.Text = text; });
+            var results = await ops.RunAsync(plan, preview => Review(preview, true), progress, cancel.Token);
+            int ok = results.Count(r => r.Result is "Concluído" or "Revertido");
+            if (results.Count > 0)
+            {
+                if (command == "Extensions") ShowGuide();
+                else if (command == "Apply") { _packages.Clear(); FilterWindows(); }
+                else await RefreshWindows(CancellationToken.None);
+            }
+            string state = cancel.IsCancellationRequested || results.Count == 0 ? "Cancelado" :
+                ok == plan.Length ? "Concluído" : ok > 0 ? "Concluído parcialmente" : "Falhou";
+            WinStatus.Text = $"{state} · {ok}/{plan.Length} confirmados. Consulte o histórico e atualize o inventário.";
+        }
+        catch (OperationCanceledException) { WinStatus.Text = "Consulta cancelada."; }
+        catch (Exception ex) { WinStatus.Text = $"Operação incompleta. {ex.Message}"; }
+        finally
+        {
+            WinCancel.IsEnabled = false;
+            WindowsBody.IsEnabled = WindowsTabs.IsEnabled = true;
+            _winCts = null;
+            if (_startInstaller != null) Close();
+        }
+    }
+
+    private async Task RefreshWindows(CancellationToken ct)
+    {
+        WinStatus.Text = "Consultando…";
+        if (_module == "History")
+        {
+            _entries = await Task.Run(_history.Read, ct);
+            WinStatus.Text = $"{_entries.Count} registros locais. Backup protegido pelo Windows. A exportação JSON é legível.";
+        }
+        else if (_module == "Software")
+        {
+            var catalog = AppInstaller.Catalog();
+            await Task.Run(() => AppInstaller.RefreshInstalled(catalog), ct);
+            _packages = catalog.Select(a => new Package(a.Name, a.WingetId, "—", a.WingetId.Split('.')[0], "WinGet", "Pacote",
+                a.Installed ? "Instalado" : "Não detectado", a.Description)).ToList();
+            WinStatus.Text = AppInstaller.WingetAvailable ? "Detecção por nome. O WinGet confirma a disponibilidade ao executar. Selecione um ou mais itens." : "WinGet indisponível.";
+        }
+        else
+        {
+            var result = await Task.Run(() => WindowsInventory.ReadAsync(ct), ct);
+            _packages = result.Items;
+            WinStatus.Text = $"{_packages.Count} itens · {_packages.Count(p => p.Risk != Exposure.Protected)} elegíveis. " + string.Join(" ", result.Warnings);
+        }
+        FilterWindows();
+    }
+
+    private bool Review(string preview, bool execute)
+    {
+        var body = new DockPanel { Margin = new Thickness(20) };
+        var dialog = new Window { Title = execute ? "Nexus · Confirmação" : "Nexus · Simulação", Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Width = 570, Height = 420, Background = Card, Foreground = Fg, Content = body };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        body.Children.Add(buttons);
+        var close = new Button { Content = execute ? "Cancelar" : "Fechar", Style = (Style)FindResource("OutlineButton"), IsCancel = true, IsDefault = true };
+        buttons.Children.Add(close);
+        close.Click += (_, _) => dialog.DialogResult = false;
+        if (execute)
+        {
+            var apply = new Button { Content = "Confirmar alterações", Style = (Style)FindResource("PrimaryButton"), Margin = new Thickness(12,0,0,0) };
+            apply.Click += (_, _) => dialog.DialogResult = true;
+            buttons.Children.Add(apply);
+        }
+        body.Children.Add(new ScrollViewer { Content = new TextBlock { Text = preview, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,10,10) } });
+        return dialog.ShowDialog() == true;
+    }
+}

@@ -69,6 +69,10 @@ public sealed class AppSettings
 
     // Aparência
     public List<string> Favorites { get; set; } = new();
+    public bool CheckOnStartup { get; set; }
+    public DateTimeOffset? LastUpdateCheck { get; set; }
+    public string? PendingInstall { get; set; }
+    public string? InstallStatus { get; set; }
     public bool LightTheme { get; set; }
 
     // Overlay

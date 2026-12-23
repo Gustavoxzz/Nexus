@@ -19,7 +19,7 @@ public partial class MainWindow
     private void Elevate_Click(object sender, RoutedEventArgs e)
     {
         if (SensorMonitor.IsElevated) { MessageBox.Show(this, "O Nexus já está aberto como administrador.", "Nexus"); return; }
-        if (_optimizing || _launchCts != null || TestRunning || AnyBenchRunning || _ocRunning || _drvBusy || _makerBusy || _appsBusy)
+        if (_winCts != null || _optimizing || _launchCts != null || TestRunning || AnyBenchRunning || _ocRunning || _drvBusy || _makerBusy || _appsBusy)
         { MessageBox.Show(this, "Encerre as operações em andamento antes de reabrir.", "Nexus"); return; }
         if (MessageBox.Show(this, "Reabrir o Nexus como administrador? O Windows solicitará confirmação. Salve seu trabalho antes de continuar.", "Elevação opcional", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try

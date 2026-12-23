@@ -188,6 +188,12 @@
                                     <TextBlock Text="Visão geral" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            <RadioButton x:Name="NavWindows" Style="{StaticResource NavItem}" Tag="PageWindows" Checked="Nav_Checked" ToolTip="Windows Enhancement">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE770;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Windows" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             <ToggleButton x:Name="GrpExplode" Style="{StaticResource NavGroup}" Content="HARDWARE" IsChecked="True"/>
                             <StackPanel x:Name="GrpExplodeItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpExplode, Converter={StaticResource BoolVis}}">
                             <RadioButton x:Name="NavSystem" Style="{StaticResource NavItem}" Tag="PageSystem" Checked="Nav_Checked">
@@ -640,6 +646,83 @@
                         </Grid>
                     </StackPanel>
                 </ScrollViewer>
+
+                <Grid x:Name="PageWindows" Visibility="Collapsed" Margin="22,12,22,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,10">
+                        <Button x:Name="WinCancel" DockPanel.Dock="Right" Click="WinCancel_Click" Content="Cancelar" Style="{StaticResource OutlineButton}" Padding="12,6" IsEnabled="False" ToolTip="Para a consulta ou cancela os próximos itens do lote"/>
+                        <TextBlock Text="Windows Enhancement" Style="{StaticResource H1}"/>
+                    </DockPanel>
+                    <WrapPanel x:Name="WindowsTabs" Grid.Row="1" Margin="0,0,0,6">
+                        <RadioButton x:Name="TabDebloat" Tag="Debloat" Style="{StaticResource Chip}" GroupName="WindowsModule" Content="Debloat" Checked="WindowsTab_Checked" Margin="0,0,6,6"/>
+                        <RadioButton x:Name="TabSoftware" Tag="Software" Style="{StaticResource Chip}" GroupName="WindowsModule" Content="Software Center" Checked="WindowsTab_Checked" Margin="0,0,6,6"/>
+                        <RadioButton x:Name="TabPrivacy" Tag="Privacy" Style="{StaticResource Chip}" GroupName="WindowsModule" Content="Privacy" Checked="WindowsTab_Checked" Margin="0,0,6,6"/>
+                        <RadioButton x:Name="TabOptimize" Tag="Optimize" Style="{StaticResource Chip}" GroupName="WindowsModule" Content="Optimize" Checked="WindowsTab_Checked" Margin="0,0,6,6"/>
+                        <RadioButton x:Name="TabGaming" Tag="Gaming" Style="{StaticResource Chip}" GroupName="WindowsModule" Content="Gaming" Checked="WindowsTab_Checked" Margin="0,0,6,6"/>
+                        <RadioButton x:Name="TabCustom" Tag="Custom" Style="{StaticResource Chip}" GroupName="WindowsModule" Content="Customization" Checked="WindowsTab_Checked" Margin="0,0,6,6"/>
+                        <RadioButton x:Name="TabHistory" Tag="History" Style="{StaticResource Chip}" GroupName="WindowsModule" Content="Backup e histórico" Checked="WindowsTab_Checked" Margin="0,0,6,6"/>
+                        <RadioButton x:Name="TabUpdates" Tag="Updates" Style="{StaticResource Chip}" GroupName="WindowsModule" Content="Atualizações" Checked="WindowsTab_Checked" Margin="0,0,6,6"/>
+                    </WrapPanel>
+                    <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="16,12">
+                        <Grid x:Name="WindowsBody">
+                            <DockPanel x:Name="WinList">
+                                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                    <TextBox x:Name="WindowsSearch" Width="227" Tag="Buscar nome ou identificador" AutomationProperties.Name="Pesquisar itens" TextChanged="WindowsFilter_Changed" Margin="0,0,8,0"/>
+                                    <Button x:Name="WinRefresh" Tag="Refresh" Style="{StaticResource OutlineButton}" Content="Atualizar inventário" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/>
+                                    <CheckBox x:Name="WinAllowed" Content="Somente removíveis" VerticalAlignment="Center" Click="WindowsFilter_Changed"/>
+                                    <CheckBox x:Name="WinFailures" Content="Falhas e pendências" VerticalAlignment="Center" Visibility="Collapsed" Click="WindowsFilter_Changed"/>
+                                </WrapPanel>
+                                <WrapPanel DockPanel.Dock="Top" x:Name="WinProfiles" Margin="0,0,0,8">
+                                    <TextBlock Text="Selecionar perfil" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,10,0"/>
+                                    <Button x:Name="WinLow" Tag="Low" Style="{StaticResource OutlineButton}" Content="Conservador" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinModerate" Tag="Moderate" Style="{StaticResource OutlineButton}" Content="Moderado" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinHigh" Tag="High" Style="{StaticResource OutlineButton}" Content="Avançado" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinClear" Tag="Clear" Style="{StaticResource OutlineButton}" Content="Limpar seleção" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/>
+                                </WrapPanel>
+                                <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                    <Button x:Name="WinPreview" Tag="Preview" Style="{StaticResource OutlineButton}" Content="Simular" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinApply" Tag="Apply" Style="{StaticResource PrimaryButton}" Content="Revisar remoção" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinInstall" Tag="Install" Style="{StaticResource PrimaryButton}" Content="Instalar" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinUpgrade" Tag="Upgrade" Style="{StaticResource OutlineButton}" Content="Atualizar seleção" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinRestore" Tag="Restore" Style="{StaticResource OutlineButton}" Content="Restaurar" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinStore" Tag="Store" Style="{StaticResource OutlineButton}" Content="Abrir na Store" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinExport" Tag="Export" Style="{StaticResource OutlineButton}" Content="Exportar JSON" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/>
+                                </WrapPanel>
+                                <ScrollViewer DockPanel.Dock="Bottom" MaxHeight="80" VerticalScrollBarVisibility="Auto">
+                                    <TextBlock x:Name="WinDetail" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Muted}"/>
+                                </ScrollViewer>
+                                <Grid>
+                                    <DataGrid x:Name="WinPackages" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Extended" SelectionUnit="FullRow" EnableRowVirtualization="True" SelectionChanged="WindowsSelection_Changed" CanUserSortColumns="True" AutomationProperties.Name="WinPackages"><DataGrid.Columns>
+                                        <DataGridTextColumn Header="Aplicativo" Binding="{Binding Title}" Width="2*"/>
+                                        <DataGridTextColumn Header="Origem" Binding="{Binding Source}" Width="*"/>
+                                        <DataGridTextColumn Header="Versão" Binding="{Binding Version}" Width="*"/>
+                                        <DataGridTextColumn Header="Risco" Binding="{Binding RiskLabel}" Width="*"/>
+                                        <DataGridTextColumn Header="Escopo" Binding="{Binding Scope}" Width="*"/>
+                                        <DataGridTextColumn Header="Estado" Binding="{Binding State}" Width="*"/>
+                                    </DataGrid.Columns></DataGrid>
+                                    <DataGrid x:Name="WinHistory" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Extended" SelectionUnit="FullRow" EnableRowVirtualization="True" SelectionChanged="WindowsSelection_Changed" CanUserSortColumns="True" AutomationProperties.Name="WinHistory"><DataGrid.Columns>
+                                        <DataGridTextColumn Header="Data" Binding="{Binding At}" Width="1.3*"/>
+                                        <DataGridTextColumn Header="Área" Binding="{Binding Category}" Width="*"/>
+                                        <DataGridTextColumn Header="Componente" Binding="{Binding Target}" Width="2*"/>
+                                        <DataGridTextColumn Header="Resultado" Binding="{Binding Result}" Width="*"/>
+                                    </DataGrid.Columns></DataGrid>
+                                </Grid>
+                            </DockPanel>
+                            <ScrollViewer x:Name="WinGuide" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock x:Name="WinGuideTitle" Style="{StaticResource H1}" FontSize="21"/>
+                                    <TextBlock x:Name="WinGuideInfo" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,15"/>
+                                    <WrapPanel x:Name="WinLinks"/>
+                                    <StackPanel x:Name="WinUpdatePanel" Visibility="Collapsed" Margin="0,15,0,0">
+                                        <TextBlock Text="Canal estável · GitHub privado" Style="{StaticResource Label}"/>
+                                        <TextBlock x:Name="WinVersion" TextWrapping="Wrap"/>
+                                        <CheckBox x:Name="WinAuto" Content="Consultar ao iniciar com a credencial salva no Windows" Click="WinAuto_Click" Margin="0,10"/>
+                                        <WrapPanel><Button x:Name="WinCheck" Tag="Check" Style="{StaticResource OutlineButton}" Content="Verificar atualizações" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinDownload" Tag="Download" Style="{StaticResource OutlineButton}" Content="Baixar e instalar atualização" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/><Button x:Name="WinNotes" Tag="Notes" Style="{StaticResource OutlineButton}" Content="Ver novidades" Click="WindowsAction_Click" Padding="12,7" Margin="0,3,7,3"/></WrapPanel>
+                                        <ProgressBar x:Name="WinProgress" Style="{StaticResource MetricBar}" Foreground="{DynamicResource Accent}"/>
+                                        <TextBlock x:Name="UpdateNotesText" TextWrapping="Wrap" Margin="0,12"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                    <TextBlock Grid.Row="3" x:Name="WinStatus" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource Muted}" AutomationProperties.LiveSetting="Polite"/>
+                </Grid>
 
                 <!-- ===== SISTEMA ===== -->
                 <Grid x:Name="PageSystem" Margin="24,18,24,22" Visibility="Collapsed">

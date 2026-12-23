@@ -116,6 +116,7 @@ public partial class MainWindow : Window
         {
             if (_settings.LoadError != null) MessageBox.Show(this, _settings.LoadError, "Nexus · Configurações");
             await LoadHardwareAsync();
+            await AutoCheckAsync();
         };
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -164,6 +165,7 @@ public partial class MainWindow : Window
         };
         Closing += (_, e) =>
         {
+            if (_winCts != null) { e.Cancel = true; _winCts.Cancel(); WinStatus.Text = "Aguarde o encerramento da operação."; return; }
             if (!_optimizing && !AnyBenchRunning && !_makerBusy && !_appsBusy && !_drvBusy && _launchCts == null) return;
             e.Cancel = true;
             CancelBenchmarks();
@@ -320,6 +322,7 @@ public partial class MainWindow : Window
         // Algumas páginas carregam dados só quando abertas.
         switch (page)
         {
+            case "PageWindows": if (TabDebloat.IsChecked != true && _module == "") TabDebloat.IsChecked = true; break;
             case "PageDash": UpdateDashboard(); break;
             case "PageDisks": RefreshDiskHealth(); break;
             case "PageEnergy": RefreshEnergy(); break;
@@ -337,7 +340,7 @@ public partial class MainWindow : Window
 
     private void ShowPage(string name)
     {
-        foreach (var p in new FrameworkElement[] { PageDash, PageSystem, PageSensors, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageOc, PageInteg, PageLauncher, PageDriver, PageStartup, PageApps, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageStress })
+        foreach (var p in new FrameworkElement[] { PageDash, PageWindows, PageSystem, PageSensors, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageOc, PageInteg, PageLauncher, PageDriver, PageStartup, PageApps, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageStress })
             p.Visibility = p.Name == name ? Visibility.Visible : Visibility.Collapsed;
     }
 
