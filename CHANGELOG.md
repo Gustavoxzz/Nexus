@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 — Quick Actions Update
+
+- Cinco atalhos no dashboard, sem alterações automáticas.
+- Teste de navegação pelos atalhos internos e atualização com o EXE oficial 1.1.0. [Notas](docs/RELEASE_1.1.1.md).
+
 ## 1.1.0 — Windows Enhancement Update
 
 - Instalador Inno Setup, atalhos, verificação de permissões, atualizador privado opcional e desinstalador.

@@ -1,3 +1,7 @@
+# Nexus 1.1.1 · Quick Actions Update
+
+[Notas, CI e pendências](RELEASE_1.1.1.md). Branch feat/quick-actions-1.1.1, revisão 6045caa. Validar em seguida os dois painéis do Windows e a atualização integrada com conta autorizada.
+
 # Nexus 1.1.0 · Windows Enhancement Update
 
 Branch feat/windows-enhancement-1.1.0, revisão validada `04d211e`. [CI e resultados](https://github.com/Gustavoxzz/Nexus/actions/runs/51302156947). [Release privada](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.1.0) e [notas](RELEASE_1.1.0.md). A versão anterior continua em [v1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0), commit 6d9ec73. A integração 1fe5320 contém 6b6510e e a apresentação da main até febc59d.
