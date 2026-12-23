@@ -6,7 +6,7 @@
 
 ## 1.1.0 — Windows Enhancement Update
 
-**Planejado — implementação ainda não iniciada.**
+**Publicado com escopo limitado.** Veja [notas](RELEASE_1.1.0.md) e [auditoria](AUDIT_1.1.0.md). A tabela registra a prioridade original de cada módulo.
 
 | Prioridade | Módulo | Escopo |
 | --- | --- | --- |
@@ -35,20 +35,8 @@ Referência funcional: [Winhance](https://github.com/memstechtips/Winhance). Imp
 
 Validação física da nova interface, operações avançadas, gerenciamento de processos e assinatura digital. Consulte [PROJECT_STATUS.md](PROJECT_STATUS.md) para evidências históricas.
 
-## Histórico de prioridades anteriores
+## Próximas entregas
 
-# Prioridades do Nexus
-
-## Etapa atual · Alpha privada Windows x64
-
-A base WPF v0.17 está importada. Preserve o trabalho de adaptação. Acompanhe os resultados em [PROJECT_STATUS.md](PROJECT_STATUS.md).
-
-1. Exigir compilação Release, testes WPF, publicação self-contained, checagem de licenças e dependências, ZIP com integridade confirmada, abertura e navegação no Windows. Bloquear a distribuição se qualquer etapa falhar.
-2. Validar a Alpha em PCs físicos, primeiro sem elevação. Registrar equipamento, versão do Windows, drivers, permissões, fontes de comparação, ações e resultados. Remover dados pessoais antes de compartilhar.
-3. Tratar falhas de inicialização, medições incorretas, persistência, cancelamento e recuperação como prioritárias. Testar alterações administrativas e recuperação somente em laboratório descartável apropriado, mediante autorização.
-4. Reavaliar riscos térmicos, sensores ausentes ou obsoletos, múltiplas GPUs, drivers e dependências nativas antes de liberar cargas. Resolver licenças do DXC e SDKs separadamente. Repetir todo o CI após ajustes.
-
-## Limites
-
-Aprovação do CI habilita validação manual da Alpha. A decisão de estabilidade e qualquer release dependem do proprietário e dos resultados físicos. Fase 2, expansão funcional, Windows x86 e Linux x64 ficam adiados. A implementação Avalonia foi arquivada.
-
+1. Validar mais configurações físicas, perfis de hardware, DPI, permissões e recuperação após falha. Validar o ciclo de atualização online com uma versão posterior.
+2. Ampliar a central para as ferramentas legadas e testar políticas corporativas. Avaliar mais pacotes somente com dados de dependências e recuperação. Provisionados, capacidades, Win32 e recursos opcionais continuam protegidos no Debloat.
+3. Avaliar backup e reversão em lote, importação segura, pontos de restauração, catálogo ampliado, personalização adicional e assinatura de código. Não há integração de ISO, WIM ou implantação na 1.1.0.

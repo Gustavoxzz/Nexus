@@ -1,10 +1,10 @@
-# Nexus · Fase 2 autorizada para Windows x64
+# Nexus 1.1.0 · Windows Enhancement Update
 
-## Pausa solicitada após a publicação da 1.0.0
+Branch feat/windows-enhancement-1.1.0, revisão validada `04d211e`. [CI e resultados](https://github.com/Gustavoxzz/Nexus/actions/runs/51302156947). [Release privada](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.1.0) e [notas](RELEASE_1.1.0.md). A versão anterior continua em [v1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0), commit 6d9ec73. A integração 1fe5320 contém 6b6510e e a apresentação da main até febc59d.
 
-[Release privada v1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0) em main no commit 6d9ec73. [100 testes, ZIP e navegação](https://github.com/Gustavoxzz/Nexus/actions/runs/51194783441). [Publicação e conferência dos downloads](https://github.com/Gustavoxzz/Nexus/actions/runs/51195755799). Ver [notas](RELEASE_1.0.0.md).
+Retomada recomendada em nova branch a partir da main. Conferir o log de publicação e a tag estável. Seguir o [roteiro físico e riscos](AUDIT_1.1.0.md), priorizar homologação da recuperação, ciclo de atualização privada posterior e ampliação da cobertura de operações sensíveis. Consultar o [roadmap](ROADMAP.md). A validação física anterior pertence à 0.3.0.
 
-Retomar em feat/wpf-reset-v017. O commit 6b6510e posterior ao pacote restringe ações entre sessões e isola amostras nos relatórios. Conferir [CI desse commit](https://github.com/Gustavoxzz/Nexus/actions/runs/51195556703) antes de integrar. Não substituir a tag publicada. Priorizar essa correção na próxima versão. Revisar capturas da interface, completar a documentação da Fase 2 e o roteiro físico. Inventário em CONTROL_AUDIT.md. O proprietário pediu publicação imediata e pausa do desenvolvimento.
+## Histórico anterior à 1.1.0
 
 ## Validação física inicial concluída
 

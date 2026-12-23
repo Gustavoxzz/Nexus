@@ -30,6 +30,14 @@ O CI confere dependências transitivas NuGet, avisos e lista de binários bloque
 - O cliente da API usa respostas controladas para testar autenticação, seleção de versões, redirecionamento e integridade. A atualização de uma versão instalada foi separada do teste do cliente da API. A atualização completa pela interface requer versão futura e uma conta autorizada.
 - Não há evidência física nesta etapa para cargas térmicas, ajuste de GPU, drivers, recuperação em falhas de energia, integração com jogos, RGB ou periféricos. Não execute essas operações como teste rotineiro.
 
+## Resultado da revisão 04d211e
+
+O [GitHub Actions](https://github.com/Gustavoxzz/Nexus/actions/runs/51302156947) compilou em Release, publicou para win-x64 com o .NET 10 incluído e aprovou 133 testes, sendo 84 WPF, 45 do núcleo e 4 da interface legada. Nenhum falhou ou foi ignorado. A verificação de vulnerabilidades NuGet e a conferência dos arquivos e avisos legais passaram.
+
+O runner Windows Server 2022 verificou os arquivos em `C:\Nexus`, as permissões, os atalhos da área de trabalho e do Menu Iniciar, a abertura e a navegação por 22 páginas e 8 abas da área Windows. O inventário real registrou 1.342 itens, nenhum elegível para remoção. O ensaio de atualização confirmou a substituição da DLL, a reabertura e o encerramento. A desinstalação preservou as preferências e um arquivo alheio ao Nexus. A cópia baixada do instalador confere com o SHA-256 das [notas](RELEASE_1.1.0.md).
+
+O teste não instalou programas de terceiros pelo WinGet nem modificou a preferência real do Explorador. O teste de atualização usou a instalação de ensaio descrita acima. A migração do ZIP portátil pelo usuário exige pastas separadas.
+
 ## Checklist físico recomendado
 
 1. Conferir a soma, instalar, verificar os dois atalhos, abrir sem elevação e conferir a versão em Sobre.

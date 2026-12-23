@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 — Windows Enhancement Update
+
+- Instalador Inno Setup, atalhos, verificação de permissões, atualizador privado opcional e desinstalador.
+- Área Windows, inventário de pacotes, proteção por lista fechada, simulação, catálogo, atalhos de configurações, registro DPAPI e restauração limitada do Explorador.
+- Correções de sessão e identificação de processos, leituras de relatórios, uso de recursos e reinstalação. Removida a purga de RAM que podia interferir em programas não selecionados.
+- [Notas, limitações e evidências](docs/RELEASE_1.1.0.md).
+
 ## 1.0.0 — Windows x64
 
 [Notas da distribuição](docs/RELEASE_1.0.0.md). Identidade visual, painel, pesquisa, favoritos, CSV, proteção térmica e prévia do cache.
