@@ -23,6 +23,7 @@ public partial class MainWindow
         if (_module == "Software")
         {
             Add("Diagnóstico WinGet e logs","DiagnosticsCenter");
+            Add("Atualizar logo da seleção via HTTPS","Logo");
             Add("Pesquisar texto no WinGet", "Online");
             Add("★ Alternar favoritos da seleção", "Star");
             Add(_onlyStars ? "Mostrar catálogo completo" : "Mostrar apenas favoritos", "Stars");

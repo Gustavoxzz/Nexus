@@ -1,0 +1,28 @@
+Nexus · identificação de aplicativos · marcas pertencem aos respectivos titulares. Sem endosso.
+Font Awesome Free 6.7.2, Copyright 2024 Fonticons, Inc. https://fontawesome.com/license/free · ícones CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Simple Icons 16.41.0 · https://simpleicons.org · licenças individuais abaixo. Arquivos SVG originais preservados. Exibição em escala e cor adaptadas. Adaptações mantêm a licença de cada ícone.
+Valve.Steam · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/steam.svg
+Blizzard.BattleNet · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/battle-net.svg
+ItchIo.Itch · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/itch-io.svg
+GIMP · https://gitlab.gnome.org/GNOME/gimp-data/-/blob/e62f1905dcef7ec831ea6c052bb035eb37eaa69e/images/logo/gimp-logo-unicolor.svg · https://creativecommons.org/licenses/by-sa/4.0/
+GIMP.GIMP.3 · Simple Icons · CC-BY-SA-4.0 · https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/gimp.svg
+Inkscape · https://inkscape.org/gallery/=inkscape-branding/inkscape-brand-assets/ · https://creativecommons.org/licenses/by-sa/3.0/
+Inkscape.Inkscape · Simple Icons · CC-BY-SA-3.0 · https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/inkscape.svg
+Discord.Discord · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/discord.svg
+Telegram.TelegramDesktop · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/telegram.svg
+SlackTechnologies.Slack · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/slack.svg
+Google.Chrome · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/chrome.svg
+Mozilla.Firefox · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/firefox-browser.svg
+Brave.Brave · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/brave.svg
+Opera.Opera · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/opera.svg
+Vivaldi · https://vivaldi.com/press · https://creativecommons.org/licenses/by/4.0/
+Vivaldi.Vivaldi · Simple Icons · CC-BY-4.0 · https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/vivaldi.svg
+Microsoft.Edge · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/edge.svg
+Git.Git · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/git-alt.svg
+GitHub.GitHubDesktop · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/github.svg
+Python.Python.3.13 · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/python.svg
+OpenJS.NodeJS.LTS · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/node-js.svg
+Docker.DockerDesktop · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/docker.svg
+Spotify.Spotify · Font Awesome Free · CC BY 4.0 · https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/spotify.svg
+.NET · https://github.com/dotnet/brand/blob/c7d0f51b8ec59531332d05fb27a5b758a7a3d689/logo/dotnet-logo.svg · https://creativecommons.org/publicdomain/zero/1.0/
+Microsoft.DotNet.DesktopRuntime.10 · Simple Icons · CC0-1.0 · https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/dotnet.svg

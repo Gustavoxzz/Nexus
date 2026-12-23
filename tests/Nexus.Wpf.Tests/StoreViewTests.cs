@@ -56,18 +56,22 @@ public class StoreViewTests
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") return;
         var apps=AppInstaller.Catalog();
         AppInstaller.RefreshInstalled(apps);
-        int count=0;
+        int count=0,extra=0;
         foreach (var app in apps)
         {
             var source=await CatalogIcon.Read(app.WingetId,app.IconPath);
-            if (source==null) continue;
+            if (source==null)
+            {
+                if(await BrandAssets.Read(app.WingetId,false)!=null) extra++;
+                continue;
+            }
             count++;
             Assert.True(source.IsFrozen);
             Assert.Same(source,await CatalogIcon.Read(app.WingetId,app.IconPath));
         }
         var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP")!;
         System.IO.File.WriteAllText(System.IO.Path.Combine(temp,"catalog-count.txt"),
-            $"Ícones locais no runner · {count} disponíveis · {apps.Count-count} monogramas");
+            $"Ícones locais no runner · {count} disponíveis · {extra} vetores adicionais · {apps.Count-count-extra} monogramas");
         var shell=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"PowerShell","7","pwsh.exe");
         var icon=await CatalogIcon.Read("Microsoft.PowerShell",shell);
         Assert.NotNull(icon);

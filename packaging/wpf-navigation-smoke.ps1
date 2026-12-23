@@ -113,6 +113,12 @@ try {
             Start-Sleep -Milliseconds 650
             [void](Node 'StoreRows')
             Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-software.png')
+            $theme = (Node 'BtnTheme').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+            $theme.Invoke()
+            Start-Sleep -Milliseconds 850
+            Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-software-light.png')
+            $theme.Invoke()
+            Start-Sleep -Milliseconds 750
             foreach ($appid in @('Valve.Steam','GOG.Galaxy')) {
                 (Node $appid).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
                 Start-Sleep -Milliseconds 350
@@ -176,6 +182,8 @@ try {
     $diag.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
     Start-Sleep -Milliseconds 400
     if ((Node 'BtnStress').Current.Name -ne 'INICIAR') { throw 'Estado inesperado após diagnóstico' }
+    $log = Join-Path $env:LOCALAPPDATA 'Nexus/Logs/nexus.log'
+    if (!(Test-Path $log) -or (Get-Content -Raw $log) -notmatch '\[sensors\]') { throw 'Log de diagnóstico ausente' }
     Write-Host 'Pré-verificação sem carga OK'
     OpenPage 'NavOc'
     OpenGroup 'GrpGames'

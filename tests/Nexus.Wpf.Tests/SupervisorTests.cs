@@ -66,3 +66,35 @@ public sealed class SupervisorTests
         finally { dir.Delete(true); }
     }
 }
+
+public sealed class CollectorTests
+{
+    [Theory]
+    [InlineData("stress",false)]
+    [InlineData("benchmark",true)]
+    public async Task WorkerProtectsWithoutVisualRefresh(string module,bool exception)
+    {
+        int mode=0;
+        using var lost=new ManualResetEventSlim();
+        using var source=new SensorMonitor(()=>
+        {
+            int n=Volatile.Read(ref mode);
+            if(n==1 && exception) throw new IOException();
+            return [new SensorMonitor.Reading("test","test","CPU Package",LibreHardwareMonitor.Hardware.SensorType.Temperature,
+                LibreHardwareMonitor.Hardware.HardwareType.Cpu,n==1?null:63f,null,null)];
+        });
+        await source.OpenAsync().WaitAsync(TimeSpan.FromSeconds(5));
+        using var guard=source.Protect(lost.Set,true,false,null,90,85,module);
+        Assert.False(lost.Wait(4700));
+        Volatile.Write(ref mode,1);
+        Assert.True(lost.Wait(3000));
+        Assert.True(guard.Expired);
+        Volatile.Write(ref mode,0);
+        guard.Dispose();
+        await Task.Delay(1500);
+        await source.RefreshAsync();
+        Assert.Equal(63f,source.CpuTemperature);
+        Assert.True(source.Fresh);
+        Assert.True(guard.Expired);
+    }
+}

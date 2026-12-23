@@ -51,7 +51,7 @@ public sealed partial class SensorMonitor : IDisposable
         return true;
     }
 
-    private readonly record struct Reading(string Id, string Hardware, string Name, SensorType Type,
+    internal readonly record struct Reading(string Id, string Hardware, string Name, SensorType Type,
         HardwareType Device, float? Value, float? Min, float? Max);
     private sealed record Sample(long Start, long Duration, Reading[] Values, string? Error)
     {
@@ -81,11 +81,16 @@ public sealed partial class SensorMonitor : IDisposable
         void Observe(Sample s)
         {
             float? c=s.Cpu,g=s.Core(target);
-            string? reason=StressPolicy.Block(cpu,gpu,true,c,g,cl,gl);
+            string? reason=cpu && s.Error!=null ? "Erro de coleta · "+s.Error : StressPolicy.Block(cpu,gpu,true,c,g,cl,gl);
             guard.Accept(s.Start,reason,$"cpu={c} gpu={g} duraçãoMs={s.Duration} erro={s.Error ?? "-"}");
         }
         lock(_subscription)
         {
+            if (_observe!=null)
+            {
+                guard.Accept(Environment.TickCount64,"Supervisor já ocupado.","");
+                return guard;
+            }
             _observe=Observe;
             guard.Release=()=>{lock(_subscription) if(_observe==Observe) _observe=null;};
             if(_sample is Sample sample) Observe(sample);
@@ -104,11 +109,15 @@ public sealed partial class SensorMonitor : IDisposable
         return _ready.Task;
     }
 
+    // Tests provide readings without opening LHM or accessing any physical device.
+    private readonly Func<Reading[]>? _source;
+    internal SensorMonitor(Func<Reading[]> source):this() => _source=source;
+
     private void Collect()
     {
         try
         {
-            _computer.Open();
+            if(_source==null) _computer.Open();
             _open=true;
             while(!_disposed)
             {
@@ -118,7 +127,8 @@ public sealed partial class SensorMonitor : IDisposable
                 string? failure=null;
                 try
                 {
-                    foreach(var hw in _computer.Hardware)
+                    if(_source!=null) values.AddRange(_source());
+                    else foreach(var hw in _computer.Hardware)
                     {
                         if (_observe!=null && hw.HardwareType is not (HardwareType.Cpu or HardwareType.GpuAmd or HardwareType.GpuNvidia or HardwareType.GpuIntel)) continue;
                         Walk(hw,values);
@@ -142,7 +152,7 @@ public sealed partial class SensorMonitor : IDisposable
             _ready.TrySetException(e);
             JournalLog.Write("sensors",_openFailure,true);
         }
-        finally { _open=false; try { _computer.Close(); } catch(Exception e) { JournalLog.Write("sensors",e.GetType().Name,true); } }
+        finally { _open=false; try { if(_source==null) _computer.Close(); } catch(Exception e) { JournalLog.Write("sensors",e.GetType().Name,true); } }
     }
 
     public Task RefreshAsync()

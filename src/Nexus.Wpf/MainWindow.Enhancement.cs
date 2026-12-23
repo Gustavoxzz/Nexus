@@ -209,6 +209,13 @@ public partial class MainWindow
             }
             switch (command)
             {
+                case "Logo":
+                    if (WinPackages.SelectedItems.Count!=1 || WinPackages.SelectedItem is not Package logo || !BrandAssets.Index.ContainsKey(logo.Id))
+                        throw new InvalidOperationException("Selecione um aplicativo com vetor licenciado. Veja docs/LOGOS.md.");
+                    if(!ConfirmChange("Atualizar o cache de "+logo.Name+" em cdn.jsdelivr.net? O servidor receberá a solicitação do ícone.")) return;
+                    await BrandAssets.Read(logo.Id,ThemeManager.IsLight,true);
+                    WinStatus.Text="Recurso conferido e armazenado por 30 dias.";
+                    return;
                 case "Online": case "SaveList": case "ImportList": case "Star": case "Stars":
                     await SelectionCommand(command, cancel.Token); return;
                 case "Protection":

@@ -222,8 +222,12 @@ public partial class MainWindow
     {
         var image=(Image)sender;
         image.Source=null;
-        if (e.NewValue is not Package p || p.Source!="WinGet" || string.IsNullOrEmpty(p.IconPath)) return;
-        var source=await CatalogIcon.Read(p.Id,p.IconPath);
-        if (ReferenceEquals(image.DataContext,p)) image.Source=source;
+        if (e.NewValue is not Package p || p.Source!="WinGet") return;
+        try
+        {
+            var source=await CatalogIcon.Read(p.Id,p.IconPath) ?? await BrandAssets.Read(p.Id,ThemeManager.IsLight);
+            if (ReferenceEquals(image.DataContext,p)) image.Source=source;
+        }
+        catch(Exception ex) { JournalLog.Write("nexus",ex.GetType().Name,true); }
     }
 }

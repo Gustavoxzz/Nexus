@@ -20,6 +20,7 @@
   <!-- O logotipo WPF é vetorial. Drivers de terceiros não são embutidos até revisão de licença e autenticidade. -->
 
   <ItemGroup>
+    <EmbeddedResource Include="BrandAssets/*.svg" LogicalName="Nexus.Logos.%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="Nexus.Wpf.Tests" />
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
     <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.2.8" ExcludeAssets="build;buildTransitive" />

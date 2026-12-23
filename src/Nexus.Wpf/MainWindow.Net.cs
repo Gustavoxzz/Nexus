@@ -79,6 +79,7 @@ public partial class MainWindow
     private void Theme_Click(object sender, RoutedEventArgs e)
     {
         ThemeManager.Apply(!ThemeManager.IsLight);
+        if(_module=="Software") ShowCatalog();
         _settings.LightTheme = ThemeManager.IsLight;
         SavePreferences();
         UpdateThemeButton();

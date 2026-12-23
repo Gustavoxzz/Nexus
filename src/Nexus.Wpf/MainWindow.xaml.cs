@@ -1387,6 +1387,12 @@ public partial class MainWindow : Window
         if (_gameBenchRunning) { _gameBenchCts?.Cancel(); return; }
         if (AnyBenchRunning || TestRunning) { MemStatus.Text = "Termine o outro teste antes."; return; }
 
+        if (Optimizer.MemoryStatus().Available < (3L<<30))
+        {
+            MemStatus.Text="Memória livre insuficiente ou desconhecida. Reserve ao menos 3 GiB.";
+            JournalLog.Write("benchmark","RAM insuficiente ou desconhecida",true);
+            return;
+        }
         if (!ConfirmLoad(true, false, "O teste aplica carga à CPU e à RAM e grava cerca de 576 MB em arquivos temporários.")) return;
         _gameBenchCts = new CancellationTokenSource();
         var ct = _gameBenchCts.Token;
@@ -1411,6 +1417,7 @@ public partial class MainWindow : Window
             Show();
 
             progress = ("Medindo banda da RAM…", 0.2);
+            if (Optimizer.MemoryStatus().Available < (3L<<30)) throw new OutOfMemoryException();
             var bw = await Task.Run(() => MemoryBench.MeasureBandwidth(ct));
             ct.ThrowIfCancellationRequested();
             rows.Add(new MemRow("Banda de leitura da RAM", $"{bw.Read:0.0} GB/s", "Todas as threads lendo em sequência."));
@@ -1430,6 +1437,7 @@ public partial class MainWindow : Window
             SaveBenchRecord("mem", 1000 / lat + 10 / load.MapLoadSeconds,
                             $"{lat:0} ns · {bw.Read:0} GB/s · mapa {load.MapLoadSeconds:0.00} s");
         }
+        catch (OutOfMemoryException) { MemStatus.Text="Inconclusivo · memória livre insuficiente."; JournalLog.Write("benchmark","RAM insuficiente",true); }
         catch (OperationCanceledException) { MemStatus.Text = guard.Expired ? guard.Reason ?? Stale : _thermalStop ?? "Cancelado"; }
         catch (Exception ex) { MemStatus.Text = $"Falhou: {ex.Message}"; }
         finally
