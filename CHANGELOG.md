@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.1 — Hardware & Software Center Update
+
+A **pré-verificação** mostra as exigências da seleção e permite copiar o diagnóstico sem iniciar carga. CPU e RAM usam a proteção da CPU. O teste gráfico exige leitura própria associada ao adaptador selecionado. O teste combinado verifica ambas.
+
+Na 1.2.0, a ausência de sensor gráfico já não bloqueava CPU isolada. Corrigimos a possibilidade de o renderizador usar outro adaptador e a validação de um limite de CPU em testes exclusivamente gráficos. A origem do bloqueio específico do i5-10400T ainda depende do diagnóstico em repouso. Para combinações reconhecidas de Comet Lake e vídeo integrado, CPU Package é apenas contexto térmico. Não há homologação física nem liberação de carga gráfica com base nessa referência.
+
+O **Software Center** abre em cards por categoria e preserva a opção de lista. São 96 aplicativos em 12 categorias. A apresentação usa ícones locais quando disponíveis ou iniciais. Nenhuma marca de terceiros foi empacotada. Use **Verificar** nos itens detectados para consultar atualizações pelo WinGet. Resultados externos ao catálogo continuam restritos à consulta.
+
+No runner, a inspeção dos 96 itens encontrou 6 ícones locais e 90 monogramas. Os testes de navegação verificaram a troca de visualização, a persistência, a seleção de dois cards e a abertura do diagnóstico sem carga. WinGet indisponível no runner. Ações de terceiros e cargas físicas não foram executadas.
+
+[Notas](docs/RELEASE_1.2.1.md)
+
 ## 1.2.0 — Windows Full Control Update
 
 O **Software Center** reúne 96 aplicativos em 12 categorias, favoritos, listas JSON e pesquisa na fonte WinGet. A fila de desinstalação é limitada a 47 IDs após verificação local. Resultados online fora do catálogo ficam disponíveis para consulta.

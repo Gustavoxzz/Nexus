@@ -2,11 +2,11 @@
 
 Use uma conta autorizada em [Releases](https://github.com/Gustavoxzz/Nexus/releases). Verifique o nome, a versão e o SHA-256 publicado antes de executar. O instalador e o aplicativo não são assinados digitalmente. Não desative o Defender ou o SmartScreen.
 
-## Instalação da 1.2.0
+## Instalação da 1.2.1
 
-Para atualizar de uma versão instalada da série 1.1.x, feche o Nexus e mantenha o destino atual.
+Para atualizar de uma versão instalada da série 1.1.x ou da 1.2.0, feche o Nexus e mantenha o destino atual.
 
-1. Baixe Nexus-Setup-1.2.0-x64.exe e sua soma. Compare com `Get-FileHash .\Nexus-Setup-1.2.0-x64.exe -Algorithm SHA256`.
+1. Baixe Nexus-Setup-1.2.1-x64.exe e sua soma. Compare com `Get-FileHash .\Nexus-Setup-1.2.1-x64.exe -Algorithm SHA256`.
 2. Encerre o Nexus após concluir as operações. Execute o instalador, revise a elevação e use C:\Nexus ou a pasta Nexus de Arquivos de Programas. Outras localizações são bloqueadas para evitar binários elevados em caminhos graváveis. Uma pasta ocupada por outra instalação ou com permissões inadequadas será rejeitada.
 3. Use o atalho **Nexus** na área de trabalho ou no Menu Iniciar. O .NET 10 para Windows x64 está incluído. O instalador não instala drivers. Execute como usuário comum.
 

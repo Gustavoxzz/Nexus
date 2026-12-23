@@ -1,10 +1,16 @@
-# Gerenciamento do Windows na 1.2.0
+# Gerenciamento do Windows na 1.2.1
 
 Abra **Windows** no menu. As oito abas mantêm a mesma navegação. Ações rápidas do dashboard apenas abrem a ferramenta correspondente. Use o Nexus como usuário comum para trabalhar no catálogo e alterar preferências. Em equipamentos gerenciados, respeite as restrições de TI.
 
 ## Software Center
 
-1. Consulte o catálogo local. São 96 identificadores verificados no índice da [fonte WinGet](https://cdn.winget.microsoft.com/cache/source.msix) em 23/12/2026, divididos em 12 categorias. O símbolo indica a categoria. Nome e prefixo no registro local indicam uma possível instalação. Uma instalação portátil pode não aparecer. Versão e editor ficam sem valor quando não há identificação única.
+A apresentação padrão usa cards. **Lista** alterna para a grade compacta mantendo a pesquisa, a seleção visível e os filtros. A preferência de apresentação é salva no perfil. Os campos de filtro abrangem categoria, estado, favoritos e seleção. Revise os itens após trocar um filtro, pois apenas os visíveis participam da fila. A estrela altera o favorito e **Selecionar** marca o aplicativo para operações em lote. A ação individual substitui a seleção pelo item escolhido. A revisão da fila e a confirmação continuam obrigatórias.
+
+**Verificar** consulta o WinGet nos aplicativos detectados. **Com atualização** inclui somente resultados positivos dessa verificação. Atualizar o catálogo local limpa a informação transitória. Sem WinGet ou com privilégios incompatíveis, a ação do card fica indisponível. **Consultar** mostra os dados dos resultados externos.
+
+Ícones locais são associados ao ID após detecção única, com recursos de instalação conhecidos ou DisplayIcon válido em Arquivos de Programas. A extração de recursos pelo Windows não inicia o aplicativo. O cache de sessão guarda imagens congeladas de 40 pixels, com no máximo duas leituras simultâneas e sem consultas externas de imagem. Sem recurso autorizado, o monograma permanece. Nenhum logo de terceiros é distribuído ou representa parceria.
+
+1. Consulte o catálogo local. São 96 identificadores verificados no índice da [fonte WinGet](https://cdn.winget.microsoft.com/cache/source.msix) em 23/12/2026, divididos em 12 categorias. Os cards são agrupados por categoria. Nome e prefixo no registro local indicam uma possível instalação. Uma instalação portátil pode não aparecer. Versão e editor ficam sem valor quando não há identificação única.
 2. Busque por nome, ID, categoria, descrição, editor disponível ou estado. Clique no título da coluna para ordenar. Use Ctrl ou Shift para selecionar. Em **Catálogo**, alterne favoritos ou filtre por eles. A tela antiga Instalar apps conserva os sete essenciais para evitar que Selecionar todos inclua acesso remoto.
 3. Para consulta dinâmica, digite um nome, editor ou ID e selecione **Catálogo → Pesquisar texto no WinGet**. A fonte winget decide a correspondência. Até 50 resultados. A coluna Disponível é preenchida para linhas com ID e versão legíveis. O formato textual varia entre versões, idiomas e larguras. Linhas truncadas podem faltar. Volte com **Catálogo local**. Resultados sem ID revisado são somente consulta.
 4. Selecione itens no mesmo estado e revise a fila antes de confirmar. A instalação e a atualização usam o ID exato e a fonte winget, em modo silencioso quando disponível. Revise termos comerciais, riscos de software remoto, possíveis dependências e elevação. A confirmação inclui os termos do pacote e da fonte. O Nexus não inicia testes ou benchmarks após instalar.

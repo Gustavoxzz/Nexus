@@ -41,6 +41,8 @@ Validação física da nova interface, operações avançadas, gerenciamento de 
 - **1.1.3 — Sensor Compatibility Fix** · identificação do PawnIO, separação da margem térmica, proteção das cargas e diagnóstico copiável. A homologação física é uma pendência.
 - **1.2.0 — Windows Full Control Update** · [escopo efetivamente entregue](WINDOWS_ENHANCEMENT.md). O [relatório de auditoria](AUDIT_1.2.0.md) distingue operações testadas, delegadas e pendentes.
 
+- **1.2.1 — Hardware & Software Center Update** · diagnóstico sem carga, seleção de adaptador, proteção por componente e catálogo em cards com ícones locais. Validar as leituras no i5-10400T e em sistemas híbridos com autorização.
+
 Antes de ampliar o escopo, validar os fluxos de recuperação em Windows cliente, políticas, WinGet e atualização online com conta autorizada. Avaliar instalação a partir de novos IDs descobertos online, remoção suportada de outros componentes, perfis adicionais, backup de configurações mais amplo e revisão segura de caches com contabilização de espaço. Não forçar remoção da Store nem contornar componentes essenciais.
 
 ## Planejamento futuro, sem implementação antecipada
