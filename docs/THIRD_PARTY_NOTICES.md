@@ -10,3 +10,7 @@ O pacote preserva [avisos](licenses) e metadados NuGet. Veja `licenses/NuGet.csv
 - O compilador nativo de shaders DXC tem termos específicos de redistribuição em `Vortice.Dxc.Native 1.0.5/LICENSE-MS.txt`. A autorização aplicável a este pacote não foi demonstrada. O CI exclui seus binários, os auxiliares nativos de depuração do TraceEvent, drivers seriais, NVML e o SDK Corsair.
 
 Esses avisos não definem uma licença própria para o Nexus.
+
+## Windows Enhancement
+
+O README e a licença do Winhance enviado pelo proprietário foram consultados como referência funcional. A licença PolyForm Shield 1.0.0 não é a licença do Nexus. Não foram incorporados fontes, imagens, scripts ou outros arquivos do Winhance. As integrações utilizam componentes do Windows já disponíveis. O WinGet e os pacotes do seu catálogo não são redistribuídos pelo instalador. A ferramenta de compilação Inno Setup é utilizada no runner sob os [termos do fornecedor](https://jrsoftware.org/files/is/license.txt). O assistente de instalação contém o mecanismo de setup do Inno Setup.
