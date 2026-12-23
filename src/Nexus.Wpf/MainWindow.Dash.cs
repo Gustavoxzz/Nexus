@@ -123,19 +123,11 @@ public partial class MainWindow
             return;
         }
 
-        // Apenas abrir a ferramenta do Windows. A decisão fica com o usuário.
-        if (sender != DashTemp && sender != DashRestore) return;
-        try
+        if (sender == DashRestore || sender == DashTemp)
         {
-            var target = sender == DashTemp ? "ms-settings:storagesense"
-                : System.IO.Path.Combine(Environment.SystemDirectory, "SystemPropertiesProtection.exe");
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target)
-                { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory })?.Dispose();
-        }
-        catch (Exception)
-        {
-            System.Windows.MessageBox.Show(this, "Não foi possível abrir a ferramenta neste Windows.", "Nexus",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            NavWindows.IsChecked = true;
+            (sender == DashRestore ? TabHistory : TabOptimize).IsChecked = true;
+            return;
         }
     }
 

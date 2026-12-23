@@ -5,7 +5,7 @@ using Microsoft.Win32;
 
 namespace ResetExplode;
 
-internal enum OperationKind { RemoveApp, ShowExtensions, RestoreExtensions, Install, Upgrade, Uninstall }
+internal enum OperationKind { RemoveApp, ShowExtensions, RestoreExtensions, Install, Upgrade, Uninstall, Preference, UndoPreference }
 
 internal sealed record Change(OperationKind Kind, string Target, string Before, string Desired,
     Package? App = null, Guid? Backup = null)
@@ -14,6 +14,7 @@ internal sealed record Change(OperationKind Kind, string Target, string Before, 
     {
         OperationKind.RemoveApp => "Debloat",
         OperationKind.Install or OperationKind.Upgrade or OperationKind.Uninstall => "Software Center",
+        OperationKind.Preference or OperationKind.UndoPreference => "Preferências",
         _ => "Explorador"
     };
     public string Impact => Kind switch
@@ -36,6 +37,8 @@ internal sealed record Change(OperationKind Kind, string Target, string Before, 
         bool allowed = Kind switch
         {
             OperationKind.RemoveApp => App != null && App.Risk != Exposure.Protected && this == Remove(App),
+            OperationKind.Preference => this == UserOption.Find(Target).Plan(),
+            OperationKind.UndoPreference => Backup.HasValue && this == UserOption.Find(Target).Plan(Backup),
             OperationKind.Uninstall => ResetExplode.Software.CanRemove(Target) && this == Uninstall(Target),
             OperationKind.Install or OperationKind.Upgrade => ResetExplode.Software.Known(Target) && this == Software(Target, Kind == OperationKind.Upgrade),
             OperationKind.ShowExtensions => this == Extensions(),
@@ -54,7 +57,7 @@ internal sealed record Entry(Guid Id, DateTimeOffset At, string Windows, string 
     public string Restart => Category == "Explorador" ? "Nova sessão possível" : Category == "Debloat" ? "Não previsto" : "Depende do pacote";
     public string Recovery => Action.Kind switch
     {
-        OperationKind.ShowExtensions => "Verificar valor atual e restaurar backup",
+        OperationKind.ShowExtensions or OperationKind.Preference => "Verificar valor atual e restaurar backup",
         OperationKind.RemoveApp => "Reinstalação manual pela Store, sem dados",
         _ => "Sem reversão automática"
     };
@@ -87,8 +90,10 @@ internal sealed class OperationJournal(string folder) : IJournal
         {
             byte[] bytes = ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser);
             var entry = JsonSerializer.Deserialize<Entry>(bytes) ?? throw new InvalidDataException();
-            // Historical records never grant execution rights. Revalidate each new plan independently.
+            // A withdrawn catalog entry may be viewed, never replayed.
             if (entry.Action is null || !Enum.IsDefined(entry.Action.Kind)) throw new InvalidDataException();
+            if (entry.Action.Kind is not (OperationKind.Install or OperationKind.Upgrade or OperationKind.Uninstall or OperationKind.RemoveApp))
+                entry.Action.Validate();
             entries.Add(entry);
         }
         return entries.GroupBy(e => e.Id).Select(g => g.OrderBy(e => e.Result == "Pendente").First())
@@ -133,6 +138,7 @@ internal sealed class Operations(IJournal journal, Func<Change, Task<string>> ap
 
     private static async Task<string> ApplyWindows(Change action)
     {
+        if (action.Kind is OperationKind.Preference or OperationKind.UndoPreference) return UserOption.Apply(action);
         if (action.Kind == OperationKind.Uninstall) return await Software.Remove(action.Target);
         if (action.Kind == OperationKind.RemoveApp)
         {
@@ -152,6 +158,14 @@ internal sealed class Operations(IJournal journal, Func<Change, Task<string>> ap
     internal Change Restore(Guid id)
     {
         var entries = journal.Read();
+        var item = entries.SingleOrDefault(e => e.Id == id);
+        if (item?.Action.Kind == OperationKind.Preference && item.Result is "Concluído" or "Pendente")
+        {
+            item.Action.Validate();
+            if (entries.First(e => e.Target == item.Target).Id != id)
+                throw new InvalidOperationException("Há uma operação posterior para esta preferência.");
+            return UserOption.Find(item.Target).Plan(id);
+        }
         var original = entries.FirstOrDefault(e => e.Action.Target == ExplorerSetting.Target);
         if (original?.Id != id || original.Action != Change.Extensions() || original.Result is not ("Concluído" or "Pendente"))
             throw new InvalidOperationException("Escolha o último backup válido do Explorador.");

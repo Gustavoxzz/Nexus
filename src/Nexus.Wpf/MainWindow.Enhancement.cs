@@ -31,6 +31,11 @@ public partial class MainWindow
         WinStore.Visibility = Show(history || debloat);
         WinPackages.Visibility = Show(!history);
         WinPackages.Columns[3].Visibility = Show(debloat);
+        WinPackages.Columns[6].Visibility = Show(software);
+        WinPackages.Columns[4].Header = software ? "Categoria" : "Escopo";
+        WinOptions.Content = history ? "Recuperação ▾" : software ? "Catálogo ▾" : "Listas e perfis ▾";
+        WinRefresh.Content = software ? "Catálogo local" : history ? "Atualizar histórico" : "Atualizar inventário";
+        _onlyStars = false;
         WinUpdatePanel.Visibility = Show(_module == "Updates");
         WindowsSearch.Clear();
         WinDetail.Text = "";
@@ -56,8 +61,9 @@ public partial class MainWindow
     {
         string query = WindowsSearch.Text;
         WinPackages.ItemsSource = _packages.Where(p =>
+            (_module != "Software" || !_onlyStars || _settings.SoftwareFavorites.Contains(p.Id)) &&
             (_module != "Debloat" || WinAllowed.IsChecked != true || p.Risk != Exposure.Protected) &&
-            MatchesTool($"{p.Name} {p.Title} {p.Id} {p.Vendor} {p.Source} {p.RiskLabel} {p.Scope} {p.State}", query)).ToList();
+            MatchesTool($"{p.Name} {p.Title} {p.Id} {p.Vendor} {p.Source} {p.RiskLabel} {p.Scope} {p.State} {p.Dependencies}", query)).ToList();
         WinHistory.ItemsSource = _entries.Where(h =>
             (WinFailures.IsChecked != true || h.Result is "Pendente" or "Falhou") && MatchesTool(h.Summary, query)).ToList();
     }
@@ -68,7 +74,7 @@ public partial class MainWindow
         if (_module == "History") WinDetail.Text = (WinHistory.SelectedItem as Entry)?.Summary ?? "";
         else if (WinPackages.SelectedItem is Package p)
             WinDetail.Text = $"{WinPackages.SelectedItems.Count} selecionado(s) · " +
-                (_module == "Debloat" ? p.Detail : $"{p.Id} · {p.Vendor} · {p.Dependencies} · Confirme a versão na fonte WinGet.");
+                (_module == "Debloat" ? p.Detail : $"{(_settings.SoftwareFavorites.Contains(p.Id) ? "★ " : "")}{p.Id} · {p.Vendor} · {p.Dependencies} · Confirme a versão na fonte WinGet.");
         else WinDetail.Text = "";
     }
 
@@ -80,7 +86,7 @@ public partial class MainWindow
             "Privacy" => "Privacidade", "Optimize" => "Recursos do Windows", "Gaming" => "Jogos",
             "Custom" => "Personalização", _ => "Configurações · Atualizações"
         };
-        WinGuideInfo.Text = "Abra a página oficial para consultar o estado e revisar os impactos antes de alterar. A disponibilidade depende da edição e das políticas. Ajustes externos não entram no histórico do Nexus.";
+        WinGuideInfo.Text = "Revise o impacto de cada alteração. As páginas externas dependem da edição e das políticas do Windows. Alterações externas não entram no histórico do Nexus.";
         void Link(string label, string action)
         {
             var button = new Button { Content = label, Tag = action, Margin = new Thickness(0, 0, 8, 10),
@@ -91,6 +97,9 @@ public partial class MainWindow
         switch (_module)
         {
             case "Privacy":
+                OptionLinks(Link, true);
+                Link("Localização", "Location");
+                Link("Aplicativos em segundo plano", "Background");
                 Link("Publicidade e sugestões", "Privacy");
                 Link("Diagnósticos opcionais", "Diagnostics");
                 Link("Histórico de atividades", "Activity");
@@ -98,6 +107,7 @@ public partial class MainWindow
                 break;
             case "Gaming":
                 Link("Modo de Jogo", "GameMode");
+                Link("Energia", "Power");
                 Link("Preferências gráficas", "Graphics");
                 Link("Gargalos", "Bottleneck");
                 Link("Overlay", "Overlay");
@@ -106,11 +116,13 @@ public partial class MainWindow
             case "Optimize":
                 Link("Inicialização", "Startup");
                 Link("Energia", "Power");
-                Link("Armazenamento", "Storage");
+                Link("Analisar temporários e discos", "ScanStorage");
+                Link("Armazenamento do Windows", "Storage");
                 Link("Notificações", "Notifications");
                 Link("Processos", "Processes");
                 break;
             case "Custom":
+                OptionLinks(Link, false);
                 Link("Cores e transparência", "Colors");
                 Link("Barra de tarefas", "Taskbar");
                 Link("Iniciar", "Start");
@@ -119,7 +131,7 @@ public partial class MainWindow
                 {
                     int current = ExplorerSetting.Current();
                     WinGuideInfo.Text += current == 0 ? "\nExtensões de arquivos visíveis." :
-                        "\nExtensões conhecidas ocultas. Exibi-las ajuda a reconhecer o tipo de arquivo. Restauração em Backup e histórico.";
+                        "\nExtensões conhecidas ocultas. Exibi-las ajuda a reconhecer o tipo de arquivo. Restauração em Recuperação.";
                     if (current == 1) Link("Revisar exibição de extensões", "Extensions");
                 }
                 catch { WinGuideInfo.Text += "\nExtensões indisponíveis ou gerenciadas por política."; }
@@ -134,6 +146,7 @@ public partial class MainWindow
 
     private static string? Destination(string key) => key switch
     {
+        "Location" => "ms-settings:privacy-location", "Background" => "ms-settings:privacy-backgroundapps",
         "Installed" => "ms-settings:appsfeatures", "Privacy" => "ms-settings:privacy", "Diagnostics" => "ms-settings:privacy-feedback",
         "Activity" => "ms-settings:privacy-activityhistory", "Camera" => "ms-settings:privacy-webcam",
         "GameMode" => "ms-settings:gaming-gamemode", "Graphics" => "ms-settings:display-advancedgraphics",
@@ -171,6 +184,28 @@ public partial class MainWindow
             }
             switch (command)
             {
+                case "Online": case "SaveList": case "ImportList": case "Star": case "Stars":
+                    await SelectionCommand(command, cancel.Token); return;
+                case "Protection":
+                    Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"SystemPropertiesProtection.exe"))
+                        { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory })?.Dispose();
+                    return;
+                case "Points":
+                    try { RecoveryPanel(await Task.Run(Recovery.Points).WaitAsync(TimeSpan.FromSeconds(15),cancel.Token)); }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    { WinStatus.Text = "Consulta indisponível. Verifique a edição, as permissões e a Proteção do Sistema."; }
+                    return;
+                case "ScanStorage":
+                    RecoveryPanel(await Task.Run(() => Recovery.Storage(cancel.Token), cancel.Token));
+                    return;
+                case "Returned":
+                    var current = await Task.Run(() => WindowsInventory.ReadAsync(cancel.Token), cancel.Token);
+                    var removed = _entries.Where(h => h.Action.Kind == OperationKind.RemoveApp && h.Result == "Concluído")
+                        .Select(h => h.Action.App?.Name).ToHashSet();
+                    var returned = current.Items.Where(p => p.Source == "AppX/MSIX" && removed.Contains(p.Name)).Select(p => p.Title);
+                    RecoveryPanel("Removidos anteriormente e presentes agora. A origem da reinstalação é desconhecida. Nenhuma nova remoção.\n" +
+                        string.Join("\n",returned.DefaultIfEmpty("Nenhuma correspondência nesta consulta.")) + "\n" + string.Join(" ",current.Warnings));
+                    return;
                 case "Processes": NavOptimize.IsChecked = true; return;
                 case "Startup": NavStartup.IsChecked = true; return;
                 case "Launcher": NavLauncher.IsChecked = true; return;
@@ -178,11 +213,11 @@ public partial class MainWindow
                 case "Bottleneck": NavBottleneck.IsChecked = true; return;
                 case "Notes": case "Check": case "Download": await UpdateCommand(command, cancel.Token); return;
                 case "Clear": WinPackages.UnselectAll(); return;
-                case "Low": case "Moderate": case "High":
-                    if (command == "High" && !ConfirmChange("Incluir na seleção jogos opcionais de maior risco? Revise os dados salvos e as dependências antes da remoção.")) return;
+                case "Low": case "Moderate": case "High": case "Gamer": case "Minimal":
+                    if (command is "High" or "Minimal" && !ConfirmChange("Incluir aplicativos de alto risco na seleção? Revise os dados salvos e as dependências antes da remoção.")) return;
                     WinPackages.UnselectAll();
                     foreach (Package item in WinPackages.Items)
-                        if (item.Risk <= Enum.Parse<Exposure>(command)) WinPackages.SelectedItems.Add(item);
+                        if (SelectionFile.Suggest(item, command)) WinPackages.SelectedItems.Add(item);
                     WinStatus.Text = $"{WinPackages.SelectedItems.Count} selecionado(s) no filtro atual. Nenhuma ação executada.";
                     return;
                 case "Refresh":
@@ -216,12 +251,20 @@ public partial class MainWindow
                 WinStatus.Text = versionChecks.Count == 0 ? "Selecione aplicativos instalados." : string.Join(" / ", versionChecks);
                 return;
             }
-            if (command is "Install" or "Upgrade" && !AppInstaller.WingetAvailable)
+            if (command is "Install" or "Upgrade" or "Uninstall" or "Reinstall" && !AppInstaller.WingetAvailable)
                 throw new InvalidOperationException("Instale o App Installer pela Microsoft Store.");
+            if (command is "Install" or "Upgrade" && selected.Any(p => p.State != (command == "Install" ? "Não detectado" : "Instalado")))
+                throw new InvalidOperationException("Selecione apenas itens do catálogo no estado correspondente à ação.");
             Change[] plan = command switch
             {
                 "Extensions" => [Change.Extensions()],
-                "Restore" when WinHistory.SelectedItem is Entry row => [ops.Restore(row.Id)],
+                _ when command.StartsWith("Preference:", StringComparison.Ordinal) => [UserOption.Find(command[11..]).Plan()],
+                "Restore" => WinHistory.SelectedItems.Cast<Entry>().Select(row => ops.Restore(row.Id)).ToArray(),
+                "Reinstall" => WinHistory.SelectedItems.Cast<Entry>().Select(row =>
+                    row.Action.Kind == OperationKind.Uninstall && row.Result == "Concluído" && Software.CanRemove(row.Target)
+                        ? Change.Software(row.Target,false) : throw new InvalidOperationException("Selecione remoções confirmadas via WinGet.")).ToArray(),
+                "Uninstall" => selected.Select(p => p.State == "Instalado" && Software.CanRemove(p.Id)
+                    ? Change.Uninstall(p.Id) : throw new InvalidOperationException("Use o painel do Windows para itens sem remoção validada.")).ToArray(),
                 "Install" or "Upgrade" => selected.Where(p => p.State == (command == "Install" ? "Não detectado" : "Instalado"))
                     .Select(p => Change.Software(p.Id, command == "Upgrade")).ToArray(),
                 "Apply" or "Preview" => selected.Select(Change.Remove).ToArray(),
@@ -234,7 +277,7 @@ public partial class MainWindow
             int ok = results.Count(r => r.Result is "Concluído" or "Revertido");
             if (results.Count > 0)
             {
-                if (command == "Extensions") ShowGuide();
+                if (command == "Extensions" || command.StartsWith("Preference:", StringComparison.Ordinal)) ShowGuide();
                 else if (command == "Apply") { _packages.Clear(); FilterWindows(); }
                 else await RefreshWindows(CancellationToken.None);
             }
@@ -265,9 +308,9 @@ public partial class MainWindow
         {
             var catalog = AppInstaller.Catalog();
             await Task.Run(() => AppInstaller.RefreshInstalled(catalog), ct);
-            _packages = catalog.Select(a => new Package(a.Name, a.WingetId, a.DetectedVersion, a.Publisher, "WinGet", "Catálogo",
+            _localSoftware = _packages = catalog.Select(a => new Package(a.Name, a.WingetId, a.DetectedVersion, a.Publisher, "WinGet", a.Category,
                 a.Installed ? "Instalado" : "Não detectado", a.Description)).ToList();
-            WinStatus.Text = AppInstaller.WingetAvailable ? "Detecção por nome. O WinGet confirma a disponibilidade ao executar. Selecione um ou mais itens." : "WinGet indisponível.";
+            WinStatus.Text = AppInstaller.WingetAvailable ? "Detecção por nome. O menu Catálogo permite pesquisa no WinGet, listas e favoritos." : "WinGet indisponível.";
         }
         else
         {
