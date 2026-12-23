@@ -8,8 +8,9 @@ using System.Windows.Media.Imaging;
 
 namespace ResetExplode;
 
-internal sealed record StoreCard(Package Item, bool Selected, bool Favorite, bool Upgrade)
+internal sealed record StoreCard(Package Item, bool InitiallySelected, bool Favorite, bool Upgrade)
 {
+    public bool Selected { get; set; } = InitiallySelected;
     public string Star => Favorite ? "★" : "☆";
     public string Action => Item.State == "Só consulta" ? "Consultar" : Item.State != "Instalado" ? "Instalar" :
         Upgrade ? "Atualizar" : "Verificar";
@@ -133,6 +134,12 @@ public partial class MainWindow
     private StoreCard CardFor(Package item) => new(item, WinPackages.SelectedItems.Contains(item),
         _settings.SoftwareFavorites.Contains(item.Id), _upgrades.Contains(item.Id));
 
+    private void UpdateStoreCount()
+    {
+        var items = WinPackages.Items.Cast<Package>().ToArray();
+        StoreCount.Text = $"{items.Length} itens · {items.Count(x=>x.State=="Instalado")} detectados · {WinPackages.SelectedItems.Count} selecionados";
+    }
+
     private void ShowCatalog()
     {
         bool software = _module == "Software";
@@ -143,7 +150,7 @@ public partial class MainWindow
         if (!software) return;
         ChangeView.Content = cards ? "Lista" : "Cards";
         var items = WinPackages.Items.Cast<Package>().ToArray();
-        StoreCount.Text = $"{items.Length} itens · {items.Count(x=>x.State=="Instalado")} detectados · {WinPackages.SelectedItems.Count} selecionados";
+        UpdateStoreCount();
         StoreRows.ItemsSource = cards ? StoreRow.Build(items.Select(CardFor),_cardColumns).ToArray() : null;
     }
 
@@ -165,9 +172,12 @@ public partial class MainWindow
     private void SelectCard(object sender,RoutedEventArgs e)
     {
         if (sender is not CheckBox {DataContext: StoreCard card} box) return;
-        if (box.IsChecked==true) WinPackages.SelectedItems.Add(card.Item);
+        if (!box.IsLoaded || box.IsChecked == card.Selected || !WinPackages.Items.Contains(card.Item)) return;
+        card.Selected = box.IsChecked == true;
+        if (card.Selected) WinPackages.SelectedItems.Add(card.Item);
         else WinPackages.SelectedItems.Remove(card.Item);
-        ShowCatalog();
+        if (StoreFilter.SelectedIndex==5) FilterWindows();
+        else UpdateStoreCount();
     }
 
     private async void CardClick(object sender,RoutedEventArgs e)

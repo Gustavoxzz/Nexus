@@ -746,7 +746,7 @@
               <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" Margin="0,5" FontSize="12"/>
               <DockPanel>
                 <Button DockPanel.Dock="Right" Click="CardClick" Content="{Binding ActionText}" IsEnabled="{Binding ActionEnabled}" ToolTip="{Binding ActionHint}" ToolTipService.ShowOnDisabled="True" Style="{StaticResource PrimaryButton}" Padding="8,5"/>
-                <CheckBox AutomationProperties.AutomationId="{Binding Item.Id}" IsChecked="{Binding Selected,Mode=OneWay}" Click="SelectCard" IsEnabled="{Binding Known}" Content="Selecionar" VerticalAlignment="Center"/>
+                <CheckBox AutomationProperties.AutomationId="{Binding Item.Id}" IsChecked="{Binding Selected,Mode=OneWay}" Checked="SelectCard" Unchecked="SelectCard" IsEnabled="{Binding Known}" Content="Selecionar" VerticalAlignment="Center"/>
               </DockPanel>
             </StackPanel>
           </Border>

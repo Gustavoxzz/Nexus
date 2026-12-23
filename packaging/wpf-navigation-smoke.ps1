@@ -117,6 +117,7 @@ try {
                 (Node $appid).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
                 Start-Sleep -Milliseconds 350
             }
+            Write-Host (Node 'StoreCount').Current.Name
             if ((Node 'StoreCount').Current.Name -notlike '*2 selecionados') { throw 'Seleção em cards' }
             $switch = (Node 'ChangeView').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $switch.Invoke()

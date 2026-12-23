@@ -93,6 +93,7 @@ public partial class MainWindow
     private void WindowsSelection_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (WinDetail == null) return;
+        if (_module=="Software" && _settings.CompactCatalog) UpdateStoreCount();
         if (_module == "History") WinDetail.Text = (WinHistory.SelectedItem as Entry)?.Summary ?? "";
         else if (WinPackages.SelectedItem is Package p)
             WinDetail.Text = $"{WinPackages.SelectedItems.Count} selecionado(s) · " +
