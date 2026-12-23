@@ -10,11 +10,13 @@ internal enum Exposure { Low, Moderate, High, Protected }
 internal sealed record Package(string Name, string Id, string Version, string Vendor, string Source,
     string Scope, string State, string Dependencies, bool Eligible = false, string Size = "—")
 {
+    public string Restriction { get; init; } = "";
+    public string Available { get; init; } = "—";
     public Exposure Risk => AppPolicy.Rate(this);
     public string RiskLabel => Risk switch { Exposure.Low => "Baixo", Exposure.Moderate => "Moderado", Exposure.High => "Alto", _ => "Protegido" };
     public string Title => AppPolicy.Title(Name) ?? Name;
     public string Detail => $"{Title} · {Id} · {Vendor} · {Scope} · {State} · {Size}\nDependências / uso · {Dependencies} · " +
-        (Risk == Exposure.Protected ? "Somente consulta. Nenhuma remoção autorizada." : "Remoção local. Dados podem ser perdidos. Reinstalação pela Store se disponível.");
+        (Risk == Exposure.Protected ? AppPolicy.Reason(this) : "Remoção local. Dados podem ser perdidos. Reinstalação pela Store se disponível.");
 }
 
 internal static class AppPolicy
@@ -22,12 +24,45 @@ internal static class AppPolicy
     // Only independently distributed, non-framework Store apps. Unknown identities fail closed.
     private static readonly Dictionary<string, (string Label, Exposure Risk, string Store)> Catalog = new()
     {
+        ["Microsoft.WindowsFeedbackHub"] = ("Hub de Comentários", Exposure.Low, "9NBLGGH4R32N"),
+        ["Microsoft.WindowsMaps"] = ("Mapas", Exposure.Moderate, "9WZDNCRDTBVB"),
+        ["Microsoft.Todos"] = ("Microsoft To Do", Exposure.Moderate, "9NBLGGH5R558"),
+        ["Microsoft.MicrosoftOfficeHub"] = ("Microsoft 365 Hub", Exposure.Moderate, "9WZDNCRD29V9"),
+        ["Microsoft.OutlookForWindows"] = ("Outlook para Windows", Exposure.High, "9NRX63209R7B"),
+        ["Microsoft.YourPhone"] = ("Vincular ao Celular", Exposure.High, "9NMPJ99VJBWV"),
+        ["Microsoft.WindowsSoundRecorder"] = ("Gravador de Som", Exposure.High, "9WZDNCRFHWKN"),
+        ["Microsoft.WindowsCamera"] = ("Câmera", Exposure.Moderate, "9WZDNCRFJBBG"),
+        ["Microsoft.WindowsCalculator"] = ("Calculadora", Exposure.Moderate, "9WZDNCRFHVN5"),
+        ["Microsoft.WindowsNotepad"] = ("Bloco de Notas", Exposure.High, "9MSMLRH6LZF3"),
+        ["Microsoft.Paint"] = ("Paint", Exposure.High, "9PCFS5B6T72H"),
+        ["Microsoft.Windows.Photos"] = ("Fotos", Exposure.High, "9WZDNCRFJBH4"),
+        ["Microsoft.ZuneVideo"] = ("Filmes e TV", Exposure.High, "9WZDNCRFJ3P2"),
+        ["Microsoft.ZuneMusic"] = ("Media Player", Exposure.High, "9WZDNCRFJ3PT"),
+        ["Microsoft.GamingApp"] = ("Xbox", Exposure.High, "9MV0B5HZVK9Z"),
+        ["Microsoft.MicrosoftStickyNotes"] = ("Notas Autoadesivas", Exposure.High, "9NBLGGH4QGHW"),
+        ["Microsoft.Copilot"] = ("Microsoft Copilot", Exposure.Moderate, "9NHT9RB2F4HD"),
+        ["MSTeams"] = ("Microsoft Teams", Exposure.High, "XP8BT8DW290MPQ"),
         ["Microsoft.BingNews"] = ("Microsoft Notícias", Exposure.Low, "9WZDNCRFHVFW"),
         ["Microsoft.BingWeather"] = ("Clima", Exposure.Moderate, "9WZDNCRFJ3Q2"),
         ["Microsoft.MicrosoftSolitaireCollection"] = ("Microsoft Solitaire Collection", Exposure.High, "9WZDNCRFHWD2")
     };
     internal static string? Title(string name) => Catalog.TryGetValue(name, out var item) ? item.Label : null;
     internal static string? Store(string name) => Catalog.TryGetValue(name, out var item) ? item.Store : null;
+    internal static string Reason(Package p)
+    {
+        if (p.Name.Contains("WebView2", StringComparison.OrdinalIgnoreCase))
+            return "Protegido. WebView2 é um runtime compartilhado por outros aplicativos.";
+        if (p.Name is "Microsoft.WindowsStore" or "Microsoft.StorePurchaseApp")
+            return "Crítico · a Microsoft não oferece remoção suportada da Store. Afeta atualizações, Xbox, WinGet e recuperação de apps. Reinstalação não garantida.";
+        if (p.Name.StartsWith("Microsoft Edge", StringComparison.OrdinalIgnoreCase) || p.Name == "Microsoft.MicrosoftEdge.Stable")
+            return "Alto · Edge é diferente do WebView2. " + p.Restriction +
+                " A versão, região e política definem a disponibilidade em Aplicativos instalados. Verifique o botão Desinstalar no Windows. Links e integrações podem falhar. Preserve outro navegador e o instalador oficial.";
+        if (p.Name.Contains("GamingServices", StringComparison.OrdinalIgnoreCase))
+            return "Protegido. Jogos instalados podem depender dos serviços Xbox.";
+        if (p.Source == "AppX/MSIX" && !p.Eligible) return "Identidade, dependências, estado ou proteção do Windows impedem a remoção.";
+        return "Somente consulta. Não há remoção validada para este componente e escopo.";
+    }
+
     internal static Exposure Rate(Package p)
     {
         if (!p.Eligible || p.Source != "AppX/MSIX" || p.Scope != "Usuário" || p.State != "Ok" ||
@@ -165,12 +200,27 @@ internal static class WindowsInventory
                     using var key = apps.OpenSubKey(id);
                     if (key?.GetValue("DisplayName") is not string name) continue;
                     result.Items.Add(new(name, id, key.GetValue("DisplayVersion") as string ?? "—",
-                        key.GetValue("Publisher") as string ?? "—", "Win32", hive == RegistryHive.CurrentUser ? "Usuário" : "Sistema",
-                        "Registrado", "Indisponíveis", false, key.GetValue("EstimatedSize") is int kb && kb > 0 ? $"{kb/1024d:N1} MB (estimativa)" : "—"));
+                        key.GetValue("Publisher") as string ?? "—", key.GetValue("WindowsInstaller") is 1 ? "MSI" : "Win32", hive == RegistryHive.CurrentUser ? "Usuário" : "Sistema",
+                        "Registrado", "Indisponíveis", false, key.GetValue("EstimatedSize") is int kb && kb > 0 ? $"{kb/1024d:N1} MB (estimativa)" : "—")
+                    {
+                        Restriction = name != "Microsoft Edge" ? "" : key.GetValue("NoRemove") is 1 ?
+                            "O registro impede a desinstalação." : key.GetValue("UninstallString") is string ?
+                            "Desinstalador registrado, permissão não confirmada." : "Desinstalador não encontrado."
+                    });
                 }
             }
             catch (OperationCanceledException) { throw; }
             catch (Exception) { result.Warnings.Add($"Inventário Win32 parcial ({view})."); }
+        }
+        bool alternative = result.Items.Any(x => x.Source is "MSI" or "Win32" &&
+            new[] { "Google Chrome", "Mozilla Firefox", "Brave", "Vivaldi", "Opera" }.Any(n =>
+                x.Name == n || x.Name.StartsWith(n + " ", StringComparison.OrdinalIgnoreCase)));
+        for (int i = 0; i < result.Items.Count; i++)
+        {
+            var item = result.Items[i];
+            if (item.Name is "Microsoft Edge" or "Microsoft.MicrosoftEdge.Stable")
+                result.Items[i] = item with { Restriction = item.Restriction + (alternative ?
+                    " Outro navegador registrado, funcionamento não verificado." : " Outro navegador não confirmado.") };
         }
         return result;
     }

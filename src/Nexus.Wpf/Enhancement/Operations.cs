@@ -5,7 +5,7 @@ using Microsoft.Win32;
 
 namespace ResetExplode;
 
-internal enum OperationKind { RemoveApp, ShowExtensions, RestoreExtensions, Install, Upgrade }
+internal enum OperationKind { RemoveApp, ShowExtensions, RestoreExtensions, Install, Upgrade, Uninstall }
 
 internal sealed record Change(OperationKind Kind, string Target, string Before, string Desired,
     Package? App = null, Guid? Backup = null)
@@ -13,12 +13,13 @@ internal sealed record Change(OperationKind Kind, string Target, string Before, 
     public string Area => Kind switch
     {
         OperationKind.RemoveApp => "Debloat",
-        OperationKind.Install or OperationKind.Upgrade => "Software Center",
+        OperationKind.Install or OperationKind.Upgrade or OperationKind.Uninstall => "Software Center",
         _ => "Explorador"
     };
     public string Impact => Kind switch
     {
-        OperationKind.RemoveApp => $"{App?.RiskLabel} · {App?.Dependencies}. Pode perder dados. Backup de metadados. Store sem garantia de recuperação.",
+        OperationKind.RemoveApp => $"{App?.RiskLabel} · {App?.Dependencies}. Pode perder arquivos internos, preferências, mensagens e associações. Serviços e integrações podem parar. Salve os dados antes. Backup apenas de metadados. Reinstalação pela Store sem garantia de recuperação.",
+        OperationKind.Uninstall => "Alto · o desinstalador pode remover dados e afetar integrações. Dependências e reinicialização dependem do fabricante. Salve seus dados. Apenas metadados são registrados. Reinstalação sem garantia pelo catálogo.",
         OperationKind.Install or OperationKind.Upgrade => "Moderado · WinGet pode instalar dependências e solicitar elevação. Aceita termos do pacote e fonte. Sem reversão automática.",
         _ => "Baixo · HKCU. Backup do valor anterior. Pode exigir nova sessão. Reversível se o estado não mudar."
     };
@@ -27,6 +28,7 @@ internal sealed record Change(OperationKind Kind, string Target, string Before, 
     public static Change Software(string id, bool upgrade) =>
         new(upgrade ? OperationKind.Upgrade : OperationKind.Install, id, upgrade ? "Instalado" : "Não detectado",
             upgrade ? "Atualização via WinGet" : "Instalação via WinGet");
+    public static Change Uninstall(string id) => new(OperationKind.Uninstall, id, "Instalado", "Desinstalar via WinGet");
     public static Change Extensions() => new(OperationKind.ShowExtensions, ExplorerSetting.Target, "1", "0");
 
     public void Validate()
@@ -34,7 +36,8 @@ internal sealed record Change(OperationKind Kind, string Target, string Before, 
         bool allowed = Kind switch
         {
             OperationKind.RemoveApp => App != null && App.Risk != Exposure.Protected && this == Remove(App),
-            OperationKind.Install or OperationKind.Upgrade => AppInstaller.AllowedPackage(Target) && this == Software(Target, Kind == OperationKind.Upgrade),
+            OperationKind.Uninstall => ResetExplode.Software.CanRemove(Target) && this == Uninstall(Target),
+            OperationKind.Install or OperationKind.Upgrade => ResetExplode.Software.Known(Target) && this == Software(Target, Kind == OperationKind.Upgrade),
             OperationKind.ShowExtensions => this == Extensions(),
             OperationKind.RestoreExtensions => Backup.HasValue && Target == ExplorerSetting.Target && Before == "0" && Desired == "1" && App == null,
             _ => false
@@ -84,7 +87,8 @@ internal sealed class OperationJournal(string folder) : IJournal
         {
             byte[] bytes = ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser);
             var entry = JsonSerializer.Deserialize<Entry>(bytes) ?? throw new InvalidDataException();
-            entry.Action.Validate();
+            // Historical records never grant execution rights. Revalidate each new plan independently.
+            if (entry.Action is null || !Enum.IsDefined(entry.Action.Kind)) throw new InvalidDataException();
             entries.Add(entry);
         }
         return entries.GroupBy(e => e.Id).Select(g => g.OrderBy(e => e.Result == "Pendente").First())
@@ -129,6 +133,7 @@ internal sealed class Operations(IJournal journal, Func<Change, Task<string>> ap
 
     private static async Task<string> ApplyWindows(Change action)
     {
+        if (action.Kind == OperationKind.Uninstall) return await Software.Remove(action.Target);
         if (action.Kind == OperationKind.RemoveApp)
         {
             await WindowsInventory.RemoveAsync(action.App!);
@@ -159,7 +164,7 @@ internal sealed class Operations(IJournal journal, Func<Change, Task<string>> ap
         if (list.Length == 0 || list.Length > 20 || list.Select(c => c.Target).Distinct().Count() != list.Length)
             throw new InvalidOperationException("Selecione de 1 a 20 itens distintos.");
         foreach (var change in list) change.Validate();
-        return "Simulação · nenhum dado alterado\nRegistro local antes de cada ação. Reinício não previsto para AppX. WinGet depende do pacote.\n\n" +
+        return "Prévia · nenhum dado alterado\nRegistro local antes de cada ação. Reinício não previsto para AppX. WinGet depende do pacote.\n\n" +
             string.Join("\n\n", list.Select(c => c.Preview));
     }
 

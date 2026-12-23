@@ -68,6 +68,7 @@ public sealed class AppSettings
     public List<CustomGame> CustomGames { get; set; } = new();
 
     // Aparência
+    public List<string> SoftwareFavorites { get; set; } = new();
     public List<string> Favorites { get; set; } = new();
     public bool CheckOnStartup { get; set; }
     public DateTimeOffset? LastUpdateCheck { get; set; }
@@ -116,7 +117,7 @@ public sealed class AppSettings
                 settings.GameProfiles is null || settings.CustomGames is null ||
                 settings.BenchRecords.Any(r => r?.Test == null || r.Summary == null) ||
                 settings.BenchRuns.Any(r => r?.Cpu == null) ||
-                settings.Favorites == null || settings.Favorites.Any(string.IsNullOrWhiteSpace) ||
+                settings.SoftwareFavorites == null || settings.Favorites == null || settings.Favorites.Any(string.IsNullOrWhiteSpace) ||
                 settings.StartupRemoved.Any(b => b?.Name == null) ||
                 settings.CustomGames.Any(g => g?.Name == null || g.Exe == null || g.Args == null) ||
                 settings.GameProfiles.Values.Any(p => p?.Helpers == null || p.Extra == null ||
