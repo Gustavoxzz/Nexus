@@ -41,9 +41,10 @@ jobs:
       - name: Verify distribution, collect licenses and create ZIP
         shell: pwsh
         run: ./packaging/wpf-package.ps1
-      - name: Start and navigate the extracted Windows package
-        shell: pwsh
-        run: ./packaging/wpf-navigation-smoke.ps1 artifacts/extracted/Nexus.exe (Join-Path $env:RUNNER_TEMP 'nexus-wpf.png')
+      - name: Validate setup, navigation, upgrade and uninstall on hosted Windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./packaging/wpf-install-test.ps1
       - uses: actions/upload-artifact@v7
         with:
           name: nexus-wpf-preview
@@ -52,7 +53,13 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          path: artifacts/Nexus-Windows-x64.zip
+          path: artifacts/setup/Nexus-Setup-1.1.0-x64.exe
+          archive: false
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/setup/Nexus-Setup-1.1.0-x64.exe.sha256
           archive: false
           retention-days: 14
           if-no-files-found: error
