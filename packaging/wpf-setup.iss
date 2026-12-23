@@ -1,5 +1,5 @@
 ﻿#ifndef ProductVersion
-#define ProductVersion "1.1.0"
+#define ProductVersion "1.1.1"
 #endif
 #ifndef Payload
 #define Payload "wpf-win-x64"

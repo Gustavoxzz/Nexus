@@ -113,6 +113,32 @@ public partial class MainWindow
     private void DashBench_Click(object sender, RoutedEventArgs e) => NavBench.IsChecked = true;
     private void DashOptimize_Click(object sender, RoutedEventArgs e) => NavOptimize.IsChecked = true;
 
+    private void QuickAction_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender == DashStartup) { NavStartup.IsChecked = true; return; }
+        if (sender == DashUpdates || sender == DashDebloat)
+        {
+            NavWindows.IsChecked = true;
+            (sender == DashUpdates ? TabUpdates : TabDebloat).IsChecked = true;
+            return;
+        }
+
+        // Apenas abrir a ferramenta do Windows. A decisão fica com o usuário.
+        if (sender != DashTemp && sender != DashRestore) return;
+        try
+        {
+            var target = sender == DashTemp ? "ms-settings:storagesense"
+                : System.IO.Path.Combine(Environment.SystemDirectory, "SystemPropertiesProtection.exe");
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target)
+                { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory })?.Dispose();
+        }
+        catch (Exception)
+        {
+            System.Windows.MessageBox.Show(this, "Não foi possível abrir a ferramenta neste Windows.", "Nexus",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
     private void DashGo_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string page }) return;

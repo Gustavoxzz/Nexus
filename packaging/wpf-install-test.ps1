@@ -5,7 +5,7 @@ $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if ($LASTEXITCODE) { throw 'InstallGuard' }
 & $compiler /Qp packaging\wpf-setup.iss
 if ($LASTEXITCODE) { throw 'Inno Setup' }
-$setup = (Resolve-Path artifacts/setup/Nexus-Setup-1.1.0-x64.exe).Path
+$setup = (Resolve-Path artifacts/setup/Nexus-Setup-1.1.1-x64.exe).Path
 $root = 'C:\Nexus'
 $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Nexus.Windows.x64_is1'
 $desktop = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Nexus.lnk'
@@ -27,7 +27,7 @@ function Verify-Install($version) {
 }
 if (Test-Path $root) { throw 'Destino já existe' }
 Invoke-Setup $setup clean
-Verify-Install '1.1.0'
+Verify-Install '1.1.1'
 foreach ($file in Get-ChildItem artifacts/wpf-win-x64 -Recurse -File) {
     $rel = [IO.Path]::GetRelativePath((Resolve-Path artifacts/wpf-win-x64).Path,$file.FullName)
     if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath (Join-Path $root $rel)).Hash) { throw "Arquivo divergente $rel" }
@@ -37,18 +37,13 @@ $settings = "$env:APPDATA\Nexus\Wpf\settings.json"
 $before = (Get-FileHash $settings).Hash
 Invoke-Setup "$root\unins000.exe" remove
 if ((Test-Path "$root\Nexus.exe") -or (Test-Path $key) -or (Test-Path $desktop) -or (Test-Path $menu)) { throw 'Desinstalação incompleta' }
-# A 1.0 oficial era portátil. Usar seus binários reais em uma instalação de ensaio.
-$zip = 'artifacts/previous/Nexus-Windows-x64.zip'
-if ((Get-FileHash $zip).Hash -ne '943022c4c4474ea5292a67c6b3dbb93593de555f29ef6b5f3fe66f683d32e394') { throw 'SHA da versão anterior' }
-[IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $zip).Path, "$PWD\artifacts\baseline")
-& $compiler /Qp /DProductVersion=1.0.0 /DPayload=baseline packaging\wpf-setup.iss
-if ($LASTEXITCODE) { throw 'Compilação da base' }
-if (Test-Path $root) { Get-ChildItem -LiteralPath $root -Force | Select-Object Name,Attributes }
-Invoke-Setup ./artifacts/setup/Nexus-Setup-1.0.0-x64.exe baseline
-Verify-Install '1.0.0'
+$previous = 'artifacts/previous/Nexus-Setup-1.1.0-x64.exe'
+if ((Get-FileHash $previous).Hash -ne '8b251c0e4d6ac05d706f5a538ea188c93b85689e319102f598f528c50fd646b3') { throw 'SHA da versão anterior' }
+Invoke-Setup (Resolve-Path $previous).Path baseline
+Verify-Install '1.1.0'
 Set-Content "$root\unrelated.txt" 'preserve'
 Invoke-Setup $setup upgrade
-Verify-Install '1.1.0'
+Verify-Install '1.1.1'
 if ((Get-FileHash "$root\Nexus.dll").Hash -ne (Get-FileHash artifacts/wpf-win-x64/Nexus.dll).Hash) { throw 'Atualização incompleta' }
 $p = Start-Process "$root\Nexus.exe" -PassThru
 Start-Sleep 10
@@ -57,6 +52,6 @@ if ($p.HasExited -or $p.MainWindowTitle -ne 'Nexus' -or !$p.Responding -or !$p.C
 Invoke-Setup "$root\unins000.exe" uninstall
 if ((Get-FileHash $settings).Hash -ne $before -or !(Test-Path "$root\unrelated.txt") -or (Test-Path "$root\Nexus.exe") -or (Test-Path $key) -or (Test-Path $desktop) -or (Test-Path $menu)) { throw 'Falha na preservação ou remoção' }
 $hash = (Get-FileHash $setup).Hash.ToLowerInvariant()
-"$hash  Nexus-Setup-1.1.0-x64.exe" | Set-Content -Encoding ascii "$setup.sha256"
+"$hash  Nexus-Setup-1.1.1-x64.exe" | Set-Content -Encoding ascii "$setup.sha256"
 Write-Host "SHA256 $hash"
-"Windows x64 · instalação, ACL, atalhos, navegação, atualização com binários 1.0, reabertura, desinstalação e preservação OK. SHA256 $hash" >> $env:GITHUB_STEP_SUMMARY
+"Windows x64 · instalação, ACL, atalhos, navegação, atualização com instalador oficial 1.1.0, reabertura, desinstalação e preservação OK. SHA256 $hash" >> $env:GITHUB_STEP_SUMMARY

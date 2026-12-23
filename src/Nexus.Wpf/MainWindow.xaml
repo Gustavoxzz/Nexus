@@ -174,7 +174,7 @@
                                 <TextBlock x:Name="SideStress" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="parado" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
                             </Grid>
                         </Border>
-                        <TextBlock x:Name="SideVersion" Text="v1.1.0" Foreground="{DynamicResource Faint}" FontSize="11" Margin="4,10,0,0"/>
+                        <TextBlock x:Name="SideVersion" Text="v1.1.1" Foreground="{DynamicResource Faint}" FontSize="11" Margin="4,10,0,0"/>
                     </StackPanel>
 
                     <!-- Navegação por categorias -->
@@ -348,6 +348,13 @@
                             <TextBlock Text="Monitoramento" Style="{StaticResource H1}" FontSize="23" VerticalAlignment="Center"/>
                             <TextBlock x:Name="SampleStatus" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="16,0,8,0" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
+                        <WrapPanel Margin="0,0,0,8" AutomationProperties.Name="Ações rápidas">
+                            <Button x:Name="DashTemp" Content="Temporários" ToolTip="Abrir Armazenamento do Windows para revisar arquivos temporários" Style="{StaticResource OutlineButton}" Padding="10,5" Margin="0,0,6,6" Click="QuickAction_Click"/>
+                            <Button x:Name="DashStartup" Content="Inicialização" ToolTip="Gerenciar aplicativos de inicialização" Style="{StaticResource OutlineButton}" Padding="10,5" Margin="0,0,6,6" Click="QuickAction_Click"/>
+                            <Button x:Name="DashUpdates" Content="Atualizações" ToolTip="Verificar atualizações do Nexus na aba Atualizações" Style="{StaticResource OutlineButton}" Padding="10,5" Margin="0,0,6,6" Click="QuickAction_Click"/>
+                            <Button x:Name="DashRestore" Content="Restauração" ToolTip="Abrir Proteção do Sistema para consultar a restauração do Windows" Style="{StaticResource OutlineButton}" Padding="10,5" Margin="0,0,6,6" Click="QuickAction_Click"/>
+                            <Button x:Name="DashDebloat" Content="Debloat" ToolTip="Abrir o inventário do Debloat" Style="{StaticResource OutlineButton}" Padding="10,5" Margin="0,0,6,6" Click="QuickAction_Click"/>
+                        </WrapPanel>
                         <UniformGrid Columns="4" Margin="-5,0,-5,14">
                             <Button Style="{StaticResource MetricTile}" Tag="PageSensors" Click="DashGo_Click" AutomationProperties.Name="Abrir detalhes · Processador" ToolTip="Abrir detalhes · Processador">
                                 <StackPanel>

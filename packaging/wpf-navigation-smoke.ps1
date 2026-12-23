@@ -121,6 +121,18 @@ try {
     foreach ($id in @('NavLauncher','NavGames','NavBottleneck','NavOverlay')) { OpenPage $id }
     OpenGroup 'GrpTools'
     foreach ($id in @('NavOptimize','NavStartup','NavApps','NavDriver','NavInteg')) { OpenPage $id }
+    foreach ($route in @('Startup','Updates','Debloat')) {
+        OpenPage 'NavDash'
+        [void](Node 'DashTemp')
+        [void](Node 'DashRestore')
+        (Node "Dash$route").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Start-Sleep -Milliseconds 700
+        $targets = if ($route -eq 'Startup') { 'NavStartup' } else { 'NavWindows', "Tab$route" }
+        foreach ($target in $targets) {
+            if (!(Node $target).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { throw "Destino incorreto: $target" }
+        }
+        Write-Host "Atalho OK: $route"
+    }
     OpenGroup 'GrpMaker'
     foreach ($id in @('NavMakerPorts','NavMakerDrv')) { OpenPage $id }
     OpenPage 'NavDash'
