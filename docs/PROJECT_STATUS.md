@@ -1,3 +1,15 @@
+# Nexus 1.2.0 · [Windows Full Control Update](RELEASE_1.2.0.md)
+
+Branch feat/windows-control-120, revisão c167c36, 166 testes. O **Software Center** reúne 96 aplicativos em 12 categorias, favoritos, listas JSON e pesquisa na fonte WinGet. A fila de desinstalação é limitada a 47 IDs após verificação local. Resultados online fora do catálogo ficam disponíveis para consulta.
+
+**Debloat** oferece seis perfis, seleção de até 20 alvos por operação e 21 identidades AppX candidatas. A elegibilidade depende do Windows, do usuário e das dependências. Não há remoção direta do Edge, WebView2, Store ou Gaming Services. A reinstalação não garante a recuperação dos dados.
+
+**Recuperação** agrupa diário DPAPI, reversão de preferências compatíveis, consulta e solicitação de pontos de restauração e revisão de aplicativos que voltaram. A análise de temporários é somente leitura. O [guia](https://github.com/Gustavoxzz/Nexus/blob/main/docs/WINDOWS_ENHANCEMENT.md) explica o que é interno, delegado ao Windows ou adiado.
+
+A proteção térmica e o [diagnóstico de sensores](https://github.com/Gustavoxzz/Nexus/blob/main/docs/SENSORES.md) da 1.1.3 foram mantidos. O teste no i5-10400T ainda está pendente. Não houve remoção real de terceiros nem validação de desempenho em jogos no CI.
+
+Retomar pela [auditoria da 1.2.0](AUDIT_1.2.0.md) e validar as operações pendentes em Windows cliente descartável autorizado antes de ampliar o escopo.
+
 # Nexus 1.1.3 · [Sensor Compatibility Fix](RELEASE_1.1.3.md)
 
 Branch fix/sensores-112, revisão be82e11, 142 testes. Em **Sensores → Diagnóstico CPU**, consulte o serviço PawnIO, a versão e o caminho registrado, o acesso ao dispositivo e as leituras. Copie o relatório sem iniciar uma carga.

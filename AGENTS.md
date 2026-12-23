@@ -11,3 +11,7 @@
 - Faça commits incrementais, atualize o estado e o changelog, publique a branch sem force push. O artefato de teste é privado. Qualquer release, declaração de estabilidade ou mudança da branch principal requer autorização do proprietário.
 
 Na 1.1.0, instale, atualize e desinstale apenas o Nexus no runner Windows descartável. Não automatize o computador anfitrião. Simule ações administrativas e não modifique outros aplicativos no CI. Preserve a tag v1.0.0 e a apresentação de febc59d. A autorização para v1.1.0 é condicionada à validação da distribuição EXE, segurança, documentação e testes.
+
+## Continuidade após a 1.2.0
+
+Leia o guia em docs/WINDOWS_ENHANCEMENT.md e docs/SENSORES.md. Mantenha separadas a descoberta de um pacote e a autorização para executá-lo. Confira a identidade na fonte, as proteções, o limite da fila e os testes em ControlTests.cs. Não habilite a expansão de escopos administrativos com base apenas na existência de um desinstalador. Teste operações sensíveis com provedores isolados. Nunca valide uma carga com margem térmica ou média antiga. Cada nova entrega precisa de autorização própria.

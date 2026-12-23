@@ -4,7 +4,7 @@
 
 **Monitoramento, diagnóstico e gerenciamento de hardware para Windows.**
 
-![Version](https://img.shields.io/badge/release-1.1.3-2563eb?style=flat-square)
+![Version](https://img.shields.io/badge/release-1.2.0-2563eb?style=flat-square)
 ![Platform](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square)
 ![Framework](https://img.shields.io/badge/.NET-10%20LTS-512BD4?style=flat-square)
 ![UI](https://img.shields.io/badge/UI-WPF-334155?style=flat-square)
@@ -28,25 +28,27 @@ O Nexus reúne informações do computador em uma interface integrada, com foco 
 | Interface | Dashboard, temas, favoritos e busca |
 | Relatórios | Exportação de informações e configurações persistentes |
 
-## Versão estável 1.1.3 · Sensor Compatibility Fix
+## Versão estável 1.2.0 · Windows Full Control Update
 
 Criado e desenvolvido por Gustavo Stelzer
 
+O **Software Center** reúne 96 aplicativos em 12 categorias, favoritos, listas JSON e pesquisa na fonte WinGet. A fila de desinstalação é limitada a 47 IDs após verificação local. Resultados online fora do catálogo ficam disponíveis para consulta.
+
 Em **Sensores → Diagnóstico CPU**, consulte o serviço PawnIO, a versão e o caminho registrado, o acesso ao dispositivo e as leituras. Copie o relatório sem iniciar uma carga.
 
-**[Instalar Nexus 1.1.3 x64](https://github.com/Gustavoxzz/Nexus/releases/download/v1.1.3/Nexus-Setup-1.1.3-x64.exe)** · [Notas e SHA-256](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.1.3) · [Validação Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/51365297591)
+**[Instalar Nexus 1.2.0 x64](https://github.com/Gustavoxzz/Nexus/releases/download/v1.2.0/Nexus-Setup-1.2.0-x64.exe)** · [Notas e SHA-256](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.2.0) · [Validação Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/51369109753)
 
-O dashboard oferece cinco atalhos. Temporários abre Armazenamento do Windows. Inicialização abre a lista de aplicativos de inicialização. Atualizações e Debloat abrem as respectivas abas do Nexus. Restauração abre a Proteção do Sistema quando disponível. Nenhum atalho apaga arquivos, altera a inicialização, instala atualizações ou restaura o sistema automaticamente.
+O dashboard oferece cinco atalhos. Temporários abre a área de otimização com a análise de arquivos. Inicialização abre a lista de aplicativos de inicialização. Atualizações e Debloat abrem as respectivas abas do Nexus. Restauração abre a central de recuperação. Nenhum atalho apaga arquivos, altera a inicialização, instala atualizações ou restaura o sistema automaticamente.
 
-Abra **Windows** para consultar o inventário de aplicativos e componentes, simular remoções limitadas, consultar o catálogo WinGet, revisar preferências e acompanhar as operações da central. Os perfis do Debloat apenas selecionam itens. Os links de Privacy, Optimize e Gaming abrem ferramentas do Nexus e do Windows. Consulte o [guia de recursos e limites](docs/WINDOWS_ENHANCEMENT.md).
+Abra **Windows** para consultar o inventário de aplicativos e componentes, simular remoções limitadas, consultar o catálogo WinGet, revisar preferências e acompanhar as operações da central. Os perfis do Debloat apenas selecionam itens. Em Privacidade e Personalização, os ajustes compatíveis têm prévia e histórico. As ferramentas externas continuam identificadas no guia. Consulte o [guia de recursos e limites](docs/WINDOWS_ENHANCEMENT.md).
 
-Capturas da versão 1.1.0
+Capturas do aplicativo instalado no runner Windows · versão 1.2.0
 
-![Nexus em execução no runner Windows](docs/images/nexus-1.1.0.png)
+![Nexus em execução no runner Windows](docs/images/nexus-1.2.0.png)
 
-![Inventário da área Windows no runner](docs/images/nexus-windows-1.1.0.png)
+![Inventário da área Windows no runner](docs/images/nexus-windows-1.2.0.png)
 
-O [CI da versão](https://github.com/Gustavoxzz/Nexus/actions/runs/51365297591) aprovou 142 testes e verificou 22 páginas e 8 abas no Windows. A [versão portátil 1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0) continua disponível.
+O [CI da versão](https://github.com/Gustavoxzz/Nexus/actions/runs/51369109753) aprovou 166 testes e verificou 22 páginas e 8 abas no Windows. A [versão portátil 1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0) continua disponível.
 
 ## Instalação
 
@@ -55,12 +57,12 @@ O [CI da versão](https://github.com/Gustavoxzz/Nexus/actions/runs/51365297591) 
 3. Abra o atalho **Nexus** como usuário comum. Se já usa o pacote portátil 1.0.0, mantenha-o em outra pasta para preservar a versão anterior.
 
 ```powershell
-Get-FileHash .\Nexus-Setup-1.1.3-x64.exe -Algorithm SHA256
+Get-FileHash .\Nexus-Setup-1.2.0-x64.exe -Algorithm SHA256
 ```
 
 > O instalador e o executável não possuem assinatura digital. Mantenha as proteções do Windows ativas. Sensores e operações avançadas dependem de hardware, permissões e drivers compatíveis.
 
-[Instalação, atualização privada e desinstalação](docs/INSTALLATION.md) · [Resultados e checklist físico](docs/AUDIT_1.1.0.md)
+[Instalação, atualização privada e desinstalação](docs/INSTALLATION.md) · [Resultados e checklist físico](docs/AUDIT_1.2.0.md)
 
 ## Documentação
 

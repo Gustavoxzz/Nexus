@@ -14,3 +14,7 @@ Esses avisos não definem uma licença própria para o Nexus.
 ## Windows Enhancement
 
 O README e a licença do Winhance enviado pelo proprietário foram consultados como referência funcional. A licença PolyForm Shield 1.0.0 não é a licença do Nexus. Não foram incorporados fontes, imagens, scripts ou outros arquivos do Winhance. As integrações utilizam componentes do Windows já disponíveis. O WinGet e os pacotes do seu catálogo não são redistribuídos pelo instalador. A ferramenta de compilação Inno Setup é utilizada no runner sob os [termos do fornecedor](https://jrsoftware.org/files/is/license.txt). O assistente de instalação contém o mecanismo de setup do Inno Setup.
+
+## Catálogo 1.2.0
+
+Nomes e identificadores foram conferidos no índice da fonte comunitária WinGet da Microsoft. Nenhum aplicativo do catálogo, logotipo de fabricante ou instalador externo integra a distribuição do Nexus. As licenças e os termos de cada produto continuam aplicáveis. A consulta ao índice não equivale a auditoria dos respectivos pacotes. Não foram adicionadas bibliotecas NuGet neste ciclo.

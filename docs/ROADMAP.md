@@ -35,8 +35,20 @@ Referência funcional: [Winhance](https://github.com/memstechtips/Winhance). Imp
 
 Validação física da nova interface, operações avançadas, gerenciamento de processos e assinatura digital. Consulte [PROJECT_STATUS.md](PROJECT_STATUS.md) para evidências históricas.
 
-## Próximas entregas
+## Entregas e prioridades
 
-1. Validar mais configurações físicas, perfis de hardware, DPI, permissões e recuperação após falha. Validar o ciclo de atualização online com uma versão posterior.
-2. Ampliar a central para as ferramentas legadas e testar políticas corporativas. Avaliar mais pacotes somente com dados de dependências e recuperação. Provisionados, capacidades, Win32 e recursos opcionais continuam protegidos no Debloat.
-3. Avaliar backup e reversão em lote, importação segura, pontos de restauração, catálogo ampliado, personalização adicional e assinatura de código. Não há integração de ISO, WIM ou implantação na 1.1.0.
+- **1.1.1 e 1.1.2** · ações rápidas e crédito de autoria.
+- **1.1.3 — Sensor Compatibility Fix** · identificação do PawnIO, separação da margem térmica, proteção das cargas e diagnóstico copiável. A homologação física é uma pendência.
+- **1.2.0 — Windows Full Control Update** · [escopo efetivamente entregue](WINDOWS_ENHANCEMENT.md). O [relatório de auditoria](AUDIT_1.2.0.md) distingue operações testadas, delegadas e pendentes.
+
+Antes de ampliar o escopo, validar os fluxos de recuperação em Windows cliente, políticas, WinGet e atualização online com conta autorizada. Avaliar instalação a partir de novos IDs descobertos online, remoção suportada de outros componentes, perfis adicionais, backup de configurações mais amplo e revisão segura de caches com contabilização de espaço. Não forçar remoção da Store nem contornar componentes essenciais.
+
+## Planejamento futuro, sem implementação antecipada
+
+| Versão | Prioridade |
+| --- | --- |
+| 1.3.0 Gaming Experience | Perfis de jogos, FPS, frametime, overlay e launchers |
+| 1.4.0 Hardware Intelligence | Histórico de sensores, gargalos, estabilidade, relatórios e benchmarks |
+| 1.5.0 Smart Maintenance & Nexus Profiles | Manutenção autorizada, backup, migração e perfis completos |
+| 1.6.0 Deployment | ISO, WIM, provisionamento e preparação de ambientes |
+| 2.0.0 Next Generation | Revisão de experiência, arquitetura, integrações e plataformas |

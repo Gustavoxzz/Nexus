@@ -15,3 +15,9 @@ O instalador requer elevação e isola binários de dados graváveis. O aplicati
 O token refinado opcional pertence ao Gerenciador de Credenciais do Windows. Nunca o compartilhe ou inclua no repositório. Use o mínimo de acesso e revogue-o em caso de suspeita. A fonte autenticada e a verificação de integridade são complementares. O projeto não possui certificado de assinatura de código.
 
 Consulte o [guia de instalação](docs/INSTALLATION.md), a [central de operações](docs/WINDOWS_ENHANCEMENT.md) e os [limites da auditoria](docs/AUDIT_1.1.0.md).
+
+## Operações na 1.2.0
+
+O catálogo usa IDs revistos e argumentos separados. Aplicativos de acesso remoto podem expor sua sessão a terceiros. Instale apenas se reconhecer a origem e a finalidade. A pesquisa online, uma lista importada ou um perfil nunca constituem consentimento. A fila de desinstalação usa uma lista menor. O WinGet pode solicitar elevação conforme o pacote. Não aceite pedidos inesperados.
+
+O histórico registra intenção e resultado. Um registro pendente não comprova sucesso. A restauração de preferências verifica o estado atual e o último registro. Metadados não recuperam dados apagados. A criação de pontos é uma operação isolada, exige elevação autorizada e não altera políticas. O Nexus não desativa o Defender, o SmartScreen ou o controle de conta. O hash detecta divergências com a cópia publicada. Não identifica o autor como faria uma assinatura digital válida.
