@@ -59,6 +59,7 @@ public partial class MainWindow
             if (results.Count == 0) throw new InvalidOperationException("Nenhum resultado com identidade e versão legíveis. Consulte o catálogo.");
             _onlyStars = false;
             _packages = results;
+            StoreCategory.SelectedIndex = StoreFilter.SelectedIndex = 0;
             WindowsSearch.Clear();
             FilterWindows();
             WinStatus.Text = $"{results.Count} resultados da fonte winget. Itens externos ao catálogo são apenas para consulta.";
@@ -99,6 +100,7 @@ public partial class MainWindow
         var items = selection.Resolve(_module, WinPackages.Items.Cast<Package>());
         WinPackages.UnselectAll();
         foreach (var item in items) WinPackages.SelectedItems.Add(item);
+        ShowCatalog();
         WinStatus.Text = $"{items.Length} selecionados. Revise a lista. Nenhuma operação executada.";
     }
 

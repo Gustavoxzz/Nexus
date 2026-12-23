@@ -10,6 +10,8 @@ internal enum Exposure { Low, Moderate, High, Protected }
 internal sealed record Package(string Name, string Id, string Version, string Vendor, string Source,
     string Scope, string State, string Dependencies, bool Eligible = false, string Size = "—")
 {
+    internal string IconPath { get; init; } = "";
+    public string Initials => string.Concat(Name.Split(' ',StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s=>char.ToUpperInvariant(s[0])));
     public string Restriction { get; init; } = "";
     public string Available { get; init; } = "—";
     public Exposure Risk => AppPolicy.Rate(this);

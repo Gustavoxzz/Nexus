@@ -14,6 +14,7 @@ public sealed class InstallableApp : INotifyPropertyChanged
     public string Name { get; init; } = "";
     public string Description { get; init; } = "";
     public string DetectedVersion { get; set; } = "—";
+    internal string IconPath { get; set; } = "";
     public string Publisher { get; set; } = "—";
     public string WingetId { get; init; } = "";
     /// <summary>Começo do nome em "Aplicativos instalados" (Painel de Controle), para saber se já está instalado.</summary>
@@ -163,9 +164,9 @@ public static class AppInstaller
     public static bool WingetAvailable => File.Exists(WingetPath);
 
     /// <summary>Nomes em "Aplicativos instalados" (máquina 64/32 bits e usuário atual).</summary>
-    private static List<(string Name, string Version, string Publisher)> InstalledNames()
+    private static List<(string Name, string Version, string Publisher, string Icon)> InstalledNames()
     {
-        var names = new List<(string, string, string)>();
+        var names = new List<(string, string, string, string)>();
         const string path = @"Software\Microsoft\Windows\CurrentVersion\Uninstall";
         foreach (var (hive, view) in new[] { (RegistryHive.LocalMachine, RegistryView.Registry64), (RegistryHive.LocalMachine, RegistryView.Registry32),
                                              (RegistryHive.CurrentUser, RegistryView.Default) })
@@ -178,7 +179,7 @@ public static class AppInstaller
                 foreach (var sub in root.GetSubKeyNames())
                 {
                     using var k = root.OpenSubKey(sub);
-                    if (k?.GetValue("DisplayName") is string n && !string.IsNullOrWhiteSpace(n)) names.Add((n.Trim(), k.GetValue("DisplayVersion") as string ?? "—", k.GetValue("Publisher") as string ?? "—"));
+                    if (k?.GetValue("DisplayName") is string n && !string.IsNullOrWhiteSpace(n)) names.Add((n.Trim(), k.GetValue("DisplayVersion") as string ?? "—", k.GetValue("Publisher") as string ?? "—", k.GetValue("DisplayIcon") as string ?? ""));
                 }
             }
             catch { }
@@ -196,6 +197,7 @@ public static class AppInstaller
             a.Installed = matches.Length > 0;
             a.DetectedVersion = matches.Length == 1 ? matches[0].Version : "—";
             a.Publisher = matches.Length == 1 ? matches[0].Publisher : "—";
+            a.IconPath = matches.Length == 1 ? matches[0].Icon : "";
             if (a.Installed) a.Selected = false;
         }
     }

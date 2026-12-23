@@ -37,6 +37,11 @@ public partial class MainWindow
         WinOptions.Content = history ? "Recuperação ▾" : software ? "Catálogo ▾" : "Listas e perfis ▾";
         WinRefresh.Content = software ? "Catálogo local" : history ? "Atualizar histórico" : "Atualizar inventário";
         _onlyStars = false;
+        if (software)
+        {
+            StoreCategory.ItemsSource = new[] {"Todas as categorias"}.Concat(AppInstaller.Catalog().Select(a=>a.Category).Distinct()).ToArray();
+            StoreCategory.SelectedIndex = StoreFilter.SelectedIndex = 0;
+        }
         WinUpdatePanel.Visibility = Show(_module == "Updates");
         WindowsSearch.Clear();
         WinDetail.Text = "";
@@ -53,18 +58,34 @@ public partial class MainWindow
         else ShowGuide();
     }
 
-    private void WindowsFilter_Changed(object sender, RoutedEventArgs e)
+    private async void WindowsFilter_Changed(object sender, RoutedEventArgs e)
     {
+        _searchDelay?.Cancel();
+        if (_module=="Software" && sender==WindowsSearch)
+        {
+            using var delay=new CancellationTokenSource();
+            _searchDelay=delay;
+            try { await Task.Delay(160, delay.Token); }
+            catch (OperationCanceledException) { return; }
+            finally { if (_searchDelay==delay) _searchDelay=null; }
+        }
         if (WinPackages != null && WinHistory != null) FilterWindows();
     }
 
     private void FilterWindows()
     {
         string query = WindowsSearch.Text;
-        WinPackages.ItemsSource = _packages.Where(p =>
+        var saved = WinPackages.SelectedItems.Cast<Package>().Select(x=>x.Id).ToHashSet();
+        var filtered = _packages.Where(p =>
+            (_module!="Software" || ((StoreCategory.SelectedIndex<=0 || p.Scope==StoreCategory.SelectedItem as string) &&
+             CardFor(p).Matches(StoreFilter.SelectedIndex))) &&
             (_module != "Software" || !_onlyStars || _settings.SoftwareFavorites.Contains(p.Id)) &&
             (_module != "Debloat" || WinAllowed.IsChecked != true || p.Risk != Exposure.Protected) &&
             MatchesTool($"{p.Name} {p.Title} {p.Id} {p.Vendor} {p.Source} {p.RiskLabel} {p.Scope} {p.State} {p.Dependencies}", query)).ToList();
+        WinPackages.ItemsSource = filtered;
+        if (_module=="Software")
+            foreach (var app in filtered.Where(x=>saved.Contains(x.Id))) WinPackages.SelectedItems.Add(app);
+        ShowCatalog();
         WinHistory.ItemsSource = _entries.Where(h =>
             (WinFailures.IsChecked != true || h.Result is "Pendente" or "Falhou") && MatchesTool(h.Summary, query)).ToList();
     }
@@ -213,7 +234,7 @@ public partial class MainWindow
                 case "Overlay": NavOverlay.IsChecked = true; return;
                 case "Bottleneck": NavBottleneck.IsChecked = true; return;
                 case "Notes": case "Check": case "Download": await UpdateCommand(command, cancel.Token); return;
-                case "Clear": WinPackages.UnselectAll(); return;
+                case "Clear": WinPackages.UnselectAll(); ShowCatalog(); return;
                 case "Low": case "Moderate": case "High": case "Gamer": case "Minimal":
                     if (command is "High" or "Minimal" && !ConfirmChange("Incluir aplicativos de alto risco na seleção? Revise os dados salvos e as dependências antes da remoção.")) return;
                     WinPackages.UnselectAll();
@@ -249,8 +270,12 @@ public partial class MainWindow
                 foreach (var item in selected.Where(p => p.State == "Instalado"))
                 {
                     WinStatus.Text = $"Consultando {item.Id}…";
-                    versionChecks.Add($"{item.Name} · {await AppInstaller.CheckUpgrade(item.Id, cancel.Token)}");
+                    var check = await AppInstaller.CheckUpgrade(item.Id, cancel.Token);
+                    if (check=="Atualização encontrada") _upgrades.Add(item.Id);
+                    else _upgrades.Remove(item.Id);
+                    versionChecks.Add($"{item.Name} · {check}");
                 }
+                FilterWindows();
                 WinStatus.Text = versionChecks.Count == 0 ? "Selecione aplicativos instalados." : string.Join(" / ", versionChecks);
                 return;
             }
@@ -316,8 +341,9 @@ public partial class MainWindow
         {
             var catalog = AppInstaller.Catalog();
             await Task.Run(() => AppInstaller.RefreshInstalled(catalog), ct);
+            _upgrades.Clear();
             _localSoftware = _packages = catalog.Select(a => new Package(a.Name, a.WingetId, a.DetectedVersion, a.Publisher, "WinGet", a.Category,
-                a.Installed ? "Instalado" : "Não detectado", a.Description)).ToList();
+                a.Installed ? "Instalado" : "Não detectado", a.Description) { IconPath=a.IconPath }).ToList();
             WinStatus.Text = $"{catalog.Count} aplicativos · " + (AppInstaller.WingetAvailable ? "Detecção por nome. O menu Catálogo permite pesquisa no WinGet, listas e favoritos." : "WinGet indisponível.");
         }
         else

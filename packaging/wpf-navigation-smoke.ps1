@@ -110,12 +110,22 @@ try {
         if ($tab -eq 'TabSoftware') {
             for ($i = 0; $i -lt 60 -and !(Node 'WinRefresh').Current.IsEnabled; $i++) { Start-Sleep -Milliseconds 250 }
             if ((Node 'WinStatus').Current.Name -notlike '96 aplicativos*') { throw 'Catálogo não carregado' }
+            Start-Sleep -Milliseconds 650
+            [void](Node 'StoreRows')
+            Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-software.png')
+            $switch = (Node 'ChangeView').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+            $switch.Invoke()
+            Start-Sleep -Milliseconds 400
             $find = (Node 'WindowsSearch').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
             $find.SetValue('Valve.Steam')
-            Start-Sleep -Milliseconds 300
+            Start-Sleep -Milliseconds 650
             $table = (Node 'WinPackages').GetCurrentPattern([System.Windows.Automation.GridPattern]::Pattern)
             if ($table.Current.RowCount -ne 1) { throw 'Filtro do Software Center' }
             $find.SetValue('')
+            Start-Sleep -Milliseconds 500
+            $switch.Invoke()
+            Start-Sleep -Milliseconds 350
+            [void](Node 'StoreRows')
             Write-Host 'Software Center OK: 96 aplicativos e pesquisa local'
         }
     }

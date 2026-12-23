@@ -68,6 +68,7 @@ public sealed class AppSettings
     public List<CustomGame> CustomGames { get; set; } = new();
 
     // Aparência
+    public bool CompactCatalog { get; set; }
     public List<string> SoftwareFavorites { get; set; } = new();
     public List<string> Favorites { get; set; } = new();
     public bool CheckOnStartup { get; set; }
