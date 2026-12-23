@@ -85,12 +85,13 @@ public partial class MainWindow : Window
 
     private bool _polling, _closing, _optimizing;
     private int _volumeRevision;
-    private LoadGuard? _guard;
+
     private LoadGuard? _stressGuard;
-    private LoadGuard Guard(Action stop) => _guard = new LoadGuard(stop);
+    private LoadGuard Guard(Action stop) => _monitor.Protect(stop,_watchCpu,_watchGpu,_gpus.FirstOrDefault(),95,88,"benchmark");
 
     public MainWindow()
     {
+        JournalLog.Write("nexus",$"início 1.2.2 · admin={SensorMonitor.IsElevated}");
         InitializeComponent();
         ThemeManager.Apply(_settings.LightTheme);
         UpdateThemeButton();
@@ -150,7 +151,7 @@ public partial class MainWindow : Window
                 UpdateBottleneck();
                 if (PageBench.IsVisible) UpdateBenchLive();
                 if (PageOptimize.IsVisible) UpdateRamStatus();
-                if (_monitor.Fresh && (TestRunning || AnyBenchRunning)) _guard?.Pulse();
+
             }
             catch (Exception ex) { StatusText.Text = $"Falha ao atualizar sensores: {ex.Message}"; }
             finally { _polling = false; }
@@ -828,12 +829,13 @@ public partial class MainWindow : Window
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { _thermalStop = $"Falha no teste: {ex.Message}"; _benchCts.Cancel(); }
+        catch (Exception ex) { JournalLog.Write("benchmark",ex.GetType().Name,true); _thermalStop = $"Falha no teste: {ex.Message}"; _benchCts.Cancel(); }
 
         _benchTimer.Stop();
         UpdateBenchView();
-        bool cancelled = ct.IsCancellationRequested;
         guard.Dispose();
+        bool cancelled = ct.IsCancellationRequested || guard.Expired;
+        JournalLog.Write("benchmark",cancelled?"interrompido":"concluído",cancelled);
         _benchCts.Dispose();
         _benchCts = null;
         BtnBench.Content = "INICIAR";
@@ -844,7 +846,7 @@ public partial class MainWindow : Window
         var total = DateTime.Now - _benchStart;
         if (cancelled)
         {
-            BenchStatus.Text = guard.Expired ? Stale : _thermalStop ?? "Cancelado";
+            BenchStatus.Text = guard.Expired ? guard.Reason ?? Stale : _thermalStop ?? "Cancelado";
             return;
         }
         BenchStatus.Text = $"Concluído em {total:m\\:ss}";
@@ -1158,8 +1160,10 @@ public partial class MainWindow : Window
     {
         if (_optimizing || AnyBenchRunning || TestRunning) return false;
         if (!ConfirmChange(description + " Acompanhe o teste e interrompa-o se necessário. Iniciar?")) return false;
+        JournalLog.Write("benchmark",$"pré-verificação cpu={cpu} gpu={gpu} · {_monitor.Timing}");
         if (!_monitor.Fresh || !ThermalReady(cpu, gpu))
         {
+            JournalLog.Write("benchmark","bloqueado por temperatura ou sensor",true);
             MessageBox.Show(this, "Temperatura necessária indisponível ou alta demais. Teste não iniciado.", "Nexus");
             return false;
         }
@@ -1285,7 +1289,7 @@ public partial class MainWindow : Window
         GbProgress.ScaleX = 0;
         GbFpsNow.Text = "—";
 
-        if (guard.Expired) { GbStatus.Text = Stale; return; }
+        if (guard.Expired) { GbStatus.Text = guard.Reason ?? Stale; return; }
         if (r == null)
         {
             GbStatus.Text = bench.Cancelled ? (_thermalStop ?? "Cancelado") : $"Falhou: {bench.Error}";
@@ -1347,7 +1351,7 @@ public partial class MainWindow : Window
         SetGameBenchRunning(BtnSimBench, false);
         SimProgress.ScaleX = 0;
         SimFpsNow.Text = "";
-        if (cancelled) { SimStatus.Text = guard.Expired ? Stale : _thermalStop ?? "Cancelado"; return; }
+        if (cancelled) { SimStatus.Text = guard.Expired ? guard.Reason ?? Stale : _thermalStop ?? "Cancelado"; return; }
 
         SimStatus.Text = $"Concluído · {r.Frames:N0} frames em {r.Seconds:0} s";
         SimResult.ItemsSource = new[]
@@ -1426,7 +1430,7 @@ public partial class MainWindow : Window
             SaveBenchRecord("mem", 1000 / lat + 10 / load.MapLoadSeconds,
                             $"{lat:0} ns · {bw.Read:0} GB/s · mapa {load.MapLoadSeconds:0.00} s");
         }
-        catch (OperationCanceledException) { MemStatus.Text = guard.Expired ? Stale : _thermalStop ?? "Cancelado"; }
+        catch (OperationCanceledException) { MemStatus.Text = guard.Expired ? guard.Reason ?? Stale : _thermalStop ?? "Cancelado"; }
         catch (Exception ex) { MemStatus.Text = $"Falhou: {ex.Message}"; }
         finally
         {
@@ -1603,7 +1607,8 @@ public partial class MainWindow : Window
         else
         {
             try { StartStress(); }
-            catch (Exception ex) { StopStress("ABORTADO"); StressHint.Text = ex.Message; }
+            catch (Exception ex) { StopStress("ABORTADO"); StressHint.Text = ex.Message; JournalLog.Write("stress",ex.GetType().Name,true); }
+            finally { JournalLog.Write("stress",TestRunning?"iniciado": "recusado ou cancelado · "+_monitor.Timing,!TestRunning); }
         }
     }
 
@@ -1633,6 +1638,7 @@ public partial class MainWindow : Window
 
     private void StartStress()
     {
+        JournalLog.Write("stress","pré-verificação");
         if (_optimizing || AnyBenchRunning) { StressHint.Text = "Termine o outro teste antes."; return; }
         StressHint.Text = "";
         bool cpu = ChkCpu.IsChecked == true, ram = ChkRam.IsChecked == true, gpu = ChkGpu.IsChecked == true;
@@ -1679,9 +1685,11 @@ public partial class MainWindow : Window
         _tempHistory.Clear();
         _gpuTempHistory.Clear();
 
-        _stressGuard = Guard(() => { _stress.RequestStop(); _burn.RequestStop(); });
+        _stressGuard = _monitor.Protect(() => { _stress.RequestStop(); _burn.RequestStop(); },
+            cpu || ram, gpu, TargetGpu, _tempLimit, _gpuTempLimit, "stress");
+        if (_stressGuard.Expired) throw new InvalidOperationException(_stressGuard.Reason);
         if (cpu || ram) _stress.Start(cpu, ram, fraction);
-        if (_stressGuard.Expired) throw new InvalidOperationException(Stale);
+        if (_stressGuard.Expired) throw new InvalidOperationException(_stressGuard.Reason);
 
         string gpuDesc = "não";
         if (gpu)
@@ -1698,7 +1706,7 @@ public partial class MainWindow : Window
                 AdapterName = TargetGpu?.Name ?? ""
             });
             _gpuBurnOn = true;
-            if (_stressGuard.Expired) throw new InvalidOperationException(Stale);
+            if (_stressGuard.Expired) throw new InvalidOperationException(_stressGuard.Reason);
             gpuDesc = $"sim ({(full ? "tela cheia" : res)}, {(msaa > 1 ? $"MSAA {msaa}x" : "sem MSAA")}, " +
                       $"{GpuIntensityPanel.Children.OfType<RadioButton>().First(r => r.IsChecked == true).Content}, limite {_gpuTempLimit:0} °C)";
         }
@@ -1715,7 +1723,7 @@ public partial class MainWindow : Window
         _stress.RequestStop();
         _burn.RequestStop();
         _stressGuard?.Dispose();
-        if (_stressGuard?.Expired == true) reason = "ABORTADO: " + Stale;
+        if (_stressGuard?.Expired == true) reason = "ABORTADO: " + _stressGuard.Reason;
         _stressGuard = null;
         if (TestRunning) AddEvent("", "Stress test", reason, reason.StartsWith("ABORTADO") ? "abortado" : "ok");
         if (!TestRunning) return;
@@ -1734,6 +1742,7 @@ public partial class MainWindow : Window
             // "Pontuação" no estilo FurMark: frames renderizados e FPS médio.
             gpuSummary = $" · GPU: {_burn.Frames:N0} frames, média {_burn.AverageFps:0} FPS, temp. máx. {_gpuMaxTemp:0.#} °C";
         }
+        JournalLog.Write("stress",$"encerramento CPU={_stress.Running} GPU={_burn.Running} errosRAM={errors} · {_monitor.Timing}",_burn.Running||errors>0);
         SetStressControls(running: false);
 
         bool aborted = reason.StartsWith("ABORTADO");
@@ -1838,7 +1847,7 @@ public partial class MainWindow : Window
                 ? $"{_stress.MemoryPasses} / {_stress.MemoryErrors}"
                 : "—";
 
-            if (_stressGuard?.Expired == true) StopStress("ABORTADO: " + Stale);
+            if (_stressGuard?.Expired == true) StopStress("ABORTADO: " + _stressGuard.Reason);
             else if (StressPolicy.Block(_stress.Running, _gpuBurnOn, _monitor.Fresh, temp, gTemp, _tempLimit, _gpuTempLimit) is string stop)
                 StopStress("ABORTADO · " + stop);
             else if (_stress.MemoryErrors > 0)

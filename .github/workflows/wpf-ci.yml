@@ -1,7 +1,7 @@
 name: Nexus WPF Windows x64
 on:
   push:
-    branches: [feat/hardware-center-121, main]
+    branches: [fix/full-control-122, main]
     paths: ['src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**', 'packaging/wpf-*', 'docs/licenses/**', 'global.json', '.github/workflows/wpf-ci.yml']
   pull_request:
     paths: ['src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**', 'packaging/wpf-*', 'docs/licenses/**', 'global.json', '.github/workflows/wpf-ci.yml']
@@ -37,10 +37,10 @@ jobs:
       - name: Verify distribution, collect licenses and create ZIP
         shell: pwsh
         run: ./packaging/wpf-package.ps1
-      - name: Fetch official 1.2.0 installer
+      - name: Fetch official 1.2.1 installer
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download v1.2.0 --pattern Nexus-Setup-1.2.0-x64.exe --dir artifacts/previous
+        run: gh release download v1.2.1 --pattern Nexus-Setup-1.2.1-x64.exe --dir artifacts/previous
       - name: Validate setup, navigation, upgrade and uninstall on hosted Windows
         run: ./packaging/wpf-install-test.ps1
       - uses: actions/upload-artifact@v7
@@ -51,13 +51,13 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          path: artifacts/setup/Nexus-Setup-1.2.1-x64.exe
+          path: artifacts/setup/Nexus-Setup-1.2.2-x64.exe
           archive: false
           retention-days: 14
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          path: artifacts/setup/Nexus-Setup-1.2.1-x64.exe.sha256
+          path: artifacts/setup/Nexus-Setup-1.2.2-x64.exe.sha256
           archive: false
           retention-days: 14
           if-no-files-found: error

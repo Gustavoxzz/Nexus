@@ -61,7 +61,7 @@ public partial class MainWindow
         RtFpsNow.Text = "—";
         RtPhase.Text = "—";
 
-        if (guard.Expired) { RtStatus.Text = Stale; return; }
+        if (guard.Expired) { RtStatus.Text = guard.Reason ?? Stale; return; }
         if (r == null)
         {
             RtStatus.Text = bench.Cancelled ? (_thermalStop ?? "Cancelado") : $"Falhou: {bench.Error}";

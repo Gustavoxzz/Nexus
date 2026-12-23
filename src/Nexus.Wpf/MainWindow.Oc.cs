@@ -451,7 +451,7 @@ public partial class MainWindow
         flag = (OcDurPanel.IsEnabled = true);
         ocTargetPanel2.IsEnabled = flag;
         OcProgress.ScaleX = 0.0;
-        if (guard.Expired) { OcStatus.Text = Stale; return; }
+        if (guard.Expired) { OcStatus.Text = guard.Reason ?? Stale; return; }
         if (ct.IsCancellationRequested && fail == null)
         {
             OcStatus.Text = _thermalStop ?? "Verificação cancelada.";

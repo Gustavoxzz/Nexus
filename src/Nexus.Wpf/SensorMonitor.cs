@@ -37,12 +37,12 @@ public sealed partial class SensorMonitor : IDisposable
     }
 
     /// <summary>Detecta o hardware (leva de 0,5 a alguns segundos) fora da thread da janela. Até terminar, Refresh não faz nada.</summary>
-    private readonly object _gate = new();
+    private readonly ManualResetEventSlim _shutdown = new();
     private volatile bool _disposed;
-    private Task? _poll;
+    private Thread? _worker;
+    private readonly TaskCompletionSource _ready=new(TaskCreationOptions.RunContinuationsAsynchronously);
     private long? _last;
     internal bool Fresh => _last is long t && Environment.TickCount64 - t < 4000;
-
     internal bool ExpireStaleReadings()
     {
         if (_last == null || Fresh) return false;
@@ -51,43 +51,107 @@ public sealed partial class SensorMonitor : IDisposable
         return true;
     }
 
-    public Task OpenAsync() => Task.Run(() =>
-    {
-        lock (_gate)
-        {
-            if (_disposed) return;
-            try { _computer.Open(); }
-            catch (Exception ex) { _openFailure = ex.GetType().Name; throw; }
-            _open = true;
-        }
-    });
-
     private readonly record struct Reading(string Id, string Hardware, string Name, SensorType Type,
         HardwareType Device, float? Value, float? Min, float? Max);
-
-    // Chamado pelo Dispatcher. Só a captura nativa roda no worker.
-    public Task RefreshAsync() => _poll is { IsCompleted: false } ? _poll : _poll = PollAsync();
-
-    private async Task PollAsync()
+    private sealed record Sample(long Start, long Duration, Reading[] Values, string? Error)
     {
-        if (!_open || _disposed) return;
-        long started = Environment.TickCount64;
-        var readings = new List<Reading>();
-        await Task.Run(() =>
+        internal float? Cpu => Values.Where(r=>r.Device==HardwareType.Cpu && r.Type==SensorType.Temperature &&
+            !r.Name.Contains("Distance to TjMax",StringComparison.OrdinalIgnoreCase) && r.Value is >0).Max(r=>r.Value);
+        internal float? Core(GpuInfo? target)
         {
-            lock (_gate)
+            if(target==null) return null;
+            var type=target.Vendor switch {"Intel"=>HardwareType.GpuIntel,"AMD"=>HardwareType.GpuAmd,
+                "NVIDIA"=>HardwareType.GpuNvidia,_=>(HardwareType)(-1)};
+            var rows=Values.Where(r=>r.Device==type && r.Type==SensorType.Temperature && r.Name=="GPU Core" &&
+                r.Hardware.Equals(target.Name,StringComparison.OrdinalIgnoreCase)).ToArray();
+            return rows.Length==1?rows[0].Value:null;
+        }
+    }
+    private volatile Sample? _sample;
+    private readonly object _subscription=new();
+    private volatile Action<Sample>? _observe;
+    private long _attempt=-1,_success=-1,_valid=-1;
+    private static string Age(long time)=>time<0?"—":(Environment.TickCount64-time)+" ms";
+    internal string Timing => $"Tentativa {Age(Interlocked.Read(ref _attempt))} · sucesso {Age(Interlocked.Read(ref _success))} · CPU válida {Age(Interlocked.Read(ref _valid))} · duração {_sample?.Duration} ms · erro {_sample?.Error ?? "—"}";
+
+    internal LoadGuard Protect(Action stop,bool cpu,bool gpu,GpuInfo? target,double cl,double gl,string module)
+    {
+        var guard=new LoadGuard(stop,4000,module);
+        guard.Write($"início CPU={cpu} GPU={gpu} limites={cl}/{gl}");
+        void Observe(Sample s)
+        {
+            float? c=s.Cpu,g=s.Core(target);
+            string? reason=StressPolicy.Block(cpu,gpu,true,c,g,cl,gl);
+            guard.Accept(s.Start,reason,$"cpu={c} gpu={g} duraçãoMs={s.Duration} erro={s.Error ?? "-"}");
+        }
+        lock(_subscription)
+        {
+            _observe=Observe;
+            guard.Release=()=>{lock(_subscription) if(_observe==Observe) _observe=null;};
+            if(_sample is Sample sample) Observe(sample);
+            else guard.Accept(Environment.TickCount64,"Sem amostra térmica.","");
+        }
+        return guard;
+    }
+
+    public Task OpenAsync()
+    {
+        if(_worker==null)
+        {
+            _worker=new Thread(Collect) { Name="Nexus · sensores", IsBackground=true };
+            _worker.Start();
+        }
+        return _ready.Task;
+    }
+
+    private void Collect()
+    {
+        try
+        {
+            _computer.Open();
+            _open=true;
+            while(!_disposed)
             {
-                if (_disposed) return;
-                try { foreach (var hw in _computer.Hardware) Walk(hw, readings); }
-                catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Nexus: {0}", ex.Message); }
+                long started=Environment.TickCount64;
+                Interlocked.Exchange(ref _attempt,started);
+                List<Reading> values=[];
+                string? failure=null;
+                try
+                {
+                    foreach(var hw in _computer.Hardware)
+                    {
+                        if (_observe!=null && hw.HardwareType is not (HardwareType.Cpu or HardwareType.GpuAmd or HardwareType.GpuNvidia or HardwareType.GpuIntel)) continue;
+                        Walk(hw,values);
+                    }
+                }
+                catch(Exception e) { values.Clear(); failure=e.GetType().Name; }
+                values.RemoveAll(s=>s.Device==HardwareType.Cpu && s.Type==SensorType.Temperature && s.Name is "Core Max" or "Core Average");
+                long duration=Environment.TickCount64-started;
+                var next=new Sample(started,duration,values.ToArray(),failure??_cpuFailure);
+                if(duration<4000 && next.Error==null && values.Count>0) Interlocked.Exchange(ref _success,started);
+                if(duration<4000 && next.Cpu is >0) Interlocked.Exchange(ref _valid,started);
+                lock(_subscription) { _sample=next; _observe?.Invoke(next); }
+                _ready.TrySetResult();
+                if(next.Error!=null || duration>=4000) JournalLog.Write("sensors",Timing,true);
+                if(_shutdown.Wait((int)Math.Max(100,900-duration))) break;
             }
-        });
-        if (_disposed) return;
-        _last = started;
-        _sampleTime = DateTimeOffset.Now.AddMilliseconds(started - Environment.TickCount64);
-        if (!Fresh) readings.Clear();
-        readings.RemoveAll(s => s.Device == HardwareType.Cpu && s.Type == SensorType.Temperature &&
-            s.Name is "Core Max" or "Core Average");
+        }
+        catch(Exception e)
+        {
+            _openFailure=e.GetType().Name;
+            _ready.TrySetException(e);
+            JournalLog.Write("sensors",_openFailure,true);
+        }
+        finally { _open=false; try { _computer.Close(); } catch(Exception e) { JournalLog.Write("sensors",e.GetType().Name,true); } }
+    }
+
+    public Task RefreshAsync()
+    {
+        if (!_open || _sample is not Sample sample || _disposed) { ExpireStaleReadings(); return Task.CompletedTask; }
+        _last=sample.Start;
+        _sampleTime=DateTimeOffset.Now.AddMilliseconds(sample.Start-Environment.TickCount64);
+        if(ExpireStaleReadings()) return Task.CompletedTask;
+        var readings=sample.Values;
         var missing = new HashSet<string>(_index.Keys);
         foreach (var s in readings)
         {
@@ -102,10 +166,12 @@ public sealed partial class SensorMonitor : IDisposable
             missing.Remove(s.Id);
         }
         foreach (var id in missing) _index[id].Update(null, null, null);
+        return Task.CompletedTask;
     }
 
     private void Walk(IHardware hw, List<Reading> readings)
     {
+        int checkpoint=readings.Count;
         try
         {
             hw.Update();
@@ -116,6 +182,7 @@ public sealed partial class SensorMonitor : IDisposable
         }
         catch (Exception ex)
         {
+            readings.RemoveRange(checkpoint,readings.Count-checkpoint);
             if (hw.HardwareType == HardwareType.Cpu) _cpuFailure = ex.GetType().Name;
             System.Diagnostics.Trace.TraceWarning("Nexus: {0}", ex.Message);
         }
@@ -171,33 +238,7 @@ public sealed partial class SensorMonitor : IDisposable
         var summary = $"LHM={typeof(Computer).Assembly.GetName().Version} admin={IsElevated} open={IsOpen} " +
             $"fresh={Fresh} init={_openFailure ?? "-"} update={_cpuFailure ?? "-"} cpuRows={cpu.Length} " +
             $"tempRows={cpu.Count(r => r.Type == SensorType.Temperature)} cpuC={CpuTemperature} reason={problem}";
-        _ = Task.Run(() => LogBlocked(summary));
-    }
-
-    private static void LogBlocked(string summary)
-    {
-        try
-        {
-            using var search = new System.Management.ManagementObjectSearcher(
-                "SELECT State, PathName FROM Win32_SystemDriver WHERE Name='PawnIO'");
-            using var results = search.Get();
-            summary += $" drivers={results.Count}";
-            foreach (System.Management.ManagementObject driver in results)
-            {
-                using (driver)
-                {
-                    var path = driver["PathName"] as string;
-                    summary += $" state={driver["State"]} driverStore={path?.Contains("DriverStore", StringComparison.OrdinalIgnoreCase)}";
-                }
-            }
-        }
-        catch (Exception ex) { summary += " wmi=" + ex.GetType().Name; }
-        try
-        {
-            Directory.CreateDirectory(AppSettings.Folder);
-            File.AppendAllText(Path.Combine(AppSettings.Folder, "sensors.log"), $"{DateTimeOffset.Now:O} {summary}{Environment.NewLine}");
-        }
-        catch (Exception) { System.Diagnostics.Trace.TraceWarning(summary); }
+        JournalLog.Write("sensors",summary,problem!=CpuSensorProblem.None);
     }
 
     public static bool IsElevated =>
@@ -210,7 +251,7 @@ public sealed partial class SensorMonitor : IDisposable
     public CpuSensorProblem DiagnoseCpuSensors()
     {
         if (_openFailure != null) return CpuSensorProblem.InitFailed;
-        if (!IsOpen || _poll == null) return CpuSensorProblem.Starting;
+        if (!IsOpen || _sample == null) return CpuSensorProblem.Starting;
         if (!Fresh) return CpuSensorProblem.Stale;
         if (CpuTemperature != null) return CpuSensorProblem.None;
         if (!IsElevated) return CpuSensorProblem.NotElevated;
@@ -232,12 +273,7 @@ public sealed partial class SensorMonitor : IDisposable
     public void Dispose()
     {
         _disposed = true;
-        lock (_gate)
-        {
-            if (!_open) return;
-            _open = false;
-            try { _computer.Close(); }
-            catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Nexus: {0}", ex.Message); }
-        }
+        _shutdown.Set();
+        _worker?.Join(1500);
     }
 }

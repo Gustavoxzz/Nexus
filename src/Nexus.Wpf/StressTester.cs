@@ -18,10 +18,13 @@ public sealed class StressTester
     /// <param name="cpu">Carga em todos os processadores lógicos.</param>
     /// <param name="ram">Aloca uma fração da RAM livre e grava/verifica padrões continuamente.</param>
     /// <param name="ramFraction">Fração da memória livre a usar (0.1 a 0.9).</param>
+    internal static long Budget(long free,double fraction) => free <= (1L<<30) || !double.IsFinite(fraction) ? 0 :
+        Math.Min(free-(1L<<30),(long)(free*Math.Clamp(fraction,0.1,0.8)));
+
     public void Start(bool cpu, bool ram, double ramFraction = 0.6)
     {
         if (Running) return;
-        long bytes = ram ? (long)(FreePhysicalMemory() * Math.Clamp(ramFraction, 0.1, 0.9)) : 0;
+        long bytes = ram ? Budget(FreePhysicalMemory(),ramFraction) : 0;
         if (ram && bytes < (128L << 20))
             throw new InvalidOperationException("Memória livre insuficiente ou desconhecida. Teste não iniciado.");
         _cts = new CancellationTokenSource();
@@ -30,7 +33,7 @@ public sealed class StressTester
         Interlocked.Exchange(ref _memPasses, 0);
         MemoryAllocatedBytes = 0;
 
-        int cpuThreads = Environment.ProcessorCount;
+        int cpuThreads = Math.Max(1,Environment.ProcessorCount-1);
         // Com RAM ativa, reserva um thread para o worker de memória.
         if (cpu && ram && cpuThreads > 1) cpuThreads--;
 

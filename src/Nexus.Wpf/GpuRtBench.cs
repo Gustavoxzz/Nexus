@@ -96,8 +96,8 @@ public sealed class GpuRtBench
             if ((a.Description1.Flags & AdapterFlags.Software) == 0) list.Add(a); else a.Dispose();
         }
         if (list.Count == 0) throw new InvalidOperationException("Nenhuma placa de vídeo encontrada.");
-        var pick = list.FirstOrDefault(a => name.Length > 0 && a.Description1.Description.Contains(name, StringComparison.OrdinalIgnoreCase))
-                   ?? list.OrderByDescending(a => a.Description1.DedicatedVideoMemory).First();
+        var pick = list.SingleOrDefault(a => name.Length > 0 && a.Description1.Description.Trim().Equals(name, StringComparison.OrdinalIgnoreCase))
+                ?? throw new InvalidOperationException("GPU monitorada não encontrada.");
         foreach (var a in list) if (a != pick) a.Dispose();
         desc = pick.Description1.Description;
         return pick;
