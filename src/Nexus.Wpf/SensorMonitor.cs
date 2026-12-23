@@ -159,15 +159,13 @@ public sealed class SensorMonitor : IDisposable
         catch (Exception) { return CpuSensorProblem.Unknown; }
     }
 
-    internal string BlockReason()
+    internal void RecordDiagnosis(CpuSensorProblem problem)
     {
-        var problem = DiagnoseCpuSensors();
         var cpu = Rows.Where(r => r.HardwareType == HardwareType.Cpu).ToArray();
         var summary = $"LHM={typeof(Computer).Assembly.GetName().Version} admin={IsElevated} open={IsOpen} " +
             $"fresh={Fresh} init={_openFailure ?? "-"} update={_cpuFailure ?? "-"} cpuRows={cpu.Length} " +
             $"tempRows={cpu.Count(r => r.Type == SensorType.Temperature)} cpuC={CpuTemperature} reason={problem}";
         _ = Task.Run(() => LogBlocked(summary));
-        return "Teste bloqueado. " + Explain(problem);
     }
 
     private static void LogBlocked(string summary)

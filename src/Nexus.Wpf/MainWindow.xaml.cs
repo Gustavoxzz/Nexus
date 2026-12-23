@@ -207,7 +207,12 @@ public partial class MainWindow : Window
         async Task LoadSensors()
         {
             try { await _monitor.OpenAsync(); }
-            catch (Exception ex) { StatusText.Text = $"Sensores indisponíveis: {ex.Message}"; return; }
+            catch (Exception ex)
+            {
+                _monitor.RecordDiagnosis(SensorMonitor.CpuSensorProblem.InitFailed);
+                StatusText.Text = $"Sensores indisponíveis: {ex.GetType().Name}. Consulte sensors.log.";
+                return;
+            }
             await _monitor.RefreshAsync();
             UpdateCpuSensorWarning();
             AddChip("Todos", null, isChecked: true);
@@ -263,7 +268,8 @@ public partial class MainWindow : Window
     private void BtnFixCpuSensors_Click(object sender, RoutedEventArgs e)
     {
         var p = _monitor.DiagnoseCpuSensors();
-        string why = SensorMonitor.Explain(p);
+        _monitor.RecordDiagnosis(p);
+        string why = SensorMonitor.Explain(p) + "\n\nRegistro de diagnóstico em %APPDATA%\\Nexus\\Wpf\\sensors.log";
         if (p != SensorMonitor.CpuSensorProblem.PawnIOMissing)
         {
             MessageBox.Show(why, "NEXUS", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -1636,7 +1642,9 @@ public partial class MainWindow : Window
         }
         if ((cpu || ram) && (!_monitor.Fresh || _monitor.CpuTemperature == null))
         {
-            StressHint.Text = _monitor.BlockReason();
+            var reason = _monitor.DiagnoseCpuSensors();
+            _monitor.RecordDiagnosis(reason);
+            StressHint.Text = "Teste bloqueado. " + SensorMonitor.Explain(reason);
             return;
         }
         if (gpu && MainGpuTemp() == null)
