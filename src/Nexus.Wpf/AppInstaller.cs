@@ -15,7 +15,7 @@ public sealed class InstallableApp : INotifyPropertyChanged
     public string WingetId { get; init; } = "";
     /// <summary>Começo do nome em "Aplicativos instalados" (Painel de Controle), para saber se já está instalado.</summary>
     public string DisplayPrefix { get; init; } = "";
-    public bool PreSelect { get; init; } = true;
+    public bool PreSelect { get; init; }
 
     private bool _selected, _installed;
     private string _status = "";
@@ -59,6 +59,9 @@ public static class AppInstaller
     public static string WingetPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\WindowsApps\winget.exe");
 
+    internal static bool AllowedPackage(string id) =>
+        id == "ArduinoSA.IDE.stable" || Catalog().Any(a => a.WingetId == id);
+
     public static bool WingetAvailable => File.Exists(WingetPath);
 
     /// <summary>Nomes em "Aplicativos instalados" (máquina 64/32 bits e usuário atual).</summary>
@@ -97,6 +100,9 @@ public static class AppInstaller
     /// <summary>Instala um app em silêncio. Retorna (ok, mensagem curta).</summary>
     public static async Task<(bool Ok, string Message)> InstallAsync(InstallableApp app, CancellationToken ct, bool upgrade = false)
     {
+        if (SensorMonitor.IsElevated) return (false, "Use o Nexus sem elevação para executar o WinGet.");
+        if (!AllowedPackage(app.WingetId)) return (false, "Pacote fora do catálogo.");
+        if (!WingetAvailable) return (false, "WinGet indisponível.");
         var psi = new ProcessStartInfo(WingetPath,
             $"{(upgrade ? "upgrade" : "install")} --id {app.WingetId} -e --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity")
         {

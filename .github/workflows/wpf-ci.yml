@@ -1,7 +1,7 @@
 name: Nexus WPF Windows x64
 on:
   push:
-    branches: [feat/wpf-reset-v017, main]
+    branches: [feat/wpf-reset-v017, feat/windows-enhancement-1.1.0, main]
     paths: ['src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**', 'packaging/wpf-*', 'docs/licenses/**', 'global.json', '.github/workflows/wpf-ci.yml']
   pull_request:
     paths: ['src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**', 'packaging/wpf-*', 'docs/licenses/**', 'global.json', '.github/workflows/wpf-ci.yml']

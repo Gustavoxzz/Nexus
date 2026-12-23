@@ -11,7 +11,7 @@ public partial class MainWindow
         var content = new StackPanel { Margin = new Thickness(24) };
         content.Children.Add(new Image { Source = (ImageSource)FindResource("NexusLogo"), Width = 38, Height = 38, HorizontalAlignment = HorizontalAlignment.Left });
         content.Children.Add(new TextBlock { Text = "NEXUS", FontSize = 24, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Accent") });
-        content.Children.Add(new TextBlock { Text = "Windows x64 · v1.0.0", Margin = new Thickness(0, 6, 0, 14) });
+        content.Children.Add(new TextBlock { Text = $"Windows x64 · v{typeof(App).Assembly.GetName().Version?.ToString(3)}", Margin = new Thickness(0, 6, 0, 14) });
         content.Children.Add(new TextBlock { Text = "Monitoramento e diagnóstico de hardware para Windows.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
         content.Children.Add(new TextBlock { Text = "Licenças e avisos de terceiros estão disponíveis na pasta de licenças distribuída com o Nexus. Drivers de terceiros não estão incluídos nesta versão.", TextWrapping = TextWrapping.Wrap });
         new Window { Title = "Sobre o Nexus", Owner = this, Width = 510, SizeToContent = SizeToContent.Height, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = content, Background = (Brush)FindResource("Bg"), Foreground = (Brush)FindResource("Fg") }.ShowDialog();

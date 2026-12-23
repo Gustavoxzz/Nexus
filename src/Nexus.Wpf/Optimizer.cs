@@ -29,7 +29,6 @@ public sealed class BackgroundApp : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-public sealed record CleanupResult(long? AvailableDelta, int Trimmed, bool StandbyPurged, string? StandbyError);
 public sealed record CloseResult(List<string> Closed, List<string> NotClosed);
 
 /// <summary>Limpeza de memória e fechamento de programas em segundo plano.</summary>
@@ -148,50 +147,11 @@ public static class Optimizer
         return new CloseResult(closed, notClosed);
     }
 
-    /// <summary>Redução opcional dos conjuntos de trabalho das janelas desta sessão e da lista em espera.</summary>
-    public static CleanupResult CleanMemory(bool purge)
-    {
-        long before = AvailableBytes();
-        int trimmed = 0;
-        using var self = Process.GetCurrentProcess();
-        foreach (var p in Process.GetProcesses())
-        {
-            using (p)
-            try
-            {
-                if (p.Id == self.Id || p.Id <= 4 || p.SessionId != self.SessionId ||
-                    Protected.Contains(p.ProcessName) || SafeWindow(p) == IntPtr.Zero) continue;
-                if (EmptyWorkingSet(p.Handle)) trimmed++;
-            }
-            catch { }
-        }
-
-        bool purged = false;
-        string? error = null;
-        if (purge)
-        {
-            try
-            {
-                int command = 4;
-                int status = NtSetSystemInformation(80, ref command, sizeof(int));
-                purged = status == 0;
-                if (!purged) error = $"o Windows recusou (0x{status:X8})";
-            }
-            catch (Exception ex) { error = ex.Message; }
-        }
-
-        Thread.Sleep(300);
-        long after = AvailableBytes();
-        return new CleanupResult(before > 0 && after > 0 ? after - before : null, trimmed, purged, error);
-    }
-
     public static (long Total, long Available) MemoryStatus()
     {
         var m = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
         return GlobalMemoryStatusEx(ref m) ? ((long)m.ullTotalPhys, (long)m.ullAvailPhys) : (0, 0);
     }
-
-    private static long AvailableBytes() => MemoryStatus().Available;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct MEMORYSTATUSEX
@@ -200,7 +160,5 @@ public static class Optimizer
         public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile, ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual;
     }
 
-    [DllImport("psapi.dll")] private static extern bool EmptyWorkingSet(IntPtr hProcess);
-    [DllImport("ntdll.dll")] private static extern int NtSetSystemInformation(int infoClass, ref int info, int length);
     [DllImport("kernel32.dll")] private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX m);
 }

@@ -1,6 +1,6 @@
-Nexus 1.0.0 | Windows x64 | Distribuição privada
+Nexus 1.1.0 | Windows x64 | Distribuição privada
 
-Extraia todo o ZIP em uma pasta nova. Abra Nexus.exe como usuário comum.
+Use Nexus-Setup-1.1.0-x64.exe. Após instalar, abra o atalho Nexus como usuário comum.
 Mantenha as DLLs e a pasta licenses ao lado do aplicativo. O .NET 10 está incluído.
 Não desative as proteções do Windows. Esta compilação não possui assinatura digital.
 Comece pelo painel e pelos sensores. Dados ausentes dependem das permissões e do hardware.

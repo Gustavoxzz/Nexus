@@ -949,13 +949,9 @@ public partial class MainWindow : Window
     {
         if (TestRunning || AnyBenchRunning) { OptResult.Text = "Termine o teste antes de continuar."; return; }
         var toClose = _apps.Where(a => a.Selected).ToList();
-        bool trim = TrimMemory.IsChecked == true;
-        bool purge = trim && PurgeStandby.IsChecked == true;
-        if (!trim && toClose.Count == 0) { OptResult.Text = "Selecione programas ou uma opção de memória."; return; }
+        if (toClose.Count == 0) { OptResult.Text = "Selecione os programas que deseja fechar."; return; }
         string list = string.Join("\n", toClose.Select(a => $"  • {a.Title} ({a.ProcessName})"));
         string description = toClose.Count > 0 ? $"Solicitar fechamento de programas. Salve o trabalho aberto.\n{list}\n" : "";
-        if (trim) description += "Reduzir a memória residente dos programas com janela nesta sessão. Isso pode aumentar a latência.\n";
-        if (purge) description += "Solicitar ao Windows a limpeza da memória em espera de todo o sistema.\n";
         if (!ConfirmChange(description + "Continuar?")) return;
 
         BtnOptimize.IsEnabled = false;
@@ -966,13 +962,6 @@ public partial class MainWindow : Window
         {
             var closeResult = await Task.Run(() => Optimizer.CloseApps(toClose));
             var parts = new List<string>();
-            if (trim)
-            {
-                var mem = await Task.Run(() => Optimizer.CleanMemory(purge));
-                parts.Add($"{mem.Trimmed} conjuntos de trabalho reduzidos");
-                if (mem.AvailableDelta is long delta) parts.Add($"Variação da RAM disponível: {delta / 1048576.0:+0;-0;0} MB");
-                if (purge) parts.Add(mem.StandbyPurged ? "memória em espera limpa" : $"memória em espera preservada ({mem.StandbyError})");
-            }
             if (closeResult.Closed.Count > 0) parts.Add($"fechados: {string.Join(", ", closeResult.Closed)}");
             if (closeResult.NotClosed.Count > 0) parts.Add($"fechamento não confirmado: {string.Join(", ", closeResult.NotClosed)}");
             OptResult.Text = string.Join(" · ", parts) + ".";

@@ -174,7 +174,7 @@
                                 <TextBlock x:Name="SideStress" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="parado" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
                             </Grid>
                         </Border>
-                        <TextBlock x:Name="SideVersion" Text="v1.0.0" Foreground="{DynamicResource Faint}" FontSize="11" Margin="4,10,0,0"/>
+                        <TextBlock x:Name="SideVersion" Text="v1.1.0" Foreground="{DynamicResource Faint}" FontSize="11" Margin="4,10,0,0"/>
                     </StackPanel>
 
                     <!-- Navegação por categorias -->
@@ -2164,10 +2164,8 @@
                                         </Border>
                                     </Grid>
                                     <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap">
-                                        A redução do cache pode aumentar o tempo de carregamento. O Windows já gerencia essa memória.
+                                        O Windows gerencia o cache. Você pode solicitar o fechamento das janelas selecionadas nesta sessão.
                                     </TextBlock>
-                                    <CheckBox x:Name="TrimMemory" Content="Reduzir memória residente das janelas da sessão" Margin="0,10,0,0"/>
-                                    <CheckBox x:Name="PurgeStandby" Content="Também solicitar limpeza do cache em espera do sistema" IsEnabled="{Binding IsChecked, ElementName=TrimMemory}" Margin="0,6,0,0"/>
                                     <TextBlock x:Name="OptResult" TextWrapping="Wrap" Margin="0,10,0,0"/>
                                 </StackPanel>
                                 <Button x:Name="BtnOptimize" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="NEXUS OTIMIZA"
