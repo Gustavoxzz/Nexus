@@ -42,6 +42,11 @@ if ((Get-FileHash $previous).Hash -ne '5bf49e7c907ff2960f505fa8af9fd3dab4afd8093
 Invoke-Setup (Resolve-Path $previous).Path baseline
 Verify-Install '1.1.3'
 Set-Content "$root\unrelated.txt" 'preserve'
+$profileRoot = Split-Path $settings
+$historyTest = Join-Path $profileRoot 'Operations/preservation.test'
+New-Item -ItemType Directory -Force (Split-Path $historyTest) | Out-Null
+Set-Content -LiteralPath $historyTest -Value 'preserve'
+$historyHash = (Get-FileHash $historyTest).Hash
 Invoke-Setup $setup upgrade
 Verify-Install '1.2.0'
 if ((Get-FileHash "$root\Nexus.dll").Hash -ne (Get-FileHash artifacts/wpf-win-x64/Nexus.dll).Hash) { throw 'Atualização incompleta' }
@@ -50,7 +55,7 @@ Start-Sleep 10
 $p.Refresh()
 if ($p.HasExited -or $p.MainWindowTitle -ne 'Nexus' -or !$p.Responding -or !$p.CloseMainWindow() -or !$p.WaitForExit(15000)) { throw 'Reabertura após atualização' }
 Invoke-Setup "$root\unins000.exe" uninstall
-if ((Get-FileHash $settings).Hash -ne $before -or !(Test-Path "$root\unrelated.txt") -or (Test-Path "$root\Nexus.exe") -or (Test-Path $key) -or (Test-Path $desktop) -or (Test-Path $menu)) { throw 'Falha na preservação ou remoção' }
+if ((Get-FileHash $historyTest).Hash -ne $historyHash -or (Get-FileHash $settings).Hash -ne $before -or !(Test-Path "$root\unrelated.txt") -or (Test-Path "$root\Nexus.exe") -or (Test-Path $key) -or (Test-Path $desktop) -or (Test-Path $menu)) { throw 'Falha na preservação ou remoção' }
 $hash = (Get-FileHash $setup).Hash.ToLowerInvariant()
 "$hash  Nexus-Setup-1.2.0-x64.exe" | Set-Content -Encoding ascii "$setup.sha256"
 Write-Host "SHA256 $hash"

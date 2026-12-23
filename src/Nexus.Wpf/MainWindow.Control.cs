@@ -30,7 +30,8 @@ public partial class MainWindow
         if (_module == "History")
         {
             Add("Consultar pontos de restauração", "Points");
-            Add("Proteção do Sistema · criar ou restaurar", "Protection");
+            Add("Criar ponto de restauração…", "Point");
+            Add("Proteção do Sistema · configurar ou restaurar", "Protection");
             Add("Localizar aplicativos removidos que voltaram", "Returned");
             Add("Revisar reinstalação pelo catálogo", "Reinstall");
         }

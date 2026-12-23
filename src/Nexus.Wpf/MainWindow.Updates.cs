@@ -107,6 +107,11 @@ public partial class MainWindow
         catch (Exception ex)
         {
             // Never render signed URLs, credentials, remote headers or process command lines.
+            if (_startInstaller == null && _settings.PendingInstall != null)
+            {
+                _settings.PendingInstall = null;
+                SavePreferences();
+            }
             _updateMessage = ex is UnauthorizedAccessException or InvalidDataException || ex.GetType() == typeof(IOException)
                 ? ex.Message : "Confira conexão, acesso privado, assinatura e espaço livre.";
             WinStatus.Text = "Falha na atualização. A instalação atual foi mantida.";

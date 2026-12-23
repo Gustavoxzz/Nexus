@@ -5,13 +5,14 @@ using Microsoft.Win32;
 
 namespace ResetExplode;
 
-internal enum OperationKind { RemoveApp, ShowExtensions, RestoreExtensions, Install, Upgrade, Uninstall, Preference, UndoPreference }
+internal enum OperationKind { RemoveApp, ShowExtensions, RestoreExtensions, Install, Upgrade, Uninstall, Preference, UndoPreference, CreatePoint }
 
 internal sealed record Change(OperationKind Kind, string Target, string Before, string Desired,
     Package? App = null, Guid? Backup = null)
 {
     public string Area => Kind switch
     {
+        OperationKind.CreatePoint => "Recuperação",
         OperationKind.RemoveApp => "Debloat",
         OperationKind.Install or OperationKind.Upgrade or OperationKind.Uninstall => "Software Center",
         OperationKind.Preference or OperationKind.UndoPreference => "Preferências",
@@ -21,10 +22,15 @@ internal sealed record Change(OperationKind Kind, string Target, string Before, 
     {
         OperationKind.RemoveApp => $"{App?.RiskLabel} · {App?.Dependencies}. Pode perder arquivos internos, preferências, mensagens e associações. Serviços e integrações podem parar. Salve os dados antes. Backup apenas de metadados. Reinstalação pela Store sem garantia de recuperação.",
         OperationKind.Uninstall => "Alto · o desinstalador pode remover dados e afetar integrações. Dependências e reinicialização dependem do fabricante. Salve seus dados. Apenas metadados são registrados. Reinstalação sem garantia pelo catálogo.",
-        OperationKind.Install or OperationKind.Upgrade => "Moderado · WinGet pode instalar dependências e solicitar elevação. Aceita termos do pacote e fonte. Sem reversão automática.",
+        OperationKind.Install or OperationKind.Upgrade => (Target is "AnyDesk.AnyDesk" or "TeamViewer.TeamViewer" or
+            "Parsec.Parsec" or "Google.ChromeRemoteDesktopHost" ? "Alto · permite acesso remoto. Não forneça códigos de acesso a terceiros." :
+            "Moderado · revise a licença e o fornecedor.") +
+            " Modo silencioso quando suportado. Ao confirmar você aceita os termos da fonte e do pacote. Dependências, reinício ou elevação podem ser necessários. Sem reversão automática.",
+        OperationKind.CreatePoint => "Moderado · requer administrador e proteção já ativa. Ocupa espaço e pode substituir pontos antigos. Não protege documentos nem garante recuperação. O Windows pode limitar a frequência.",
         _ => "Baixo · HKCU. Backup do valor anterior. Pode exigir nova sessão. Reversível se o estado não mudar."
     };
-    public string Preview => $"{Kind} · {Target}\n{Before} → {Desired} · Usuário atual, sem elevação do Nexus. {Impact}";
+    public static Change Point() => new(OperationKind.CreatePoint, "Proteção do Sistema", "Pontos existentes", "Criar ponto de restauração");
+    public string Preview => Kind == OperationKind.CreatePoint ? $"{Desired} · {Impact}" : $"{Area} · {Target}\n{Before} → {Desired} · Usuário atual, sem elevação do Nexus. {Impact}";
     public static Change Remove(Package app) => new(OperationKind.RemoveApp, app.Id, app.Version, "Removido", app);
     public static Change Software(string id, bool upgrade) =>
         new(upgrade ? OperationKind.Upgrade : OperationKind.Install, id, upgrade ? "Instalado" : "Não detectado",
@@ -36,6 +42,7 @@ internal sealed record Change(OperationKind Kind, string Target, string Before, 
     {
         bool allowed = Kind switch
         {
+            OperationKind.CreatePoint => this == Point(),
             OperationKind.RemoveApp => App != null && App.Risk != Exposure.Protected && this == Remove(App),
             OperationKind.Preference => this == UserOption.Find(Target).Plan(),
             OperationKind.UndoPreference => Backup.HasValue && this == UserOption.Find(Target).Plan(Backup),
@@ -136,8 +143,13 @@ internal sealed class Operations(IJournal journal, Func<Change, Task<string>> ap
     internal static Operations Windows(IJournal history) => new(history, ApplyWindows,
         () => OperatingSystem.IsWindowsVersionAtLeast(10,0,17763) && !SensorMonitor.IsElevated);
 
+    internal static Operations Protection(IJournal history) => new(history,
+        action => action == Change.Point() ? Task.FromResult(RestorePoint.Create()) : throw new InvalidOperationException(),
+        () => SensorMonitor.IsElevated && OperatingSystem.IsWindowsVersionAtLeast(10,0,17763));
+
     private static async Task<string> ApplyWindows(Change action)
     {
+        if (action.Kind == OperationKind.CreatePoint) throw new InvalidOperationException();
         if (action.Kind is OperationKind.Preference or OperationKind.UndoPreference) return UserOption.Apply(action);
         if (action.Kind == OperationKind.Uninstall) return await Software.Remove(action.Target);
         if (action.Kind == OperationKind.RemoveApp)
@@ -177,8 +189,10 @@ internal sealed class Operations(IJournal journal, Func<Change, Task<string>> ap
         var list = changes.ToArray();
         if (list.Length == 0 || list.Length > 20 || list.Select(c => c.Target).Distinct().Count() != list.Length)
             throw new InvalidOperationException("Selecione de 1 a 20 itens distintos.");
+        if (list.Length > 1 && list.Any(c => c.Kind == OperationKind.CreatePoint))
+            throw new InvalidOperationException("Crie o ponto separadamente.");
         foreach (var change in list) change.Validate();
-        return "Prévia · nenhum dado alterado\nRegistro local antes de cada ação. Reinício não previsto para AppX. WinGet depende do pacote.\n\n" +
+        return "Prévia · nenhuma alteração aplicada. O Nexus registra cada etapa. A remoção AppX normalmente dispensa reinício.\n\n" +
             string.Join("\n\n", list.Select(c => c.Preview));
     }
 

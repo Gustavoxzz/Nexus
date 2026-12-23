@@ -32,6 +32,7 @@ public partial class MainWindow
         WinPackages.Visibility = Show(!history);
         WinPackages.Columns[3].Visibility = Show(debloat);
         WinPackages.Columns[6].Visibility = Show(software);
+        WinPackages.Columns[0].Header = software ? "Aplicativo" : "Componente";
         WinPackages.Columns[4].Header = software ? "Categoria" : "Escopo";
         WinOptions.Content = history ? "Recuperação ▾" : software ? "Catálogo ▾" : "Listas e perfis ▾";
         WinRefresh.Content = software ? "Catálogo local" : history ? "Atualizar histórico" : "Atualizar inventário";
@@ -238,7 +239,9 @@ public partial class MainWindow
                     WinStatus.Text = $"{rows.Length} registros exportados. Revise antes de compartilhar.";
                     return;
             }
-            var ops = Operations.Windows(_history);
+            if (command == "Point" && !SensorMonitor.IsElevated)
+                throw new InvalidOperationException("A criação requer ADMIN e proteção ativa. Use elevação somente se autorizado.");
+            var ops = command == "Point" ? Operations.Protection(_history) : Operations.Windows(_history);
             var selected = WinPackages.SelectedItems.Cast<Package>().ToList();
             if (command == "Probe")
             {
@@ -257,6 +260,7 @@ public partial class MainWindow
                 throw new InvalidOperationException("Selecione apenas itens do catálogo no estado correspondente à ação.");
             Change[] plan = command switch
             {
+                "Point" => [Change.Point()],
                 "Extensions" => [Change.Extensions()],
                 _ when command.StartsWith("Preference:", StringComparison.Ordinal) => [UserOption.Find(command[11..]).Plan()],
                 "Restore" => WinHistory.SelectedItems.Cast<Entry>().Select(row => ops.Restore(row.Id)).ToArray(),
@@ -271,6 +275,8 @@ public partial class MainWindow
                 _ => throw new InvalidOperationException("Selecione um backup compatível.")
             };
             if (command == "Preview") { Review(Operations.Simulate(plan), false); return; }
+            if (plan.Length > 0 && plan.Any(c => c.Kind == OperationKind.RemoveApp && c.App?.Risk == Exposure.High)
+                && !ConfirmChange("A seleção inclui remoção de alto risco. A cópia guarda somente metadados. Você já salvou os dados importantes e quer revisar a lista?")) return;
             if (WindowsBlocked) throw new InvalidOperationException("Conclua as outras operações antes de alterar o sistema.");
             var progress = new Progress<string>(text => { if (_winCts == cancel) WinStatus.Text = text; });
             var results = await ops.RunAsync(plan, preview => Review(preview, true), progress, cancel.Token);
@@ -283,7 +289,9 @@ public partial class MainWindow
             }
             string state = cancel.IsCancellationRequested || results.Count == 0 ? "Cancelado" :
                 ok == plan.Length ? "Concluído" : ok > 0 ? "Concluído parcialmente" : "Falhou";
-            WinStatus.Text = $"{state} · {ok}/{plan.Length} confirmados. Consulte o histórico e atualize o inventário.";
+            WinStatus.Text = command == "Point" && results.Count != 0 && ok == 0
+                ? "Ponto não confirmado. Confira a proteção, as políticas, os pontos existentes e o limite de frequência do Windows."
+                : $"{state} · {ok}/{plan.Length} confirmados. Consulte o histórico e atualize o inventário.";
         }
         catch (OperationCanceledException) { WinStatus.Text = "Consulta cancelada."; }
         catch (Exception ex) { WinStatus.Text = $"Operação incompleta. {ex.Message}"; }
@@ -310,7 +318,7 @@ public partial class MainWindow
             await Task.Run(() => AppInstaller.RefreshInstalled(catalog), ct);
             _localSoftware = _packages = catalog.Select(a => new Package(a.Name, a.WingetId, a.DetectedVersion, a.Publisher, "WinGet", a.Category,
                 a.Installed ? "Instalado" : "Não detectado", a.Description)).ToList();
-            WinStatus.Text = AppInstaller.WingetAvailable ? "Detecção por nome. O menu Catálogo permite pesquisa no WinGet, listas e favoritos." : "WinGet indisponível.";
+            WinStatus.Text = $"{catalog.Count} aplicativos · " + (AppInstaller.WingetAvailable ? "Detecção por nome. O menu Catálogo permite pesquisa no WinGet, listas e favoritos." : "WinGet indisponível.");
         }
         else
         {

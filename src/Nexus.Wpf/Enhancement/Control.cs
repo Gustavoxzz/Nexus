@@ -121,3 +121,34 @@ internal static class Recovery
         return string.Join("\n",result);
     }
 }
+
+internal static class RestorePoint
+{
+    internal static bool Confirmed(uint status, string expected, IEnumerable<string> actual) =>
+        status == 0 && expected.StartsWith("Nexus ", StringComparison.Ordinal) && actual.Contains(expected, StringComparer.Ordinal);
+
+    internal static string Create()
+    {
+        if (!SensorMonitor.IsElevated || !OperatingSystem.IsWindowsVersionAtLeast(10,0,17763))
+            throw new UnauthorizedAccessException("Use ADMIN somente se autorizado.");
+        using var policy = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore");
+        if (policy?.GetValue("DisableSR") is 1 || policy?.GetValue("DisableConfig") is 1)
+            throw new InvalidOperationException("A Proteção do Sistema está sob política.");
+        string name = $"Nexus {DateTime.Now:yyyy-MM-dd HH:mm:ss} {Guid.NewGuid():N}";
+        using var provider = new ManagementClass(@"root\default:SystemRestore");
+        using var input = provider.GetMethodParameters("CreateRestorePoint");
+        input["Description"] = name;
+        input["RestorePointType"] = 12u; // MODIFY_SETTINGS
+        input["EventType"] = 100u; // BEGIN_SYSTEM_CHANGE
+        using var result = provider.InvokeMethod("CreateRestorePoint",input,null);
+        if (result?["ReturnValue"] is not uint code) throw new IOException("Resultado indisponível.");
+        // A zero return can also mean that the daily limit suppressed creation.
+        using var search = new ManagementObjectSearcher(@"root\default","SELECT Description FROM SystemRestore");
+        using var rows = search.Get();
+        var names = new List<string>();
+        foreach (ManagementObject row in rows)
+            using (row) if (row["Description"] is string title) names.Add(title);
+        if (!Confirmed(code,name,names)) throw new IOException("Novo ponto não confirmado.");
+        return name;
+    }
+}

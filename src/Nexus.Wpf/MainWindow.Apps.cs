@@ -14,7 +14,7 @@ public partial class MainWindow
         if (_appsBusy) return;
         if (_installApps == null)
         {
-            _installApps = AppInstaller.Catalog();
+            _installApps = AppInstaller.Essentials();
             AppsList.ItemsSource = _installApps;
             AppInstaller.RefreshInstalled(_installApps);
             foreach (var a in _installApps) a.Selected = a.PreSelect && !a.Installed;

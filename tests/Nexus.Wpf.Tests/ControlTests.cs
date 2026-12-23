@@ -118,3 +118,50 @@ public class ControlTests
         Assert.All(rows,e => Assert.Equal("Concluído",e.Result));
     }
 }
+
+public class RecoveryControlTests
+{
+    [Fact]
+    public void CreationRequiresDedicatedPlanAndPostVerification()
+    {
+        Change.Point().Validate();
+        Assert.Throws<InvalidOperationException>(() => Operations.Simulate([Change.Point(),Change.Extensions()]));
+        Assert.Throws<InvalidOperationException>(() => (Change.Point() with { Target = "other" }).Validate());
+        Assert.False(RestorePoint.Confirmed(0,"Nexus 2",["Nexus 1"]));
+        Assert.False(RestorePoint.Confirmed(5,"Nexus 2",["Nexus 2"]));
+        Assert.True(RestorePoint.Confirmed(0,"Nexus 2",["Nexus 1","Nexus 2"]));
+    }
+
+    [Fact]
+    public void SelectAllRemainsLimited()
+    {
+        var essentials = AppInstaller.Essentials();
+        Assert.Equal(7,essentials.Count);
+        Assert.DoesNotContain(essentials, a => a.Category is "Acesso remoto" or "Runtimes");
+    }
+
+    [Fact]
+    public void SoftwareListOnlyAcceptsKnownIds()
+    {
+        var app = new Package("Steam","Valve.Steam","—","—","WinGet","Jogos","Não detectado","—");
+        Assert.Single(new SelectionFile("Software",[app.Id]).Resolve("Software",[app]));
+        Assert.Throws<InvalidDataException>(() => new SelectionFile("Software",["Unknown.App"])
+            .Resolve("Software",[app with { Id = "Unknown.App" }]));
+    }
+
+    [Fact]
+    public void SelectionAndFavoritesSurviveReload()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            string path = Path.Combine(folder.FullName,"settings.json");
+            var settings = new AppSettings { SoftwareFavorites = ["Valve.Steam"], Favorites = ["NavDash"] };
+            File.WriteAllText(path,JsonSerializer.Serialize(settings));
+            var saved = AppSettings.LoadFrom(path);
+            Assert.Equal("Valve.Steam", Assert.Single(saved.SoftwareFavorites));
+            Assert.Equal("NavDash", Assert.Single(saved.Favorites));
+        }
+        finally { folder.Delete(true); }
+    }
+}

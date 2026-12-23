@@ -107,6 +107,17 @@ try {
     foreach ($tab in @('TabDebloat','TabSoftware','TabPrivacy','TabOptimize','TabGaming','TabCustom','TabHistory','TabUpdates','TabDebloat')) {
         for ($i = 0; $i -lt 60 -and !(Node $tab).Current.IsEnabled; $i++) { Start-Sleep -Milliseconds 250 }
         OpenPage $tab
+        if ($tab -eq 'TabSoftware') {
+            for ($i = 0; $i -lt 60 -and !(Node 'WinRefresh').Current.IsEnabled; $i++) { Start-Sleep -Milliseconds 250 }
+            if ((Node 'WinStatus').Current.Name -notlike '96 aplicativos*') { throw 'Catálogo não carregado' }
+            $find = (Node 'WindowsSearch').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+            $find.SetValue('Valve.Steam')
+            Start-Sleep -Milliseconds 300
+            $table = (Node 'WinPackages').GetCurrentPattern([System.Windows.Automation.GridPattern]::Pattern)
+            if ($table.Current.RowCount -ne 1) { throw 'Filtro do Software Center' }
+            $find.SetValue('')
+            Write-Host 'Software Center OK: 96 aplicativos e pesquisa local'
+        }
     }
     if ($env:GITHUB_ACTIONS -eq 'true') {
         $refresh = (Node 'WinRefresh').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)

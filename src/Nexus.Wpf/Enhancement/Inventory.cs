@@ -13,8 +13,14 @@ internal sealed record Package(string Name, string Id, string Version, string Ve
     public string Restriction { get; init; } = "";
     public string Available { get; init; } = "—";
     public Exposure Risk => AppPolicy.Rate(this);
-    public string RiskLabel => Risk switch { Exposure.Low => "Baixo", Exposure.Moderate => "Moderado", Exposure.High => "Alto", _ => "Protegido" };
-    public string Title => AppPolicy.Title(Name) ?? Name;
+    public string RiskLabel => Name == "Microsoft.WindowsStore" ? "Crítico · protegido" : Risk switch { Exposure.Low => "Baixo", Exposure.Moderate => "Moderado", Exposure.High => "Alto", _ => "Protegido" };
+    public string Title => Source == "WinGet" ? $"{Symbol} {Name}" : AppPolicy.Title(Name) ?? Name;
+    private string Symbol => Scope switch
+    {
+        "Jogos" => "♟", "Hardware" => "⚙", "Criação" => "✎", "Testes" => "◴", "Multimídia" => "♫",
+        "Navegadores" => "◎", "Desenvolvimento" => "〈〉", "Produtividade" => "▤", "Comunicação" => "✉",
+        "Utilitários" => "⚒", "Acesso remoto" => "⇄", "Runtimes" => "◈", _ => "◇"
+    };
     public string Detail => $"{Title} · {Id} · {Vendor} · {Scope} · {State} · {Size}\nDependências / uso · {Dependencies} · " +
         (Risk == Exposure.Protected ? AppPolicy.Reason(this) : "Remoção local. Dados podem ser perdidos. Reinstalação pela Store se disponível.");
 }

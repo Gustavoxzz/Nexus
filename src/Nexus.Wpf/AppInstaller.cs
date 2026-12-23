@@ -48,6 +48,11 @@ public sealed class InstallableApp : INotifyPropertyChanged
 /// </summary>
 public static class AppInstaller
 {
+    // The legacy "select all" page must not include remote access or system packages.
+    internal static List<InstallableApp> Essentials() => Catalog().Where(a => a.WingetId is
+        "Valve.Steam" or "Google.Chrome" or "Discord.Discord" or "Skillbrains.Lightshot" or
+        "7zip.7zip" or "RARLab.WinRAR" or "VideoLAN.VLC").ToList();
+
     public static List<InstallableApp> Catalog() => new()
     {
         new() { Name = "Steam", Description = "Loja e biblioteca de jogos", WingetId = "Valve.Steam", DisplayPrefix = "Steam", Category = "Jogos" },
@@ -229,13 +234,15 @@ public static class AppInstaller
         if (SensorMonitor.IsElevated) return (false, "Use o Nexus sem elevação para executar o WinGet.");
         if (!AllowedPackage(app.WingetId)) return (false, "Pacote fora do catálogo.");
         if (!WingetAvailable) return (false, "WinGet indisponível.");
-        var psi = new ProcessStartInfo(WingetPath,
-            $"{(upgrade ? "upgrade" : "install")} --id {app.WingetId} -e --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity")
+        var psi = new ProcessStartInfo(WingetPath)
         {
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
         };
+        foreach (var arg in new[] { upgrade ? "upgrade" : "install", "--id", app.WingetId, "-e", "--source", "winget",
+            "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity" })
+            psi.ArgumentList.Add(arg);
         using var p = Process.Start(psi) ?? throw new InvalidOperationException("Não foi possível iniciar o winget.");
         var outTask = p.StandardOutput.ReadToEndAsync(ct);
         var errTask = p.StandardError.ReadToEndAsync(ct);
@@ -246,7 +253,7 @@ public static class AppInstaller
         return p.ExitCode switch
         {
             0 => (true, "Instalado."),
-            unchecked((int)0x8A15002B) or unchecked((int)0x8A150061) => (true, "Já estava instalado."),
+            unchecked((int)0x8A15002B) or unchecked((int)0x8A150061) => (false, "Nenhuma mudança confirmada. Confira a versão instalada."),
             unchecked((int)0x8A150014) => (false, "Pacote não encontrado no winget."),
             unchecked((int)0x8A150008) => (false, "Falha no download: confira a internet e tente de novo."),
             _ => (false, $"Falhou (código 0x{p.ExitCode:X8}). {LastLine(output)}".Trim()),
