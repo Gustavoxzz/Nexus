@@ -13,7 +13,7 @@ public partial class MainWindow
     private List<Entry> _entries = [];
     private CancellationTokenSource? _winCts;
     private string _module = "";
-    private bool WindowsBlocked => TestRunning || AnyBenchRunning || _optimizing || _makerBusy || _appsBusy ||
+    private bool WindowsBlocked => !BtnReport.IsEnabled || TestRunning || AnyBenchRunning || _optimizing || _makerBusy || _appsBusy ||
         _drvBusy || _launchCts != null || _lightBusy || _netRunning || _bnSession != null;
 
     private async void WindowsTab_Checked(object sender, RoutedEventArgs e)
@@ -27,9 +27,10 @@ public partial class MainWindow
         WinGuide.Visibility = Show(!list);
         WinProfiles.Visibility = WinAllowed.Visibility = WinApply.Visibility = WinPreview.Visibility = Show(debloat);
         WinFailures.Visibility = WinHistory.Visibility = WinRestore.Visibility = WinExport.Visibility = Show(history);
-        WinInstall.Visibility = WinUpgrade.Visibility = Show(software);
+        WinProbe.Visibility = WinUninstall.Visibility = WinInstall.Visibility = WinUpgrade.Visibility = Show(software);
         WinStore.Visibility = Show(history || debloat);
         WinPackages.Visibility = Show(!history);
+        WinPackages.Columns[3].Visibility = Show(debloat);
         WinUpdatePanel.Visibility = Show(_module == "Updates");
         WindowsSearch.Clear();
         WinDetail.Text = "";
@@ -67,7 +68,7 @@ public partial class MainWindow
         if (_module == "History") WinDetail.Text = (WinHistory.SelectedItem as Entry)?.Summary ?? "";
         else if (WinPackages.SelectedItem is Package p)
             WinDetail.Text = $"{WinPackages.SelectedItems.Count} selecionado(s) · " +
-                (_module == "Debloat" ? p.Detail : $"{p.Id} · {p.Dependencies} · Confirme a versão na fonte WinGet.");
+                (_module == "Debloat" ? p.Detail : $"{p.Id} · {p.Vendor} · {p.Dependencies} · Confirme a versão na fonte WinGet.");
         else WinDetail.Text = "";
     }
 
@@ -133,7 +134,7 @@ public partial class MainWindow
 
     private static string? Destination(string key) => key switch
     {
-        "Privacy" => "ms-settings:privacy", "Diagnostics" => "ms-settings:privacy-feedback",
+        "Installed" => "ms-settings:appsfeatures", "Privacy" => "ms-settings:privacy", "Diagnostics" => "ms-settings:privacy-feedback",
         "Activity" => "ms-settings:privacy-activityhistory", "Camera" => "ms-settings:privacy-webcam",
         "GameMode" => "ms-settings:gaming-gamemode", "Graphics" => "ms-settings:display-advancedgraphics",
         "Power" => "ms-settings:powersleep", "Storage" => "ms-settings:storagesense",
@@ -160,6 +161,7 @@ public partial class MainWindow
         WinCancel.IsEnabled = true;
         WindowsBody.IsEnabled = false;
         WindowsTabs.IsEnabled = false;
+        Sidebar.IsEnabled = false;
         try
         {
             if (Destination(command) is string link)
@@ -203,6 +205,19 @@ public partial class MainWindow
             }
             var ops = Operations.Windows(_history);
             var selected = WinPackages.SelectedItems.Cast<Package>().ToList();
+            if (command == "Probe")
+            {
+                var results = new List<string>();
+                foreach (var item in selected.Where(p => p.State == "Instalado"))
+                {
+                    WinStatus.Text = $"Consultando {item.Id}…";
+                    results.Add($"{item.Name} · {await AppInstaller.CheckUpgrade(item.Id, cancel.Token)}");
+                }
+                WinStatus.Text = results.Count == 0 ? "Selecione aplicativos instalados." : string.Join(" / ", results);
+                return;
+            }
+            if (command is "Install" or "Upgrade" && !AppInstaller.WingetAvailable)
+                throw new InvalidOperationException("Instale o App Installer pela Microsoft Store.");
             Change[] plan = command switch
             {
                 "Extensions" => [Change.Extensions()],
@@ -232,7 +247,7 @@ public partial class MainWindow
         finally
         {
             WinCancel.IsEnabled = false;
-            WindowsBody.IsEnabled = WindowsTabs.IsEnabled = true;
+            Sidebar.IsEnabled = WindowsBody.IsEnabled = WindowsTabs.IsEnabled = true;
             _winCts = null;
             if (_startInstaller != null) Close();
         }
@@ -250,7 +265,7 @@ public partial class MainWindow
         {
             var catalog = AppInstaller.Catalog();
             await Task.Run(() => AppInstaller.RefreshInstalled(catalog), ct);
-            _packages = catalog.Select(a => new Package(a.Name, a.WingetId, "—", a.WingetId.Split('.')[0], "WinGet", "Pacote",
+            _packages = catalog.Select(a => new Package(a.Name, a.WingetId, a.DetectedVersion, a.Publisher, "WinGet", "Catálogo",
                 a.Installed ? "Instalado" : "Não detectado", a.Description)).ToList();
             WinStatus.Text = AppInstaller.WingetAvailable ? "Detecção por nome. O WinGet confirma a disponibilidade ao executar. Selecione um ou mais itens." : "WinGet indisponível.";
         }

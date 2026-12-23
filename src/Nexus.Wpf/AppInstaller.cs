@@ -12,6 +12,8 @@ public sealed class InstallableApp : INotifyPropertyChanged
 {
     public string Name { get; init; } = "";
     public string Description { get; init; } = "";
+    public string DetectedVersion { get; set; } = "—";
+    public string Publisher { get; set; } = "—";
     public string WingetId { get; init; } = "";
     /// <summary>Começo do nome em "Aplicativos instalados" (Painel de Controle), para saber se já está instalado.</summary>
     public string DisplayPrefix { get; init; } = "";
@@ -65,21 +67,22 @@ public static class AppInstaller
     public static bool WingetAvailable => File.Exists(WingetPath);
 
     /// <summary>Nomes em "Aplicativos instalados" (máquina 64/32 bits e usuário atual).</summary>
-    public static HashSet<string> InstalledNames()
+    private static List<(string Name, string Version, string Publisher)> InstalledNames()
     {
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var names = new List<(string, string, string)>();
         const string path = @"Software\Microsoft\Windows\CurrentVersion\Uninstall";
         foreach (var (hive, view) in new[] { (RegistryHive.LocalMachine, RegistryView.Registry64), (RegistryHive.LocalMachine, RegistryView.Registry32),
                                              (RegistryHive.CurrentUser, RegistryView.Default) })
         {
             try
             {
-                using var root = RegistryKey.OpenBaseKey(hive, view).OpenSubKey(path);
+                using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+                using var root = baseKey.OpenSubKey(path);
                 if (root == null) continue;
                 foreach (var sub in root.GetSubKeyNames())
                 {
                     using var k = root.OpenSubKey(sub);
-                    if (k?.GetValue("DisplayName") is string n && !string.IsNullOrWhiteSpace(n)) names.Add(n.Trim());
+                    if (k?.GetValue("DisplayName") is string n && !string.IsNullOrWhiteSpace(n)) names.Add((n.Trim(), k.GetValue("DisplayVersion") as string ?? "—", k.GetValue("Publisher") as string ?? "—"));
                 }
             }
             catch { }
@@ -92,9 +95,41 @@ public static class AppInstaller
         var names = InstalledNames();
         foreach (var a in apps)
         {
-            a.Installed = names.Any(n => n.StartsWith(a.DisplayPrefix, StringComparison.OrdinalIgnoreCase));
+            var matches = names.Where(n => n.Name.Equals(a.DisplayPrefix, StringComparison.OrdinalIgnoreCase) ||
+                n.Name.StartsWith(a.DisplayPrefix + " ", StringComparison.OrdinalIgnoreCase)).Distinct().ToArray();
+            a.Installed = matches.Length > 0;
+            a.DetectedVersion = matches.Length == 1 ? matches[0].Version : "—";
+            a.Publisher = matches.Length == 1 ? matches[0].Publisher : "—";
             if (a.Installed) a.Selected = false;
         }
+    }
+
+    internal static async Task<string> CheckUpgrade(string id, CancellationToken token)
+    {
+        if (SensorMonitor.IsElevated || !AllowedPackage(id) || !WingetAvailable)
+            throw new InvalidOperationException("Verifique o catálogo, o WinGet e execute o Nexus sem elevação.");
+        var info = new ProcessStartInfo(WingetPath) { UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var arg in new[] { "list", "--id", id, "--exact", "--upgrade-available", "--source", "winget", "--disable-interactivity" })
+            info.ArgumentList.Add(arg);
+        using var process = Process.Start(info) ?? throw new IOException("WinGet indisponível.");
+        var output = process.StandardOutput.ReadToEndAsync();
+        var errors = process.StandardError.ReadToEndAsync();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        deadline.CancelAfter(TimeSpan.FromSeconds(45));
+        try { await process.WaitForExitAsync(deadline.Token); }
+        catch (OperationCanceledException)
+        {
+            if (!process.HasExited) process.Kill();
+            throw;
+        }
+        await Task.WhenAll(output, errors);
+        return process.ExitCode switch
+        {
+            0 when output.Result.Contains(id, StringComparison.OrdinalIgnoreCase) => "Atualização encontrada",
+            unchecked((int)0x8A150014) => "Sem atualização detectada",
+            _ => "Consulta inconclusiva"
+        };
     }
 
     /// <summary>Instala um app em silêncio. Retorna (ok, mensagem curta).</summary>
