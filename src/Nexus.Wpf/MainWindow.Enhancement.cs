@@ -207,13 +207,13 @@ public partial class MainWindow
             var selected = WinPackages.SelectedItems.Cast<Package>().ToList();
             if (command == "Probe")
             {
-                var results = new List<string>();
+                var versionChecks = new List<string>();
                 foreach (var item in selected.Where(p => p.State == "Instalado"))
                 {
                     WinStatus.Text = $"Consultando {item.Id}…";
-                    results.Add($"{item.Name} · {await AppInstaller.CheckUpgrade(item.Id, cancel.Token)}");
+                    versionChecks.Add($"{item.Name} · {await AppInstaller.CheckUpgrade(item.Id, cancel.Token)}");
                 }
-                WinStatus.Text = results.Count == 0 ? "Selecione aplicativos instalados." : string.Join(" / ", results);
+                WinStatus.Text = versionChecks.Count == 0 ? "Selecione aplicativos instalados." : string.Join(" / ", versionChecks);
                 return;
             }
             if (command is "Install" or "Upgrade" && !AppInstaller.WingetAvailable)
