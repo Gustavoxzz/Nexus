@@ -1,0 +1,74 @@
+using LibreHardwareMonitor.Hardware;
+
+namespace ResetExplode;
+
+internal static class StressPolicy
+{
+    internal static string Type(string pci) => pci switch
+    {
+        "8086:9BC5" or "8086:9BC8" or "8086:9BC4" or "8086:3E92" or "8086:3E98"
+            or "8086:46A6" or "8086:9A49" or "1002:1636" or "1002:164E" or "1002:15BF"
+            or "1002:1638" or "1002:1681" or "1002:15DD" => "Integrada",
+        "8086:56A0" or "8086:56A1" or "8086:56A5" or "8086:E20B"
+            or "1002:73BF" or "1002:73DF" or "1002:744C" or "1002:73FF" or "1002:7480" => "Dedicada",
+        "1414:5353" or "15AD:0405" or "80EE:BEEF" or "1AF4:1050" => "Virtual",
+        _ when pci.StartsWith("10DE:") && pci.Length == 9 => "Dedicada",
+        _ => "Desconhecida"
+    };
+
+    internal static string? Block(bool cpu, bool gpu, bool fresh, float? ct, float? gt, double cl, double gl)
+    {
+        if (!cpu && !gpu) return "Selecione CPU, RAM ou GPU.";
+        if (!fresh) return "Coleta ausente ou vencida.";
+        if (cpu && (!double.IsFinite(cl) || cl < 40 || cl > 95)) return "Limite da CPU inválido.";
+        if (gpu && (!double.IsFinite(gl) || gl < 40 || gl > 88)) return "Limite da GPU inválido.";
+        if (cpu && !SensorMonitor.SafeForLoad(ct, cl)) return ct == null ? "CPU sem leitura válida." : $"CPU fora da faixa segura (limite {cl} °C).";
+        if (gpu && !SensorMonitor.SafeForLoad(gt, gl)) return gt == null ? "GPU sem sensor próprio associado com segurança." : $"GPU fora da faixa segura (limite {gl} °C).";
+        return null;
+    }
+
+    internal static float? Package(string pci, string cpu, IEnumerable<SensorRow> rows, bool fresh)
+    {
+        if (!fresh || pci is not ("8086:9BC5" or "8086:9BC8") || !cpu.Contains("i5-10400T", StringComparison.OrdinalIgnoreCase)) return null;
+        var packages = rows.Where(r => r.HardwareType == HardwareType.Cpu && r.Type == SensorType.Temperature &&
+            r.Name == "CPU Package" && r.Hardware.Contains("i5-10400T", StringComparison.OrdinalIgnoreCase)).ToArray();
+        return packages.Length == 1 ? packages[0].RawValue : null;
+    }
+}
+
+public partial class MainWindow
+{
+    private string GpuReading(GpuInfo g)
+    {
+        if (OwnTemperature(g) is float t) return $"GPU Core {t:0.#} °C";
+        if (UniqueAdapter(g) && StressPolicy.Package(g.Pci, _cpuName, _monitor.Rows, _monitor.Fresh) is float p)
+            return $"Sem sensor próprio · referência CPU Package {p:0.#} °C (não mede a GPU)";
+        return "Sensor próprio e referência indisponíveis";
+    }
+
+    private bool UniqueAdapter(GpuInfo g) => g.Matched && _gpus.Count(a => a.Pci == g.Pci ||
+        a.Name.Equals(g.Name, StringComparison.OrdinalIgnoreCase)) == 1;
+
+    private float? OwnTemperature(GpuInfo g)
+    {
+        if (!_monitor.Fresh || !UniqueAdapter(g)) return null;
+        var type = g.Vendor switch { "NVIDIA" => HardwareType.GpuNvidia, "AMD" => HardwareType.GpuAmd,
+            "Intel" => HardwareType.GpuIntel, _ => (HardwareType)(-1) };
+        var cores = _monitor.Rows.Where(r => r.HardwareType == type && r.Hardware.Equals(g.Name,StringComparison.OrdinalIgnoreCase)
+            && r.Type == SensorType.Temperature && r.Name == "GPU Core").ToArray();
+        return cores.Length == 1 ? cores[0].RawValue : null;
+    }
+
+    private string Preflight()
+    {
+        bool cpu = ChkCpu.IsChecked == true || ChkRam.IsChecked == true, gpu = ChkGpu.IsChecked == true;
+        _ = double.TryParse(TempLimit.Text, out double cl);
+        _ = double.TryParse(GpuTempLimit.Text, out double gl);
+        var block = StressPolicy.Block(cpu,gpu,_monitor.Fresh,_monitor.CpuTemperature,MainGpuTemp(),cl,gl);
+        var devices = _gpus.Select((g,i) => $"{(i==0?"Principal":"Adicional")} · {g.Name} · {g.Pci} · {g.Kind} · {GpuReading(g)}");
+        return $"Pré-verificação térmica sem carga · {_cpuName}\n" + string.Join("\n", devices) +
+            $"\nExige CPU (CPU/RAM) · {cpu} · GPU principal · {gpu}\n" +
+            (block == null ? "Proteção térmica disponível" : "Bloqueado · " + block) +
+            "\nA referência de pacote é informativa e não autoriza carga gráfica.\n\n";
+    }
+}

@@ -8,6 +8,9 @@ namespace ResetExplode;
 /// <summary>Uma placa de vídeo com os dados no estilo da aba "Graphics Card" do GPU-Z.</summary>
 public sealed class GpuInfo
 {
+    internal string Pci { get; init; } = "";
+    internal bool Matched { get; init; }
+    internal string Kind => StressPolicy.Type(Pci);
     public string Name { get; init; } = "";
     public string Subtitle { get; set; } = "";
     public string Vendor { get; init; } = "";
@@ -88,23 +91,26 @@ public static class GpuInfoCollector
 
         string vendor = ven switch { "10DE" => "NVIDIA", "1002" => "AMD", "8086" => "Intel", _ => ven };
         var spec = GpuSpecDb.Find(ven, dev, name);
-        var dx = adapters.FirstOrDefault(a => a.VendorId.ToString("X4") == ven && a.DeviceId.ToString("X4") == dev);
+        var matches = adapters.Where(a => a.VendorId.ToString("X4") == ven && a.DeviceId.ToString("X4") == dev).ToArray();
+        var dx = matches.Length == 1 ? matches[0] : null;
 
         IntPtr h = IntPtr.Zero;
         if (ven == "10DE")
         {
             uint pciId = (Convert.ToUInt32(dev, 16) << 16) | 0x10DE;
-            h = nvDevices.FirstOrDefault(d => d.Pci.PciDeviceId == pciId).Handle;
+            var nv = nvDevices.Where(d => d.Pci.PciDeviceId == pciId).ToArray();
+            if (nv.Length == 1) h = nv[0].Handle;
         }
 
         var pnpProps = PnpProperties(pnp);
         var reg = DriverRegistry(pnpProps.GetValueOrDefault("DEVPKEY_Device_Driver") as string);
 
-        var gpu = new GpuInfo { Name = name, Vendor = vendor, NvmlHandle = h };
+        var gpu = new GpuInfo { Name = name, Pci = ven + ":" + dev, Matched = dx != null && dx.Description.Trim().Equals(name, StringComparison.OrdinalIgnoreCase), Vendor = vendor, NvmlHandle = h };
 
         // ---------- Identificação ----------
         var id = Section(gpu, "IDENTIFICAÇÃO");
         id.Add("Nome", name);
+        id.Add("Tipo (PCI)", gpu.Kind);
         id.Add("Chip", spec?.Chip ?? "—");
         id.Add("Arquitetura", spec?.Arch ?? "—");
         id.Add("Revisão", rev.Length > 0 ? rev : "—");

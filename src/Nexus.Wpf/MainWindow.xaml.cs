@@ -497,7 +497,7 @@ public partial class MainWindow : Window
     private void ShowGpu(GpuInfo g)
     {
         _gpu = g;
-        GpuName.Text = g.Name;
+        GpuName.Tag = g; GpuName.Text = g.Name + " · " + g.Kind;
         GpuSubtitle.Text = g.Subtitle;
         GpuVendor.Text = g.Vendor;
         GpuSections.ItemsSource = g.Sections;
@@ -1623,8 +1623,8 @@ public partial class MainWindow : Window
         bool cpu = ChkCpu.IsChecked == true, ram = ChkRam.IsChecked == true, gpu = ChkGpu.IsChecked == true;
         if (!cpu && !ram && !gpu) { StressHint.Text = "Ative CPU, RAM ou GPU."; return; }
 
-        if (!double.TryParse(TempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _tempLimit)
-            || !double.IsFinite(_tempLimit) || _tempLimit < 40 || _tempLimit > 95)
+        if ((cpu || ram) && (!double.TryParse(TempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _tempLimit)
+            || !double.IsFinite(_tempLimit) || _tempLimit < 40 || _tempLimit > 95))
         {
             StressHint.Text = "Limite da CPU deve estar entre 40 e 95 °C.";
             return;
@@ -1647,19 +1647,12 @@ public partial class MainWindow : Window
             StressHint.Text = "Teste bloqueado. " + SensorMonitor.Explain(reason);
             return;
         }
-        if (gpu && MainGpuTemp() == null)
-        {
-            StressHint.Text = "Temperatura da GPU indisponível; o teste não pode iniciar sem monitoramento térmico.";
-            return;
-        }
+        string? Check() => StressPolicy.Block(cpu || ram, gpu, _monitor.Fresh,
+            _monitor.CpuTemperature, MainGpuTemp(), _tempLimit, _gpuTempLimit);
+        if (Check() is string before) { StressHint.Text = before; return; }
         if (MessageBox.Show(this, "Este teste aplica carga intensa ao hardware. Acompanhe as temperaturas e interrompa se houver problemas. Deseja iniciar?", "Confirmar stress test", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
-        if (!_monitor.Fresh || ((cpu || ram) && !SensorMonitor.SafeForLoad(_monitor.CpuTemperature, _tempLimit))
-            || (gpu && !SensorMonitor.SafeForLoad(MainGpuTemp(), _gpuTempLimit)))
-        {
-            StressHint.Text = "Temperatura indisponível ou no limite. Teste não iniciado.";
-            return;
-        }
+        if (Check() is string after) { StressHint.Text = after; return; }
         double fraction = double.Parse(CheckedTag(RamFractionPanel) ?? "0.6", CultureInfo.InvariantCulture);
 
         _stressDuration = TimeSpan.FromMinutes(minutes);
@@ -1707,6 +1700,7 @@ public partial class MainWindow : Window
         _stressGuard = null;
         if (TestRunning) AddEvent("", "Stress test", reason, reason.StartsWith("ABORTADO") ? "abortado" : "ok");
         if (!TestRunning) return;
+        StressHint.Text = reason;
         var errors = _stress.MemoryErrors;
         var passes = _stress.MemoryPasses;
         bool hadRam = _stress.MemoryAllocatedBytes > 0;
@@ -1751,13 +1745,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Temperatura do núcleo da GPU principal (dedicada).</summary>
-    private float? MainGpuTemp()
-    {
-        if (_gpus.Count == 0) return null;
-        var temps = _monitor.Rows.Where(r => r.Hardware == _gpus[0].Name && r.Type == SensorType.Temperature).ToList();
-        var cores = temps.Where(r => r.Name == "GPU Core").ToList();
-        return cores.Count == 1 ? cores[0].RawValue : null;
-    }
+    private float? MainGpuTemp() => _gpus.Count == 0 ? null : OwnTemperature(_gpus[0]);
 
     /// <summary>Consumo da GPU principal: NVML quando disponível, senão LibreHardwareMonitor.</summary>
     private float? MainGpuPower()
@@ -1803,6 +1791,14 @@ public partial class MainWindow : Window
         StLoad.Text = load == null ? "carga —" : $"carga {load:0} %";
         StPower.Text = power == null ? "—" : $"{power:0.#} W";
 
+        if (_gpus.Count > 0)
+        {
+            var g = _gpus[0];
+            var label = g.Kind + " · " + GpuReading(g);
+            StGpuTemp.ToolTip = DashGpuName.ToolTip = CpuReportButton.ToolTip = SideGpuTemp.ToolTip = label;
+            StGpuTempMax.ToolTip = label;
+            if (GpuName.Tag is GpuInfo selected) GpuName.ToolTip = selected.Kind + " · " + GpuReading(selected);
+        }
         StGpuTemp.Text = gTemp == null ? "—" : $"{gTemp:0.#} °C";
         StGpuTempMax.Text = _gpuMaxTemp > 0 ? $"máx. {_gpuMaxTemp:0.#} °C" : "máx. —";
         StGpuPower.Text = gPower == null ? "—" : $"{gPower:0.#} W";
@@ -1820,14 +1816,8 @@ public partial class MainWindow : Window
                 : "—";
 
             if (_stressGuard?.Expired == true) StopStress("ABORTADO: " + Stale);
-            else if (_stress.Running && (!_monitor.Fresh || temp == null))
-                StopStress("ABORTADO: leitura térmica da CPU indisponível");
-            else if (_gpuBurnOn && gTemp == null)
-                StopStress("ABORTADO: leitura térmica da GPU indisponível");
-            else if (_stress.Running && SensorMonitor.MustStopCpu(_monitor.Fresh, temp, _tempLimit))
-                StopStress($"ABORTADO: CPU a {temp:0.#} °C atingiu o limite de {_tempLimit:0} °C");
-            else if (_gpuBurnOn && gTemp >= _gpuTempLimit)
-                StopStress($"ABORTADO: GPU a {gTemp:0.#} °C atingiu o limite de {_gpuTempLimit:0} °C");
+            else if (StressPolicy.Block(_stress.Running, _gpuBurnOn, _monitor.Fresh, temp, gTemp, _tempLimit, _gpuTempLimit) is string stop)
+                StopStress("ABORTADO · " + stop);
             else if (_stress.MemoryErrors > 0)
                 StopStress($"ABORTADO: {_stress.MemoryErrors} erros de memória detectados");
             else if (_gpuBurnOn && !_burn.Running)

@@ -115,7 +115,7 @@ public partial class MainWindow
             if (_closing) return;
             var panel = new DockPanel { Margin = new Thickness(16) };
             var copy = new Button { Content = "Copiar relatório", Style = (Style)FindResource("OutlineButton"), Margin = new Thickness(0,10,0,0) };
-            var report = _monitor.CpuReport(probe);
+            var report = Preflight() + _monitor.CpuReport(probe);
             copy.Click += (_, _) =>
             {
                 try { Clipboard.SetText(report); copy.Content = "Relatório copiado"; }

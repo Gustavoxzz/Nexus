@@ -187,10 +187,9 @@ float4 PS(PSIn i) : SV_TARGET
                 Keep(a);
                 if ((a.Description1.Flags & AdapterFlags.Software) == 0) candidates.Add(a);
             }
-            var adapter = candidates.FirstOrDefault(a => s.AdapterName.Length > 0 &&
-                              a.Description1.Description.Contains(s.AdapterName, StringComparison.OrdinalIgnoreCase))
-                          ?? candidates.OrderByDescending(a => a.Description1.DedicatedVideoMemory).FirstOrDefault()
-                          ?? throw new InvalidOperationException("Nenhuma GPU compatível com Direct3D 11.");
+            var adapter = candidates.SingleOrDefault(a => s.AdapterName.Length > 0 &&
+                a.Description1.Description.Trim().Equals(s.AdapterName, StringComparison.OrdinalIgnoreCase))
+                ?? throw new InvalidOperationException("GPU monitorada não encontrada no DXGI.");
             AdapterUsed = adapter.Description1.Description;
 
             D3D11.D3D11CreateDevice(adapter, DriverType.Unknown, DeviceCreationFlags.BgraSupport,
