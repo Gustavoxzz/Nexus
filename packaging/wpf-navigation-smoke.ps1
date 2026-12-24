@@ -192,7 +192,15 @@ try {
     OpenGroup 'GrpGames'
     foreach ($id in @('NavLauncher','NavGames','NavBottleneck','NavOverlay')) { OpenPage $id }
     OpenGroup 'GrpTools'
-    foreach ($id in @('NavOptimize','NavStartup','NavApps','NavDriver','NavInteg')) { OpenPage $id }
+    OpenPage 'NavOptimize'
+    $null = Node 'BoostTitle'
+    foreach ($i in 0..5) {
+        $tab = Node "BoostTab$i"
+        $tab.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Start-Sleep -Milliseconds 180
+    }
+    Write-Host 'Nexus Boost · seis seções abertas sem aplicar ajustes'
+    foreach ($id in @('NavStartup','NavApps','NavDriver','NavInteg')) { OpenPage $id }
     foreach ($route in @('Startup','Updates','Debloat','Temp','Restore')) {
         OpenPage 'NavDash'
         [void](Node 'DashTemp')

@@ -1,0 +1,350 @@
+using System.Diagnostics;
+using System.IO;
+using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+
+namespace ResetExplode;
+
+public partial class MainWindow
+{
+    BoostPanel? boost;
+    int boostTick;
+    void OpenBoost()
+    {
+        if (boost==null)
+        {
+            boost=new BoostPanel(()=>TestRunning || AnyBenchRunning || _optimizing,()=>NavLauncher.IsChecked=true);
+            ((StackPanel)PageOptimize.Content).Children.Insert(0,boost);
+            Closing+=(_,args)=>{
+                if (boost.Busy || boost.Armed)
+                {
+                    args.Cancel=true;
+                    MessageBox.Show(this,"Conclua ou cancele a operação e encerre a sessão do Nexus Boost antes de sair.","Nexus");
+                }
+            };
+        }
+        boost.Visit(_settings.CustomGames);
+    }
+}
+
+public partial class BoostPanel : UserControl
+{
+    readonly Func<bool> blocked;
+    readonly Action library;
+    readonly BoostPower power=new(WindowsTweaks.PowerCfg);
+    readonly Queue<double> values=new();
+    readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromSeconds(3)};
+    BoostHistory? state;
+    CancellationTokenSource? operation;
+    CleanReport? preview;
+    DateTime cutoff;
+    string? game;
+    Process? running;
+    string? plan;
+    bool reduce;
+    public bool Armed=>game!=null;
+    public bool Busy=>operation!=null;
+    public bool ReducedMonitoring=>running!=null && reduce;
+
+    internal BoostPanel(Func<bool> blocked,Action library)
+    {
+        InitializeComponent();
+        this.blocked=blocked;
+        this.library=library;
+        foreach(var area in CleanArea.Catalog()) Areas.Children.Add(new CheckBox{Content=area.Name,Tag=area,Margin=new Thickness(0,3,0,3)});
+        Plans.ItemsSource=BoostPower.Plans.Keys.ToList();
+        GamePlan.ItemsSource=BoostPower.Plans.Keys.Skip(2).ToList();
+        Profiles.ItemsSource=new[]{"Padrão","Gaming","Desempenho máximo","Personalizado"};
+        Profiles.SelectionChanged+=(_,_)=>{
+            int i=Profiles.SelectedIndex;
+            Reduced.IsChecked=i is 1 or 2;
+            SessionPower.IsChecked=i==2;
+            GamePlan.SelectedIndex=i==2?1:2;
+            Reduced.IsEnabled=SessionPower.IsEnabled=GamePlan.IsEnabled=i==3;
+        };
+        Profiles.SelectedIndex=1;
+        Delay.ItemsSource=Enumerable.Range(0,4);
+        Speed.ItemsSource=Enumerable.Range(0,32);
+        timer.Tick+=(_,_)=>Watch();
+        Guarded(()=>{state=BoostHistory.Load(); RefreshHistory();});
+    }
+
+    internal void Visit(List<CustomGame> games)
+    {
+        Games.ItemsSource=games.ToArray();
+        Sample();
+    }
+    internal void Sample()
+    {
+        var m=BoostMemory.Read();
+        Metrics.Text=m.ToString();
+        if (!double.IsFinite(m.Percent)) return;
+        values.Enqueue(m.Percent);
+        if (values.Count>60) values.Dequeue();
+        Graph.Points=new System.Windows.Media.PointCollection(values.Select((v,i)=>new Point(i*10,100-v)));
+    }
+    void Guarded(Action action)
+    {
+        try { action(); }
+        catch(Exception ex) { Result.Text="Não concluído · "+ex.Message; }
+    }
+    BoostHistory Log=>state??throw new IOException("Histórico indisponível. Alterações bloqueadas.");
+    bool Confirm(string message)
+    {
+        if (blocked() || Busy || Armed) throw new InvalidOperationException("Finalize a carga, sessão ou operação atual.");
+        _=Log;
+        return MessageBox.Show(Window.GetWindow(this),message,"Nexus Boost",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes;
+    }
+    void Record(string message)
+    {
+        Result.Text=message;
+        Log.Note(message);
+        Log.Save();
+        RefreshHistory();
+    }
+    void RefreshHistory()
+    {
+        History.Text=string.Join(Environment.NewLine,Log.Events);
+        Changes.ItemsSource=Log.Pending.AsEnumerable().Reverse().ToArray();
+        Changes.SelectedIndex=Log.Pending.Count>0?0:-1;
+        LastTrim.Text=Log.Events.FirstOrDefault(e=>e.Contains("· RAM ·"))??"Sem otimização de RAM registrada.";
+    }
+    void Tab(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        var index=int.Parse((string)((Button)sender).Tag);
+        for(int i=0;i<Sections.Children.Count;i++) Sections.Children[i].Visibility=i==index?Visibility.Visible:Visibility.Collapsed;
+        if(index==5) RefreshHistory();
+        if(index==3) { Delay.SelectedIndex=int.Parse(BoostKeys.Get(false)); Speed.SelectedIndex=int.Parse(BoostKeys.Get(true)); }
+    });
+    void Discover(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        Targets.Children.Clear();
+        foreach(var app in BoostMemory.List())
+            Targets.Children.Add(new CheckBox{Content=app.ToString(),Tag=app,Margin=new Thickness(0,4,0,4)});
+        Result.Text=Targets.Children.Count==0?"Nenhuma janela elegível reconhecida.":"Selecione apenas aplicativos inativos.";
+    });
+    void Trim(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        var selected=Targets.Children.OfType<CheckBox>().Where(x=>x.IsChecked==true).Select(x=>(BoostTarget)x.Tag).ToList();
+        if(selected.Count==0 || !Confirm("Reduzir memória residente? Pode aumentar as falhas de página.\n"+string.Join("\n",selected))) return;
+        var before=BoostMemory.Read();
+        if(before.Total<=0) throw new IOException("Métrica indisponível");
+        long delta=0;
+        int skipped=0;
+        foreach(var app in selected)
+        {
+            try { delta+=BoostMemory.Trim(app); }
+            catch { skipped++; }
+        }
+        var after=BoostMemory.Read();
+        Sample();
+        Targets.Children.Clear();
+        Record($"RAM · redução residente {RamSample.Mb(delta)} · ignorados {skipped} · disponível "+
+            (after.Total>0?$"{RamSample.Mb(before.Free)} → {RamSample.Mb(after.Free)} · variação {RamSample.Mb(after.Free-before.Free)}":"leitura final indisponível"));
+    });
+
+    void Cancel(object sender,RoutedEventArgs e)=>operation?.Cancel();
+    async Task Work(Func<CancellationToken,Task> work)
+    {
+        if (Busy || blocked() || Armed) { Result.Text="Operação em andamento."; return; }
+        operation=new();
+        Sections.IsEnabled=false;
+        Progress.Visibility=CancelButton.Visibility=Visibility.Visible;
+        try { await work(operation.Token); }
+        catch(Exception ex) { Result.Text=ex.Message; }
+        finally
+        {
+            operation.Dispose();
+            operation=null;
+            Sections.IsEnabled=true;
+            Progress.Visibility=CancelButton.Visibility=Visibility.Collapsed;
+        }
+    }
+    IEnumerable<CheckBox> Categories=>Areas.Children.OfType<CheckBox>();
+    async void Scan(object sender,RoutedEventArgs e)=>await Work(async ct=>{
+        preview=null;
+        Progress.IsIndeterminate=true;
+        cutoff=DateTime.UtcNow.AddDays(Recent.IsChecked==true?0:-7);
+        var areas=Categories.Select(c=>(CleanArea)c.Tag).ToArray();
+        var progress=new Progress<int>(i=>Result.Text=$"{i} entradas verificadas");
+        var r=await Task.Run(()=>BoostStorage.Scan(areas,cutoff,ct,progress));
+        Skipped.Text=string.Join("\n",r.Skips);
+        foreach(var box in Categories)
+        {
+            var area=(CleanArea)box.Tag;
+            var files=r.Items.Where(x=>x.Area==area).ToArray();
+            box.IsChecked=false;
+            box.IsEnabled=!r.Cancelled && files.Length>0;
+            box.Content=$"{area.Name} · {files.Length} arquivos · {RamSample.Mb(files.Sum(x=>x.Size))}";
+        }
+        if (!r.Cancelled) preview=r;
+        Result.Text=r.Cancelled?"Análise cancelada":$"{r.Items.Count} arquivos · {RamSample.Mb(r.Bytes)} · ignorados {r.Ignored}";
+    });
+    void All(object sender,RoutedEventArgs e)
+    {
+        foreach(var box in Categories) box.IsChecked=preview!=null && box.IsEnabled;
+    }
+    static long? Space(string[] drives)
+    {
+        try { return drives.Sum(d=>new DriveInfo(d).AvailableFreeSpace); } catch { return null; }
+    }
+    async void Clean(object sender,RoutedEventArgs e)
+    {
+        try
+        {
+            if(preview==null) throw new InvalidOperationException("Analise os arquivos primeiro.");
+            var areas=Categories.Where(c=>c.IsChecked==true).Select(c=>(CleanArea)c.Tag).ToArray();
+            var items=preview.Items.Where(x=>areas.Contains(x.Area)).ToArray();
+            if(items.Length==0 || !Confirm($"Excluir definitivamente {items.Length} arquivos · {RamSample.Mb(items.Sum(x=>x.Size))}?\n"+
+                string.Join("\n",areas.Select(x=>x.Name))+"\nShaders podem causar travamentos na recompilação.")) return;
+            await Work(async ct=>{
+                preview=null;
+                Progress.IsIndeterminate=false;
+                Progress.Maximum=items.Length;
+                Progress.Value=0;
+                var progress=new Progress<int>(n=>Progress.Value=n);
+                var drives=items.Select(x=>Path.GetPathRoot(x.File)!).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+                var before=Space(drives);
+                var r=await Task.Run(()=>BoostStorage.Remove(items,cutoff,ct,progress));
+                Skipped.Text=string.Join("\n",r.Skips);
+                foreach(var box in Categories) { box.IsChecked=false; box.Content=((CleanArea)box.Tag).Name; }
+                Record($"{(r.Cancelled?"Cancelada":"Limpeza")} · {r.Items.Count} removidos · {RamSample.Mb(r.Bytes)} · variação livre {RamSample.Mb(Space(drives)-before)} · ignorados {r.Ignored}");
+            });
+        }
+        catch(Exception ex) { Result.Text=ex.Message; }
+    }
+    [DllImport("shell32",CharSet=CharSet.Unicode)] static extern int SHEmptyRecycleBinW(nint owner,string? root,uint flags);
+    void Bin(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        if(!Confirm("Excluir definitivamente todo o conteúdo da Lixeira em todas as unidades, incluindo possíveis documentos pessoais?")) return;
+        int hr=SHEmptyRecycleBinW(new System.Windows.Interop.WindowInteropHelper(Window.GetWindow(this)).Handle,null,0);
+        Record(hr==0?"Lixeira esvaziada":$"Lixeira · cancelado ou incompleto ({hr:X8})");
+    });
+
+    void PowerStatus(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        Active.Text="Ativo · "+power.Description()+"\nDisponíveis · "+string.Join(", ",power.List().Values);
+    });
+    void ApplyPlan(string choice)
+    {
+        var id=power.Resolve(choice,Log,Log.Save);
+        Log.Apply("Energia",id.ToString(),power.Active,power.Activate,Log.Save);
+        Active.Text=power.Description();
+        Result.Text="Plano confirmado · "+Active.Text;
+        RefreshHistory();
+    }
+    void ActivatePlan(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        if(Plans.SelectedItem is string choice && Confirm($"Ativar {choice}? Ultimate e Nexus Gaming poderão criar um plano persistente. Consumo e temperatura podem aumentar."))
+            ApplyPlan(choice);
+    });
+    Guid Managed=>Log.Gaming??throw new InvalidOperationException("Nexus Gaming indisponível");
+    void Cores(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        if(!Confirm($"CPMinCores atual {power.Parking(Managed)}%. Aplicar 100% na tomada apenas ao Nexus Gaming? Pode aumentar temperatura e consumo.")) return;
+        Log.Apply("Núcleos","100",()=>power.Parking(Managed),v=>power.SetParking(Managed,v),Log.Save);
+        Record("CPMinCores · 100% na tomada");
+    });
+    void Keys(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        if(!Confirm($"Aplicar atraso {Delay.SelectedIndex} e velocidade {Speed.SelectedIndex} à repetição do teclado?")) return;
+        Log.Apply("Atraso",Delay.SelectedIndex.ToString(),()=>BoostKeys.Get(false),x=>BoostKeys.Set(false,x),Log.Save);
+        Log.Apply("Velocidade",Speed.SelectedIndex.ToString(),()=>BoostKeys.Get(true),x=>BoostKeys.Set(true,x),Log.Save);
+        Record("Repetição de teclas confirmada");
+    });
+    void Restore(BoostChange c)
+    {
+        switch(c.Key)
+        {
+            case "Energia": Log.Restore(c,power.Active,power.Activate,Log.Save); Active.Text=power.Description(); break;
+            case "Núcleos": Log.Restore(c,()=>power.Parking(Managed),v=>power.SetParking(Managed,v),Log.Save); break;
+            case "Atraso": case "Velocidade":
+                bool speed=c.Key=="Velocidade";
+                Log.Restore(c,()=>BoostKeys.Get(speed),x=>BoostKeys.Set(speed,x),Log.Save); break;
+            default: throw new InvalidDataException();
+        }
+        RefreshHistory();
+        Result.Text="Restaurado · "+c.Key;
+    }
+    void RestorePlan(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        if(Log.Pending.LastOrDefault(x=>x.Key=="Energia") is {} c && Confirm("Voltar a "+c.Before+"?")) Restore(c);
+    });
+    void Undo(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        if(Changes.SelectedItem is BoostChange c && Confirm($"Restaurar {c.Key} para {c.Before}?")) Restore(c);
+    });
+    void UndoAll(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        if(!Confirm($"Restaurar {Log.Pending.Count} alterações reversíveis do Boost, da mais recente à mais antiga?")) return;
+        var failures=new List<string>();
+        foreach(var c in Log.Pending.AsEnumerable().Reverse().ToArray())
+        {
+            try { Restore(c); }
+            catch(Exception ex) { failures.Add(c.Key+" · "+ex.Message); }
+        }
+        Record(failures.Count==0?"Restauração concluída":"Pendências · "+string.Join("\n",failures));
+    });
+
+    void Library(object sender,RoutedEventArgs e)=>library();
+    void SettingsPage(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        string page=(string)((Button)sender).Tag;
+        if(page is "display-advancedgraphics" or "gaming-gamemode" or "gaming-gamedvr" or "delivery-optimization")
+            Process.Start(new ProcessStartInfo("ms-settings:"+page){UseShellExecute=true});
+    });
+    void Network(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        DnsList.Text=string.Join("\n",NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n=>n.OperationalStatus==OperationalStatus.Up && n.NetworkInterfaceType!=NetworkInterfaceType.Loopback)
+            .Select(n=>$"{n.Name} · {n.NetworkInterfaceType} · {string.Join(", ",n.GetIPProperties().DnsAddresses.Select(x=>x.ToString()))}"));
+        if(DnsList.Text=="") DnsList.Text="Nenhuma interface ativa detectada.";
+    });
+
+    BoostChange? sessionChange;
+    void Arm(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        if(Profiles.SelectedIndex==0) { UndoAll(sender,e); return; }
+        if(Games.SelectedItem is not CustomGame g || !Path.IsPathFullyQualified(g.Exe) ||
+           !g.Exe.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) || !File.Exists(g.Exe))
+            throw new InvalidOperationException("Adicione um executável na Biblioteca e selecione o jogo.");
+        string? choice=SessionPower.IsChecked==true ? (string)GamePlan.SelectedItem : null;
+        if(!Confirm($"{g.Exe}\nPlano · {choice??"manter"}\nMonitoramento reduzido · {Reduced.IsChecked}\nAutorizar até o primeiro encerramento? Um plano criado permanecerá disponível. Pode aumentar consumo e temperatura.")) return;
+        game=g.Exe;
+        plan=choice;
+        reduce=Reduced.IsChecked==true;
+        SessionStatus.Text="Aguardando · "+game;
+        timer.Start();
+    });
+    void Watch()
+    {
+        try
+        {
+            if(running!=null) { if(running.HasExited) End(); return; }
+            if(game==null || Busy || blocked()) return;
+            using var self=Process.GetCurrentProcess();
+            foreach(var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(game)))
+            {
+                try
+                {
+                    if(running==null && p.SessionId==self.SessionId && p.Id!=self.Id &&
+                        game.Equals(p.MainModule?.FileName,StringComparison.OrdinalIgnoreCase)) running=p;
+                }
+                catch { }
+                if(p!=running) p.Dispose();
+            }
+            if(running==null) return;
+            _=running.Handle;
+            if(running.HasExited) { End(); return; }
+            if(plan!=null)
+            {
+                int count=Log.Pending.Count;
+                try { ApplyPlan(plan); }
+                finally { if(Log.Pending.Count>count) sessionChange=Log.Pending.Last(); }
+            }
+            SessionStatus.Text="Sessão ativa · "+game;
+        }
+        catch(Exception ex) { Guarded(End); Result.Text="Sessão interrompida · "+ex.Message+" · confira o histórico."; }
+    }
+    void End()
+    {
+        timer.Stop();
+        game=null;
+        running?.Dispose();
+        running=null;
+        SessionStatus.Text="Sessão encerrada";
+        var change=sessionChange;
+        sessionChange=null;
+        if(change!=null) Restore(change);
+    }
+    void Stop(object sender,RoutedEventArgs e)=>Guarded(End);
+}

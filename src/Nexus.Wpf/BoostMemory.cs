@@ -70,7 +70,7 @@ internal static class BoostMemory
         using (var me = WindowsIdentity.GetCurrent())
         using (var active = Process.GetProcessById(front))
         {
-            if (owner.User == null || !owner.User.Equals(me.User) ||
+            if (owner.User == null || me.User == null || !owner.User.Equals(me.User) ||
                 active.ProcessName.Equals(p.ProcessName,StringComparison.OrdinalIgnoreCase) ||
                 p.MainWindowHandle == IntPtr.Zero || p.StartTime.ToFileTime()!=born ||
                 p.MainModule?.FileName is not string path ||

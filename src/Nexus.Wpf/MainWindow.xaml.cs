@@ -147,10 +147,13 @@ public partial class MainWindow : Window
                 UpdateStressPanel();
                 UpdateGpuLive();
                 UpdateCpuSensorWarning();
-                CollectDashSample();
-                UpdateBottleneck();
+                if (boost?.ReducedMonitoring != true || TestRunning || AnyBenchRunning || ++boostTick % 4 == 0)
+                {
+                    CollectDashSample();
+                    UpdateBottleneck();
+                }
                 if (PageBench.IsVisible) UpdateBenchLive();
-                if (PageOptimize.IsVisible) UpdateRamStatus();
+                if (PageOptimize.IsVisible) { UpdateRamStatus(); boost?.Sample(); }
 
             }
             catch (Exception ex) { StatusText.Text = $"Falha ao atualizar sensores: {ex.Message}"; }
@@ -926,6 +929,7 @@ public partial class MainWindow : Window
     /// <summary>Carrega a página NEXUS OTIMIZA quando ela é aberta (os ajustes do Windows só na primeira vez).</summary>
     private void InitOptimize()
     {
+        OpenBoost();
         if (!_optInit)
         {
             _optInit = true;

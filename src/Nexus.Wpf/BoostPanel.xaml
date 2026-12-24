@@ -1,0 +1,76 @@
+<UserControl x:Class="ResetExplode.BoostPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Border Style="{StaticResource CardBorder}" Padding="18" Margin="0,0,0,16">
+  <StackPanel>
+   <TextBlock Text="NEXUS BOOST" Style="{StaticResource H1}" AutomationProperties.AutomationId="BoostTitle"/>
+   <TextBlock Text="Visão geral  ·  Ações manuais com prévia e histórico" Style="{StaticResource Sub}"/>
+   <TextBlock Name="Metrics" TextWrapping="Wrap" Margin="0,10"/>
+   <Viewbox Height="48" Stretch="Fill"><Canvas Background="{DynamicResource Panel}" Width="600" Height="100"><Polyline Name="Graph" Stroke="{DynamicResource Accent}" StrokeThickness="3"/></Canvas></Viewbox>
+   <WrapPanel Margin="0,12,0,6">
+    <Button Content="RAM" Tag="0" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab0"/>
+    <Button Content="Armazenamento" Tag="1" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab1"/>
+    <Button Content="Energia" Tag="2" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab2"/>
+    <Button Content="Gaming Boost" Tag="3" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab3"/>
+    <Button Content="Rede" Tag="4" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab4"/>
+    <Button Content="Histórico e restauração" Tag="5" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab5"/>
+   </WrapPanel>
+   <Grid Name="Sections">
+    <StackPanel>
+     <TextBlock Text="APLICATIVOS EM SEGUNDO PLANO" Style="{StaticResource Label}"/>
+     <TextBlock Text="Reduz a memória residente sem encerrar programas. O efeito pode ser temporário e aumentar as falhas de página. Sem limpeza automática ou garantia de FPS." TextWrapping="Wrap"/>
+     <StackPanel Name="Targets" Margin="0,8"/>
+     <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Buscar aplicativos" Click="Discover"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Otimizar memória RAM" Click="Trim"/></WrapPanel>
+     <TextBlock Name="LastTrim" TextWrapping="Wrap"/>
+    </StackPanel>
+    <StackPanel Visibility="Collapsed">
+     <TextBlock Text="ARMAZENAMENTO" Style="{StaticResource Label}"/>
+     <TextBlock Text="A análise verifica todas as categorias. A limpeza inclui somente as marcadas. Shaders podem recompilar e causar travamentos momentâneos. Exclusão definitiva, sem restauração garantida." TextWrapping="Wrap"/>
+     <CheckBox Name="Recent" Content="Incluir arquivos recentes elegíveis (padrão acima de 7 dias)" Margin="0,10"/>
+     <StackPanel Name="Areas"/>
+     <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Analisar arquivos" Click="Scan"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Selecionar todos os elegíveis" Click="All"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Limpar selecionados" Click="Clean"/></WrapPanel>
+     <TextBlock Text="Lixeira de todas as unidades · confirmação separada. Cache de Otimização de Entrega sob controle do Windows." TextWrapping="Wrap" Margin="0,8"/>
+     <Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Esvaziar Lixeira…" Click="Bin" HorizontalAlignment="Left"/>
+     <Expander Header="Itens ignorados"><TextBox IsReadOnly="True" Name="Skipped" MaxHeight="120" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/></Expander>
+    </StackPanel>
+    <StackPanel Visibility="Collapsed">
+     <TextBlock Text="PLANOS DE ENERGIA" Style="{StaticResource Label}"/>
+     <TextBlock Name="Active" TextWrapping="Wrap"/>
+     <TextBlock Text="Maior consumo e temperatura podem reduzir a autonomia. A disponibilidade depende do hardware, Modern Standby e das políticas locais." TextWrapping="Wrap"/>
+     <ComboBox Name="Plans" Margin="0,8"/>
+     <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Atualizar planos" Click="PowerStatus"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Ativar plano" Click="ActivatePlan"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Restaurar plano" Click="RestorePlan"/></WrapPanel>
+     <Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Nexus Gaming · manter núcleos ativos na tomada" Click="Cores" HorizontalAlignment="Left"/>
+    </StackPanel>
+    <StackPanel Visibility="Collapsed">
+     <TextBlock Text="PERFIL DE JOGO" Style="{StaticResource Label}"/>
+     <ComboBox Name="Profiles" Margin="0,6"/>
+     <TextBlock Text="Selecione um jogo adicionado manualmente na Biblioteca. Autorize uma sessão por vez. Mantenha o Nexus aberto até o jogo terminar." TextWrapping="Wrap"/>
+     <ComboBox Name="Games" DisplayMemberPath="Name" Margin="0,6"/>
+     <CheckBox Name="Reduced" Content="Reduzir coletas secundárias do Nexus"/>
+     <CheckBox Name="SessionPower" Content="Alternar o plano durante a sessão"/>
+     <ComboBox Name="GamePlan" Margin="0,6"/>
+     <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Biblioteca" Click="Library"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Autorizar sessão" Click="Arm"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Encerrar e restaurar" Click="Stop"/></WrapPanel>
+     <TextBlock Name="SessionStatus" TextWrapping="Wrap"/>
+     <TextBlock Text="Repetição de teclas · não mede latência física. Atraso de 0 a 3 e velocidade de 0 a 31." TextWrapping="Wrap" Margin="0,10"/>
+     <WrapPanel><TextBlock Text="Atraso"/><ComboBox Name="Delay" Width="70"/><TextBlock Text="Velocidade"/><ComboBox Name="Speed" Width="70"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Aplicar repetição" Click="Keys"/></WrapPanel>
+     <TextBlock Text="Preferência por jogo e HAGS dependem do hardware e podem pedir reinicialização. Unreal Engine sem ajustes específicos validados. Configurações abaixo são gerenciadas pelo Windows." TextWrapping="Wrap" Margin="0,10"/>
+     <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="GPU e HAGS" Tag="display-advancedgraphics" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Modo de Jogo" Tag="gaming-gamemode" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Capturas" Tag="gaming-gamedvr" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Entrega P2P" Tag="delivery-optimization" Click="SettingsPage"/></WrapPanel>
+    </StackPanel>
+    <StackPanel Visibility="Collapsed">
+     <TextBlock Text="REDE  ·  SOMENTE LEITURA" Style="{StaticResource Label}"/>
+     <TextBlock Text="DNS das interfaces ativas. Alterações podem interromper conexões e não garantem menor ping." TextWrapping="Wrap"/>
+     <Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Consultar interfaces" Click="Network" HorizontalAlignment="Left"/>
+     <TextBlock Name="DnsList" TextWrapping="Wrap"/>
+    </StackPanel>
+    <StackPanel Visibility="Collapsed">
+     <TextBlock Text="RESTAURAÇÃO DO BOOST" Style="{StaticResource Label}"/>
+     <TextBlock Text="Selecione a alteração mais recente de cada ajuste. O Nexus preserva alterações externas. Arquivos excluídos e memória residente não são reversíveis." TextWrapping="Wrap"/>
+     <ComboBox Name="Changes" Margin="0,8"/>
+     <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Restaurar seleção" Click="Undo"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Restaurar todas as otimizações" Click="UndoAll"/></WrapPanel>
+     <TextBox Name="History" MaxHeight="200" VerticalScrollBarVisibility="Auto" IsReadOnly="True" TextWrapping="Wrap"/>
+    </StackPanel>
+   </Grid>
+   <ProgressBar Name="Progress" Height="6" Visibility="Collapsed"/>
+   <Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Cancelar" Name="CancelButton" Click="Cancel" Visibility="Collapsed" HorizontalAlignment="Left"/>
+   <TextBlock Name="Result" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource Accent}"/>
+  </StackPanel>
+ </Border>
+</UserControl>
