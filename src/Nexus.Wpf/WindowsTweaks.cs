@@ -254,7 +254,7 @@ public static class WindowsTweaks
         if (ActiveScheme() != id.ToString("D")) throw new InvalidOperationException("O plano anterior não foi restaurado.");
     }
 
-    private static string PowerCfg(string args)
+    internal static string PowerCfg(string args)
     {
         var psi = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, @"powercfg.exe"), args)
         {
