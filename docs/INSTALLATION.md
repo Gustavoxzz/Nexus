@@ -2,15 +2,15 @@
 
 Use uma conta autorizada em [Releases](https://github.com/Gustavoxzz/Nexus/releases). Verifique o nome, a versão e o SHA-256 publicado antes de executar. O instalador e o aplicativo não são assinados digitalmente. Não desative o Defender ou o SmartScreen.
 
-## PC Boost Update
+## Updater Hotfix
 
-Nexus-Setup-1.2.3-x64.exe é o instalador para Windows x64 com .NET 10 incluído. O ensaio usa a 1.2.2 oficial, destino padrão C:\Nexus, atalhos, preservação de dados, reabertura e desinstalação. Encerre as sessões e restaure ajustes pendentes antes de remover o aplicativo. O desinstalador não desfaz mudanças externas. Não distribua artefatos de desenvolvimento.
+Nexus-Setup-1.2.4-x64.exe é o instalador para Windows x64 com .NET 10 incluído. O ensaio usa a 1.2.3 oficial, destino padrão C:\Nexus, atalhos, preservação de dados, reabertura e desinstalação. Encerre as sessões e restaure ajustes pendentes antes de remover o aplicativo. O desinstalador não desfaz mudanças externas. Não distribua artefatos de desenvolvimento.
 
-## Instalação da 1.2.3
+## Instalação da 1.2.4
 
 Para atualizar de uma versão instalada das séries 1.1.x ou 1.2.x, feche o Nexus e mantenha o destino atual.
 
-1. Baixe Nexus-Setup-1.2.3-x64.exe e sua soma. Compare com `Get-FileHash .\Nexus-Setup-1.2.3-x64.exe -Algorithm SHA256`.
+1. Baixe Nexus-Setup-1.2.4-x64.exe e sua soma. Compare com `Get-FileHash .\Nexus-Setup-1.2.4-x64.exe -Algorithm SHA256`.
 2. Encerre o Nexus após concluir as operações. Execute o instalador, revise a elevação e use C:\Nexus ou a pasta Nexus de Arquivos de Programas. Outras localizações são bloqueadas para evitar binários elevados em caminhos graváveis. Uma pasta ocupada por outra instalação ou com permissões inadequadas será rejeitada.
 3. Use o atalho **Nexus** na área de trabalho ou no Menu Iniciar. O .NET 10 para Windows x64 está incluído. O instalador não instala drivers. Execute como usuário comum.
 
@@ -20,9 +20,9 @@ A versão 1.0.0 distribuída em ZIP era portátil. Feche-a e guarde a pasta orig
 
 Abra **Windows → Atualizações**. A alternativa manual é acessar Releases no GitHub pelo navegador, comparar as versões, conferir a soma e executar o instalador. A versão 1.0 não possui atualizador. Em versões instaladas, escolha o mesmo diretório. Se ocorrer falha, confirme a versão em Sobre e mantenha o instalador anterior e sua cópia de dados para recuperação. Não há garantia de recuperação após queda de energia.
 
-Para a consulta integrada opcional, crie no GitHub um token de acesso refinado com validade curta para **somente Gustavoxzz/Nexus**, permissão **Contents — Read-only** e metadados mínimos. No Gerenciador de Credenciais do Windows, adicione uma credencial genérica com endereço **Nexus/Gustavoxzz/Nexus**, usuário do GitHub e o token no campo de senha. Não envie o token a ninguém. Remova a credencial e revogue o token ao deixar de usar. Outros programas executados com sua identidade também podem acessar o cofre. A consulta ao iniciar é opcional e vem desligada.
+Na versão 1.2.4, vá a **Windows → Atualizações → Configurar autenticação**. Use um token refinado com acesso somente ao Nexus e leitura de conteúdo. Escolha **Validar e salvar**. O Windows guarda a credencial do perfil. Consulte o [guia do atualizador](UPDATER.md) para acesso, diagnóstico e remoção.
 
-O Nexus consulta o endpoint oficial latest, aceita somente tags estáveis vX.Y.Z e exige um único EXE x64 esperado na release mais nova. Revalida versão, identidade e digest antes do download. O redirecionamento para armazenamento autorizado não recebe a credencial. O download e a instalação têm confirmações distintas. O usuário pode cancelar o download. O Nexus valida tamanho, SHA-256 e estado de assinatura antes de abrir o instalador. Um instalador sem assinatura exige ciência explícita. O Windows pode impedir a execução. O resultado é conferido na próxima abertura. O ensaio 1.2.2 → 1.2.3 instala o EXE anterior após conferir a soma e aplica o novo instalador. O teste de ponta a ponta pelo cliente com Credential Manager depende de uma sessão comum autorizada. Se a transferência for interrompida, faça novo download completo. Não são reutilizados fragmentos.
+O Nexus consulta o endpoint oficial latest, aceita somente tags estáveis vX.Y.Z e exige um único EXE x64 esperado na release mais nova. Revalida versão, identidade e digest antes do download. O redirecionamento para armazenamento autorizado não recebe a credencial. O download e a instalação têm confirmações distintas. O usuário pode cancelar o download. O Nexus valida tamanho, SHA-256 e estado de assinatura antes de abrir o instalador. Um instalador sem assinatura exige ciência explícita. O Windows pode impedir a execução. O resultado é conferido na próxima abertura. O ensaio 1.2.3 → 1.2.4 instala o EXE anterior após conferir a soma e aplica o novo instalador. O teste de ponta a ponta pelo cliente com Credential Manager depende de uma sessão comum autorizada. Se a transferência for interrompida, faça novo download completo. Não são reutilizados fragmentos.
 
 ## Desinstalação
 

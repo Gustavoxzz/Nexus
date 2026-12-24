@@ -1,3 +1,13 @@
+# Nexus 1.2.4 · [Updater Hotfix](RELEASE_1.2.4.md)
+
+Branch fix/updater-124, revisão 741b95c, 239 testes. Em **Windows → Atualizações → Configurar autenticação**, valide e salve a credencial no cofre do perfil Windows. O Nexus exibe as versões, a data, as notas, o tamanho, a conexão, o acesso e o progresso. [Guia de atualização e diagnóstico](https://github.com/Gustavoxzz/Nexus/blob/main/docs/UPDATER.md).
+
+A página anterior dependia da criação manual de uma credencial e bloqueava também a consulta em modo administrador. A 1.2.4 separa consulta e instalação, invalida dados após falha e abre a última release estável no navegador padrão. A conta no navegador precisa de acesso próprio ao repositório privado.
+
+O arquivo conferido permanece bloqueado para escrita até o início da instalação. O Nexus aguarda o encerramento da janela e libera seu mutex antes de chamar o Inno Setup. A instalação exige confirmação em sessão comum sem cargas ou operações ativas.
+
+Se a consulta da 1.2.3 falhar, baixe o instalador desta release uma vez, mantenha a pasta anterior e configure o acesso na 1.2.4.
+
 # Nexus 1.2.3 — PC Boost Update
 
 Criado e desenvolvido por Gustavo Stelzer

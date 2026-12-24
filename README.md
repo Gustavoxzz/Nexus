@@ -4,7 +4,7 @@
 
 **Monitoramento, diagnóstico e gerenciamento de hardware para Windows.**
 
-![Version](https://img.shields.io/badge/release-1.2.3-2563eb?style=flat-square)
+![Version](https://img.shields.io/badge/release-1.2.4-2563eb?style=flat-square)
 ![Platform](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square)
 ![Framework](https://img.shields.io/badge/.NET-10%20LTS-512BD4?style=flat-square)
 ![UI](https://img.shields.io/badge/UI-WPF-334155?style=flat-square)
@@ -28,9 +28,13 @@ O Nexus reúne informações do computador em uma interface integrada, com foco 
 | Interface | Dashboard, temas, favoritos e busca |
 | Relatórios | Exportação de informações e configurações persistentes |
 
-## Versão estável 1.2.3 · PC Boost Update
+## Versão estável 1.2.4 · Updater Hotfix
 
 Criado e desenvolvido por Gustavo Stelzer
+
+Em **Windows → Atualizações → Configurar autenticação**, valide e salve a credencial no cofre do perfil Windows. O Nexus exibe as versões, a data, as notas, o tamanho, a conexão, o acesso e o progresso. [Guia de atualização e diagnóstico](https://github.com/Gustavoxzz/Nexus/blob/main/docs/UPDATER.md).
+
+### Nexus Boost
 
 Abra **Otimização → Nexus Boost** para consultar a RAM, escolher aplicativos em segundo plano e reduzir a memória residente sem encerrá-los. Analise temporários antes de confirmar exclusões. Para jogos, autorize uma sessão por vez e confira as mudanças reversíveis no histórico.
 
@@ -44,7 +48,7 @@ O [catálogo de imagens](docs/LOGOS.md) informa a origem dos 21 vetores licencia
 
 Em **Sensores → Diagnóstico CPU**, consulte o serviço PawnIO, a versão e o caminho registrado, o acesso ao dispositivo e as leituras. Copie o relatório sem iniciar uma carga.
 
-**[Instalar Nexus 1.2.3 x64](https://github.com/Gustavoxzz/Nexus/releases/download/v1.2.3/Nexus-Setup-1.2.3-x64.exe)** · [Notas e SHA-256](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.2.3) · [Validação Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/51603943969)
+**[Instalar Nexus 1.2.4 x64](https://github.com/Gustavoxzz/Nexus/releases/download/v1.2.4/Nexus-Setup-1.2.4-x64.exe)** · [Notas e SHA-256](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.2.4) · [Validação Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/51606320663)
 
 O dashboard oferece cinco atalhos. Temporários abre a área de otimização com a análise de arquivos. Inicialização abre a lista de aplicativos de inicialização. Atualizações e Debloat abrem as respectivas abas do Nexus. Restauração abre a central de recuperação. Nenhum atalho apaga arquivos, altera a inicialização, instala atualizações ou restaura o sistema automaticamente.
 
@@ -60,7 +64,7 @@ Capturas do aplicativo instalado no runner Windows · versão 1.2.2
 
 ![Inventário da área Windows no runner](docs/images/nexus-windows-1.2.2.png)
 
-O [CI da versão](https://github.com/Gustavoxzz/Nexus/actions/runs/51603943969) aprovou 231 testes e verificou 22 páginas e 8 abas no Windows. A [versão portátil 1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0) continua disponível.
+O [CI da versão](https://github.com/Gustavoxzz/Nexus/actions/runs/51606320663) aprovou 239 testes e verificou 22 páginas e 8 abas no Windows. A [versão portátil 1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0) continua disponível.
 
 ## Instalação
 
@@ -69,12 +73,12 @@ O [CI da versão](https://github.com/Gustavoxzz/Nexus/actions/runs/51603943969) 
 3. Abra o atalho **Nexus** como usuário comum. Se já usa o pacote portátil 1.0.0, mantenha-o em outra pasta para preservar a versão anterior.
 
 ```powershell
-Get-FileHash .\Nexus-Setup-1.2.3-x64.exe -Algorithm SHA256
+Get-FileHash .\Nexus-Setup-1.2.4-x64.exe -Algorithm SHA256
 ```
 
 > O instalador e o executável não possuem assinatura digital. Mantenha as proteções do Windows ativas. Sensores e operações avançadas dependem de hardware, permissões e drivers compatíveis.
 
-[Instalação, atualização privada e desinstalação](docs/INSTALLATION.md) · [Resultados da 1.2.3](docs/RELEASE_1.2.3.md) · [Checklist físico](docs/SENSORES.md)
+[Instalação, atualização privada e desinstalação](docs/INSTALLATION.md) · [Resultados da 1.2.4](docs/RELEASE_1.2.4.md) · [Checklist físico](docs/SENSORES.md)
 
 ## Documentação
 
