@@ -16,22 +16,24 @@ internal sealed class BoostHistory
     public Guid? Gaming {get;set;}
     static string Location => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Nexus","Boost.dat");
 
-    internal static BoostHistory Load() => File.Exists(Location)
-        ? JsonSerializer.Deserialize<BoostHistory>(ProtectedData.Unprotect(File.ReadAllBytes(Location),null,DataProtectionScope.CurrentUser))
+    internal static BoostHistory Load() => Read(Location);
+    internal static BoostHistory Read(string path) => File.Exists(path)
+        ? JsonSerializer.Deserialize<BoostHistory>(ProtectedData.Unprotect(File.ReadAllBytes(path),null,DataProtectionScope.CurrentUser))
             ?? throw new InvalidDataException("Histórico inválido")
         : new();
 
-    internal void Save()
+    internal void Save() => Write(Location);
+    internal void Write(string path)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(Location)!);
-        var temp=Location+"."+Guid.NewGuid().ToString("N");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var temp=path+"."+Guid.NewGuid().ToString("N");
         var data=ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(this),null,DataProtectionScope.CurrentUser);
         using(var fs=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
         {
             fs.Write(data);
             fs.Flush(true);
         }
-        File.Move(temp,Location,true);
+        File.Move(temp,path,true);
     }
 
     internal void Note(string message)
@@ -40,9 +42,10 @@ internal sealed class BoostHistory
         if (Events.Count>150) Events.RemoveRange(150,Events.Count-150);
     }
 
-    internal void Apply(string key,string value,Func<string> read,Action<string> write,Action persist)
+    internal void Apply(string key,string value,Func<string> read,Action<string> write,Action persist,string? expected=null)
     {
         string before=read();
+        if(expected!=null && before!=expected) throw new InvalidOperationException("Estado divergente");
         if (before==value) return;
         if (Pending.LastOrDefault(x=>x.Key==key) is { } prior && prior.Applied!=before)
             throw new InvalidOperationException("Estado alterado externamente. Revise o histórico.");
@@ -154,4 +157,14 @@ internal static class BoostKeys
         uint value=uint.Parse(text);
         if (value>(speed?31:3) || !Write(speed?11u:23u,value,0,3)) throw new IOException("Ajuste de repetição recusado");
     }
+}
+
+internal record GameOptions(bool Reduced,bool SwitchPlan,int Index)
+{
+    internal static GameOptions For(int profile)=>profile switch {
+        0 or 3=>new(false,false,2),
+        1=>new(true,false,2),
+        2=>new(true,true,1),
+        _=>throw new ArgumentOutOfRangeException(nameof(profile))
+    };
 }

@@ -38,7 +38,7 @@ $before = (Get-FileHash $settings).Hash
 Invoke-Setup "$root\unins000.exe" remove
 if ((Test-Path "$root\Nexus.exe") -or (Test-Path $key) -or (Test-Path $desktop) -or (Test-Path $menu)) { throw 'Desinstalação incompleta' }
 $previous = 'artifacts/previous/Nexus-Setup-1.2.2-x64.exe'
-if ((Get-FileHash $previous).Hash -ne '961a92d668c79536fb3120879865c1d283d739083a12ffdac2ad700ad8488109') { throw 'SHA da versão anterior' }
+if ((Get-FileHash $previous).Hash -ne '941619ed94370858901bf62ffa9b9fafcefec522167abc126835953291d709ca') { throw 'SHA da versão anterior' }
 Invoke-Setup (Resolve-Path $previous).Path baseline
 Verify-Install '1.2.2'
 Set-Content "$root\unrelated.txt" 'preserve'

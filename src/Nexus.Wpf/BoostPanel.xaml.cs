@@ -60,9 +60,11 @@ public partial class BoostPanel : UserControl
         Profiles.ItemsSource=new[]{"Padrão","Gaming","Desempenho máximo","Personalizado"};
         Profiles.SelectionChanged+=(_,_)=>{
             int i=Profiles.SelectedIndex;
-            Reduced.IsChecked=i is 1 or 2;
-            SessionPower.IsChecked=i==2;
-            GamePlan.SelectedIndex=i==2?1:2;
+            if(i<0) return;
+            var options=GameOptions.For(i);
+            Reduced.IsChecked=options.Reduced;
+            SessionPower.IsChecked=options.SwitchPlan;
+            GamePlan.SelectedIndex=options.Index;
             Reduced.IsEnabled=SessionPower.IsEnabled=GamePlan.IsEnabled=i==3;
         };
         Profiles.SelectedIndex=1;
@@ -220,6 +222,54 @@ public partial class BoostPanel : UserControl
         Record(hr==0?"Lixeira esvaziada":$"Lixeira · cancelado ou incompleto ({hr:X8})");
     });
 
+
+    void AdvancedRead(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        AdvancedStatus.Text=BoostAdvanced.Delivery();
+        foreach(var name in new[]{"SysMain","WSearch","NTFS"})
+        {
+            try { AdvancedStatus.Text+=$"\n{name} · "+(name=="NTFS"?BoostAdvanced.Access():BoostAdvanced.Status(name)); }
+            catch(Exception ex) { AdvancedStatus.Text+=$"\n{name} · {ex.Message}"; }
+        }
+    });
+    void Advanced(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        string name=(string)((Button)sender).Tag;
+        if(!SensorMonitor.IsElevated) throw new InvalidOperationException("Exige administrador e autorização local.");
+        if(name=="NTFS")
+        {
+            string old=BoostAdvanced.Access();
+            if(old is not ("0" or "1")) throw new InvalidOperationException("Controle automático preservado.");
+            string next=old=="0"?"1":"0";
+            if(!Confirm($"Último acesso NTFS · {old} → {next} em todos os volumes. Pode afetar backups e auditoria. Reinicialização possível.")) return;
+            var first=true;
+            Log.Apply(name,next,()=>{
+                var value=BoostAdvanced.Access();
+                if(first && value!=old) throw new InvalidOperationException("Estado alterado");
+                first=false;
+                return value;
+            },BoostAdvanced.SetAccess,Log.Save);
+        }
+        else
+        {
+            string old=BoostAdvanced.Status(name);
+            string next=old.Split('/')[0] switch {
+                "Running"=>old.Replace("Running/","Stopped/"),
+                "Stopped"=>old.Replace("Stopped/","Running/"),
+                _=>throw new InvalidOperationException("Estado transitório")
+            };
+            if(!Confirm($"{name} · {old} → {next}. Pode afetar pesquisas ou carregamento de aplicativos. Manter inicialização atual?")) return;
+            var first=true;
+            Log.Apply(name,next,()=>{
+                var value=BoostAdvanced.Status(name);
+                if(first && value!=old) throw new InvalidOperationException("Estado alterado");
+                first=false;
+                return value;
+            },v=>BoostAdvanced.SetStatus(name,v),Log.Save);
+        }
+        AdvancedRead(sender,e);
+        RefreshHistory();
+        Result.Text="Estado verificado · "+name;
+    });
+
     void PowerStatus(object sender,RoutedEventArgs e)=>Guarded(()=>{
         Active.Text="Ativo · "+power.Description()+"\nDisponíveis · "+string.Join(", ",power.List().Values);
     });
@@ -256,6 +306,13 @@ public partial class BoostPanel : UserControl
             case "Atraso": case "Velocidade":
                 bool speed=c.Key=="Velocidade";
                 Log.Restore(c,()=>BoostKeys.Get(speed),x=>BoostKeys.Set(speed,x),Log.Save); break;
+            case "NTFS": Log.Restore(c,BoostAdvanced.Access,BoostAdvanced.SetAccess,Log.Save); break;
+            case "SysMain": case "WSearch":
+                Log.Restore(c,()=>BoostAdvanced.Status(c.Key),v=>BoostAdvanced.SetStatus(c.Key,v),Log.Save); break;
+            case string key when key.StartsWith("Prioridade/",StringComparison.Ordinal):
+                Log.Restore(c,()=>BoostMemory.Priority(key) is string status && status!="Ended"?status:c.Before,
+                    v=>BoostMemory.Priority(key,v),Log.Save);
+                break;
             default: throw new InvalidDataException();
         }
         RefreshHistory();
@@ -291,14 +348,26 @@ public partial class BoostPanel : UserControl
         if(DnsList.Text=="") DnsList.Text="Nenhuma interface ativa detectada.";
     });
 
-    BoostChange? sessionChange;
+    readonly List<BoostChange> sessionChanges=new();
+    bool elevateGame;
+    BoostTarget[] lower=[];
+    void ChangePriority(string key,BoostTarget? target)
+    {
+        if(BoostMemory.Priority(key)!="Normal") throw new InvalidOperationException("Prioridade já alterada.");
+        Log.Apply(key,target==null?"AboveNormal":"BelowNormal",()=>BoostMemory.Priority(key),
+            v=>BoostMemory.Priority(key,v,target,game),Log.Save,"Normal");
+    }
     void Arm(object sender,RoutedEventArgs e)=>Guarded(()=>{
         if(Profiles.SelectedIndex==0) { UndoAll(sender,e); return; }
         if(Games.SelectedItem is not CustomGame g || !Path.IsPathFullyQualified(g.Exe) ||
            !g.Exe.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) || !File.Exists(g.Exe))
             throw new InvalidOperationException("Adicione um executável na Biblioteca e selecione o jogo.");
         string? choice=SessionPower.IsChecked==true ? (string)GamePlan.SelectedItem : null;
-        if(!Confirm($"{g.Exe}\nPlano · {choice??"manter"}\nMonitoramento reduzido · {Reduced.IsChecked}\nAutorizar até o primeiro encerramento? Um plano criado permanecerá disponível. Pode aumentar consumo e temperatura.")) return;
+        var selected=BackgroundPriority.IsChecked==true ? Targets.Children.OfType<CheckBox>().Where(x=>x.IsChecked==true).Select(x=>(BoostTarget)x.Tag).ToArray() : Array.Empty<BoostTarget>();
+        if(BackgroundPriority.IsChecked==true && selected.Length==0) throw new InvalidOperationException("Selecione os aplicativos na aba RAM.");
+        if(!Confirm($"Elevar prioridade do jogo · {GamePriority.IsChecked}\nReduzir · {string.Join(", ",selected.Select(x=>x.ToString()))}\n{g.Exe}\nPlano · {choice??"manter"}\nMonitoramento reduzido · {Reduced.IsChecked}\nAutorizar até o primeiro encerramento? Um plano criado permanecerá disponível. Pode aumentar consumo e temperatura.")) return;
+        lower=selected;
+        elevateGame=GamePriority.IsChecked==true;
         game=g.Exe;
         plan=choice;
         reduce=Reduced.IsChecked==true;
@@ -325,12 +394,16 @@ public partial class BoostPanel : UserControl
             if(running==null) return;
             _=running.Handle;
             if(running.HasExited) { End(); return; }
-            if(plan!=null)
+            if(elevateGame && running.MainWindowHandle==0) { running.Dispose(); running=null; return; }
+            int count=Log.Pending.Count;
+            try
             {
-                int count=Log.Pending.Count;
-                try { ApplyPlan(plan); }
-                finally { if(Log.Pending.Count>count) sessionChange=Log.Pending.Last(); }
+                if(plan!=null) ApplyPlan(plan);
+                if(elevateGame) ChangePriority(BoostMemory.PriorityKey(running.Id,running.StartTime.ToFileTime(),true),null);
+                foreach(var target in lower)
+                    ChangePriority(BoostMemory.PriorityKey(target.Id,target.Born,false),target);
             }
+            finally { sessionChanges.AddRange(Log.Pending.Skip(count)); }
             SessionStatus.Text="Sessão ativa · "+game;
         }
         catch(Exception ex) { Guarded(End); Result.Text="Sessão interrompida · "+ex.Message+" · confira o histórico."; }
@@ -342,9 +415,13 @@ public partial class BoostPanel : UserControl
         running?.Dispose();
         running=null;
         SessionStatus.Text="Sessão encerrada";
-        var change=sessionChange;
-        sessionChange=null;
-        if(change!=null) Restore(change);
+        var failed=new List<string>();
+        foreach(var c in sessionChanges.AsEnumerable().Reverse())
+        {
+            try { Restore(c); } catch(Exception ex) { failed.Add(c.Key+" · "+ex.Message); }
+        }
+        sessionChanges.Clear();
+        if(failed.Count>0) Record("Restauração pendente · "+string.Join("\n",failed));
     }
     void Stop(object sender,RoutedEventArgs e)=>Guarded(End);
 }

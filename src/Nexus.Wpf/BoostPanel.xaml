@@ -48,11 +48,27 @@
      <CheckBox Name="SessionPower" Content="Alternar o plano durante a sessão"/>
      <ComboBox Name="GamePlan" Margin="0,6"/>
      <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Biblioteca" Click="Library"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Autorizar sessão" Click="Arm"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Encerrar e restaurar" Click="Stop"/></WrapPanel>
+     <CheckBox Name="GamePriority" Content="Steam · elevar de Normal para Acima do normal" Margin="0,6"/>
+     <CheckBox Name="BackgroundPriority" Content="Abaixo do normal para a seleção da aba RAM"/>
+     <TextBlock Text="Prioridades exigem sessão comum. Selecione aplicativos em segundo plano na aba RAM antes de autorizar." TextWrapping="Wrap"/>
      <TextBlock Name="SessionStatus" TextWrapping="Wrap"/>
      <TextBlock Text="Repetição de teclas · não mede latência física. Atraso de 0 a 3 e velocidade de 0 a 31." TextWrapping="Wrap" Margin="0,10"/>
      <WrapPanel><TextBlock Text="Atraso"/><ComboBox Name="Delay" Width="70"/><TextBlock Text="Velocidade"/><ComboBox Name="Speed" Width="70"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Aplicar repetição" Click="Keys"/></WrapPanel>
      <TextBlock Text="Preferência por jogo e HAGS dependem do hardware e podem pedir reinicialização. Unreal Engine sem ajustes específicos validados. Configurações abaixo são gerenciadas pelo Windows." TextWrapping="Wrap" Margin="0,10"/>
      <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="GPU e HAGS" Tag="display-advancedgraphics" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Modo de Jogo" Tag="gaming-gamemode" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Capturas" Tag="gaming-gamedvr" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Entrega P2P" Tag="delivery-optimization" Click="SettingsPage"/></WrapPanel>
+     <Expander Header="Avançado · administrador · ações individuais" Margin="0,12,0,0">
+      <StackPanel>
+       <TextBlock Text="Parar SysMain pode retardar carregamentos. Parar WSearch afeta pesquisa, Menu Iniciar e indexação. O tipo de inicialização é preservado. O Windows pode reativar os serviços." TextWrapping="Wrap"/>
+       <TextBlock Text="Último acesso NTFS afeta todos os volumes, backups e auditoria. 0 atualiza, 1 desativa, 2 e 3 são gerenciados pelo sistema. Pode exigir reinicialização." TextWrapping="Wrap"/>
+       <TextBlock Name="AdvancedStatus" TextWrapping="Wrap" Margin="0,8"/>
+       <WrapPanel>
+        <Button Style="{StaticResource OutlineButton}" Content="Consultar estados" Click="AdvancedRead"/>
+        <Button Style="{StaticResource OutlineButton}" Content="Alternar SysMain" Click="Advanced" Tag="SysMain"/>
+        <Button Style="{StaticResource OutlineButton}" Content="Alternar indexação" Click="Advanced" Tag="WSearch"/>
+        <Button Style="{StaticResource OutlineButton}" Content="Alternar último acesso" Click="Advanced" Tag="NTFS"/>
+       </WrapPanel>
+      </StackPanel>
+     </Expander>
     </StackPanel>
     <StackPanel Visibility="Collapsed">
      <TextBlock Text="REDE  ·  SOMENTE LEITURA" Style="{StaticResource Label}"/>

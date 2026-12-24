@@ -115,4 +115,60 @@ internal static class BoostMemory
             return p.WorkingSet64;
         });
     }
+
+    [DllImport("kernel32")] static extern uint GetPriorityClass(SafeProcessHandle process);
+    [DllImport("kernel32")] static extern bool SetPriorityClass(SafeProcessHandle process,uint priority);
+
+    // The journal stores only PID, creation time and direction. Never replay a
+    // pending change into another process after PID reuse.
+    internal static string PriorityKey(int pid,long born,bool game)=>$"Prioridade/{pid}/{born}/{(game?"jogo":"fundo")}";
+    internal static string Priority(string key,string? set=null,BoostTarget? background=null,string? gamePath=null)
+    {
+        var fields=key.Split('/');
+        int pid=int.Parse(fields[1]);
+        long born=long.Parse(fields[2]);
+        bool game=fields[3]=="jogo";
+        using var self=Process.GetCurrentProcess();
+        using var h=OpenProcess(set==null?0x400u:0x600u,false,pid);
+        if(h.IsInvalid)
+        {
+            if(Marshal.GetLastWin32Error()==87) return "Ended";
+            throw new UnauthorizedAccessException("Processo inacessível");
+        }
+        if(!GetProcessTimes(h,out var stamp,out var exit,out _,out _)) throw new UnauthorizedAccessException();
+        if(stamp!=born || exit!=0) return "Ended";
+        using var p=Process.GetProcessById(pid);
+        if(pid<=4 || pid==self.Id || p.SessionId!=self.SessionId || self.SessionId==0 ||
+           !IsProcessCritical(h,out bool critical) || critical || !OpenProcessToken(h,8,out var token))
+            throw new UnauthorizedAccessException();
+        using(token)
+        using(var owner=new WindowsIdentity(token.DangerousGetHandle()))
+        using(var me=WindowsIdentity.GetCurrent())
+            if(owner.User==null || me.User==null || !owner.User.Equals(me.User)) throw new UnauthorizedAccessException();
+        if(set!=null)
+        {
+            var desired=set switch {
+                "Normal"=>32u, "AboveNormal" when game=>0x8000u, "BelowNormal" when !game=>0x4000u,
+                _=>throw new InvalidOperationException("Prioridade fora dos limites")
+            };
+            if(desired!=32)
+            {
+                if(SensorMonitor.IsElevated || GetPriorityClass(h)!=32) throw new InvalidOperationException("Requer sessão comum e prioridade normal.");
+                if(game)
+                {
+                    if(p.MainWindowHandle==0 || gamePath==null || !gamePath.Equals(p.MainModule?.FileName,StringComparison.OrdinalIgnoreCase) ||
+                       !gamePath.Contains(@"\steamapps\common\",StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("Prioridade disponível apenas para janela de jogo verificada na biblioteca Steam.");
+                }
+                else if(background==null || (Inspect(p,h,self.SessionId) with { Bytes=background.Bytes })!=background)
+                    throw new InvalidOperationException("Aplicativo de fundo mudou");
+            }
+            else if(GetPriorityClass(h)!=(game?0x8000u:0x4000u)) throw new InvalidOperationException("Prioridade alterada externamente");
+            if(!SetPriorityClass(h,desired)) throw new UnauthorizedAccessException();
+        }
+        return GetPriorityClass(h) switch {
+            32=>"Normal",0x8000=>"AboveNormal",0x4000=>"BelowNormal",
+            _=>throw new InvalidOperationException("Prioridade não gerenciada")
+        };
+    }
 }
