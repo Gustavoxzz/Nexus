@@ -1,7 +1,7 @@
 name: Nexus WPF Windows x64
 on:
   push:
-    branches: [feat/pc-boost-123, main]
+    branches: [fix/updater-124, main]
     paths: ['src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**', 'packaging/wpf-*', 'docs/licenses/**', 'global.json', '.github/workflows/wpf-ci.yml']
   pull_request:
     paths: ['src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**', 'packaging/wpf-*', 'docs/licenses/**', 'global.json', '.github/workflows/wpf-ci.yml']
@@ -23,7 +23,16 @@ jobs:
       - name: Build WPF application
         run: dotnet build src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --no-restore -warnaserror
       - name: Test WPF services and safety guards
-        run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release
+        run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --filter "FullyQualifiedName!~PrivateReleaseOnline"
+      - name: Verify private latest with Nexus HTTP client and authenticated download
+        env:
+          NEXUS_CI_READ: ${{ github.token }}
+        run: |
+          dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~PrivateReleaseOnline"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $verified = Get-ChildItem "$env:RUNNER_TEMP/verified-update/*.exe"
+          if (@($verified).Count -ne 1) { throw 'Download não confirmado' }
+          Write-Host "Cliente Nexus online · $($verified.Name) · SHA256 $((Get-FileHash $verified.FullName).Hash)"
       - name: Check package vulnerabilities
         run: |
           Get-Content "$env:RUNNER_TEMP/catalog-count.txt"
@@ -37,10 +46,17 @@ jobs:
       - name: Verify distribution, collect licenses and create ZIP
         shell: pwsh
         run: ./packaging/wpf-package.ps1
-      - name: Fetch official 1.2.2 installer
+      - name: Fetch official 1.2.3 installer
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download v1.2.2 --pattern Nexus-Setup-1.2.2-x64.exe --dir artifacts/previous
+        run: |
+          $baseline = "$env:RUNNER_TEMP/verified-update/Nexus-Setup-1.2.3-x64.exe"
+          if (Test-Path $baseline) {
+            New-Item -ItemType Directory -Force artifacts/previous | Out-Null
+            Copy-Item $baseline artifacts/previous/
+          } else {
+            gh release download v1.2.3 --pattern Nexus-Setup-1.2.3-x64.exe --dir artifacts/previous
+          }
       - name: Validate setup, navigation, upgrade and uninstall on hosted Windows
         run: ./packaging/wpf-install-test.ps1
       - uses: actions/upload-artifact@v7
@@ -51,13 +67,13 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          path: artifacts/setup/Nexus-Setup-1.2.3-x64.exe
+          path: artifacts/setup/Nexus-Setup-1.2.4-x64.exe
           archive: false
           retention-days: 14
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          path: artifacts/setup/Nexus-Setup-1.2.3-x64.exe.sha256
+          path: artifacts/setup/Nexus-Setup-1.2.4-x64.exe.sha256
           archive: false
           retention-days: 14
           if-no-files-found: error

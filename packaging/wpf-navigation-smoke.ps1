@@ -107,6 +107,14 @@ try {
     foreach ($tab in @('TabDebloat','TabSoftware','TabPrivacy','TabOptimize','TabGaming','TabCustom','TabHistory','TabUpdates','TabDebloat')) {
         for ($i = 0; $i -lt 60 -and !(Node $tab).Current.IsEnabled; $i++) { Start-Sleep -Milliseconds 250 }
         OpenPage $tab
+        if ($tab -eq 'TabUpdates') {
+            foreach ($control in @('WinCheck','WinDownload','WinRelease','WinAuth','WinCopy','WinConnection')) { [void](Node $control) }
+            if ((Node 'WinVersion').Current.Name -notlike 'Instalada 1.2.4*') { throw 'Versão instalada divergente' }
+            (Node 'WinAuth').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+            if (!(Node 'ReleaseSecret').Current.IsPassword) { throw 'Credencial sem máscara' }
+            (Node 'WinAuth').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+            Write-Host 'Atualizador · versão, controles e credencial mascarada OK'
+        }
         if ($tab -eq 'TabSoftware') {
             for ($i = 0; $i -lt 60 -and !(Node 'WinRefresh').Current.IsEnabled; $i++) { Start-Sleep -Milliseconds 250 }
             if ((Node 'WinStatus').Current.Name -notlike '96 aplicativos*') { throw 'Catálogo não carregado' }

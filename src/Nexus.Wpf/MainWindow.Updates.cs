@@ -21,8 +21,8 @@ public partial class MainWindow
     {
         WinAuto.IsChecked = _settings.CheckOnStartup;
         var details=_available is {} r ? $" · {r.Published?.ToLocalTime().ToString("g") ?? "sem data"} · {r.Size/1048576d:N2} MiB" : "";
-        WinVersion.Text = $"Instalada {OfficialUpdates.Installed} · Última versão {_available?.Version.ToString() ?? "—"}{details}\\n" +
-            $"Última consulta bem-sucedida {_settings.LastUpdateCheck?.ToLocalTime().ToString("g") ?? "—"} · {_updateMessage}\\n{_settings.InstallStatus}";
+        WinVersion.Text = $"Instalada {OfficialUpdates.Installed} · Última versão {_available?.Version.ToString() ?? "—"}{details}\n" +
+            $"Última consulta bem-sucedida {_settings.LastUpdateCheck?.ToLocalTime().ToString("g") ?? "—"} · {_updateMessage}\n{_settings.InstallStatus}";
         WinConnection.Text=$"Conexão · {_connection}   |   Autenticação · {_auth}";
         WinDownload.IsEnabled = _available?.Version > OfficialUpdates.Installed;
         WinNotes.IsEnabled = _available != null;
