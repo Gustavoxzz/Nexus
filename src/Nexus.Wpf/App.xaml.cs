@@ -8,6 +8,31 @@ public partial class App : Application
 {
     // Uma única instância: abrir o NEXUS de novo só traz a janela que já está aberta para a frente.
     private static Mutex? _single;
+    private static System.IO.FileStream? _verified;
+    internal static bool InstallPending => _verified!=null;
+
+    // Retain the read lock from the final hash check until ShellExecute.
+    internal static void ScheduleInstall(System.IO.FileStream verified) => _verified=verified;
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        base.OnExit(e);
+        _single?.Dispose();
+        if (_verified is not { } file) return;
+        using (file)
+        {
+            try
+            {
+                using var started=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file.Name) {
+                    WorkingDirectory=System.IO.Path.GetDirectoryName(file.Name)!, UseShellExecute=true, Verb="runas"
+                }) ?? throw new System.IO.IOException();
+            }
+            catch
+            {
+                MessageBox.Show("Instalação cancelada ou bloqueada pelo Windows. Reabra o Nexus para tentar novamente.", "Nexus");
+            }
+        }
+    }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string? cls, string title);
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr h, int cmd);

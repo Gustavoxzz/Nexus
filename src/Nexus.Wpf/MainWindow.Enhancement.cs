@@ -19,6 +19,8 @@ public partial class MainWindow
     private async void WindowsTab_Checked(object sender, RoutedEventArgs e)
     {
         if (WindowsBody == null) return;
+        ReleaseSecret.Clear();
+        AuthPanel.Visibility = Visibility.Collapsed;
         _module = (string)((RadioButton)sender).Tag;
         bool debloat = _module == "Debloat", history = _module == "History", software = _module == "Software";
         bool list = debloat || history || software;
@@ -161,13 +163,13 @@ public partial class MainWindow
                 break;
             case "Updates":
                 WinGuideInfo.Text = "Use uma conta com leitura do repositório privado. O Nexus nunca baixa ou instala sem confirmação.";
-                Link("Releases no GitHub", "Releases");
+
                 RenderUpdate();
                 break;
         }
     }
 
-    private static string? Destination(string key) => key switch
+    internal static string? Destination(string key) => key switch
     {
         "Location" => "ms-settings:privacy-location", "Background" => "ms-settings:privacy-backgroundapps",
         "Installed" => "ms-settings:appsfeatures", "Privacy" => "ms-settings:privacy", "Diagnostics" => "ms-settings:privacy-feedback",
@@ -176,7 +178,7 @@ public partial class MainWindow
         "Power" => "ms-settings:powersleep", "Storage" => "ms-settings:storagesense",
         "Notifications" => "ms-settings:notifications", "Colors" => "ms-settings:colors",
         "Taskbar" => "ms-settings:taskbar", "Start" => "ms-settings:personalization-start",
-        "Themes" => "ms-settings:themes", "Releases" => "https://github.com/Gustavoxzz/Nexus/releases",
+        "Themes" => "ms-settings:themes", "Releases" => OfficialUpdates.Browser,
         _ => null
     };
 
@@ -243,7 +245,7 @@ public partial class MainWindow
                 case "Launcher": NavLauncher.IsChecked = true; return;
                 case "Overlay": NavOverlay.IsChecked = true; return;
                 case "Bottleneck": NavBottleneck.IsChecked = true; return;
-                case "Notes": case "Check": case "Download": await UpdateCommand(command, cancel.Token); return;
+                case "Authenticate": case "Notes": case "Check": case "Download": await UpdateCommand(command, cancel.Token); return;
                 case "Clear": WinPackages.UnselectAll(); ShowCatalog(); return;
                 case "Low": case "Moderate": case "High": case "Gamer": case "Minimal":
                     if (command is "High" or "Minimal" && !ConfirmChange("Incluir aplicativos de alto risco na seleção? Revise os dados salvos e as dependências antes da remoção.")) return;
@@ -335,7 +337,7 @@ public partial class MainWindow
             WinCancel.IsEnabled = false;
             Sidebar.IsEnabled = WindowsBody.IsEnabled = WindowsTabs.IsEnabled = true;
             _winCts = null;
-            if (_startInstaller != null) Close();
+            if (App.InstallPending) Close();
         }
     }
 

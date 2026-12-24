@@ -78,9 +78,18 @@ public partial class MainWindow
         BtnDrvBoardPage.IsEnabled = b.SupportUrl.Length > 0;
     }
 
+    internal static ProcessStartInfo ExternalUrl(string url)
+    {
+        if(!Uri.TryCreate(url,UriKind.Absolute,out var uri) || uri.Scheme!=Uri.UriSchemeHttps ||
+            !uri.IsDefaultPort || uri.UserInfo.Length!=0 || uri.Host.Length==0)
+            throw new InvalidOperationException("Endereço externo não permitido.");
+        return new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute=true, Verb="open" };
+    }
+
     private static void OpenUrl(string url)
     {
-        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+        try { Process.Start(ExternalUrl(url))?.Dispose(); }
+        catch { MessageBox.Show("Não foi possível abrir o link. Confira o navegador padrão e as políticas do Windows.", "Nexus"); }
     }
 
     private void BtnDrvGpuPage_Click(object sender, RoutedEventArgs e)
