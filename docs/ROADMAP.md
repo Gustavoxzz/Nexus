@@ -57,7 +57,7 @@ Antes de ampliar o escopo, validar os fluxos de recuperação em Windows cliente
 
 | Versão | Prioridade |
 | --- | --- |
-| 1.3.0 Gaming Experience | Perfis de jogos, FPS, frametime, overlay e launchers |
+| 1.3.0 Gaming Experience | Identidade visual independente, dashboard, navegação e menu lateral, padronização visual, ícones do Software Center, correção RTX/DXR e revisão geral. Preservar o planejamento de perfis, FPS, frametime, overlay e launchers |
 | 1.4.0 Hardware Intelligence | Histórico de sensores, gargalos, estabilidade, relatórios e benchmarks |
 | 1.5.0 Smart Maintenance & Nexus Profiles | Manutenção autorizada, backup, migração e perfis completos |
 | 1.6.0 Deployment | ISO, WIM, provisionamento e preparação de ambientes |

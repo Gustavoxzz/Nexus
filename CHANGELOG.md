@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.3 — PC Boost Update · em validação
+
+- Nexus Boost integrado à página de otimização. Métricas, seleção de janelas e redução explícita do working set.
+- Análise, cancelamento e limpeza com validação por handle. Confirmações separadas para a Lixeira e o cache de entrega.
+- Energia, sessão de jogos, teclado, suspensão seletiva, histórico por usuário e recuperação de falhas parciais.
+- [Matriz de compatibilidade e validações pendentes](docs/BOOST.md). O problema conhecido do benchmark RTX/DXR continua para 1.3.0.
+
 ## 1.2.2 — Full Control Refinement
 
 A 1.2.2 separa a coleta e a supervisão térmica da interface, registra eventos em **%LOCALAPPDATA%\Nexus\Logs** e diferencia falhas do WinGet de restrições por elevação. Veja [diagnóstico sem carga](https://github.com/Gustavoxzz/Nexus/blob/main/docs/SENSORES.md).

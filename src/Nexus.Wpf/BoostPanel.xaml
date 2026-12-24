@@ -27,8 +27,9 @@
      <CheckBox Name="Recent" Content="Incluir arquivos recentes elegíveis (padrão acima de 7 dias)" Margin="0,10"/>
      <StackPanel Name="Areas"/>
      <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Analisar arquivos" Click="Scan"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Selecionar todos os elegíveis" Click="All"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Limpar selecionados" Click="Clean"/></WrapPanel>
-     <TextBlock Text="Lixeira de todas as unidades · confirmação separada. Cache de Otimização de Entrega sob controle do Windows." TextWrapping="Wrap" Margin="0,8"/>
+     <TextBlock Text="Lixeira de todas as unidades · confirmação separada. Cache de entrega exige administrador e confirmação própria." TextWrapping="Wrap" Margin="0,8"/>
      <Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Esvaziar Lixeira…" Click="Bin" HorizontalAlignment="Left"/>
+     <Button Style="{StaticResource OutlineButton}" Content="Analisar cache de Otimização de Entrega…" Click="Delivery" HorizontalAlignment="Left"/>
      <Expander Header="Itens ignorados"><TextBox IsReadOnly="True" Name="Skipped" MaxHeight="120" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/></Expander>
     </StackPanel>
     <StackPanel Visibility="Collapsed">
@@ -55,6 +56,7 @@
      <TextBlock Text="Repetição de teclas · não mede latência física. Atraso de 0 a 3 e velocidade de 0 a 31." TextWrapping="Wrap" Margin="0,10"/>
      <WrapPanel><TextBlock Text="Atraso"/><ComboBox Name="Delay" Width="70"/><TextBlock Text="Velocidade"/><ComboBox Name="Speed" Width="70"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Aplicar repetição" Click="Keys"/></WrapPanel>
      <TextBlock Text="Preferência por jogo e HAGS dependem do hardware e podem pedir reinicialização. Unreal Engine sem ajustes específicos validados. Configurações abaixo são gerenciadas pelo Windows." TextWrapping="Wrap" Margin="0,10"/>
+     <TextBlock Text="GPU por jogo · adicione o executável nas opções gráficas e escolha Alto desempenho. Em Capturas, desative somente Gravar o que aconteceu para preservar a captura manual. Na Entrega, desative downloads de outros PCs para manter a origem oficial." TextWrapping="Wrap" Margin="0,6"/>
      <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="GPU e HAGS" Tag="display-advancedgraphics" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Modo de Jogo" Tag="gaming-gamemode" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Capturas" Tag="gaming-gamedvr" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Entrega P2P" Tag="delivery-optimization" Click="SettingsPage"/></WrapPanel>
      <Expander Header="Avançado · administrador · ações individuais" Margin="0,12,0,0">
       <StackPanel>
@@ -71,9 +73,15 @@
      </Expander>
     </StackPanel>
     <StackPanel Visibility="Collapsed">
-     <TextBlock Text="REDE  ·  SOMENTE LEITURA" Style="{StaticResource Label}"/>
+     <TextBlock Text="REDE  ·  DNS E ENERGIA" Style="{StaticResource Label}"/>
      <TextBlock Text="DNS das interfaces ativas. Alterações podem interromper conexões e não garantem menor ping." TextWrapping="Wrap"/>
      <Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Consultar interfaces" Click="Network" HorizontalAlignment="Left"/>
+     <TextBlock Text="Suspensão seletiva · exige administrador no console local. Não altere durante VPN ou acesso remoto. A conexão pode cair." TextWrapping="Wrap" Margin="0,10"/>
+     <ComboBox Name="Adapters" DisplayMemberPath="Name"/>
+     <WrapPanel>
+      <Button Style="{StaticResource OutlineButton}" Content="Consultar suspensão" Click="AdapterRead"/>
+      <Button Style="{StaticResource OutlineButton}" Content="Alternar suspensão" Click="AdapterChange"/>
+     </WrapPanel>
      <TextBlock Name="DnsList" TextWrapping="Wrap"/>
     </StackPanel>
     <StackPanel Visibility="Collapsed">

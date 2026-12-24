@@ -17,15 +17,24 @@ internal sealed class BoostHistory
     static string Location => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Nexus","Boost.dat");
 
     internal static BoostHistory Load() => Read(Location);
-    internal static BoostHistory Read(string path) => File.Exists(path)
-        ? JsonSerializer.Deserialize<BoostHistory>(ProtectedData.Unprotect(File.ReadAllBytes(path),null,DataProtectionScope.CurrentUser))
-            ?? throw new InvalidDataException("Histórico inválido")
-        : new();
+    string? revision;
+    internal static BoostHistory Read(string path)
+    {
+        if (!File.Exists(path)) return new();
+        var data=File.ReadAllBytes(path);
+        var loaded=JsonSerializer.Deserialize<BoostHistory>(ProtectedData.Unprotect(data,null,DataProtectionScope.CurrentUser))
+            ?? throw new InvalidDataException("Histórico inválido");
+        loaded.revision=Convert.ToHexString(SHA256.HashData(data));
+        return loaded;
+    }
 
     internal void Save() => Write(Location);
     internal void Write(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using var guard=new FileStream(path+".lock",FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
+        var current=File.Exists(path)?Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))):null;
+        if(current!=revision) throw new IOException("Histórico alterado por outra instância. Reabra o Nexus.");
         var temp=path+"."+Guid.NewGuid().ToString("N");
         var data=ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(this),null,DataProtectionScope.CurrentUser);
         using(var fs=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
@@ -34,6 +43,7 @@ internal sealed class BoostHistory
             fs.Flush(true);
         }
         File.Move(temp,path,true);
+        revision=Convert.ToHexString(SHA256.HashData(data));
     }
 
     internal void Note(string message)
@@ -50,7 +60,8 @@ internal sealed class BoostHistory
         if (Pending.LastOrDefault(x=>x.Key==key) is { } prior && prior.Applied!=before)
             throw new InvalidOperationException("Estado alterado externamente. Revise o histórico.");
         Pending.Add(new(key,before,value,DateTimeOffset.Now));
-        persist();
+        try { persist(); }
+        catch { Pending.RemoveAt(Pending.Count-1); throw; }
         if (read()!=before) throw new InvalidOperationException("Estado mudou durante a preparação");
         write(value);
         if (read()!=value) throw new InvalidOperationException("O Windows não confirmou a alteração");

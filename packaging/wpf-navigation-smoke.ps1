@@ -194,6 +194,7 @@ try {
     OpenGroup 'GrpTools'
     OpenPage 'NavOptimize'
     $null = Node 'BoostTitle'
+    Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-boost.png')
     foreach ($i in 0..5) {
         $tab = Node "BoostTab$i"
         $tab.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()

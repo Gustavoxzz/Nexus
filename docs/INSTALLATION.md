@@ -2,6 +2,10 @@
 
 Use uma conta autorizada em [Releases](https://github.com/Gustavoxzz/Nexus/releases). Verifique o nome, a versão e o SHA-256 publicado antes de executar. O instalador e o aplicativo não são assinados digitalmente. Não desative o Defender ou o SmartScreen.
 
+## Candidata 1.2.3
+
+Nexus-Setup-1.2.3-x64.exe é a saída de CI para Windows x64 com .NET 10 incluído. O ensaio usa a 1.2.2 oficial, destino padrão C:\Nexus, atalhos, preservação de dados, reabertura e desinstalação. Encerre as sessões e restaure ajustes pendentes antes de remover o aplicativo. O desinstalador não desfaz mudanças externas. Não distribua artefatos de desenvolvimento.
+
 ## Instalação da 1.2.2
 
 Para atualizar de uma versão instalada das séries 1.1.x ou 1.2.x, feche o Nexus e mantenha o destino atual.

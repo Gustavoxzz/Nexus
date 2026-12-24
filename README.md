@@ -28,6 +28,10 @@ O Nexus reúne informações do computador em uma interface integrada, com foco 
 | Interface | Dashboard, temas, favoritos e busca |
 | Relatórios | Exportação de informações e configurações persistentes |
 
+## Em desenvolvimento · 1.2.3 PC Boost Update
+
+[Guia do Nexus Boost, riscos e compatibilidade](docs/BOOST.md). A branch de desenvolvimento mantém a 1.2.2 como referência até a conclusão da validação. Não há garantia de ganho de FPS, ping ou memória livre.
+
 ## Versão estável 1.2.2 · Full Control Refinement
 
 Criado e desenvolvido por Gustavo Stelzer

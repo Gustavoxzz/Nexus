@@ -106,6 +106,7 @@ internal static class BoostMemory
 
     public static long Trim(BoostTarget target)
     {
+        if (SensorMonitor.IsElevated) throw new InvalidOperationException("Use a sessão comum para otimizar RAM.");
         using var me = Process.GetCurrentProcess();
         using var p = Process.GetProcessById(target.Id);
         using var h = OpenProcess(0x400 | 0x100,false,target.Id);

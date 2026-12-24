@@ -38,9 +38,11 @@ public sealed class BoostGamingTests
             string current="1";
             h.Apply("Atraso","2",()=>current,x=>current=x,()=>h.Write(path));
             var recovered=BoostHistory.Read(path);
+            var stale=BoostHistory.Read(path);
             recovered.Restore(Assert.Single(recovered.Pending),()=>current,x=>current=x,()=>recovered.Write(path));
             Assert.Equal("1",current);
             Assert.Empty(BoostHistory.Read(path).Pending);
+            Assert.Throws<IOException>(()=>stale.Write(path));
             File.WriteAllText(path,"bad");
             Assert.ThrowsAny<System.Security.Cryptography.CryptographicException>(()=>BoostHistory.Read(path));
         }

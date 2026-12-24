@@ -70,6 +70,8 @@ public partial class BoostPanel : UserControl
         Profiles.SelectedIndex=1;
         Delay.ItemsSource=Enumerable.Range(0,4);
         Speed.ItemsSource=Enumerable.Range(0,32);
+        Recent.Checked+=InvalidateScan;
+        Recent.Unchecked+=InvalidateScan;
         timer.Tick+=(_,_)=>Watch();
         Guarded(()=>{state=BoostHistory.Load(); RefreshHistory();});
     }
@@ -118,10 +120,12 @@ public partial class BoostPanel : UserControl
         var index=int.Parse((string)((Button)sender).Tag);
         for(int i=0;i<Sections.Children.Count;i++) Sections.Children[i].Visibility=i==index?Visibility.Visible:Visibility.Collapsed;
         if(index==5) RefreshHistory();
+        if(index==2) PowerStatus(sender,e);
         if(index==3) { Delay.SelectedIndex=int.Parse(BoostKeys.Get(false)); Speed.SelectedIndex=int.Parse(BoostKeys.Get(true)); }
     });
     void Discover(object sender,RoutedEventArgs e)=>Guarded(()=>{
         Targets.Children.Clear();
+        if(SensorMonitor.IsElevated) throw new InvalidOperationException("Use a sessão comum para identificar os aplicativos.");
         foreach(var app in BoostMemory.List())
             Targets.Children.Add(new CheckBox{Content=app.ToString(),Tag=app,Margin=new Thickness(0,4,0,4)});
         Result.Text=Targets.Children.Count==0?"Nenhuma janela elegível reconhecida.":"Selecione apenas aplicativos inativos.";
@@ -145,6 +149,12 @@ public partial class BoostPanel : UserControl
             (after.Total>0?$"{RamSample.Mb(before.Free)} → {RamSample.Mb(after.Free)} · variação {RamSample.Mb(after.Free-before.Free)}":"leitura final indisponível"));
     });
 
+    void InvalidateScan(object sender,RoutedEventArgs e)
+    {
+        preview=null;
+        foreach(var box in Categories) { box.IsChecked=false; box.Content=((CleanArea)box.Tag).Name; }
+        Result.Text="Critério alterado. Analise novamente.";
+    }
     void Cancel(object sender,RoutedEventArgs e)=>operation?.Cancel();
     async Task Work(Func<CancellationToken,Task> work)
     {
@@ -306,6 +316,11 @@ public partial class BoostPanel : UserControl
             case "Atraso": case "Velocidade":
                 bool speed=c.Key=="Velocidade";
                 Log.Restore(c,()=>BoostKeys.Get(speed),x=>BoostKeys.Set(speed,x),Log.Save); break;
+            case string adapter when adapter.StartsWith("Rede/",StringComparison.Ordinal):
+                var id=Guid.Parse(adapter[5..]);
+                if(!Confirm("Restaurar suspensão seletiva do adaptador "+id+"? Pode interromper a rede. Não prossiga em sessão remota ou VPN.")) throw new InvalidOperationException("Rede preservada");
+                Log.Restore(c,()=>BoostWindows.Adapter(id),v=>BoostWindows.Adapter(id,v),Log.Save);
+                break;
             case "NTFS": Log.Restore(c,BoostAdvanced.Access,BoostAdvanced.SetAccess,Log.Save); break;
             case "SysMain": case "WSearch":
                 Log.Restore(c,()=>BoostAdvanced.Status(c.Key),v=>BoostAdvanced.SetStatus(c.Key,v),Log.Save); break;
@@ -341,7 +356,27 @@ public partial class BoostPanel : UserControl
         if(page is "display-advancedgraphics" or "gaming-gamemode" or "gaming-gamedvr" or "delivery-optimization")
             Process.Start(new ProcessStartInfo("ms-settings:"+page){UseShellExecute=true});
     });
+    Guid AdapterId => Adapters.SelectedItem is NetworkInterface n ? Guid.Parse(n.Id) :
+        throw new InvalidOperationException("Consulte as interfaces e selecione uma rede física.");
+    void AdapterRead(object sender,RoutedEventArgs e)=>Guarded(()=>Result.Text="Suspensão seletiva · "+BoostWindows.Adapter(AdapterId));
+    void AdapterChange(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        var id=AdapterId;
+        var old=BoostWindows.Adapter(id);
+        var next=old=="Enabled"?"Disabled":"Enabled";
+        if(!Confirm($"Suspensão seletiva de {((NetworkInterface)Adapters.SelectedItem).Name} · {old} → {next}.\nA rede pode reiniciar. Prossiga apenas no console físico sem VPN ou acesso remoto.")) return;
+        Log.Apply("Rede/"+id,next,()=>BoostWindows.Adapter(id),v=>BoostWindows.Adapter(id,v),Log.Save,old);
+        Record("Suspensão seletiva confirmada · "+next);
+    });
+    void Delivery(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        long size=BoostWindows.DeliveryCache(false);
+        if(size==0) { Result.Text="Sem cache de entrega reportado."; return; }
+        if(!Confirm($"Cache de Otimização de Entrega · {RamSample.Mb(size)} informados pelo Windows. Excluir conteúdo não fixado? Sem restauração. Pode haver novos downloads.")) return;
+        BoostWindows.DeliveryCache(true);
+        Record("Limpeza de cache de entrega aceita pelo Windows. Confira novamente após a atualização dos contadores.");
+    });
+
     void Network(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        Adapters.ItemsSource=NetworkInterface.GetAllNetworkInterfaces().Where(BoostWindows.IsPhysicalCandidate).ToList();
         DnsList.Text=string.Join("\n",NetworkInterface.GetAllNetworkInterfaces()
             .Where(n=>n.OperationalStatus==OperationalStatus.Up && n.NetworkInterfaceType!=NetworkInterfaceType.Loopback)
             .Select(n=>$"{n.Name} · {n.NetworkInterfaceType} · {string.Join(", ",n.GetIPProperties().DnsAddresses.Select(x=>x.ToString()))}"));
@@ -392,7 +427,6 @@ public partial class BoostPanel : UserControl
                 if(p!=running) p.Dispose();
             }
             if(running==null) return;
-            _=running.Handle;
             if(running.HasExited) { End(); return; }
             if(elevateGame && running.MainWindowHandle==0) { running.Dispose(); running=null; return; }
             int count=Log.Pending.Count;

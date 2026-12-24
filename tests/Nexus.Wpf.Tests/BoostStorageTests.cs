@@ -38,6 +38,30 @@ public sealed class BoostStorageTests : IDisposable
         Assert.True(File.Exists(FileName));
     }
 
+    [Fact]
+    public void JunctionCannotEscape()
+    {
+        using var cmd=new System.Diagnostics.Process();
+        cmd.StartInfo=new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"cmd.exe"),"/d /c mklink /J in\\link out")
+            { WorkingDirectory=dir.FullName, UseShellExecute=false, CreateNoWindow=true };
+        var inside=Directory.CreateDirectory(Path.Combine(dir.FullName,"in"));
+        var outside=Directory.CreateDirectory(Path.Combine(dir.FullName,"out"));
+        var keep=Path.Combine(outside.FullName,"external.tmp");
+        File.WriteAllText(keep,"keep");
+        cmd.Start();
+        Assert.True(cmd.WaitForExit(5000));
+        Assert.Equal(0,cmd.ExitCode);
+        try
+        {
+            var area=new CleanArea("Test",inside.FullName,[".tmp"],true);
+            var report=BoostStorage.Scan([area],DateTime.UtcNow.AddMinutes(1),default);
+            Assert.Empty(report.Items);
+            Assert.True(report.Ignored>0);
+            Assert.True(File.Exists(keep));
+        }
+        finally { Directory.Delete(Path.Combine(inside.FullName,"link")); }
+    }
+
     [Theory]
     [InlineData(@"..\external.tmp")]
     [InlineData(@"sub\other.tmp")]
