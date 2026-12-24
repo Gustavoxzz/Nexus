@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.3 — PC Boost Update · em validação
+## 1.2.3 — PC Boost Update
 
 - Nexus Boost integrado à página de otimização. Métricas, seleção de janelas e redução explícita do working set.
 - Análise, cancelamento e limpeza com validação por handle. Confirmações separadas para a Lixeira e o cache de entrega.
