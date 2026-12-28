@@ -150,7 +150,8 @@ internal static class BoostStorage
                 Locked(Path.GetDirectoryName(item.File)!,()=>report.Items.Add(Examine(item.Area,item.File,cutoff,item)));
             }
             catch(Exception e) { report.Skip(item.File,e.Message); }
-            progress?.Report(report.Items.Count+report.Ignored);
+            if((report.Items.Count+report.Ignored)%Math.Max(1,items.Count/100)==0 || report.Items.Count+report.Ignored==items.Count)
+                progress?.Report(report.Items.Count+report.Ignored);
         }
         return report;
     }

@@ -136,32 +136,73 @@ public partial class BoostPanel : UserControl
         if(index==2) PowerStatus(this,new RoutedEventArgs());
         if(index==3) { Delay.SelectedIndex=int.Parse(BoostKeys.Get(false)); Speed.SelectedIndex=int.Parse(BoostKeys.Get(true)); }
     });
-    void Discover(object sender,RoutedEventArgs e)=>Guarded(()=>{
+    void ShowTargets(BoostTarget[] apps,BoostTarget[] selected)
+    {
         Targets.Children.Clear();
+        foreach(var app in apps)
+            Targets.Children.Add(new CheckBox{Content=app.ToString(),Tag=app,Margin=new Thickness(0,4,0,4),
+                IsChecked=selected.Any(x=>x.Id==app.Id && x.Born==app.Born && x.Path==app.Path)});
+    }
+    BoostTarget[] Selection()=>Targets.Children.OfType<CheckBox>().Where(x=>x.IsChecked==true).Select(x=>(BoostTarget)x.Tag).ToArray();
+    async void Discover(object sender,RoutedEventArgs e)=>await Work(async ct=>{
         if(SensorMonitor.IsElevated) throw new InvalidOperationException("Use a sessão comum para identificar os aplicativos.");
-        foreach(var app in BoostMemory.List())
-            Targets.Children.Add(new CheckBox{Content=app.ToString(),Tag=app,Margin=new Thickness(0,4,0,4)});
-        Result.Text=Targets.Children.Count==0?"Nenhuma janela elegível reconhecida.":"Selecione apenas aplicativos inativos.";
+        var apps=await Task.Run(()=>BoostMemory.List().ToArray(),ct);
+        ShowTargets(apps,Selection());
+        Result.Text=apps.Length==0?"Nenhuma janela elegível reconhecida.":"Selecione apenas aplicativos inativos.";
     });
-    void Trim(object sender,RoutedEventArgs e)=>Guarded(()=>{
-        var selected=Targets.Children.OfType<CheckBox>().Where(x=>x.IsChecked==true).Select(x=>(BoostTarget)x.Tag).ToList();
-        if(selected.Count==0 || !Confirm("Reduzir memória residente? Pode aumentar as falhas de página.\n"+string.Join("\n",selected))) return;
-        var before=BoostMemory.Read();
-        if(before.Total<=0) throw new IOException("Métrica indisponível");
-        long delta=0;
-        int skipped=0;
-        foreach(var app in selected)
+    internal static string Reduction(long delta) => delta>0?"Redução residente "+RamSample.Mb(delta):
+        "Redução residente 0 MiB"+(delta<0?$" · aumento {RamSample.Mb(-delta)}":"");
+    async void Trim(object sender,RoutedEventArgs e)
+    {
+        try
         {
-            try { delta+=BoostMemory.Trim(app); }
-            catch { skipped++; }
+            var selected=Selection();
+            if(selected.Length==0)
+            {
+                if(SensorMonitor.IsElevated) { Result.Text="Execute sem administrador para buscar aplicativos."; return; }
+                await Work(async ct=>{
+                    var apps=await Task.Run(()=>BoostMemory.List().ToArray(),ct);
+                    ShowTargets(apps,[]);
+                    Record("RAM · 0 MiB · "+(apps.Length==0?"nenhum processo elegível encontrado":"marque um aplicativo e confirme a limpeza"));
+                });
+                return;
+            }
+            if(!Confirm("Reduzir memória residente? Pode aumentar as falhas de página.\n"+string.Join("\n",selected.Select(x=>x.ToString())))) return;
+            await Work(async ct=>{
+                var before=BoostMemory.Read();
+                if(before.Total<=0) throw new IOException("Métrica indisponível");
+                long delta=0;
+                int skipped=0,done=0;
+                var details=new List<string>();
+                Progress.IsIndeterminate=false;
+                Progress.Maximum=selected.Length;
+                Progress.Value=0;
+                foreach(var app in selected)
+                {
+                    if(ct.IsCancellationRequested || blocked()) break;
+                    try
+                    {
+                        long diff=await Task.Run(()=>BoostMemory.Trim(app));
+                        delta+=diff;
+                        details.Add($"PID {app.Id} · {Reduction(diff)}");
+                    }
+                    catch(Exception ex)
+                    {
+                        skipped++;
+                        details.Add($"PID {app.Id} · ignorado · {ex.Message}");
+                    }
+                    Progress.Value=++done;
+                }
+                var after=BoostMemory.Read();
+                Sample();
+                ShowTargets(await Task.Run(()=>BoostMemory.List().ToArray()),selected);
+                Record($"RAM · {Reduction(delta)} · processados {done-skipped} · ignorados {skipped} · pendentes {selected.Length-done} · disponível "+
+                    (after.Total>0?$"{RamSample.Mb(before.Free)} → {RamSample.Mb(after.Free)} · variação {RamSample.Mb(after.Free-before.Free)}":"leitura final indisponível")+
+                    "\n"+string.Join("\n",details));
+            });
         }
-        var after=BoostMemory.Read();
-        Sample();
-        Targets.Children.Clear();
-        Record($"RAM · redução residente {RamSample.Mb(delta)} · ignorados {skipped} · disponível "+
-            (after.Total>0?$"{RamSample.Mb(before.Free)} → {RamSample.Mb(after.Free)} · variação {RamSample.Mb(after.Free-before.Free)}":"leitura final indisponível"));
-    });
-
+        catch(Exception ex) { Result.Text=ex.Message; }
+    }
     void InvalidateScan(object sender,RoutedEventArgs e)
     {
         preview=null;
@@ -186,7 +227,9 @@ public partial class BoostPanel : UserControl
         }
     }
     IEnumerable<CheckBox> Categories=>Areas.Children.OfType<CheckBox>();
-    async void Scan(object sender,RoutedEventArgs e)=>await Work(async ct=>{
+    async void Scan(object sender,RoutedEventArgs e)=>await Work(Analyze);
+    async Task Analyze(CancellationToken ct)
+    {
         preview=null;
         Progress.IsIndeterminate=true;
         cutoff=DateTime.UtcNow.AddDays(Recent.IsChecked==true?0:-7);
@@ -204,7 +247,7 @@ public partial class BoostPanel : UserControl
         }
         if (!r.Cancelled) preview=r;
         Result.Text=r.Cancelled?"Análise cancelada":$"{r.Items.Count} arquivos · {RamSample.Mb(r.Bytes)} · ignorados {r.Ignored}";
-    });
+    }
     void All(object sender,RoutedEventArgs e)
     {
         foreach(var box in Categories) box.IsChecked=preview!=null && box.IsEnabled;
@@ -220,20 +263,28 @@ public partial class BoostPanel : UserControl
             if(preview==null) throw new InvalidOperationException("Analise os arquivos primeiro.");
             var areas=Categories.Where(c=>c.IsChecked==true).Select(c=>(CleanArea)c.Tag).ToArray();
             var items=preview.Items.Where(x=>areas.Contains(x.Area)).ToArray();
-            if(items.Length==0 || !Confirm($"Excluir definitivamente {items.Length} arquivos · {RamSample.Mb(items.Sum(x=>x.Size))}?\n"+
-                string.Join("\n",areas.Select(x=>x.Name))+"\nShaders podem causar travamentos na recompilação.")) return;
+            if(items.Length==0) { Result.Text="Marque ao menos uma categoria com arquivos elegíveis."; return; }
+            if(!Confirm($"Excluir definitivamente {items.Length} arquivos · {RamSample.Mb(items.Sum(x=>x.Size))}?\n"+
+                string.Join("\n",areas.Select(x=>x.Name))+(areas.Any(x=>x.Name.StartsWith("Shaders"))?"\nShaders podem causar travamentos na recompilação.":""))) return;
             await Work(async ct=>{
                 preview=null;
                 Progress.IsIndeterminate=false;
                 Progress.Maximum=items.Length;
                 Progress.Value=0;
-                var progress=new Progress<int>(n=>Progress.Value=n);
+                var progress=new Progress<int>(n=>{ if(!Progress.IsIndeterminate && Busy) Progress.Value=n; });
                 var drives=items.Select(x=>Path.GetPathRoot(x.File)!).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
                 var before=Space(drives);
                 var r=await Task.Run(()=>BoostStorage.Remove(items,cutoff,ct,progress));
                 Skipped.Text=string.Join("\n",r.Skips);
                 foreach(var box in Categories) { box.IsChecked=false; box.Content=((CleanArea)box.Tag).Name; }
                 Record($"{(r.Cancelled?"Cancelada":"Limpeza")} · {r.Items.Count} removidos · {RamSample.Mb(r.Bytes)} · variação livre {RamSample.Mb(Space(drives)-before)} · ignorados {r.Ignored}");
+                if(!ct.IsCancellationRequested)
+                {
+                    var summary=Result.Text;
+                    await Analyze(ct);
+                    Result.Text=summary+"\nNova análise · "+Result.Text;
+                    Skipped.Text=string.Join("\n",r.Skips)+"\n"+Skipped.Text;
+                }
             });
         }
         catch(Exception ex) { Result.Text=ex.Message; }
@@ -293,19 +344,35 @@ public partial class BoostPanel : UserControl
         Result.Text="Estado verificado · "+name;
     });
 
-    void PowerStatus(object sender,RoutedEventArgs e)=>Guarded(()=>{
-        Active.Text="Ativo · "+power.Description()+"\nDisponíveis · "+string.Join(", ",power.List().Values);
-    });
+    int powerRevision;
+    async void PowerStatus(object sender,RoutedEventArgs e)
+    {
+        int revision=++powerRevision;
+        try
+        {
+            var snapshot=await Task.Run(()=>(power.Description(),power.List()));
+            if(revision!=powerRevision) return;
+            Active.Text="Ativo · "+snapshot.Item1;
+            var previous=Plans.SelectedItem;
+            Plans.ItemsSource=BoostPower.Choices(snapshot.Item2);
+            if(previous!=null) Plans.SelectedItem=previous;
+        }
+        catch(Exception ex) { if(revision==powerRevision) Active.Text=ex.Message; }
+    }
     void ApplyPlan(string choice)
     {
+        ++powerRevision;
         var id=power.Resolve(choice,Log,Log.Save);
         Log.Apply("Energia",id.ToString(),power.Active,power.Activate,Log.Save);
-        Active.Text=power.Description();
-        Result.Text="Plano confirmado · "+Active.Text;
+        string description=power.Description();
+        Active.Text="Ativo · "+description;
+        if(BoostPower.Id(description)!=id) throw new IOException("O plano mudou após a solicitação.");
+        Result.Text="Plano confirmado · "+description;
         RefreshHistory();
     }
     void ActivatePlan(object sender,RoutedEventArgs e)=>Guarded(()=>{
-        if(Plans.SelectedItem is string choice && Confirm($"Ativar {choice}? Ultimate e Nexus Gaming poderão criar um plano persistente. Consumo e temperatura podem aumentar."))
+        if(Plans.SelectedItem is not string choice) { Result.Text="Escolha um plano antes de ativar."; return; }
+        if(Confirm($"Ativar {choice}? Ultimate e Nexus Gaming poderão criar um plano persistente. Consumo e temperatura podem aumentar."))
             ApplyPlan(choice);
     });
     Guid Managed=>Log.Gaming??throw new InvalidOperationException("Nexus Gaming indisponível");

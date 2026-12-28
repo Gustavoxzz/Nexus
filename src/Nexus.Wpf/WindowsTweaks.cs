@@ -262,8 +262,10 @@ public static class WindowsTweaks
         };
         using var p = Process.Start(psi)!;
         var output = p.StandardOutput.ReadToEndAsync();
-        if (!p.WaitForExit(5000) || p.ExitCode != 0)
-            throw new InvalidOperationException("O Windows não confirmou a operação de energia.");
+        if (!p.WaitForExit(5000))
+            throw new InvalidOperationException("Tempo esgotado. Verifique o plano ativo antes de repetir.");
+        if (p.ExitCode != 0)
+            throw new InvalidOperationException($"powercfg ({p.ExitCode}) · verifique permissões, política e Modern Standby.");
         return output.GetAwaiter().GetResult();
     }
 

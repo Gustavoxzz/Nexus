@@ -58,7 +58,10 @@ internal sealed class BoostHistory
         if(expected!=null && before!=expected) throw new InvalidOperationException("Estado divergente");
         if (before==value) return;
         if (Pending.LastOrDefault(x=>x.Key==key) is { } prior && prior.Applied!=before)
-            throw new InvalidOperationException("Estado alterado externamente. Revise o histórico.");
+        {
+            if (prior.Before!=before) throw new InvalidOperationException("Estado alterado externamente. Revise o histórico.");
+            Restore(prior,read,write,persist);
+        }
         Pending.Add(new(key,before,value,DateTimeOffset.Now));
         try { persist(); }
         catch { Pending.RemoveAt(Pending.Count-1); throw; }
@@ -104,21 +107,38 @@ internal sealed class BoostPower(Func<string,string> command)
     }
     public string Description() => command("/getactivescheme").Trim();
     public string Active() => Id(Description()).ToString();
-    public void Activate(string id) => command("/setactive "+Guid.Parse(id).ToString());
+    public void Activate(string id)
+    {
+        string expected=Guid.Parse(id).ToString();
+        command("/setactive "+expected);
+        if(Active()!=expected)
+            throw new IOException("O Windows manteve outro plano. Confira política, bateria e Modern Standby.");
+    }
     internal Dictionary<Guid,string> List()
     {
         var result=new Dictionary<Guid,string>();
         foreach(var line in command("/list").Split('\n'))
         {
-            if (!line.Contains('(')) continue;
-            result.Add(Id(line),line[(line.IndexOf('(')+1)..line.LastIndexOf(')')].Trim());
+            int begin=line.IndexOf('('), end=line.LastIndexOf(')');
+            if(begin<0 || end<=begin || !line[..begin].Contains('-')) continue;
+            Guid guid=Id(line[..begin]);
+            result.Add(guid,line[(begin+1)..end].Trim());
         }
         if (result.Count==0) throw new InvalidDataException("Nenhum plano reconhecido");
         return result;
     }
+    internal static string[] Choices(Dictionary<Guid,string> installed)
+    {
+        var options=Plans.Keys.ToList();
+        options.AddRange(installed.Where(x=>!Plans.Values.Contains(x.Key.ToString()))
+            .Select(x=>$"{x.Value} · {x.Key:D}"));
+        return options.ToArray();
+    }
     internal Guid Resolve(string name,BoostHistory state,Action save)
     {
         var plans=List();
+        if (name.Length>=36 && Guid.TryParseExact(name[^36..],"D",out var selected))
+            return plans.ContainsKey(selected)?selected:throw new IOException("Plano removido. Atualize a lista.");
         bool game=name==Gaming;
         string id=Plans[name];
         if (!game && plans.ContainsKey(Guid.Parse(id))) return Guid.Parse(id);
