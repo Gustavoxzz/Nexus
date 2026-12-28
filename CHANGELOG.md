@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 — Foundation & Quality Update
+
+- Atualizador público, remoção opcional da credencial anterior, confirmação de integridade e reabertura pelo Inno Setup.
+- Game Boost separado, preferências de jogo, DNS IPv4 restrito, confirmação de energia por GUID, nova tentativa de RAM e reanálise de temporários.
+- FPS por cadeia de apresentação e shader DXR incorporado pelo Windows SDK.
+- Remoção da calculadora de gargalo, previsões de FPS e cliente de estimativas. Créditos e sensores preservados.
+- [Resultados e limitações](docs/AUDIT_1.3.0.md) · [Instalação](docs/INSTALLATION.md)
+
 ## 1.2.4 — Updater Hotfix
 
 Em **Windows → Atualizações → Configurar autenticação**, valide e salve a credencial no cofre do perfil Windows. O Nexus exibe as versões, a data, as notas, o tamanho, a conexão, o acesso e o progresso. [Guia de atualização e diagnóstico](https://github.com/Gustavoxzz/Nexus/blob/main/docs/UPDATER.md).

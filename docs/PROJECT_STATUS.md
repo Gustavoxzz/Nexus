@@ -1,3 +1,15 @@
+# Nexus 1.3.0 — Foundation & Quality Update
+
+[Release](RELEASE_1.3.0.md) · [Auditoria](AUDIT_1.3.0.md) · [CI Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/52288234757)
+
+Branch `feat/foundation-quality-130`, revisão `34340be`. 246 testes aprovados. Windows x64, .NET 10, WPF. A distribuição é pública e sem token. Os registros de acesso privado abaixo são históricos. Para migrar consulte o [atualizador](UPDATER.md).
+
+**Retomada** — comparar a tag com main, conferir Latest e a soma publicada. Registrar medições autorizadas de PresentMon e Siege, RTX, sensores Intel, memória, planos e restauração no Windows cliente. Testar a próxima atualização com UAC interativo. Não iniciar a 2.0 sem nova instrução.
+
+---
+
+## Histórico de entregas
+
 # Nexus 1.2.4 · [Updater Hotfix](RELEASE_1.2.4.md)
 
 Branch fix/updater-124, revisão 741b95c, 239 testes. Em **Windows → Atualizações → Configurar autenticação**, valide e salve a credencial no cofre do perfil Windows. O Nexus exibe as versões, a data, as notas, o tamanho, a conexão, o acesso e o progresso. [Guia de atualização e diagnóstico](https://github.com/Gustavoxzz/Nexus/blob/main/docs/UPDATER.md).

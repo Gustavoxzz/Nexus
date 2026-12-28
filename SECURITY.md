@@ -12,7 +12,7 @@ O diretório de configurações, backups, relatórios e a captura do CI podem co
 
 O instalador requer elevação e isola binários de dados graváveis. O aplicativo usa o usuário atual. As novas mudanças da central e o WinGet exigem sessão comum. Evite remover aplicativos sem cópia dos dados. Não importe comandos nem edite o diário de operações. DPAPI restringe a leitura ao usuário e não protege contra software malicioso na mesma sessão.
 
-O token refinado opcional pertence ao Gerenciador de Credenciais do Windows. Nunca o compartilhe ou inclua no repositório. Use o mínimo de acesso e revogue-o em caso de suspeita. A fonte autenticada e a verificação de integridade são complementares. O projeto não possui certificado de assinatura de código.
+A partir da 1.3.0 o atualizador público não usa token. [Remova credenciais antigas](docs/UPDATER.md) e revogue tokens em desuso. O projeto não possui certificado de assinatura de código.
 
 Consulte o [guia de instalação](docs/INSTALLATION.md), a [central de operações](docs/WINDOWS_ENHANCEMENT.md) e os [limites da auditoria](docs/AUDIT_1.1.0.md).
 

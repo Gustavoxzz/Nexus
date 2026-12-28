@@ -51,14 +51,12 @@ Validar o i5-10400T em repouso, a transição para carga apenas em laboratório 
 
 O escopo P2 foi adiado. Inclui expansão do catálogo e das desinstalações, execução externa validada, progresso avançado da fila, redesign do Debloat, componentes do Windows, armazenamento com exclusão, reversão ampliada, opções de privacidade, otimização e personalização, personalização de atalhos e recuperação. Nenhuma dessas pendências habilita remoções forçadas.
 
-Antes de ampliar o escopo, validar os fluxos de recuperação em Windows cliente, políticas, WinGet e atualização online com conta autorizada. Avaliar instalação a partir de novos IDs descobertos online, remoção suportada de outros componentes, perfis adicionais, backup de configurações mais amplo e revisão segura de caches com contabilização de espaço. Não forçar remoção da Store nem contornar componentes essenciais.
+Antes de ampliar o escopo, validar os fluxos de recuperação em Windows cliente, políticas, WinGet e atualização pública. Avaliar instalação a partir de novos IDs descobertos online, remoção suportada de outros componentes, perfis adicionais, backup de configurações mais amplo e revisão segura de caches com contabilização de espaço. Não forçar remoção da Store nem contornar componentes essenciais.
 
-## Planejamento futuro, sem implementação antecipada
+## 1.3.0 — Foundation & Quality Update
 
-| Versão | Prioridade |
-| --- | --- |
-| 1.3.0 Gaming Experience | Identidade visual independente, dashboard, navegação e menu lateral, padronização visual, ícones do Software Center, correção RTX/DXR e revisão geral. Preservar o planejamento de perfis, FPS, frametime, overlay e launchers |
-| 1.4.0 Hardware Intelligence | Histórico de sensores, gargalos, estabilidade, relatórios e benchmarks |
-| 1.5.0 Smart Maintenance & Nexus Profiles | Manutenção autorizada, backup, migração e perfis completos |
-| 1.6.0 Deployment | ISO, WIM, provisionamento e preparação de ambientes |
-| 2.0.0 Next Generation | Revisão de experiência, arquitetura, integrações e plataformas |
+[Resultados e pendências de hardware](AUDIT_1.3.0.md). A revisão de qualidade precede o redesenho. Revalidar medições e reversão antes de ampliar as opções.
+
+## 2.0 — Planejamento, sem implementação nesta etapa
+
+Identidade visual própria, dashboard, menu lateral e navegação novos. Integrar overlay aos benchmarks gráficos, desenvolver Hardware Advisor, avaliar recomendações fundamentadas de overclock e undervolt e revisar a experiência geral. Os temas anteriores de histórico de sensores, perfis, manutenção e implantação seguem sem data.

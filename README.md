@@ -4,11 +4,11 @@
 
 **Monitoramento, diagnóstico e gerenciamento de hardware para Windows.**
 
-![Version](https://img.shields.io/badge/release-1.2.4-2563eb?style=flat-square)
+![Version](https://img.shields.io/badge/release-1.3.0-2563eb?style=flat-square)
 ![Platform](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square)
 ![Framework](https://img.shields.io/badge/.NET-10%20LTS-512BD4?style=flat-square)
 ![UI](https://img.shields.io/badge/UI-WPF-334155?style=flat-square)
-![Visibility](https://img.shields.io/badge/repositório-privado-64748b?style=flat-square)
+![Visibility](https://img.shields.io/badge/repositório-público-64748b?style=flat-square)
 
 **[📥 Downloads e releases](https://github.com/Gustavoxzz/Nexus/releases) · [GitHub Actions](https://github.com/Gustavoxzz/Nexus/actions) · [Roadmap](docs/ROADMAP.md)**
 
@@ -28,11 +28,13 @@ O Nexus reúne informações do computador em uma interface integrada, com foco 
 | Interface | Dashboard, temas, favoritos e busca |
 | Relatórios | Exportação de informações e configurações persistentes |
 
-## Versão estável 1.2.4 · Updater Hotfix
+## Versão estável 1.3.0 · Foundation & Quality Update
 
 Criado e desenvolvido por Gustavo Stelzer
 
-Em **Windows → Atualizações → Configurar autenticação**, valide e salve a credencial no cofre do perfil Windows. O Nexus exibe as versões, a data, as notas, o tamanho, a conexão, o acesso e o progresso. [Guia de atualização e diagnóstico](https://github.com/Gustavoxzz/Nexus/blob/main/docs/UPDATER.md).
+Em **Windows → Atualizações**, consulte a release pública sem conta ou token. Para migrar da 1.2.4, use o instalador abaixo se a edição anterior exigir login. [Guia de atualização](docs/UPDATER.md) · [Auditoria e verificações pendentes](docs/AUDIT_1.3.0.md)
+
+O overlay mede chamadas Present concluídas de uma única cadeia por processo. O benchmark DXR leva o shader pré-compilado. Foram retiradas a calculadora de gargalo e as previsões de FPS.
 
 ### Nexus Boost
 
@@ -40,7 +42,7 @@ Abra **Otimização → Nexus Boost** para consultar a RAM, escolher aplicativos
 
 [Operações, limites e compatibilidade](docs/BOOST.md) · [Validação sem carga](docs/BOOST.md#validação-sem-carga)
 
-A seleção de GPU por jogo, HAGS, capturas, Modo de Jogo e P2P abrem as telas oficiais do Windows. Sem perfil Unreal validado. DNS apenas para consulta. A redução de RAM é temporária e pode aumentar falhas de página. A exclusão de arquivos é definitiva. Energia e prioridades podem afetar temperatura ou autonomia. Sem garantia de ganho de FPS ou ping.
+**Game Boost** tem acesso pelo menu lateral. Modo de Jogo, preferência gráfica, captura histórica, otimização em janela, política P2P e DNS dependem do Windows, perfil e permissões. HAGS usa a tela do Windows. Sem perfil Unreal validado. A redução de RAM pode aumentar falhas de página. A exclusão de arquivos é definitiva. Planos de energia e prioridades podem afetar temperatura e autonomia. Não há garantia de ganho de FPS ou ping.
 
 A **pré-verificação** mostra as exigências da seleção e permite copiar o diagnóstico sem iniciar carga. CPU e RAM usam a proteção da CPU. O teste gráfico exige leitura própria associada ao adaptador selecionado. O teste combinado verifica ambas.
 
@@ -48,7 +50,7 @@ O [catálogo de imagens](docs/LOGOS.md) informa a origem dos 21 vetores licencia
 
 Em **Sensores → Diagnóstico CPU**, consulte o serviço PawnIO, a versão e o caminho registrado, o acesso ao dispositivo e as leituras. Copie o relatório sem iniciar uma carga.
 
-**[Instalar Nexus 1.2.4 x64](https://github.com/Gustavoxzz/Nexus/releases/download/v1.2.4/Nexus-Setup-1.2.4-x64.exe)** · [Notas e SHA-256](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.2.4) · [Validação Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/51606320663)
+**[Instalar Nexus 1.3.0 x64](https://github.com/Gustavoxzz/Nexus/releases/download/v1.3.0/Nexus-Setup-1.3.0-x64.exe)** · [Notas e SHA-256](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.3.0) · [Validação Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/52288234757)
 
 O dashboard oferece cinco atalhos. Temporários abre a área de otimização com a análise de arquivos. Inicialização abre a lista de aplicativos de inicialização. Atualizações e Debloat abrem as respectivas abas do Nexus. Restauração abre a central de recuperação. Nenhum atalho apaga arquivos, altera a inicialização, instala atualizações ou restaura o sistema automaticamente.
 
@@ -64,21 +66,21 @@ Capturas do aplicativo instalado no runner Windows · versão 1.2.2
 
 ![Inventário da área Windows no runner](docs/images/nexus-windows-1.2.2.png)
 
-O [CI da versão](https://github.com/Gustavoxzz/Nexus/actions/runs/51606320663) aprovou 239 testes e verificou 22 páginas e 8 abas no Windows. A [versão portátil 1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0) continua disponível.
+O [CI da versão](https://github.com/Gustavoxzz/Nexus/actions/runs/52288234757) aprovou 246 testes e verificou 21 páginas e 8 abas no Windows. A [versão portátil 1.0.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.0.0) continua disponível.
 
 ## Instalação
 
-1. Acesse as [releases privadas](https://github.com/Gustavoxzz/Nexus/releases) com uma conta autorizada e baixe o EXE e o SHA-256.
+1. Acesse as [releases públicas](https://github.com/Gustavoxzz/Nexus/releases) e baixe o EXE e o SHA-256.
 2. Confira a soma, feche o Nexus e execute o instalador. O destino padrão é `C:\Nexus`. O .NET 10 está incluído.
 3. Abra o atalho **Nexus** como usuário comum. Se já usa o pacote portátil 1.0.0, mantenha-o em outra pasta para preservar a versão anterior.
 
 ```powershell
-Get-FileHash .\Nexus-Setup-1.2.4-x64.exe -Algorithm SHA256
+Get-FileHash .\Nexus-Setup-1.3.0-x64.exe -Algorithm SHA256
 ```
 
 > O instalador e o executável não possuem assinatura digital. Mantenha as proteções do Windows ativas. Sensores e operações avançadas dependem de hardware, permissões e drivers compatíveis.
 
-[Instalação, atualização privada e desinstalação](docs/INSTALLATION.md) · [Resultados da 1.2.4](docs/RELEASE_1.2.4.md) · [Checklist físico](docs/SENSORES.md)
+[Instalação, atualização pública e desinstalação](docs/INSTALLATION.md) · [Resultados da 1.3.0](docs/RELEASE_1.3.0.md) · [Checklist físico](docs/SENSORES.md)
 
 ## Documentação
 
@@ -89,11 +91,11 @@ Get-FileHash .\Nexus-Setup-1.2.4-x64.exe -Algorithm SHA256
 | [Segurança](SECURITY.md) | Cuidados com operações e permissões |
 | [Avisos de terceiros](docs/THIRD_PARTY_NOTICES.md) | Dependências e atribuições |
 
-As preferências são armazenadas em `%APPDATA%\Nexus\Wpf\settings.json`. A chave opcional da API utiliza DPAPI. Revise relatórios antes de compartilhar, pois podem identificar a máquina.
+As preferências são armazenadas em `%APPDATA%\Nexus\Wpf\settings.json`. Revise relatórios antes de compartilhar, pois podem identificar a máquina.
 
 ## Desenvolvimento em Windows
 
-Com o SDK .NET 10, na raiz do repositório, use PowerShell.
+Com o SDK .NET 10 e o Windows SDK com dxc.exe x64, na raiz do repositório, use PowerShell.
 
 ```powershell
 dotnet restore src/Nexus.Wpf/Nexus.Wpf.csproj -r win-x64 -warnaserror

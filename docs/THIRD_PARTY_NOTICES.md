@@ -7,7 +7,7 @@ O pacote preserva [avisos](licenses) e metadados NuGet. Veja `licenses/NuGet.csv
 - [LibreHardwareMonitor 0.9.6](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6), sem alterações, MPL 2.0. Os [módulos PawnIO 0.1.6](https://github.com/namazso/PawnIO.Modules/tree/0.1.6) têm avisos LGPL 2.1. O driver PawnIO é separado.
 - DiskInfoToolkit, RAMSPDToolkit-NDD e BlackSharp.Core usam MPL 2.0. HidSharp inclui a licença Apache 2.0.
 - Os componentes gerenciados TraceEvent, Vortice e SharpGen usam MIT. O pacote [Mono.Posix.NETStandard 1.0.0](https://www.nuget.org/packages/Mono.Posix.NETStandard/1.0.0) referencia [a licença da biblioteca de classes](https://go.microsoft.com/fwlink/?linkid=869050). O aviso MIT está em [Mono.Posix-MIT.txt](licenses/Mono.Posix-MIT.txt).
-- O compilador nativo de shaders DXC tem termos específicos de redistribuição em `Vortice.Dxc.Native 1.0.5/LICENSE-MS.txt`. A autorização aplicável a este pacote não foi demonstrada. O CI exclui seus binários, os auxiliares nativos de depuração do TraceEvent, drivers seriais, NVML e o SDK Corsair.
+- O Windows SDK compila o shader HLSL derivado da base MIT durante o build. Apenas o shader DXIL resultante é incorporado. O CI exclui dxcompiler.dll, dxil.dll, auxiliares nativos de depuração do TraceEvent, drivers seriais, NVML e SDK Corsair.
 
 Esses avisos não definem uma licença própria para o Nexus.
 

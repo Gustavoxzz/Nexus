@@ -8,7 +8,7 @@
 - Não execute cargas intensas, testes destrutivos ou instalações de drivers. Limite a elevação no CI ao ensaio do instalador do Nexus no runner descartável. Use testes de lógica, arquivos temporários e navegação sem acionar operações. Registre o que exige hardware físico.
 - O fluxo de entrega é [wpf-ci.yml](.github/workflows/wpf-ci.yml). Restaure, compile Release, teste `tests/Nexus.Wpf.Tests`, publique `src/Nexus.Wpf` self-contained para win-x64 e valide o EXE instalado, atalhos, atualização, reabertura e desinstalação no runner Windows. O ZIP é intermediário. Confira logs, soma SHA-256 e artefato da mesma revisão. Não aprove pela prévia ou por um workflow legado.
 - Preserve as licenças, créditos e fontes. Não inclua drivers, SDKs ou bibliotecas sem permissão de redistribuição confirmada. Não altere o repositório original.
-- Faça commits incrementais, atualize o estado e o changelog, publique a branch sem force push. O artefato de teste é privado. Qualquer release, declaração de estabilidade ou mudança da branch principal requer autorização do proprietário.
+- Faça commits incrementais, atualize o estado e o changelog, publique a branch sem force push. Trate os artefatos de teste como públicos. Qualquer release, declaração de estabilidade ou mudança da branch principal requer autorização do proprietário.
 
 Na 1.1.0, instale, atualize e desinstale apenas o Nexus no runner Windows descartável. Não automatize o computador anfitrião. Simule ações administrativas e não modifique outros aplicativos no CI. Preserve a tag v1.0.0 e a apresentação de febc59d. A autorização para v1.1.0 é condicionada à validação da distribuição EXE, segurança, documentação e testes.
 
@@ -21,3 +21,7 @@ Leia o guia em docs/WINDOWS_ENHANCEMENT.md e docs/SENSORES.md. Mantenha separada
 A lógica térmica está em SensorMonitor, LoadGuard e StressPolicy. O Dispatcher só aplica snapshots para exibição. Não renovar o prazo com callbacks de tela. Não introduzir um segundo Computer. Testar falhas pela fonte controlada em SupervisorTests. Não iniciar carga no CI. A captura física de 59 °C em repouso e o aborto próximo de 63 °C são evidências da 1.2.1, sem comprovação da causa nativa. Registrar nova evidência por perfil e versão.
 
 Verificar a presença efetiva de imagens na árvore WPF e nas capturas. Incluir licença e hash por ID ao ampliar BrandIndex. Nunca passar saídas livres do WinGet, segredos ou argumentos de usuário ao JournalLog. O histórico de operações protegido e os logs de diagnóstico são independentes. Preservar os limites de operação registrados no guia do Windows.
+
+## Continuidade da 1.3.0
+
+Leia docs/AUDIT_1.3.0.md, docs/BOOST.md e docs/UPDATER.md. O repositório já é público. Não introduza tokens no cliente ou em logs e não reescreva o histórico. Preserve o teste anônimo, a reabertura, o shader compilado no Windows SDK e os limites térmicos. Diferencie preferências gravadas, efeitos no jogo e medições físicas. A 2.0 segue no planejamento.
