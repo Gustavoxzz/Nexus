@@ -42,6 +42,7 @@ public class FunctionalDeploymentTests
         Assert.Throws<InvalidDataException>(()=>Generate(new(){["EffectsMode"]="unknown"}));
         Assert.Throws<InvalidDataException>(()=>Generate(new(){["unknown"]="On"}));
         Assert.Contains("20d04fe0",Generate(new(){["DesktopIconsMode"]="Custom",["IconThisPC"]="On"}));
+        Assert.Contains(@"""HKCU\Control Panel\Accessibility\StickyKeys""",Generate(new(){["StickyKeysMode"]="Disabled"}));
         Assert.Contains("REG_SZ /d 14",Generate(new(){["StickyKeysMode"]="Custom",["StickyKeysHotKeyActive"]="On"}));
     }
     [Fact]

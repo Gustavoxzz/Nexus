@@ -111,12 +111,12 @@ internal static class AnswerFile
         if(p.Extensions) Explorer("HideFileExt",0);
         if(p.Hidden) Explorer("Hidden",1);
         void Set(string key,string field,string type,string value)=>commands.Add(E("SynchronousCommand",new XAttribute(W+"action","add"),
-            E("Order",commands.Elements().Count()+1),E("CommandLine",$@"%SystemRoot%\System32\reg.exe add HKCU\{key} /v {field} /t {type} /d {value} /f")));
+            E("Order",commands.Elements().Count()+1),E("CommandLine",$@"%SystemRoot%\System32\reg.exe add ""HKCU\{key}"" /v {field} /t {type} /d {value} /f")));
         const string colors=@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
         VisualModifier.Apply(p.Target,(key,field,type,value)=>{
             if(field=="DefaultValue")
                 SystemSetting($@"%SystemRoot%\System32\reg.exe add HKLM\{key} /v {field} /t REG_DWORD /d {value} /f");
-            else Set("\""+key+"\"",field,type,value==""?"\"\"":value);
+            else Set(key,field,type,value==""?"\"\"":value);
         });
         if(machine.HasElements)spec.Add(Component("Deployment",machine));
         foreach(string key in p.Target.Choices)
