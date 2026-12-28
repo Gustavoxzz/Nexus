@@ -101,7 +101,7 @@ public partial class OverlayWindow : Window
         {
             OFps.Text = $"{f.Fps:0}";
             OFrameTime.Text = $"{f.FrameTimeMs:0.0} ms";
-            OLow.Text = $"1% low {f.Low1Fps:0}";
+            OLow.Text = f.Low1Fps>0?$"1% low {f.Low1Fps:0}":"1% low —";
         }
         else
         {

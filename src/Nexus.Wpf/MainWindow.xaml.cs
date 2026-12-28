@@ -145,7 +145,8 @@ public partial class MainWindow : Window
 
                 }
                 if (PageBench.IsVisible) UpdateBenchLive();
-                if (PageOptimize.IsVisible) { UpdateRamStatus(); boost?.Sample(); }
+                if (PageOptimize.IsVisible) UpdateRamStatus();
+                if (boost?.IsVisible==true) boost.Sample();
 
             }
             catch (Exception ex) { StatusText.Text = $"Falha ao atualizar sensores: {ex.Message}"; }
@@ -777,7 +778,7 @@ public partial class MainWindow : Window
         {
             _optimizing = false;
             BtnOptimize.IsEnabled = true;
-            BtnOptimize.Content = "NEXUS OTIMIZA";
+            BtnOptimize.Content = "FECHAR SELECIONADOS";
         }
         UpdateRamStatus();
     }
@@ -1350,7 +1351,7 @@ public partial class MainWindow : Window
     private void UpdateOverlayStatus(FrameStats? f)
     {
         if (_frames.Error != null) OvStatus.Text = $"Detecção de FPS indisponível: {_frames.Error}";
-        else if (f != null) OvStatus.Text = $"Ativa · {f.ProcessName}: {f.Fps:0} FPS ({f.FrameTimeMs:0.0} ms) · 1% low {f.Low1Fps:0}";
+        else if (f != null) OvStatus.Text = $"Present aceito · {f.ProcessName} · {f.Fps:0} FPS ({f.FrameTimeMs:0.0} ms) · {f.Lows}";
         else OvStatus.Text = "Ativa · aguardando um jogo em primeiro plano";
     }
 
