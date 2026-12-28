@@ -1,0 +1,36 @@
+name: Publicar Nexus 1.3.0 verificado
+on:
+  push:
+    branches: [release/nexus-1.3.0]
+    paths: ['.github/workflows/release-130.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  distribute:
+    if: github.repository == 'Gustavoxzz/Nexus' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Conferir a versão já testada e publicar no repositório público
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          sha=34340be660280854417dc70cfdfd3a2f91418b97
+          test "$(gh api "$api/git/ref/tags/v1.3.0" --jq .object.sha)" = "$sha"
+          test "$(gh api "$api/actions/runs/52288234757" --jq '.head_sha+"-"+.conclusion')" = "$sha-success"
+          gh api "$api/actions/artifacts/18048080827/zip" > Nexus-Setup-1.3.0-x64.exe
+          gh api "$api/actions/artifacts/18048106193/zip" > Nexus-Setup-1.3.0-x64.exe.sha256
+          echo "f113aa546fa663a845da361f163a91a1863715bbafe94bf55a65f72bc621ff75  Nexus-Setup-1.3.0-x64.exe.sha256" | sha256sum -c -
+          echo "fc5e307fc5a4a3677d9693ca0e5c8bf583fd17e02598ee032cf81c806963b2ad  Nexus-Setup-1.3.0-x64.exe" | sha256sum -c -
+          sha256sum -c Nexus-Setup-1.3.0-x64.exe.sha256
+          gh release create v1.3.0 --verify-tag --latest --title "Nexus 1.3.0 — Foundation & Quality Update" --notes-file docs/RELEASE_1.3.0.md Nexus-Setup-1.3.0-x64.exe Nexus-Setup-1.3.0-x64.exe.sha256
+          gh release download v1.3.0 --dir verify
+          cd verify
+          cmp ../Nexus-Setup-1.3.0-x64.exe.sha256 Nexus-Setup-1.3.0-x64.exe.sha256
+          sha256sum -c Nexus-Setup-1.3.0-x64.exe.sha256
