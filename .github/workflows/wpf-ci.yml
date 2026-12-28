@@ -40,7 +40,7 @@ jobs:
           [void][System.Management.Automation.Language.Parser]::ParseInput($source,[ref]$null,[ref]$errorsFound)
           if ($errorsFound) { throw $errorsFound[0] }
       - name: Test WPF services and safety guards
-        run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --filter "FullyQualifiedName!~PublicReleaseOnline"
+        run: ./packaging/wpf-vhd-test.ps1
       - name: Verify public latest and anonymous download
         run: |
           dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~PublicReleaseOnline"
