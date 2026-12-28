@@ -30,7 +30,7 @@ internal sealed class BootEngine
         if(current!=selected)throw new IOException("Identidade, estado ou capacidade do USB mudou. Atualize a lista.");
         return current;
     }
-    static async Task SplitWim(MediaFile wim,List<MediaFile> files,DirectoryInfo temp,CancellationToken ct)
+    internal static async Task SplitWim(MediaFile wim,List<MediaFile> files,DirectoryInfo temp,CancellationToken ct)
     {
         if(new DriveInfo(Path.GetPathRoot(temp.FullName)!).AvailableFreeSpace<wim.Length+512L*1024*1024)
             throw new IOException("Espaço temporário insuficiente para dividir a imagem.");

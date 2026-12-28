@@ -126,4 +126,17 @@ public class BootCreatorTests
         Assert.Matches(@"^\\\\\?\\Volume\{[0-9a-fA-F-]{36}\}\\$",root);
         await CheckCopy(root!);
     }
+    [Fact]
+    public async Task HostedLargeWim()
+    {
+        if(Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT")!="github-hosted")return;
+        string source=Environment.GetEnvironmentVariable("NEXUS_LARGE_WIM")!;
+        var file=new MediaFile(MediaFiles.Wim,source,new FileInfo(source).Length);
+        Assert.True(MediaFiles.Split(file));
+        var parts=new List<MediaFile>{file};
+        var dir=Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(source)!,"parts"));
+        await BootEngine.SplitWim(file,parts,dir,default);
+        Assert.True(parts.Count>1);
+        Assert.All(parts,x=>Assert.False(MediaFiles.Split(x)));
+    }
 }
