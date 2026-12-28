@@ -209,6 +209,7 @@ try {
     }
     OpenGroup 'GrpTools'
     OpenPage 'NavDeployment'
+    if ((Node 'SideVersion').Current.Name -ne 'v1.4.0') { throw 'Versão lateral incorreta' }
     foreach ($i in 1..6) {
         (Node "Deploy$i").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Start-Sleep -Milliseconds 350

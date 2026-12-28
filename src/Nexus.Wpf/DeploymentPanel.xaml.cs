@@ -45,7 +45,9 @@ public partial class DeploymentPanel:UserControl
         for(int i=0;i<Pages.Children.Count;i++)
         {
             Pages.Children[i].Visibility=i==index?Visibility.Visible:Visibility.Collapsed;
-            Steps.Children[i].IsEnabled=i!=index;
+            var button=(Button)Steps.Children[i];
+            button.SetResourceReference(BackgroundProperty,i==index?"Selected":"Bg");
+            button.SetResourceReference(ForegroundProperty,i==index?"Accent":"Fg");
         }
         if(index==4 && Editor.Text.Length==0) Run(()=>Editor.Text=Xml());
     }

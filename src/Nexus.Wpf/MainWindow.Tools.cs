@@ -88,6 +88,7 @@ public partial class MainWindow
             string aliases = nav.Name switch
             {
                 "NavWindows" => "Windows Debloat aplicativos software center privacidade jogos personalização atualizações backup recuperação restauração armazenamento temporários histórico configurações",
+                "NavDeployment" => "Windows Deployment instalação ISO imagem WIM ESD resposta XML autounattend regionalização",
                 "NavBench" => "benchmark dxr setores varredura disco ram memória",
                 "NavDash" => "painel dashboard monitoramento métricas csv",
                 "NavSystem" => "relatório processador cpu windows",

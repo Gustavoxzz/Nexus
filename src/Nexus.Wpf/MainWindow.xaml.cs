@@ -83,8 +83,9 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
-        JournalLog.Write("nexus",$"início 1.2.2 · admin={SensorMonitor.IsElevated}");
+        JournalLog.Write("nexus",$"início {OfficialUpdates.Installed} · admin={SensorMonitor.IsElevated}");
         InitializeComponent();
+        SideVersion.Text = "v" + OfficialUpdates.Installed;
         ThemeManager.Apply(_settings.LightTheme);
         UpdateThemeButton();
         ShowPage("PageDash");
