@@ -93,3 +93,24 @@ public class MatrixTests
         Assert.DoesNotContain(DeploymentMatrix.Options,x=>x.Evidence=="Validado");
     }
 }
+
+public class DeploymentExportTests
+{
+    [Fact]
+    public void EveryCardExportsTheReviewedResponse()
+    {
+        var temp=Directory.CreateTempSubdirectory();
+        try
+        {
+            foreach(var profile in SetupPlan.Profiles)
+            {
+                var xml=AnswerFile.Generate(SetupPlan.Preset(profile));
+                var path=Path.Combine(temp.FullName,profile+".xml");
+                AnswerFile.Save(path,xml);
+                AnswerFile.Validate(AnswerFile.Read(path),xml);
+                Assert.Throws<IOException>(()=>AnswerFile.Save(path,"overwrite"));
+            }
+        }
+        finally {temp.Delete(true);}
+    }
+}

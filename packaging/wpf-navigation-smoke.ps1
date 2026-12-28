@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 public static class NexusSmokeNative {
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
 }
 "@
@@ -210,10 +211,23 @@ try {
     OpenGroup 'GrpTools'
     OpenPage 'NavDeployment'
     if ((Node 'SideVersion').Current.Name -ne 'v1.4.0') { throw 'Versão lateral incorreta' }
+    Write-Host "Deployment DPI $([NexusSmokeNative]::GetDpiForWindow($p.MainWindowHandle))"
+    Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-deploy0.png')
+    $names = @('Windows Clean','Nexus Gaming','Produtividade','Corporativo','Privacidade','Personalizado')
+    foreach ($choice in 1,2,3,4,5,0) {
+        (Node "Preset$choice").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Start-Sleep -Milliseconds 400
+        if ((Node 'DeployProfile').Current.Name -ne $names[$choice]) { throw "Perfil divergente $choice" }
+    }
+    (Node 'BtnTheme').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Start-Sleep -Milliseconds 900
+    Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-deploy-light.png')
+    (Node 'BtnTheme').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Start-Sleep -Milliseconds 900
     foreach ($i in 1..6) {
         (Node "Deploy$i").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Start-Sleep -Milliseconds 350
-        if ($i -in 2,4) { Capture (Join-Path $env:RUNNER_TEMP "nexus-wpf-deploy$i.png") }
+        if ($i -in 1,2,3,4,5,6) { Capture (Join-Path $env:RUNNER_TEMP "nexus-wpf-deploy$i.png") }
         if ($i -eq 4 -and (Node 'Editor').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -notlike '*pt-BR*') { throw 'Prévia ausente' }
         if ($i -eq 5) {
             (Node 'CheckAnswer').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -247,9 +261,12 @@ try {
     foreach ($id in @('NavMakerPorts','NavMakerDrv')) { OpenPage $id }
     OpenPage 'NavDash'
     if ($env:GITHUB_ACTIONS -eq 'true') {
+        OpenPage 'NavDeployment'
         $transform = $window.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern)
         $transform.Resize(980,620)
         Start-Sleep -Milliseconds 1000
+        Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-deploy-compact.png')
+        OpenPage 'NavDash'
         Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-compact.png')
     }
     $p.Refresh()
