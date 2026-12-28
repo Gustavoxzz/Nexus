@@ -2,7 +2,7 @@
 
 [Formulário observado](https://schneegans.de/windows/unattend-generator/) · SHA-256 do HTML `f0107b013c0502a1f520ca1ce96f35f4ff1e8312441670fc7d5367d412ebaaa2`. [Biblioteca MIT de referência](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d). O site pode divergir do commit.
 
-**3/470 (0.64%)** com implementação integral do campo na geração, **36** parciais, **397** pendentes e **34** excluídos. Zero instalações homologadas. Sem crédito fracionário para implementação parcial. Não é percentual de equivalência do motor completo.
+**54/470 (11.49%)** integrais na geração para o perfil alvo, **38** parciais, **344** pendentes e **34** excluídos nesta revisão (inclusive adiamentos de segredos). Elegíveis pelo critério anterior, 54/436 (12.39%). Base anterior 3, 36, 397 e 34, respectivamente. F identifica FunctionalDeploymentTests. A suíte compara comandos emitidos e projetos serializados. A aplicação das preferências pelo Windows ainda requer uma VM. O escopo dos ajustes HKCU é o primeiro usuário. Nenhuma garantia para perfis criados depois.
 
 Método reproduzível com HTMLParser. Percorrer os 539 elementos input, select e textarea. Agrupar por name, inclusive botões de rádio, mantendo separadas as posições repetidas de usuário, script e componente. Nove controles sem name ficam fora do denominador (sete auxiliares e os botões SelectAllBloatwares e DeselectAllBloatwares). Valores iniciais estáticos de checked, value e selected, com primeira opção implícita. Listas extensas em [JSON](UNATTEND_VALUES.json). Campos alterados por JavaScript, conteúdo dinâmico, conflitos internos e outras versões da referência ainda exigem revisão. A coluna de ID conserva o nome técnico original.
 
@@ -15,27 +15,27 @@ I = implementada no gerador. P = parcial. A = aguardando implementação. X = ex
 | Presets | LocalUser | hidden | true | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Region and language settings | LanguageMode | Unattended, Interactive | Unattended | P | Primeiro teclado e localidade com LCID explícito. Fuso vinculado à região. Conflito possível com idioma WinPE. | R |
 | Region and language settings | UILanguage | [UILanguage · 38](UNATTEND_VALUES.json) | en-US | I | Regionalização ligada. Exige pacote presente no destino. Fuso em specialize, idioma em oobeSystem. | R |
-| Choose language preferences and keyboard layouts | Locale | [Locale · 686](UNATTEND_VALUES.json) | en-US | P | Primeiro teclado e localidade com LCID explícito. Fuso vinculado à região. Conflito possível com idioma WinPE. | R |
-| Choose language preferences and keyboard layouts | Keyboard | [Keyboard · 243](UNATTEND_VALUES.json) | 00140c00 | P | Primeiro teclado e localidade com LCID explícito. Fuso vinculado à região. Conflito possível com idioma WinPE. | R |
-| Choose language preferences and keyboard layouts | UseKeyboard2 | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Choose language preferences and keyboard layouts | Locale2 | [Locale2 · 248](UNATTEND_VALUES.json) | de-DE | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Choose language preferences and keyboard layouts | Keyboard2 | [Keyboard · 243](UNATTEND_VALUES.json) | 00140c00 | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Choose language preferences and keyboard layouts | UseKeyboard3 | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Choose language preferences and keyboard layouts | Locale3 | [Locale2 · 248](UNATTEND_VALUES.json) | es-ES | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Choose language preferences and keyboard layouts | Keyboard3 | [Keyboard · 243](UNATTEND_VALUES.json) | 00140c00 | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Region and language settings | GeoLocation | [GeoLocation · 267](UNATTEND_VALUES.json) | 3 | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
+| Choose language preferences and keyboard layouts | Locale | [Locale · 686](UNATTEND_VALUES.json) | en-US | I | Região habilitada. 3º layout depende do 2º. IME exige suporte da imagem, país via Set-WinHomeLocation no primeiro usuário. | F |
+| Choose language preferences and keyboard layouts | Keyboard | [Keyboard · 243](UNATTEND_VALUES.json) | 00140c00 | I | Região habilitada. 3º layout depende do 2º. IME exige suporte da imagem, país via Set-WinHomeLocation no primeiro usuário. | F |
+| Choose language preferences and keyboard layouts | UseKeyboard2 | sim / não | desmarcado | I | Região habilitada. 3º layout depende do 2º. IME exige suporte da imagem, país via Set-WinHomeLocation no primeiro usuário. | F |
+| Choose language preferences and keyboard layouts | Locale2 | [Locale2 · 248](UNATTEND_VALUES.json) | de-DE | I | Região habilitada. 3º layout depende do 2º. IME exige suporte da imagem, país via Set-WinHomeLocation no primeiro usuário. | F |
+| Choose language preferences and keyboard layouts | Keyboard2 | [Keyboard · 243](UNATTEND_VALUES.json) | 00140c00 | I | Região habilitada. 3º layout depende do 2º. IME exige suporte da imagem, país via Set-WinHomeLocation no primeiro usuário. | F |
+| Choose language preferences and keyboard layouts | UseKeyboard3 | sim / não | desmarcado | I | Região habilitada. 3º layout depende do 2º. IME exige suporte da imagem, país via Set-WinHomeLocation no primeiro usuário. | F |
+| Choose language preferences and keyboard layouts | Locale3 | [Locale2 · 248](UNATTEND_VALUES.json) | es-ES | I | Região habilitada. 3º layout depende do 2º. IME exige suporte da imagem, país via Set-WinHomeLocation no primeiro usuário. | F |
+| Choose language preferences and keyboard layouts | Keyboard3 | [Keyboard · 243](UNATTEND_VALUES.json) | 00140c00 | I | Região habilitada. 3º layout depende do 2º. IME exige suporte da imagem, país via Set-WinHomeLocation no primeiro usuário. | F |
+| Region and language settings | GeoLocation | [GeoLocation · 267](UNATTEND_VALUES.json) | 3 | I | Região habilitada. 3º layout depende do 2º. IME exige suporte da imagem, país via Set-WinHomeLocation no primeiro usuário. | F |
 | Windows PE stage | PEMode | Default, Generated, Script | Default | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Windows edition to install | WindowsEditionMode | Interactive, Generic, Custom, Firmware | Interactive | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Windows edition to install | WindowsEdition | education, education_n, enterprise, enterprise_n, home, home_n, home_single, pro, pro_education, pro_education_n, pro_workstations, pro_n, pro_workstations_n | pro | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Windows edition to install | ProductKey | text maxlength=29 | reservado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
-| Windows PE stage | BypassRequirementsCheck | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Windows edition to install | ProductKey | text maxlength=29 | reservado | X | Chave legítima possível. Pendente entrada efêmera, consentimento e prevenção de exposição em XML, logs e mídia. | — |
+| Windows PE stage | BypassRequirementsCheck | sim / não | desmarcado | X | Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — |
 | Windows PE stage | UseConfigurationSet | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Windows PE stage | Disable8Dot3Names | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Windows PE stage | DisableDefender | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Windows PE stage | DisableDefender | sim / não | desmarcado | X | Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — |
 | Windows PE stage | PauseBeforeFormatting | sim / não | desmarcado | A | Depende de mídia e layout. Risco de perda de dados ou de WinRE. Particionamento interativo obrigatório. | — |
 | Windows PE stage | PauseBeforeReboot | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Windows PE stage | CompactOs | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Windows PE stage | SkipIntegrityCheck | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Windows PE stage | SkipIntegrityCheck | sim / não | desmarcado | X | Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — |
 | Windows image to install | InstallFromMode | Edition, Name, Index, Interactive | Edition | P | Índice ou nome único da imagem analisada. Destino sempre manual. SKU por texto pendente. | R |
 | Windows image to install | InstallFromEdition | education, education_n, enterprise, enterprise_n, home, home_n, home_single, pro, pro_education, pro_education_n, pro_workstations, pro_n, pro_workstations_n | pro | A | Índice ou nome único da imagem analisada. Destino sempre manual. SKU por texto pendente. | R |
 | Windows image to install | InstallFromName | text | Windows 11 Pro | P | Índice ou nome único da imagem analisada. Destino sempre manual. SKU por texto pendente. | R |
@@ -60,12 +60,12 @@ I = implementada no gerador. P = parcial. A = aguardando implementação. X = ex
 | Paging file | InitPagingFileSize | number min=0 | 2000 | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Paging file | MaxPagingFileSize | number min=0 | 4000 | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Windows PE stage | PEScript | textarea | vazio | A | Execução ou XML livre pode alterar o sistema. Script local para leitura apenas. Sem autorização implícita. | — |
-| Activation | UseActivationKey | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
-| Activation | ActivationKey | text maxlength=29 | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Activation | UseActivationKey | sim / não | desmarcado | X | Chave legítima possível. Pendente entrada efêmera, consentimento e prevenção de exposição em XML, logs e mídia. | — |
+| Activation | ActivationKey | text maxlength=29 | vazio | X | Chave legítima possível. Pendente entrada efêmera, consentimento e prevenção de exposição em XML, logs e mídia. | — |
 | Processor architectures | ProcessorArchitecture | x86, amd64, arm64 | amd64 | P | Somente amd64. Outros alvos incompatíveis com esta compilação. | R |
-| Setup settings | BypassNetworkCheck | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Setup settings | BypassNetworkCheck | sim / não | desmarcado | X | Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — |
 | Setup settings | HidePowerShellWindows | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Setup settings | KeepSensitiveFiles | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Setup settings | KeepSensitiveFiles | sim / não | desmarcado | X | Persistência sensível ou política de execução. Não mudar política ou manter segredos após o Setup. | — |
 | Setup settings | UseNarrator | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Computer name | ComputerNameMode | Random, Custom, Prompt, Script | Random | P | Interativo ou nome ASCII de até 15 caracteres, sem script ou domínio. Evitar colisões na rede. | R |
 | Computer name | ComputerName | text minlength=1 maxlength=15 | vazio | P | Interativo ou nome ASCII de até 15 caracteres, sem script ou domínio. Evitar colisões na rede. | R |
@@ -75,66 +75,66 @@ I = implementada no gerador. P = parcial. A = aguardando implementação. X = ex
 | User accounts | UserAccountMode | Unattended, Interactive, InteractiveLocal | Unattended | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName0 | text maxlength=20 | Admin | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName0 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword0 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword0 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup0 | Administrators, Users | Administrators | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName1 | text maxlength=20 | User | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName1 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword1 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword1 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup1 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName2 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName2 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword2 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword2 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup2 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName3 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName3 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword3 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword3 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup3 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName4 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName4 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword4 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword4 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup4 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName5 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName5 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword5 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword5 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup5 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName6 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName6 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword6 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword6 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup6 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName7 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName7 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword7 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword7 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup7 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName8 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName8 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword8 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword8 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup8 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName9 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName9 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword9 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword9 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup9 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName10 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName10 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword10 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword10 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup10 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName11 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName11 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword11 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword11 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup11 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName12 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName12 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword12 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword12 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup12 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName13 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName13 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword13 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword13 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup13 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountName14 | text maxlength=20 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Group | AccountDisplayName14 | text maxlength=256 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Group | AccountPassword14 | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Group | AccountPassword14 | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | AccountGroup14 | Administrators, Users | Users | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | First logon | AutoLogonMode | Own, Builtin, None | Own | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| First logon | BuiltinAdministratorPassword | text | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| First logon | BuiltinAdministratorPassword | text | vazio | X | Segredo do usuário. Sem mecanismo protegido para transporte, expiração e remoção durante OOBE. | — |
 | Group | ObscurePasswords | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Password expiration | PasswordExpirationMode | Unlimited, Default, Custom | Unlimited | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Password expiration | PasswordMaxAge | number min=1 max=999 | reservado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
@@ -160,22 +160,22 @@ I = implementada no gerador. P = parcial. A = aguardando implementação. X = ex
 | Windows 10 | StartTilesXml | textarea | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Windows 11 | StartPinsMode | Default, Empty, Custom | Default | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | Windows 11 | StartPinsJson | textarea | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| System tweaks | DisableWindowsUpdate | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
-| System tweaks | DisableUac | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
-| System tweaks | DisableSac | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
-| System tweaks | DisableSmartScreen | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| System tweaks | DisableWindowsUpdate | sim / não | desmarcado | X | Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — |
+| System tweaks | DisableUac | sim / não | desmarcado | X | Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — |
+| System tweaks | DisableSac | sim / não | desmarcado | X | Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — |
+| System tweaks | DisableSmartScreen | sim / não | desmarcado | X | Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — |
 | System tweaks | DisableFastStartup | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| System tweaks | DisableSystemRestore | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| System tweaks | DisableSystemRestore | sim / não | desmarcado | X | Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — |
 | System tweaks | EnableLongPaths | sim / não | desmarcado | I | Opt-in em specialize. Exige suporte do aplicativo e política compatível. | R |
 | System tweaks | EnableRemoteDesktop | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | System tweaks | HardenSystemDriveAcl | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | System tweaks | DeleteJunctions | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| System tweaks | AllowPowerShellScripts | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| System tweaks | AllowPowerShellScripts | sim / não | desmarcado | X | Persistência sensível ou política de execução. Não mudar política ou manter segredos após o Setup. | — |
 | System tweaks | DisableLastAccess | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | System tweaks | PreventAutomaticReboot | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | System tweaks | TurnOffSystemSounds | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | System tweaks | DisableAppSuggestions | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| System tweaks | PreventDeviceEncryption | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| System tweaks | PreventDeviceEncryption | sim / não | desmarcado | X | Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — |
 | System tweaks | HideEdgeFre | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | System tweaks | DisableEdgeStartupBoost | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | System tweaks | MakeEdgeUninstallable | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
@@ -186,49 +186,49 @@ I = implementada no gerador. P = parcial. A = aguardando implementação. X = ex
 | System tweaks | PreventDeviceApps | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | System tweaks | ProcessAudit | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | System tweaks | ProcessAuditCommandLine | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | EffectsMode | Default, Appearance, Performance, Custom | Default | P | Apenas preferências específicas em HKCU no primeiro login. Políticas e build podem ignorar. Barra avançada exige 22631+. | G |
-| Visual effects | ControlAnimations | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | AnimateMinMax | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | TaskbarAnimations | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | DWMAeroPeekEnabled | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | MenuAnimation | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | TooltipAnimation | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | SelectionFade | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | DWMSaveThumbnailEnabled | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | CursorShadow | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | ListviewShadow | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | ThumbnailsOrIcon | sim / não | desmarcado | P | Apenas preferências específicas em HKCU no primeiro login. Políticas e build podem ignorar. Barra avançada exige 22631+. | G |
-| Visual effects | ListviewAlphaSelect | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | DragFullWindows | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | ComboBoxAnimation | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | FontSmoothing | sim / não | desmarcado | P | Apenas preferências específicas em HKCU no primeiro login. Políticas e build podem ignorar. Barra avançada exige 22631+. | G |
-| Visual effects | ListBoxSmoothScrolling | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Visual effects | DropShadow | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
+| Visual effects | EffectsMode | Default, Appearance, Performance, Custom | Default | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | ControlAnimations | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | AnimateMinMax | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | TaskbarAnimations | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | DWMAeroPeekEnabled | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | MenuAnimation | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | TooltipAnimation | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | SelectionFade | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | DWMSaveThumbnailEnabled | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | CursorShadow | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | ListviewShadow | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | ThumbnailsOrIcon | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | ListviewAlphaSelect | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | DragFullWindows | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | ComboBoxAnimation | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | FontSmoothing | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | ListBoxSmoothScrolling | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
+| Visual effects | DropShadow | sim / não | desmarcado | I | Efeitos no specialize e primeiro login. Modo personalizado usa conjunto completo. Conflita com fontes e miniaturas isoladas. | F |
 | Desktop icons | DeleteEdgeDesktopIcon | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | DesktopIconsMode | Default, Custom | Default | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconControlPanel | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconDesktop | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconDocuments | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconDownloads | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconGallery | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconHome | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconMusic | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconNetwork | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconPictures | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconRecycleBin | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconThisPC | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconUserFiles | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Desktop icons | IconVideos | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Folders on Start | StartFoldersMode | Default, Custom | Default | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Folders on Start | StartFolderDocuments | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Folders on Start | StartFolderDownloads | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Folders on Start | StartFolderFileExplorer | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Folders on Start | StartFolderMusic | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Folders on Start | StartFolderNetwork | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Folders on Start | StartFolderPersonalFolder | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Folders on Start | StartFolderPictures | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Folders on Start | StartFolderSettings | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Folders on Start | StartFolderVideos | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
+| Desktop icons | DesktopIconsMode | Default, Custom | Default | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconControlPanel | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconDesktop | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconDocuments | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconDownloads | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconGallery | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconHome | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconMusic | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconNetwork | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconPictures | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconRecycleBin | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconThisPC | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconUserFiles | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Desktop icons | IconVideos | sim / não | desmarcado | I | Conjunto explícito de ícones nos dois layouts do Explorer. Exige novo login. Comportamento depende do Shell. | F |
+| Folders on Start | StartFoldersMode | Default, Custom | Default | I | VisiblePlaces em ordem por ID. O menu Iniciar pode ignorar os valores em certas builds. | F |
+| Folders on Start | StartFolderDocuments | sim / não | desmarcado | I | VisiblePlaces em ordem por ID. O menu Iniciar pode ignorar os valores em certas builds. | F |
+| Folders on Start | StartFolderDownloads | sim / não | desmarcado | I | VisiblePlaces em ordem por ID. O menu Iniciar pode ignorar os valores em certas builds. | F |
+| Folders on Start | StartFolderFileExplorer | sim / não | desmarcado | I | VisiblePlaces em ordem por ID. O menu Iniciar pode ignorar os valores em certas builds. | F |
+| Folders on Start | StartFolderMusic | sim / não | desmarcado | I | VisiblePlaces em ordem por ID. O menu Iniciar pode ignorar os valores em certas builds. | F |
+| Folders on Start | StartFolderNetwork | sim / não | desmarcado | I | VisiblePlaces em ordem por ID. O menu Iniciar pode ignorar os valores em certas builds. | F |
+| Folders on Start | StartFolderPersonalFolder | sim / não | desmarcado | I | VisiblePlaces em ordem por ID. O menu Iniciar pode ignorar os valores em certas builds. | F |
+| Folders on Start | StartFolderPictures | sim / não | desmarcado | I | VisiblePlaces em ordem por ID. O menu Iniciar pode ignorar os valores em certas builds. | F |
+| Folders on Start | StartFolderSettings | sim / não | desmarcado | I | VisiblePlaces em ordem por ID. O menu Iniciar pode ignorar os valores em certas builds. | F |
+| Folders on Start | StartFolderVideos | sim / não | desmarcado | I | VisiblePlaces em ordem por ID. O menu Iniciar pode ignorar os valores em certas builds. | F |
 | Core isolation | CoreIsolationMode | Enabled, Disabled | Enabled | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | VM guests | VBoxGuestAdditions | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | VM guests | VMwareTools | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
@@ -238,8 +238,8 @@ I = implementada no gerador. P = parcial. A = aguardando implementação. X = ex
 | WLAN / Wi-Fi setup | WifiName | text minlength=1 maxlength=32 | vazio | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | WLAN / Wi-Fi setup | WifiNonBroadcast | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | WLAN / Wi-Fi setup | WifiAuthentication | Open, WPA2PSK, WPA3SAE | Open | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| WLAN / Wi-Fi setup | WifiPassword | text maxlength=63 | reservado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
-| WLAN / Wi-Fi setup | WifiProfileXml | textarea | vazio | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| WLAN / Wi-Fi setup | WifiPassword | text maxlength=63 | reservado | X | Perfil pode expor credenciais de rede. Requer proteção no destino e consentimento. | — |
+| WLAN / Wi-Fi setup | WifiProfileXml | textarea | vazio | X | Perfil pode expor credenciais de rede. Requer proteção no destino e consentimento. | — |
 | Express settings | ExpressSettings | DisableAll, EnableAll, Interactive | DisableAll | P | Opção ProtectYourPC=3. Não cobre todas as telas OOBE. | G |
 | Lock key settings | LockKeysMode | Skip, Configure | Skip | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | When pressed | CapsLockInitial | Off, On | Off | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
@@ -248,13 +248,13 @@ I = implementada no gerador. P = parcial. A = aguardando implementação. X = ex
 | When pressed | NumLockBehavior | Toggle, Ignore | Toggle | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | When pressed | ScrollLockInitial | Off, On | Off | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
 | When pressed | ScrollLockBehavior | Toggle, Ignore | Toggle | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Sticky keys | StickyKeysMode | Default, Disabled, Custom | Default | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Sticky keys | StickyKeysHotKeyActive | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Sticky keys | StickyKeysHotKeySound | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Sticky keys | StickyKeysIndicator | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Sticky keys | StickyKeysAudibleFeedback | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Sticky keys | StickyKeysTriState | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
-| Sticky keys | StickyKeysTwoKeysOff | sim / não | desmarcado | A | Dependências, riscos e conflitos por revisar. Sem mapeamento confirmado. | — |
+| Sticky keys | StickyKeysMode | Default, Disabled, Custom | Default | P | Flags no primeiro perfil. Logon e perfil padrão não alterados. Pode afetar acessibilidade. | F |
+| Sticky keys | StickyKeysHotKeyActive | sim / não | desmarcado | P | Flags no primeiro perfil. Logon e perfil padrão não alterados. Pode afetar acessibilidade. | F |
+| Sticky keys | StickyKeysHotKeySound | sim / não | desmarcado | P | Flags no primeiro perfil. Logon e perfil padrão não alterados. Pode afetar acessibilidade. | F |
+| Sticky keys | StickyKeysIndicator | sim / não | desmarcado | P | Flags no primeiro perfil. Logon e perfil padrão não alterados. Pode afetar acessibilidade. | F |
+| Sticky keys | StickyKeysAudibleFeedback | sim / não | desmarcado | P | Flags no primeiro perfil. Logon e perfil padrão não alterados. Pode afetar acessibilidade. | F |
+| Sticky keys | StickyKeysTriState | sim / não | desmarcado | P | Flags no primeiro perfil. Logon e perfil padrão não alterados. Pode afetar acessibilidade. | F |
+| Sticky keys | StickyKeysTwoKeysOff | sim / não | desmarcado | P | Flags no primeiro perfil. Logon e perfil padrão não alterados. Pode afetar acessibilidade. | F |
 | Colors | ColorMode | Default, Custom | Default | P | Apenas preferências específicas em HKCU no primeiro login. Políticas e build podem ignorar. Barra avançada exige 22631+. | G |
 | Colors | SystemColorTheme | Dark, Light | Light | P | Apenas preferências específicas em HKCU no primeiro login. Políticas e build podem ignorar. Barra avançada exige 22631+. | G |
 | Colors | AppsColorTheme | Dark, Light | Light | P | Apenas preferências específicas em HKCU no primeiro login. Políticas e build podem ignorar. Barra avançada exige 22631+. | G |
@@ -287,7 +287,7 @@ I = implementada no gerador. P = parcial. A = aguardando implementação. X = ex
 | Remove bloatware | RemoveMaps | sim / não | desmarcado | A | Pacote, dependências e edição por auditar. Risco de perda de dados. | — |
 | Remove bloatware | RemoveMathInputPanel | sim / não | desmarcado | A | Pacote, dependências e edição por auditar. Risco de perda de dados. | — |
 | Remove bloatware | RemoveMediaFeatures | sim / não | desmarcado | A | Pacote, dependências e edição por auditar. Risco de perda de dados. | — |
-| Remove bloatware | RemoveStore | sim / não | desmarcado | X | Preservar segurança, licenciamento e confidencialidade. Sem exportar credenciais ou enfraquecer proteções. | — |
+| Remove bloatware | RemoveStore | sim / não | desmarcado | X | Dependência de instalação e manutenção de aplicativos. Remoção bloqueada. | — |
 | Remove bloatware | RemoveMixedReality | sim / não | desmarcado | A | Pacote, dependências e edição por auditar. Risco de perda de dados. | — |
 | Remove bloatware | RemoveZuneVideo | sim / não | desmarcado | A | Pacote, dependências e edição por auditar. Risco de perda de dados. | — |
 | Remove bloatware | RemoveNews | sim / não | desmarcado | P | Fila autorizada. Só pacote opcional no usuário atual, sem desprovisionar. Risco de perder dados. Xbox bloqueado em Gaming. | Q |

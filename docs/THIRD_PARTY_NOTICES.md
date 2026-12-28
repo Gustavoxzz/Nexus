@@ -32,3 +32,9 @@ Os [21 vetores identificados por ID](LOGOS.md) incluem Font Awesome Free 6.7.2, 
 - Independentes · adaptador C#, fila PowerShell, integração WPF, regras de disco, planejamento e cópia. Nenhum script da referência é executado.
 
 Rufus e UEFI:NTFS foram consultados para [análise técnica e de licenciamento](BOOT_CREATOR_ARCHITECTURE.md). Nenhum componente dos dois é distribuído com o Nexus. A licença da mídia Windows, dos aplicativos e dos drivers continua a cargo de cada fornecedor.
+
+### Continuidade funcional da 1.4.0
+
+A mesma revisão MIT do Schneegans fornece também DesktopIcon.json, StartFolder.json e GeoId.json. VisualModifier.cs adapta as regras de Optimizations.cs para opções de efeitos, ícones, VisiblePlaces e StickyKeys. UnattendAdapter.cs adapta a lógica de LocaleAndKeyboard de Locales.cs, inclusive IME e LCID 1000. A emissão de comandos fixos via XML e a interface são locais. O fluxo GenerateXml completo não foi integrado. Ele combina modificadores de disco, segurança e scripts e adota BypassRequirementsCheck ativo na configuração padrão. A integração seletiva mantém os limites do exportador local e evita adicionar Newtonsoft.Json.
+
+A árvore não define licença geral para o código próprio. Decisão reservada ao proprietário. Alternativas incluem licença proprietária explícita, MIT para código próprio ou GPLv3 se houver intenção de distribuir derivados GPL com fonte correspondente e revisão de todas as dependências. A visibilidade pública não concede por si só uma licença geral. Não houve incorporação de Rufus, drivers ou binários UEFI:NTFS.
