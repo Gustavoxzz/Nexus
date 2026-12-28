@@ -99,8 +99,10 @@ internal static class AnswerFile
                 new XAttribute(W+"action","add"),E("Key",byName?"/IMAGE/NAME":"/IMAGE/INDEX"),
                 E("Value",byName?image.Name:image.Index.ToString()))),E("WillShowUI","Always")))));
         if(shell.HasElements) spec.Add(shell);
-        if(p.LongPaths) spec.Add(Component("Deployment",E("RunSynchronous",E("RunSynchronousCommand",new XAttribute(W+"action","add"),
-            E("Order",1),E("Path",@"%SystemRoot%\System32\reg.exe add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem /v LongPathsEnabled /t REG_DWORD /d 1 /f")))));
+        var machine=E("RunSynchronous");
+        void SystemSetting(string path)=>machine.Add(E("RunSynchronousCommand",new XAttribute(W+"action","add"),
+            E("Order",machine.Elements().Count()+1),E("Path",path)));
+        if(p.LongPaths) SystemSetting(@"%SystemRoot%\System32\reg.exe add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem /v LongPathsEnabled /t REG_DWORD /d 1 /f");
         var login=Component("Shell-Setup");
         if(p.Privacy) login.Add(E("OOBE",E("ProtectYourPC",3)));
         var commands=E("FirstLogonCommands");
@@ -111,6 +113,12 @@ internal static class AnswerFile
         void Set(string key,string field,string type,string value)=>commands.Add(E("SynchronousCommand",new XAttribute(W+"action","add"),
             E("Order",commands.Elements().Count()+1),E("CommandLine",$@"%SystemRoot%\System32\reg.exe add HKCU\{key} /v {field} /t {type} /d {value} /f")));
         const string colors=@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
+        VisualModifier.Apply(p.Target,(key,field,type,value)=>{
+            if(field=="DefaultValue")
+                SystemSetting($@"%SystemRoot%\System32\reg.exe add HKLM\{key} /v {field} /t REG_DWORD /d {value} /f");
+            else Set("\""+key+"\"",field,type,value==""?"\"\"":value);
+        });
+        if(machine.HasElements)spec.Add(Component("Deployment",machine));
         foreach(string key in p.Target.Choices)
         {
             switch(key)

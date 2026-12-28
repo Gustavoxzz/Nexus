@@ -6,6 +6,42 @@ namespace ResetExplode;
 public partial class DeploymentPanel
 {
     IEnumerable<CheckBox> Preferences=>Tweaks.Children.OfType<CheckBox>();
+    readonly Dictionary<string,(ComboBox Mode,StackPanel Fields)> visualEditors=new();
+    void BuildVisual()
+    {
+        var labels=new Dictionary<string,string>{{"Default","Manter padrão"},{"Custom","Personalizado"},{"Disabled","Desativar"},{"Appearance","Melhor aparência"},{"Performance","Melhor desempenho"}};
+        foreach(var g in VisualModifier.Groups)
+        {
+            var options=new StackPanel();
+            var mode=new ComboBox{ItemsSource=g.Modes.Select(x=>labels[x]).ToArray(),Margin=new Thickness(0,6,0,6)};
+            mode.SelectionChanged+=(_,_)=>options.Visibility=mode.SelectedIndex>=0&&g.Modes[mode.SelectedIndex]=="Custom"?Visibility.Visible:Visibility.Collapsed;
+            foreach(var entry in g.Fields)
+                options.Children.Add(new CheckBox{Content=entry.Value,Tag=entry.Key,Margin=new Thickness(0,4,0,4)});
+            var note=new TextBlock{Style=(Style)FindResource("Hint"),Text=g.Id switch{
+                "EffectsMode"=>"Altera padrões do sistema e efeitos do perfil. Exige novo login. Não combine com miniaturas ou fontes isoladas.",
+                "StickyKeysMode"=>"Afeta a acessibilidade do primeiro usuário. Revise o atalho antes de aplicar.",
+                _=>"No modo personalizado, itens desmarcados ficam ocultos. O Shell pode ignorar preferências conforme a versão. Entre novamente para conferir."}};
+            var content=new StackPanel();
+            content.Children.Add(note);content.Children.Add(mode);content.Children.Add(options);
+            var section=new Expander{Header=g.Title,Content=content,Margin=new Thickness(0,6,0,6)};
+            section.SetResourceReference(ForegroundProperty,"Fg");
+            VisualSections.Children.Add(section);
+            visualEditors.Add(g.Id,(mode,options));
+        }
+    }
+    Dictionary<string,string> ReadVisual()
+    {
+        Dictionary<string,string> result=new();
+        foreach(var group in VisualModifier.Groups)
+        {
+            var (mode,fields)=visualEditors[group.Id];
+            if(mode.SelectedIndex<=0)continue;
+            if((result[group.Id]=group.Modes[mode.SelectedIndex])!="Custom")continue;
+            foreach(CheckBox box in fields.Children)
+                if(box.IsChecked==true)result[(string)box.Tag]="On";
+        }
+        return result;
+    }
     void InitTarget()
     {
         void Bind(ComboBox box,UnattendAdapter.Entry[] entries)
@@ -24,10 +60,16 @@ public partial class DeploymentPanel
         PowerChoice.ItemsSource=Destination.Plans.Select(x=>x==""?"Manter plano atual":x).ToArray();
         foreach(var pair in Destination.Options.Where(x=>x.Key!="Nexus"))
             Tweaks.Children.Add(new CheckBox{Tag=pair.Key,Content=new TextBlock{Text=pair.Value,MaxWidth=240,TextWrapping=TextWrapping.Wrap},Margin=new Thickness(0,8,0,0)});
-        SetTarget(new());
+        BuildVisual(); SetTarget(new());
     }
     void SetTarget(Destination d)
     {
+        foreach(var g in VisualModifier.Groups)
+        {
+            var (mode,fields)=visualEditors[g.Id];
+            mode.SelectedIndex=Array.IndexOf(g.Modes,d.Visual.GetValueOrDefault(g.Id,"Default"));
+            foreach(CheckBox box in fields.Children)box.IsChecked=d.Visual.ContainsKey((string)box.Tag);
+        }
         SetupLang.SelectedValue=d.Setup;
         DisplayLang.SelectedValue=d.Display;
         LocaleChoice.SelectedValue=d.Locale;
@@ -46,7 +88,7 @@ public partial class DeploymentPanel
         Locale=(string)LocaleChoice.SelectedValue,Keyboard=(string)KeyboardChoice.SelectedValue,
         Zone=(string)ZoneChoice.SelectedValue,Gpu=Destination.Gpus[Math.Max(0,GpuChoice.SelectedIndex)],
         Model=GpuModel.Text,Power=Destination.Plans[Math.Max(0,PowerChoice.SelectedIndex)],
-        Queue=UseQueue.IsChecked==true,
+        Visual=ReadVisual(),Queue=UseQueue.IsChecked==true,
         Choices=Preferences.Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag)
             .Concat(CheckNexus.IsChecked==true?new[]{"Nexus"}:Array.Empty<string>()).ToArray()
     };
@@ -71,6 +113,7 @@ public partial class DeploymentPanel
     {
         var d=p.Target;
         return string.Join("\n",new[]{
+            string.Join("\n",VisualModifier.Groups.Where(g=>d.Visual.ContainsKey(g.Id)).Select(g=>g.Title+" · "+d.Visual[g.Id]+" "+string.Join(", ",g.Fields.Where(x=>d.Visual.ContainsKey(x.Key)).Select(x=>x.Value)))),
             d.Gpu==""?"":"GPU · "+d.Gpu+" "+d.Model+" · revisão manual",
             d.Power==""?"":"Plano no destino · "+d.Power,
             d.Queue?"Fila autorizada no primeiro login":"Fila desligada · apps, remoções, energia e Nexus manuais",

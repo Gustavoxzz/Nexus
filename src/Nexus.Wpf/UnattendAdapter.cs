@@ -59,6 +59,7 @@ internal sealed record Destination
     public string Model {get;init;}="";
     public string Power {get;init;}="";
     public string[] Choices {get;init;}=[];
+    public Dictionary<string,string> Visual {get;init;}=new();
     public bool Queue {get;init;}
     internal static readonly string[] Gpus=["","NVIDIA GeForce","AMD Radeon","Intel Arc","Integrado ou outro"];
     internal static readonly string[] Plans=["","Economia de energia","Equilibrado","Alto desempenho","Ultimate Performance","Nexus Gaming"];
@@ -81,6 +82,7 @@ internal sealed record Destination
     };
     internal void Check()
     {
+        VisualModifier.Check(Visual);
         if(!UnattendAdapter.Languages.Any(x=>x.Id==Display)||!UnattendAdapter.Languages.Any(x=>x.Id==Setup)||
             !UnattendAdapter.Locales.Any(x=>x.Id==Locale)||!UnattendAdapter.Keyboards.Any(x=>x.Id==Keyboard)||
             !UnattendAdapter.Zones.Any(x=>x.Id==Zone)||!Gpus.Contains(Gpu)||!Plans.Contains(Power)||

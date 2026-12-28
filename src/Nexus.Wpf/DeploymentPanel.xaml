@@ -117,6 +117,7 @@
          <TextBlock Style="{StaticResource Hint}" Text="Preferências do primeiro usuário. Podem exigir novo login. Desfaça nas configurações do Windows. O driver e o jogo podem ignorar o Modo de Jogo."/>
         </StackPanel>
        </Expander>
+       <StackPanel Name="VisualSections"/>
        <TextBlock Style="{StaticResource Hint}" Text="Revise os comandos reg.exe no XML. Alterações no primeiro perfil podem exigir administrador. Caminhos longos dependem do aplicativo."/>
       </StackPanel></Border>
      </StackPanel>
