@@ -2,7 +2,9 @@
 
 ## 1.4.0 — Em desenvolvimento, sem release
 
-Windows Deployment com leitor DISM, seis modelos, gerador local, revisão XML e exportação de listas para o Nexus. [Limitações e critérios de validação](docs/DEPLOYMENT.md).
+- [Windows Deployment](docs/DEPLOYMENT.md) com dois perfis editáveis, migração de projetos, recursos MIT de regionalização e esquema, validação de imagem e configuração de primeiro login opcional.
+- [Boot Creator](docs/BOOT_CREATOR.md) na oitava etapa e no menu. Plano vinculado a ISO, XML e destino, confirmação única, cópia UEFI x64 para FAT32 vazio e releitura de arquivos. Sem formatação de USB.
+- [Testes](docs/TEST_MATRIX.md) de política, VHDX de dados, ISO de laboratório, regressões e instalador. Boot, Windows SIM e implantação completa continuam pendentes.
 
 ## 1.3.0 — Foundation & Quality Update
 

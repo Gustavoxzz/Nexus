@@ -1,5 +1,7 @@
 # Segurança do Nexus para Windows x64
 
+Consulte a [política do Boot Creator](docs/DISK_SAFETY.md). Não use mídia de origem desconhecida ou destinos contendo dados. XML e fila de primeiro login podem executar alterações administrativas no destino. Proteja a mídia contra adulteração e mantenha o bloqueio da publicação até os [ensaios](docs/TEST_MATRIX.md).
+
 Informe falhas ao proprietário deste repositório em canal privado. Inclua a revisão e passos mínimos, sem chaves de API, números de série ou relatórios pessoais. A documentação do projeto de origem descreve outro produto.
 
 O manifesto usa `asInvoker`. A elevação opcional vale para o processo inteiro. Prefira executar sem privilégios administrativos. Abra apenas uma cópia íntegra em diretório novo, sem misturar DLLs de outras versões. Não contorne bloqueios de assinatura, do Defender ou do SmartScreen.

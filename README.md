@@ -16,9 +16,9 @@
 
 ---
 
-## Em desenvolvimento · Windows Deployment
+## 1.4.0 em laboratório
 
-A branch de trabalho contém um [gerador local e leitor de mídia](docs/DEPLOYMENT.md). A validação em Windows SIM e em máquinas virtuais está pendente. A versão estável permanece a 1.3.0.
+[Windows Deployment](docs/DEPLOYMENT.md) e [Boot Creator](docs/BOOT_CREATOR.md) estão em desenvolvimento na branch `feat/windows-deployment-140`. O instalador de teste não tem assinatura digital. Consulte o [estado e os artefatos](docs/PROJECT_STATUS.md), a [paridade](docs/UNATTEND_PARITY.md) e a [matriz de validação](docs/TEST_MATRIX.md). Não há boot homologado. A versão estável continua sendo 1.3.0.
 
 ## Visão geral
 

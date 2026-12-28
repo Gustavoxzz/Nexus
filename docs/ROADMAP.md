@@ -57,6 +57,10 @@ Antes de ampliar o escopo, validar os fluxos de recuperação em Windows cliente
 
 [Resultados e pendências de hardware](AUDIT_1.3.0.md). A revisão de qualidade precede o redesenho. Revalidar medições e reversão antes de ampliar as opções.
 
+## 1.4.0 e próximo marco do Boot Creator
+
+O desenvolvimento conjunto permanece na 1.4.0 até a decisão de versionamento do proprietário. O [inventário de paridade](UNATTEND_PARITY.md) orienta a expansão. Priorizar validação do XML, compatibilidade por edição, fila pós-instalação e laboratório de boot. Para a etapa proposta 1.5.0, só considerar worker e particionamento com projeto de segurança e testes isolados aprovados. [Critérios e retomada](PROJECT_STATUS.md). Sem publicação intermediária obrigatória.
+
 ## 2.0 — Planejamento, sem implementação nesta etapa
 
 Identidade visual própria, dashboard, menu lateral e navegação novos. Integrar overlay aos benchmarks gráficos, desenvolver Hardware Advisor, avaliar recomendações fundamentadas de overclock e undervolt e revisar a experiência geral. Os temas anteriores de histórico de sensores, perfis, manutenção e implantação seguem sem data.

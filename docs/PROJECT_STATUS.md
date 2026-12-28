@@ -1,6 +1,14 @@
-# Trabalho em andamento · Windows Deployment 1.4.0
+# Trabalho em andamento · 28/12/2026
 
-Branch `feat/windows-deployment-140`, interface `afc6596`, revisão testada `499c43a`. 258 testes aprovados. Conferir escala de 125% e 150%. Leia [resultados, matriz e retomada](DEPLOYMENT.md). A 1.3.0 segue estável. Priorize validação Windows SIM e VMs 25H2 e 26H2 antes de liberar a atualização. Não promova o artefato parcial.
+[Relatório, artefatos, capturas e SHA-256](DEV_1.4.0.md) · [CI Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/52365830846)
+
+Branch `feat/windows-deployment-140`. Revisão compilada `a94013c`, último código funcional `45d3b1a`, ensaio ISO `036be4f`. Commits seguintes de documentação e evidências. 278 testes aprovados. Versão 1.4.0 experimental. Main e Latest v1.3.0 preservados. Backup `backup/pre-deployment-boot-2435b73`, checkpoints `checkpoint/deployment-p2-140` (02e5ce4) e `checkpoint/boot-creator-fat32-140` (a5de706).
+
+P0 concluída para o escopo distribuído. P1 a P4 integradas parcialmente. P5 validada em CI para o escopo da [matriz](TEST_MATRIX.md). P6 com instalador de laboratório. Publicação estável bloqueada.
+
+**Próxima ação** — abrir um projeto Personalizado em laboratório Windows isolado com ISO oficial Windows 11 25H2 x64 pt-BR e SHA conferido. Validar o XML com Windows SIM, testar a divisão de WIM maior que 4 GiB e boot UEFI em VM descartável, depois repetir com Gaming, rede indisponível e fila habilitada. Registrar revisão, hash e logs. Não habilitar formatação, alterar proteções ou publicar antes de homologação e aprovação do proprietário.
+
+Revisar os campos pendentes na [matriz](UNATTEND_PARITY.md), as políticas de primeiro login, aquisição de GPU, instalação autenticada do Nexus e compatibilidade por edição. Assinatura digital, worker elevado seguro, estratégias de boot adicionais, ensaios de remoção real, múltiplos DPI e validação física seguem pendentes.
 
 # Nexus 1.3.0 — Foundation & Quality Update
 
