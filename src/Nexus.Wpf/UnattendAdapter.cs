@@ -1,0 +1,92 @@
+using System.IO;
+using System.Text.Json;
+using System.Xml;
+using System.Xml.Linq;
+using System.Xml.Schema;
+
+namespace ResetExplode;
+
+// Data and schema only. No upstream scripts or polymorphic deserialization.
+internal static class UnattendAdapter
+{
+    internal sealed record Entry(string Id,string DisplayName,string? LCID=null);
+    sealed record Component(string Id,string[] Passes);
+    static Stream Resource(string name)=>typeof(UnattendAdapter).Assembly.GetManifestResourceStream("Nexus.Unattend."+name)
+        ?? throw new InvalidDataException("Recurso de implantação ausente.");
+    static T Load<T>(string name)
+    {
+        using var stream=Resource(name+".json");
+        return JsonSerializer.Deserialize<T>(stream)??throw new InvalidDataException(name);
+    }
+    internal static readonly Entry[] Languages=Load<Entry[]>("ImageLanguage");
+    internal static readonly Entry[] Locales=Load<Entry[]>("UserLocale").Where(x=>x.LCID?.Length==4&&x.Id.Contains('-')).ToArray();
+    internal static readonly Entry[] Keyboards=Load<Entry[]>("KeyboardIdentifier").Where(x=>x.Id.Length==8).ToArray();
+    internal static readonly Entry[] Zones=Load<Entry[]>("TimeOffset");
+    internal static readonly string[] Optional=Load<string[]>("Optional");
+    static readonly Dictionary<string,string[]> Passes=Load<Component[]>("Component").ToDictionary(x=>x.Id,x=>x.Passes);
+    static readonly Lazy<XmlSchemaSet> Schema=new(()=>{
+        var set=new XmlSchemaSet{XmlResolver=null};
+        using var stream=Resource("autounattend.xsd");
+        using var reader=XmlReader.Create(stream,new XmlReaderSettings{XmlResolver=null,DtdProcessing=DtdProcessing.Prohibit});
+        set.Add("urn:schemas-microsoft-com:unattend",reader);
+        set.Compile();
+        return set;
+    });
+    internal static void Validate(XElement root)
+    {
+        new XDocument(new XElement(root)).Validate(Schema.Value,null);
+        XNamespace u=root.Name.Namespace;
+        var seen=new HashSet<(string,string)>();
+        foreach(var settings in root.Elements(u+"settings"))
+        foreach(var component in settings.Elements(u+"component"))
+        {
+            string id=(string?)component.Attribute("name")??"", stage=(string?)settings.Attribute("pass")??"";
+            if((string?)component.Attribute("processorArchitecture")!="amd64" ||
+                !Passes.TryGetValue(id,out var stages)||!stages.Contains(stage)||!seen.Add((stage,id)))
+                throw new InvalidDataException("Componente ou etapa incompatível, ausente ou duplicada.");
+        }
+    }
+}
+
+internal sealed record Destination
+{
+    public string Display {get;init;}="pt-BR";
+    public string Setup {get;init;}="pt-BR";
+    public string Locale {get;init;}="pt-BR";
+    public string Keyboard {get;init;}="00010416";
+    public string Zone {get;init;}="E. South America Standard Time";
+    public string Gpu {get;init;}="";
+    public string Model {get;init;}="";
+    public string Power {get;init;}="";
+    public string[] Choices {get;init;}=[];
+    public bool Queue {get;init;}
+    internal static readonly string[] Gpus=["","NVIDIA GeForce","AMD Radeon","Intel Arc","Integrado ou outro"];
+    internal static readonly string[] Plans=["","Economia de energia","Equilibrado","Alto desempenho","Ultimate Performance","Nexus Gaming"];
+    internal static readonly string[] Stores=["Valve.Steam","Ubisoft.Connect","EpicGames.EpicGamesLauncher","ElectronicArts.EADesktop","Blizzard.BattleNet","GOG.Galaxy"];
+    internal static readonly Dictionary<string,string> Options=new(){
+        ["LaunchToThisPC"]="Abrir o Explorador em Este Computador",
+        ["HideTaskViewButton"]="Ocultar botão Visão de Tarefas",
+        ["HideInfoTip"]="Ocultar dicas de arquivos",
+        ["ThumbnailsOrIcon"]="Mostrar ícones em vez de miniaturas",
+        ["AppsColorTheme"]="Tema escuro em aplicativos",
+        ["SystemColorTheme"]="Tema escuro no sistema",
+        ["EnableTransparency"]="Desligar transparência",
+        ["FontSmoothing"]="Suavizar fontes",
+        ["ShowEndTask"]="Finalizar tarefa na barra do Windows 11",
+        ["LeftTaskbar"]="Alinhar barra à esquerda no Windows 11",
+        ["TaskbarSearch"]="Ocultar pesquisa na barra",
+        ["GameMode"]="Solicitar Modo de Jogo",
+        ["GameDVR"]="Parar captura em segundo plano da Game Bar",
+        ["Nexus"]="Oferecer instalação do Nexus da release oficial"
+    };
+    internal void Check()
+    {
+        if(!UnattendAdapter.Languages.Any(x=>x.Id==Display)||!UnattendAdapter.Languages.Any(x=>x.Id==Setup)||
+            !UnattendAdapter.Locales.Any(x=>x.Id==Locale)||!UnattendAdapter.Keyboards.Any(x=>x.Id==Keyboard)||
+            !UnattendAdapter.Zones.Any(x=>x.Id==Zone)||!Gpus.Contains(Gpu)||!Plans.Contains(Power)||
+            Model==null||Model.Length>80||Model.Any(char.IsControl)||Choices==null||Choices.Length>Options.Count||
+            Choices.Any(x=>x==null||!Options.ContainsKey(x))||Choices.Distinct().Count()!=Choices.Length)
+            throw new InvalidDataException("Opção de destino inválida. Confira o projeto.");
+    }
+    internal string Input=>UnattendAdapter.Locales.Single(x=>x.Id==Locale).LCID+":"+Keyboard;
+}
