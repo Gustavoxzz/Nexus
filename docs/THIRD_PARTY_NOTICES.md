@@ -22,3 +22,7 @@ Nomes e identificadores foram conferidos no índice da fonte comunitária WinGet
 ## Recursos gráficos da 1.2.2
 
 Os [21 vetores identificados por ID](LOGOS.md) incluem Font Awesome Free 6.7.2, © 2024 Fonticons, Inc. sob CC BY 4.0, e quatro ícones do Simple Icons 16.41.0 com licenças individuais. [Atribuições, fontes e licenças](licenses/Nexus-Icons.txt) acompanham o instalador. A exibição altera escala e cor. As marcas identificam os produtos de seus titulares. Não existe indicação de patrocínio ou parceria. Nenhum executável desses aplicativos acompanha a distribuição.
+
+## Windows Deployment em desenvolvimento
+
+Referência funcional [UnattendGenerator](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d), MIT, copyright 2024–2026 Christoph Schneegans. A implementação local não redistribui código ou recursos da biblioteca. Consulte a [análise](DEPLOYMENT.md).

@@ -1,3 +1,7 @@
+# Trabalho em andamento · Windows Deployment 1.4.0
+
+Branch `feat/windows-deployment-140`, revisão testada `f5db44b`. Leia [resultados, matriz e retomada](DEPLOYMENT.md). A 1.3.0 segue estável. Priorize validação Windows SIM e VMs 25H2 e 26H2 antes de liberar a atualização. Não promova o artefato parcial.
+
 # Nexus 1.3.0 — Foundation & Quality Update
 
 [Release](RELEASE_1.3.0.md) · [Auditoria](AUDIT_1.3.0.md) · [CI Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/52288234757)

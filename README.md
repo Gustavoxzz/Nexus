@@ -16,6 +16,10 @@
 
 ---
 
+## Em desenvolvimento · Windows Deployment
+
+A branch de trabalho contém um [gerador local e leitor de mídia](docs/DEPLOYMENT.md). A validação em Windows SIM e em máquinas virtuais está pendente. A versão estável permanece a 1.3.0.
+
 ## Visão geral
 
 O Nexus reúne informações do computador em uma interface integrada, com foco em Windows x64, monitoramento e diagnóstico.

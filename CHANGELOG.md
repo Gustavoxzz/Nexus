@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 — Em desenvolvimento, sem release
+
+Windows Deployment com leitor DISM, seis modelos, gerador local, revisão XML e exportação de listas para o Nexus. [Limitações e critérios de validação](docs/DEPLOYMENT.md).
+
 ## 1.3.0 — Foundation & Quality Update
 
 - Atualizador público, remoção opcional da credencial anterior, confirmação de integridade e reabertura pelo Inno Setup.
