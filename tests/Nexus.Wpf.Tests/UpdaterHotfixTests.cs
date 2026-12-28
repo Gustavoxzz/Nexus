@@ -6,7 +6,7 @@ using Xunit;
 public sealed class UpdaterHotfixTests
 {
     [Fact]
-    public void PrivateReleaseUsesShellAndHttps()
+    public void PublicReleaseUsesShellAndHttps()
     {
         var link=MainWindow.ExternalUrl(OfficialUpdates.Browser);
         Assert.Equal("https://github.com/Gustavoxzz/Nexus/releases/latest",link.FileName);
@@ -24,22 +24,6 @@ public sealed class UpdaterHotfixTests
     [InlineData("http://example.org")]
     public void UnsafeLink(string url)=>Assert.Throws<InvalidOperationException>(()=>MainWindow.ExternalUrl(url));
 
-    [Fact]
-    public void UserVaultRoundTrip()
-    {
-        string target="Nexus/test/"+Guid.NewGuid().ToString("N");
-        var value="github_pat_"+Guid.NewGuid().ToString("N");
-        Assert.Throws<UnauthorizedAccessException>(()=>ReleaseCredential.ReadFrom(target));
-        Assert.Throws<UnauthorizedAccessException>(()=>ReleaseCredential.Validate("invalid"));
-        try
-        {
-            ReleaseCredential.Save(value,target);
-            Assert.True(ReleaseCredential.ReadFrom(target)==value);
-        }
-        finally { ReleaseCredential.Forget(target); }
-        Assert.Throws<UnauthorizedAccessException>(()=>ReleaseCredential.ReadFrom(target));
-    }
-
     sealed class Offline : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
@@ -49,7 +33,7 @@ public sealed class UpdaterHotfixTests
     public async Task NoSuccessWhenOffline()
     {
         using var client=new HttpClient(new Offline());
-        var updater=new OfficialUpdates(client,()=>"test");
+        var updater=new OfficialUpdates(client);
         await Assert.ThrowsAsync<HttpRequestException>(()=>updater.Latest(default));
     }
 
@@ -69,11 +53,9 @@ public sealed class UpdaterHotfixTests
     }
 
     [Fact]
-    public async Task PrivateReleaseOnline()
+    public async Task PublicReleaseOnline()
     {
-        var token=Environment.GetEnvironmentVariable("NEXUS_CI_READ");
-        Assert.False(string.IsNullOrEmpty(token));
-        var updater=new OfficialUpdates(OfficialUpdates.Http,()=>token!);
+        var updater=new OfficialUpdates(OfficialUpdates.Http);
         using var ct=new CancellationTokenSource(TimeSpan.FromMinutes(4));
         var info=await updater.Latest(ct.Token);
         Assert.NotNull(info.Published);

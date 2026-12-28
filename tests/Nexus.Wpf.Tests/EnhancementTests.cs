@@ -156,7 +156,7 @@ public class EnhancementTests
     public async Task HttpErrorsDoNotExposeCredentials(int status)
     {
         using var client = new HttpClient(new FakeApi(_ => new((HttpStatusCode)status)));
-        var service = new OfficialUpdates(client, () => "private-text");
+        var service = new OfficialUpdates(client);
         var error = await Assert.ThrowsAsync<IOException>(() => service.Latest(default));
         Assert.DoesNotContain("private-text", error.Message);
     }
@@ -173,12 +173,12 @@ public class EnhancementTests
                 Assert.Null(r.Headers.Authorization);
                 return new(HttpStatusCode.OK) { Content = new ByteArrayContent(corrupt ? [1,3,2] : Bytes) };
             }
-            Assert.NotNull(r.Headers.Authorization);
+            Assert.Null(r.Headers.Authorization);
             if (r.RequestUri.AbsoluteUri == Root + "/latest") return new(HttpStatusCode.OK) { Content = new StringContent(Response().GetRawText()) };
             Assert.Equal(Root + "/assets/45", r.RequestUri.AbsoluteUri);
             return new(HttpStatusCode.Found) { Headers = { Location = new Uri("https://release-assets.githubusercontent.com/artifact") } };
         }));
-        var service = new OfficialUpdates(client, () => "example");
+        var service = new OfficialUpdates(client);
         var release = await service.Latest(default);
         using var stream = new MemoryStream();
         Task Download() => service.Download(release, stream, new Progress<int>(), default);

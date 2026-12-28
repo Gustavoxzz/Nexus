@@ -1,7 +1,7 @@
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
+
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -14,7 +14,7 @@ internal sealed record ReleaseInfo(long ReleaseId, Version Version, string Notes
     internal string FileName => $"Nexus-Setup-{Version}-x64.exe";
 }
 
-internal sealed class OfficialUpdates(HttpClient client, Func<string> credential)
+internal sealed class OfficialUpdates(HttpClient client)
 {
     internal const string Browser = "https://github.com/Gustavoxzz/Nexus/releases/latest";
     private const string Api = "https://api.github.com/repos/Gustavoxzz/Nexus/releases";
@@ -26,7 +26,7 @@ internal sealed class OfficialUpdates(HttpClient client, Func<string> credential
     {
         var request = new HttpRequestMessage(HttpMethod.Get, Api + suffix);
         request.Headers.UserAgent.ParseAdd($"Nexus/{Installed}");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential());
+
         request.Headers.Accept.ParseAdd(format);
         request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
         return request;
@@ -37,9 +37,8 @@ internal sealed class OfficialUpdates(HttpClient client, Func<string> credential
         if (response.StatusCode == HttpStatusCode.OK) return;
         throw new IOException(response.StatusCode switch
         {
-            HttpStatusCode.Unauthorized => "GitHub 401 · credencial inválida, revogada ou expirada. Configure outra.",
-            HttpStatusCode.NotFound => "GitHub 404 · release inacessível. Confira a conta, o repositório e Contents: Read.",
-            HttpStatusCode.Forbidden => "GitHub 403 · confira permissões, SSO e limite da API.",
+            HttpStatusCode.Unauthorized or HttpStatusCode.NotFound => "GitHub · release pública não acessível.",
+            HttpStatusCode.Forbidden => "GitHub 403 · acesso recusado ou limite de consultas. Tente mais tarde.",
             HttpStatusCode.TooManyRequests => "GitHub 429 · limite de consultas atingido. Tente mais tarde.",
             _ => "GitHub indisponível. Confira sua conexão."
         });
@@ -125,74 +124,13 @@ internal sealed class OfficialUpdates(HttpClient client, Func<string> credential
 
 internal static class ReleaseCredential
 {
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Credential
-    {
-        public uint Flags, Type;
-        public IntPtr Target, Comment;
-        public System.Runtime.InteropServices.ComTypes.FILETIME LastWritten;
-        public uint Length;
-        public IntPtr Blob;
-        public uint Persist, AttributeCount;
-        public IntPtr Attributes, Alias, UserName;
-    }
-
-    [DllImport("advapi32.dll", EntryPoint="CredReadW", SetLastError=true, CharSet=CharSet.Unicode, ExactSpelling=true)]
-    private static extern bool CredRead(string target, uint type, uint flags, out IntPtr pointer);
-    [DllImport("advapi32.dll")] private static extern void CredFree(IntPtr pointer);
-
     const string Target="Nexus/Gustavoxzz/Nexus";
-    [DllImport("advapi32.dll",EntryPoint="CredWriteW",ExactSpelling=true,SetLastError=true)]
-    static extern bool CredWrite(ref Credential c,uint flags);
     [DllImport("advapi32.dll",EntryPoint="CredDeleteW",CharSet=CharSet.Unicode,ExactSpelling=true,SetLastError=true)]
     static extern bool CredDelete(string target,uint type,uint flags);
-
-    internal static string Validate(string text)
+    internal static bool Forget()
     {
-        var value=text.Trim().TrimEnd('\0');
-        if (!value.StartsWith("github_pat_",StringComparison.Ordinal) || value.Length is < 24 or > 512 ||
-            value.Any(c=>!char.IsAsciiLetterOrDigit(c) && c!='_'))
-            throw new UnauthorizedAccessException("Use um token refinado do GitHub com leitura de conteúdo do Nexus.");
-        return value;
-    }
-
-    internal static void Save(string text,string target=Target)
-    {
-        var value=Validate(text);
-        var c=new Credential { Type=1, Persist=2, Length=(uint)value.Length*2 };
-        try
-        {
-            c.Target=Marshal.StringToCoTaskMemUni(target);
-            c.UserName=Marshal.StringToCoTaskMemUni("GitHub");
-            c.Blob=Marshal.StringToCoTaskMemUni(value);
-            if(!CredWrite(ref c,0)) throw new UnauthorizedAccessException("Windows não permitiu salvar a credencial.");
-        }
-        finally
-        {
-            Marshal.ZeroFreeCoTaskMemUnicode(c.Blob);
-            Marshal.FreeCoTaskMem(c.Target);
-            Marshal.FreeCoTaskMem(c.UserName);
-        }
-    }
-    internal static void Forget(string target=Target)
-    {
-        if(!CredDelete(target,1,0) && Marshal.GetLastWin32Error()!=1168)
-            throw new UnauthorizedAccessException("Windows não permitiu remover a credencial.");
-    }
-
-    internal static string Read()=>ReadFrom(Target);
-    internal static string ReadFrom(string target)
-    {
-        if(!CredRead(target,1,0,out var pointer))
-            throw new UnauthorizedAccessException(Marshal.GetLastWin32Error()==1168 ?
-                "Credencial ausente. Selecione Configurar autenticação." : "Gerenciador de Credenciais indisponível neste perfil.");
-        try
-        {
-            var c=Marshal.PtrToStructure<Credential>(pointer);
-            if(c.Blob==IntPtr.Zero || c.Length is 0 or > 1100 || c.Length%2!=0)
-                throw new UnauthorizedAccessException("Credencial incompatível. Configure novamente.");
-            return Validate(Marshal.PtrToStringUni(c.Blob,(int)c.Length/2));
-        }
-        finally { CredFree(pointer); }
+        if(CredDelete(Target,1,0)) return true;
+        if(Marshal.GetLastWin32Error()==1168) return false;
+        throw new UnauthorizedAccessException("Windows não permitiu remover a credencial.");
     }
 }

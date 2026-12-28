@@ -1,5 +1,5 @@
 ﻿#ifndef ProductVersion
-#define ProductVersion "1.2.4"
+#define ProductVersion "1.3.0"
 #endif
 #ifndef Payload
 #define Payload "wpf-win-x64"
@@ -42,8 +42,14 @@ Name: "{commonprograms}\Nexus"; Filename: "{app}\Nexus.exe"; WorkingDir: "{app}"
 [UninstallDelete]
 Type: dirifempty; Name: "{app}"
 [Run]
-Filename: "{app}\Nexus.exe"; Description: "Abrir Nexus"; Flags: nowait postinstall skipifsilent unchecked runasoriginaluser
+Filename: "{app}\Nexus.exe"; Description: "Abrir Nexus"; Flags: nowait postinstall skipifsilent unchecked runasoriginaluser; Check: not ReopenNexus
+Filename: "{app}\Nexus.exe"; Flags: nowait skipifsilent runasoriginaluser; Check: ReopenNexus
 [Code]
+function ReopenNexus: Boolean;
+begin
+  Result := ExpandConstant('{param:NEXUSREOPEN|0}') = '1';
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var Code: Integer;
 begin

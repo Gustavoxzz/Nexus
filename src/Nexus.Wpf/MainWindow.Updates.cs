@@ -8,11 +8,11 @@ namespace ResetExplode;
 
 public partial class MainWindow
 {
-    private readonly OfficialUpdates _updates = new(OfficialUpdates.Http, ReleaseCredential.Read);
+    private readonly OfficialUpdates _updates = new(OfficialUpdates.Http);
     private ReleaseInfo? _available;
     private string _updateMessage = "Sem consulta nesta sessão.";
     private string _connection = "não verificada";
-    private string _auth = "não verificada";
+
     private int _updateEpoch;
     private bool InstallBusy => WindowsBlocked || _lightRunning || ChkOverlay.IsChecked == true ||
         boost?.Busy==true || boost?.Armed==true;
@@ -23,48 +23,30 @@ public partial class MainWindow
         var details=_available is {} r ? $" · {r.Published?.ToLocalTime().ToString("g") ?? "sem data"} · {r.Size/1048576d:N2} MiB" : "";
         WinVersion.Text = $"Instalada {OfficialUpdates.Installed} · Última versão {_available?.Version.ToString() ?? "—"}{details}\n" +
             $"Última consulta bem-sucedida {_settings.LastUpdateCheck?.ToLocalTime().ToString("g") ?? "—"} · {_updateMessage}\n{_settings.InstallStatus}";
-        WinConnection.Text=$"Conexão · {_connection}   |   Autenticação · {_auth}";
+        WinConnection.Text=$"Conexão · {_connection}   |   Acesso público sem conta";
         WinDownload.IsEnabled = _available?.Version > OfficialUpdates.Installed;
         WinNotes.IsEnabled = _available != null;
         UpdateNotesText.Text=_available?.Notes ?? "";
-        WinGuideInfo.Text = "O navegador exige uma conta GitHub autorizada no repositório privado. No Nexus, configure o acesso uma vez por perfil do Windows." +
+        WinGuideInfo.Text = "Atualizações públicas sem token. Se usou uma versão anterior, pode apagar a credencial local. Revogue o token antigo também no GitHub." +
             (SensorMonitor.IsElevated ? " Para instalar, reabra o Nexus sem administrador." : "");
     }
 
     private void Release_Click(object sender,RoutedEventArgs e)
     {
-        WinStatus.Text="Entre no GitHub com uma conta autorizada para acessar a release privada.";
+        WinStatus.Text="Abrindo a release pública no navegador padrão.";
         OpenUrl(OfficialUpdates.Browser);
     }
-    private void Auth_Click(object sender,RoutedEventArgs e)
-    {
-        ReleaseSecret.Clear();
-        AuthPanel.Visibility=AuthPanel.IsVisible?Visibility.Collapsed:Visibility.Visible;
-        if(AuthPanel.IsVisible) ReleaseSecret.Focus();
-    }
-    private async void SaveAuth_Click(object sender,RoutedEventArgs e) => await WindowsCommand("Authenticate");
     private void Forget_Click(object sender,RoutedEventArgs e)
     {
         if(!ConfirmChange("Remover apenas a credencial do Nexus deste perfil do Windows?")) return;
-        ++_updateEpoch;
-        ReleaseSecret.Clear();
-        try
-        {
-            ReleaseCredential.Forget();
-            _available=null;
-            _auth="sem credencial";
-            _updateMessage="Configure a autenticação para consultar novamente.";
-            WinProgress.Value=0;
-            DownloadStatus.Text="";
-            RenderUpdate();
-        }
+        try { WinStatus.Text=ReleaseCredential.Forget()?"Credencial removida deste perfil.":"Nenhuma credencial anterior neste perfil."; }
         catch { WinStatus.Text="Não foi possível remover a credencial do Windows."; }
     }
     private void CopyUpdate_Click(object sender,RoutedEventArgs e)
     {
         try
         {
-            Clipboard.SetText($"Nexus {OfficialUpdates.Installed} · Windows {Environment.OSVersion.Version} · admin={SensorMonitor.IsElevated} · disponível={_available?.Version} · {_connection} · {_auth} · {_updateMessage} · {WinProgress.Value}%");
+            Clipboard.SetText($"Nexus {OfficialUpdates.Installed} · Windows {Environment.OSVersion.Version} · admin={SensorMonitor.IsElevated} · disponível={_available?.Version} · {_connection} · {_updateMessage} · {WinProgress.Value}%");
             WinStatus.Text="Diagnóstico copiado sem credenciais, links ou notas.";
         }
         catch { WinStatus.Text="Área de transferência indisponível."; }
@@ -74,17 +56,16 @@ public partial class MainWindow
         _available=null;
         _connection=ex is UnauthorizedAccessException ? "não verificada" :
             ex is HttpRequestException or OperationCanceledException ? "consulta interrompida" : "consulta não concluída";
-        _auth=ex is UnauthorizedAccessException ? "verifique a credencial" : "não confirmada";
+
         _updateMessage=ex switch {
             OperationCanceledException=>"Operação cancelada ou tempo esgotado.",
             HttpRequestException=>"Falha de conexão. Confira rede, proxy e acesso a api.github.com.",
-            UnauthorizedAccessException when ex.Message.StartsWith("Credencial") || ex.Message.StartsWith("Use um token") ||
-                ex.Message.StartsWith("Gerenciador") || ex.Message.StartsWith("Windows não")=>ex.Message,
+            UnauthorizedAccessException=>"Acesso local negado. Verifique as permissões da pasta de atualização.",
             InvalidDataException=>ex.Message,
             IOException when ex.GetType()==typeof(IOException) && (ex.Message.StartsWith("GitHub") || ex.Message.StartsWith("Espaço"))=>ex.Message,
             _=>"Não foi possível concluir. Verifique permissões, espaço livre e o formato da release."
         };
-        if(_updateMessage.StartsWith("GitHub 4")) { _connection="GitHub respondeu"; _auth="verifique o acesso privado"; }
+        if(_updateMessage.StartsWith("GitHub 4")) { _connection="GitHub respondeu"; }
         WinStatus.Text=_updateMessage;
         JournalLog.Write("updater",ex.GetType().Name,true);
         if(_module=="Updates") RenderUpdate();
@@ -122,7 +103,7 @@ public partial class MainWindow
     private void RecordRelease(ReleaseInfo release)
     {
         _connection="GitHub acessível";
-        _auth="acesso confirmado";
+
         _available = release;
         _settings.LastUpdateCheck = DateTimeOffset.Now;
         _updateMessage = release.Version > OfficialUpdates.Installed ? "Atualização disponível." : "Nenhuma versão mais recente.";
@@ -149,34 +130,23 @@ public partial class MainWindow
         var ct = deadline.Token;
         try
         {
-            if (command is "Check" or "Authenticate")
+            if (command=="Check")
             {
                 _available = null;
                 WinStatus.Text = "Consultando o GitHub…";
                 UpdateNotesText.Text = "";
                 _updateMessage="Consultando a release estável…";
                 _connection="consultando";
-                _auth="verificando";
+
                 RenderUpdate();
                 using var query=CancellationTokenSource.CreateLinkedTokenSource(ct);
                 query.CancelAfter(TimeSpan.FromSeconds(30));
-                if(command=="Authenticate")
-                {
-                    var value=ReleaseCredential.Validate(ReleaseSecret.Password);
-                    ReleaseSecret.Clear();
-                    var candidate=new OfficialUpdates(OfficialUpdates.Http,()=>value);
-                    var validated=await candidate.Latest(query.Token);
-                    query.Token.ThrowIfCancellationRequested();
-                    ReleaseCredential.Save(value);
-                    AuthPanel.Visibility=Visibility.Collapsed;
-                    RecordRelease(validated);
-                }
-                else RecordRelease(await _updates.Latest(query.Token));
+                RecordRelease(await _updates.Latest(query.Token));
                 WinStatus.Text = _updateMessage;
                 return;
             }
             if (_available is not { } release || release.Version <= OfficialUpdates.Installed) return;
-            if (!ConfirmChange($"Baixar {release.FileName} ({release.Size / 1048576d:N1} MB) do repositório privado?")) return;
+            if (!ConfirmChange($"Baixar {release.FileName} ({release.Size / 1048576d:N1} MB) da release pública?")) return;
             string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nexus", "Updates", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
             if (new DriveInfo(Path.GetPathRoot(directory)!).AvailableFreeSpace < release.Size + 500_000_000)
@@ -215,7 +185,7 @@ public partial class MainWindow
         finally
         {
             locked?.Dispose();
-            ReleaseSecret.Clear();
+
             if (staged != null && !App.InstallPending)
             {
                 try { File.Delete(staged); Directory.Delete(Path.GetDirectoryName(staged)!); }

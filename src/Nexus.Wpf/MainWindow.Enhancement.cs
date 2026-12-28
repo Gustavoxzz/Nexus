@@ -19,8 +19,6 @@ public partial class MainWindow
     private async void WindowsTab_Checked(object sender, RoutedEventArgs e)
     {
         if (WindowsBody == null) return;
-        ReleaseSecret.Clear();
-        AuthPanel.Visibility = Visibility.Collapsed;
         _module = (string)((RadioButton)sender).Tag;
         bool debloat = _module == "Debloat", history = _module == "History", software = _module == "Software";
         bool list = debloat || history || software;
@@ -245,7 +243,7 @@ public partial class MainWindow
                 case "Launcher": NavLauncher.IsChecked = true; return;
                 case "Overlay": NavOverlay.IsChecked = true; return;
                 case "Bottleneck": NavBottleneck.IsChecked = true; return;
-                case "Authenticate": case "Notes": case "Check": case "Download": await UpdateCommand(command, cancel.Token); return;
+                case "Notes": case "Check": case "Download": await UpdateCommand(command, cancel.Token); return;
                 case "Clear": WinPackages.UnselectAll(); ShowCatalog(); return;
                 case "Low": case "Moderate": case "High": case "Gamer": case "Minimal":
                     if (command is "High" or "Minimal" && !ConfirmChange("Incluir aplicativos de alto risco na seleção? Revise os dados salvos e as dependências antes da remoção.")) return;
