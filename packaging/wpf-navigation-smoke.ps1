@@ -213,8 +213,8 @@ try {
     if ((Node 'SideVersion').Current.Name -ne 'v1.4.0') { throw 'Versão lateral incorreta' }
     Write-Host "Deployment DPI $([NexusSmokeNative]::GetDpiForWindow($p.MainWindowHandle))"
     Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-deploy0.png')
-    $names = @('Windows Clean','Nexus Gaming','Produtividade','Corporativo','Privacidade','Personalizado')
-    foreach ($choice in 1,2,3,4,5,0) {
+    $names = @('Nexus Gaming','Personalizado')
+    foreach ($choice in 0,1) {
         (Node "Preset$choice").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Start-Sleep -Milliseconds 400
         if ((Node 'DeployProfile').Current.Name -ne $names[$choice]) { throw "Perfil divergente $choice" }

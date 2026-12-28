@@ -55,7 +55,16 @@
     <TextBlock Name="Subtitle" Style="{StaticResource Hint}" Margin="0,4,0,14"/>
     <TextBlock AutomationProperties.AutomationId="DeployResult" Name="Result" TextWrapping="Wrap" Foreground="{DynamicResource Accent}"/>
     <StackPanel Name="Pages">
-     <UniformGrid Name="Cards" Columns="2" Margin="-5,0,-5,0"/>
+     <StackPanel>
+      <UniformGrid Name="Cards" Columns="2" Margin="-5,0,-5,0"/>
+      <Border Name="GpuBox" Style="{StaticResource Box}" Margin="0,10,0,0"><StackPanel>
+       <TextBlock Text="GPU do computador de destino" FontWeight="SemiBold"/>
+       <ComboBox Name="GpuChoice" Margin="0,10"/>
+       <TextBox Name="GpuModel" MaxLength="80" Tag="Modelo opcional"/>
+       <TextBlock Style="{StaticResource Hint}" Text="A fila confere o fabricante no destino. Aplicativo gráfico e driver exigem revisão manual do modelo. Nenhum driver será instalado."/>
+      </StackPanel></Border>
+      <TextBlock Style="{StaticResource Hint}" Text="O perfil pode ser editado. Nenhum aplicativo será instalado sem autorizar a fila e exportar os arquivos."/>
+     </StackPanel>
      <StackPanel>
       <Border Style="{StaticResource Box}">
        <StackPanel>
@@ -83,8 +92,16 @@
       </StackPanel></Border>
       <Border Style="{StaticResource Box}"><StackPanel>
        <TextBlock Text="Região e experiência inicial" FontWeight="SemiBold" FontSize="15"/>
-       <CheckBox Name="Brazil" Content="Português do Brasil" IsChecked="True" Margin="0,12,0,0"/>
-       <TextBlock Style="{StaticResource Hint}" Margin="46,2,0,2" Text="Teclado ABNT2 · Fuso de Brasília"/>
+       <CheckBox Name="Brazil" Content="Aplicar região e idioma" IsChecked="True" Margin="0,12,0,0"/>
+       <Expander Header="Idioma, teclado e horário" Margin="0,10" Foreground="{DynamicResource Fg}" IsEnabled="{Binding IsChecked,ElementName=Brazil}">
+        <StackPanel>
+         <TextBlock Style="{StaticResource Hint}" Text="Instalação · confira o idioma no Windows PE"/><ComboBox Name="SetupLang"/>
+         <TextBlock Style="{StaticResource Hint}" Text="Exibição no Windows"/><ComboBox Name="DisplayLang"/>
+         <TextBlock Style="{StaticResource Hint}" Text="Região e formatos"/><ComboBox Name="LocaleChoice"/>
+         <TextBlock Style="{StaticResource Hint}" Text="Teclado"/><ComboBox Name="KeyboardChoice"/>
+         <TextBlock Style="{StaticResource Hint}" Text="Fuso horário"/><ComboBox Name="ZoneChoice"/>
+        </StackPanel>
+       </Expander>
        <CheckBox Name="Privacy" Content="Recusar ajustes expressos" Margin="0,10,0,0"/>
        <TextBlock Style="{StaticResource Hint}" Text="Disco, contas e rede continuam interativos."/>
       </StackPanel></Border>
@@ -93,12 +110,29 @@
        <CheckBox Name="Extensions" Content="Exibir extensões de arquivos" Margin="0,12,0,0"/>
        <CheckBox Name="Hidden" Content="Mostrar arquivos ocultos" Margin="0,12,0,0"/>
        <CheckBox Name="LongPaths" Content="Habilitar caminhos longos" Margin="0,12,0,0"/>
+       <Expander Header="Explorer, aparência e Game Boost" Foreground="{DynamicResource Fg}" Margin="0,12">
+        <StackPanel>
+         <TextBox Name="OptionFilter" TextChanged="FilterOptions" Tag="Pesquisar opções"/>
+         <StackPanel Name="Tweaks"/>
+         <TextBlock Style="{StaticResource Hint}" Text="Preferências do primeiro usuário. Podem exigir novo login. Desfaça nas configurações do Windows. O driver e o jogo podem ignorar o Modo de Jogo."/>
+        </StackPanel>
+       </Expander>
        <TextBlock Style="{StaticResource Hint}" Text="Revise os comandos reg.exe no XML. Alterações no primeiro perfil podem exigir administrador. Caminhos longos dependem do aplicativo."/>
       </StackPanel></Border>
      </StackPanel>
      <StackPanel>
       <Border Style="{StaticResource Box}"><StackPanel>
+       <CheckBox Name="UseQueue" Content="Autorizar fila no primeiro login"/>
+       <TextBlock Style="{StaticResource Hint}" Text="Opcional. O Setup pode executar com privilégios administrativos. Confira a fila no editor. Sem autorização, use listas manuais. A fila não remove pacotes de outros usuários."/>
+       <TextBlock Style="{StaticResource Label}" Margin="0,12,0,4" Text="PLANO DE ENERGIA EXISTENTE · FILA"/>
+       <ComboBox Name="PowerChoice"/>
+       <TextBlock Style="{StaticResource Hint}" Text="Pode aumentar consumo e temperatura. A fila confirma a troca e registra o GUID anterior. Restaure em Opções de Energia. Planos ausentes não serão criados."/>
+       <CheckBox Name="CheckNexus" Content="Conferir instalador do Nexus" Margin="0,10"/>
+       <TextBlock Style="{StaticResource Hint}" Text="A assinatura do editor ainda não foi homologada. Instalação manual."/>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Box}"><StackPanel>
        <TextBlock Text="Software Center" FontSize="15" FontWeight="SemiBold"/>
+       <WrapPanel Margin="0,6"><Button Content="Marcar lojas" Click="Stores" Tag="add"/><Button Content="Limpar lojas" Click="Stores"/></WrapPanel>
        <TextBox Name="Search" Tag="Pesquisar aplicativo ou categoria" TextChanged="Filter" Margin="0,12"/>
        <ScrollViewer Height="192" VerticalScrollBarVisibility="Auto"><StackPanel Name="Programs"/></ScrollViewer>
        <WrapPanel><Button Content="Exportar seleção" Tag="Software" Click="SaveSelection"/></WrapPanel>
@@ -111,6 +145,9 @@
       </StackPanel></Border>
      </StackPanel>
      <StackPanel>
+      <Expander Header="Conferir escolhas e fila gerada" Foreground="{DynamicResource Fg}" Margin="0,0,0,8" Expanded="ShowQueue">
+       <TextBox Name="QueuePreview" Height="228" IsReadOnly="True" FontFamily="Consolas" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+      </Expander>
       <WrapPanel>
        <Button Content="Gerar" Name="GeneratePreview" Click="Generate"/><Button Content="Importar" Click="Import"/><Button Content="Formatar" Click="Format"/><Button Content="Comparar" Click="Compare"/><Button Content="Copiar" Click="Copy"/>
       </WrapPanel>

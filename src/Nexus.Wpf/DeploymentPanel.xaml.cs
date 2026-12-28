@@ -15,17 +15,18 @@ public partial class DeploymentPanel:UserControl
         "Escolha um ponto de partida. Todos os perfis são editáveis.",
         "Analise uma ISO, WIM, ESD ou SWM compatível ou deixe a seleção para o Setup.",
         "Defina a identidade, a região e as preferências do primeiro acesso.",
-        "Exporte listas para importar no Nexus de destino. Nada será instalado agora.",
+        "Escolha os programas e revise a fila opcional do computador de destino.",
         "autounattend.xml   /   UTF-8   /   x64",
         "A conferência local não substitui o teste com a imagem escolhida.",
         "Confira o projeto antes de gravar os arquivos."];
-    static readonly string[] Symbols=["\uE8B7","\uE7FC","\uE9F9","\uE821","\uE72E","\uE9E9"];
-    static readonly string[] Descriptions=["Configuração essencial em português.","Extensões visíveis para jogos e mods.","Mostra os formatos dos documentos.","Ativa caminhos longos em apps compatíveis.","Recusa os ajustes expressos do Windows.","Parta da base e escolha seus ajustes."];
+    static readonly string[] Symbols=["\uE7FC","\uE9E9"];
+    static readonly string[] Descriptions=["Steam, Discord, Visual C++ x64, extensões e Modo de Jogo. Escolha a GPU do destino.","Região brasileira e instalação interativa. Sem aplicativos, remoções ou otimizações adicionais."];
+    string profile="Personalizado";
     int current;
-    string profile=SetupPlan.Profiles[0];
     public DeploymentPanel()
     {
         InitializeComponent();
+        InitTarget();
         for(int i=0;i<Labels.Length;i++)
         {
             var row=new DockPanel();
@@ -41,7 +42,7 @@ public partial class DeploymentPanel:UserControl
         }
         SizeChanged+=(_,_)=>{
             Rail.Width=ActualWidth<630?136:158;
-            Cards.Columns=ActualWidth>=810?3:ActualWidth<528?1:2;
+            Cards.Columns=ActualWidth<560?1:2;
         };
         Editor.SelectionChanged+=(_,_)=>UpdatePosition();
         Editor.TextChanged+=(_,_)=>{
@@ -59,10 +60,11 @@ public partial class DeploymentPanel:UserControl
     void DrawCards()
     {
         ProfileName.Text=profile;
+        GpuBox.Visibility=profile=="Nexus Gaming"?Visibility.Visible:Visibility.Collapsed;
         Cards.Children.Clear();
-        for(int i=0;i<SetupPlan.Profiles.Length;i++)
+        for(int i=0;i<SetupPlan.Visible.Length;i++)
         {
-            var name=SetupPlan.Profiles[i];
+            var name=SetupPlan.Visible[i];
             bool active=profile==name;
             var stack=new StackPanel();
             var top=new DockPanel();
@@ -76,7 +78,7 @@ public partial class DeploymentPanel:UserControl
             state.SetResourceReference(ForegroundProperty,active?"Accent":"Faint");
             top.Children.Add(state);
             stack.Children.Add(top);
-            stack.Children.Add(new TextBlock{Text=i==1?"Gaming":name,FontSize=15,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,8,0,0),TextWrapping=TextWrapping.Wrap});
+            stack.Children.Add(new TextBlock{Text=name,FontSize=18,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,14,0,0),TextWrapping=TextWrapping.Wrap});
             stack.Children.Add(new TextBlock{Text=Descriptions[i],Style=(Style)FindResource("Hint"),FontSize=12});
             var button=new Button{Content=stack,Margin=new Thickness(5),Style=(Style)FindResource("Tile"),ToolTip="Aplicar "+name};
             if(active)
@@ -107,12 +109,12 @@ public partial class DeploymentPanel:UserControl
     {
         var p=Plan();
         var options=new List<string>();
-        if(p.Brazil) options.Add("pt-BR · ABNT2 · Brasília");
+        if(p.Brazil) options.Add($"{p.Target.Display} · {p.Target.Input} · {p.Target.Zone}");
         if(p.Privacy) options.Add("Sem ajustes expressos");
         if(p.Extensions) options.Add("Extensões visíveis");
         if(p.Hidden) options.Add("Arquivos ocultos visíveis");
         if(p.LongPaths) options.Add("Caminhos longos");
-        Summary.Text=$"{profile}   /   {Details.Text}\n{(p.Host==""?"Nome automático":p.Host)}   ·   {(p.Organization==""?"Sem organização":p.Organization)}\nDisco, contas e rede manuais\n{string.Join("\n",options)}\nAplicativos · {p.Apps.Length}     Debloat · {p.Debloat.Length}";
+        Summary.Text=$"{profile}   /   {Details.Text}\n{(p.Host==""?"Nome automático":p.Host)}   ·   {(p.Organization==""?"Sem organização":p.Organization)}\nDisco, contas e rede manuais\n{string.Join("\n",options)}\nAplicativos · {p.Apps.Length}     Debloat · {p.Debloat.Length}\n"+Describe(p);
         try
         {
             AnswerFile.Validate(Editor.Text,Xml());
@@ -144,11 +146,19 @@ public partial class DeploymentPanel:UserControl
         foreach(var id in SetupPlan.Optional.Where(x=>AppPolicy.Title(x)!=null))
             RemoveApps.Children.Add(new CheckBox{Margin=new Thickness(0,3,0,5),Content=AppPolicy.Title(id),Tag=id});
         foreach(var app in AppInstaller.Catalog())
-            Programs.Children.Add(new CheckBox{Margin=new Thickness(0,3,0,5),Content=app.Category+" · "+app.Name,Tag=app.WingetId});
+        {
+            var line=new StackPanel{Orientation=Orientation.Horizontal};
+            var image=new Image{Width=18,Height=18,Margin=new Thickness(0,0,6,0)};
+            line.Children.Add(image);
+            line.Children.Add(new TextBlock{Text=app.Category+" · "+app.Name,TextWrapping=TextWrapping.Wrap,MaxWidth=240});
+            var box=new CheckBox{Margin=new Thickness(0,3,0,5),Content=line,Tag=app.WingetId,ToolTip=app.Description};
+            Programs.Children.Add(box);
+            _=Logo(image,app.WingetId);
+        }
     }
     void Filter(object sender,TextChangedEventArgs e)
     {
-        foreach(var app in Apps) app.Visibility=((string)app.Content).Contains(Search.Text,StringComparison.OrdinalIgnoreCase)?Visibility.Visible:Visibility.Collapsed;
+        foreach(var app in Apps) app.Visibility=(((TextBlock)((StackPanel)app.Content).Children[1]).Text).Contains(Search.Text,StringComparison.OrdinalIgnoreCase)?Visibility.Visible:Visibility.Collapsed;
     }
     void Show(int index)
     {
@@ -174,7 +184,7 @@ public partial class DeploymentPanel:UserControl
             button.SetResourceReference(BackgroundProperty,i==index?"Selected":"Bg");
             button.SetResourceReference(ForegroundProperty,i==index?"Accent":"Fg");
         }
-        if(index==4 && Editor.Text.Length==0) Run(()=>Editor.Text=Xml());
+        if(index==4 && Editor.Text.Length==0 && !Plan().Target.Queue) Run(()=>Editor.Text=Xml());
     }
     void Navigate(object sender,RoutedEventArgs e)=>Show(Convert.ToInt32(((Button)sender).Tag));
     void Run(Action action)
@@ -184,8 +194,8 @@ public partial class DeploymentPanel:UserControl
     }
     SetupPlan Plan()=>new(profile,Computer.Text.Trim(),Company.Text.Trim(),Brazil.IsChecked==true,
         Privacy.IsChecked==true,Extensions.IsChecked==true,Hidden.IsChecked==true,LongPaths.IsChecked==true,
-        Apps.Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag).ToArray())
-        { Debloat=RemoveApps.Children.OfType<CheckBox>().Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag).ToArray() };
+        Apps.Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag).Order().ToArray())
+        { Target=ReadTarget(), Debloat=RemoveApps.Children.OfType<CheckBox>().Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag).ToArray() };
     string Xml()
     {
         var image=Images.SelectedItem as SetupImage;
@@ -195,19 +205,19 @@ public partial class DeploymentPanel:UserControl
     }
     void Apply(SetupPlan plan,bool preset=false)
     {
-        plan.Check();
+        plan=plan.Migrate();
         var old=Plan();
-        bool changed=old.Apps.Length+old.Debloat.Length>0 || Editor.Text.Length>0 || Images.SelectedItem!=null ||
-            (old with {Apps=Array.Empty<string>(),Debloat=Array.Empty<string>()}) != (SetupPlan.Preset(profile) with {Apps=Array.Empty<string>(),Debloat=Array.Empty<string>()});
+        bool changed=Editor.Text.Length>0 || Images.ItemsSource!=null ||
+            JsonSerializer.Serialize(old)!=JsonSerializer.Serialize(SetupPlan.Preset(profile) with {Apps=SetupPlan.Preset(profile).Apps.Order().ToArray()});
         if(changed && MessageBox.Show("Substituir o projeto e a prévia atuais?","Nexus",MessageBoxButton.YesNo)!=MessageBoxResult.Yes) return;
         Populate();
-        profile=plan.Profile; DrawCards();
+        profile=plan.Profile; SetTarget(plan.Target); DrawCards();
         Computer.Text=plan.Host; Company.Text=plan.Organization;
         Brazil.IsChecked=plan.Brazil; Privacy.IsChecked=plan.Privacy;
         Extensions.IsChecked=plan.Extensions; Hidden.IsChecked=plan.Hidden; LongPaths.IsChecked=plan.LongPaths;
         foreach(var app in RemoveApps.Children.OfType<CheckBox>()) app.IsChecked=plan.Debloat.Contains((string)app.Tag);
         foreach(var app in Apps) app.IsChecked=plan.Apps.Contains((string)app.Tag);
-        Images.ItemsSource=null; Editor.Clear(); Show(preset?0:2);
+        Images.ItemsSource=null; ByName.IsChecked=false; Search.Clear(); Editor.Clear(); Show(preset?0:2);
         if(!preset) Result.Text="Projeto carregado. Confira a mídia e gere uma nova prévia.";
     }
     void Save(string name,string value)
@@ -265,7 +275,7 @@ public partial class DeploymentPanel:UserControl
     });
     void Import(object sender,RoutedEventArgs e)=>Run(()=>{
         var d=new OpenFileDialog{Filter="Resposta|*.xml"};
-        if(d.ShowDialog()==true) { var xml=AnswerFile.Parse(AnswerFile.Read(d.FileName)); if(xml.Descendants().Any(x=>x.Name.LocalName is "Password" or "ProductKey" or "Credentials" or "AutoLogon")) throw new InvalidDataException("Remova credenciais antes de importar."); Editor.Text=xml.ToString(); }
+        if(d.ShowDialog()==true && (Editor.Text.Length==0 || MessageBox.Show("Substituir a prévia atual?","Nexus",MessageBoxButton.YesNo)==MessageBoxResult.Yes)) { var xml=AnswerFile.Parse(AnswerFile.Read(d.FileName)); if(xml.Descendants().Any(x=>x.Name.LocalName is "Password" or "ProductKey" or "Credentials" or "AutoLogon")) throw new InvalidDataException("Remova credenciais antes de importar."); Editor.Text=xml.ToString(); }
     });
     void Format(object sender,RoutedEventArgs e)=>Run(()=>Editor.Text=AnswerFile.Parse(Editor.Text).ToString());
     void Compare(object sender,RoutedEventArgs e)=>Run(()=>{
@@ -301,7 +311,9 @@ public partial class DeploymentPanel:UserControl
         var xml=Xml();AnswerFile.Validate(Editor.Text,xml);
         var d=new OpenFolderDialog();
         if(d.ShowDialog()!=true)return;
-        AnswerFile.Save(Path.Combine(d.FolderName,"autounattend.xml"),xml);
+        var p=Plan();
+        if(!Approve(p)) return;
+        Provisioning.Export(d.FolderName,xml,p);
         Result.Text="Arquivo criado. Valide no Windows SIM antes de usar.";
     });
     void Report(object sender,RoutedEventArgs e)=>Run(()=>Save("Plano.txt",$"Nexus · {profile}\n{Details.Text}\nDisco, licença, rede e contas manuais. Valide no Windows SIM e teste em VM.\n{Xml()}\nProgramas para instalar manualmente no Software Center\n"+string.Join("\n",Plan().Apps)));
