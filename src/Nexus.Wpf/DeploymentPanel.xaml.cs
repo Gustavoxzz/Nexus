@@ -8,30 +8,143 @@ namespace ResetExplode;
 
 public partial class DeploymentPanel:UserControl
 {
-    static readonly string[] Labels=["Visão geral","ISO Analyzer","Unattend Creator","Perfis","Editor XML","Validação","Exportação"];
+    static readonly string[] Labels=["Visão geral","Imagem","Instalação","Aplicativos","Editor XML","Validação","Exportação"];
+    static readonly string[] Icons=["\uE80F","\uE7F1","\uE713","\uE71D","\uE943","\uE9D5","\uE74E"];
+    static readonly string[] Titles=["Escolha seu perfil","Imagem do Windows","Configurar o Windows","Aplicativos e Debloat","Editor XML","Verificar compatibilidade","Revisão e exportação"];
+    static readonly string[] Help=[
+        "Escolha um ponto de partida. Todos os perfis são editáveis.",
+        "Analise uma ISO, WIM, ESD ou SWM compatível ou deixe a seleção para o Setup.",
+        "Defina a identidade, a região e as preferências do primeiro acesso.",
+        "Exporte listas para importar no Nexus de destino. Nada será instalado agora.",
+        "autounattend.xml   /   UTF-8   /   x64",
+        "A conferência local não substitui o teste com a imagem escolhida.",
+        "Confira o projeto antes de gravar os arquivos."];
+    static readonly string[] Symbols=["\uE8B7","\uE7FC","\uE9F9","\uE821","\uE72E","\uE9E9"];
+    static readonly string[] Descriptions=["Configuração essencial em português.","Extensões visíveis para jogos e mods.","Mostra os formatos dos documentos.","Ativa caminhos longos em apps compatíveis.","Recusa os ajustes expressos do Windows.","Parta da base e escolha seus ajustes."];
+    int current;
+    string profile=SetupPlan.Profiles[0];
     public DeploymentPanel()
     {
         InitializeComponent();
-        Profiles.ItemsSource=SetupPlan.Profiles;
-        Profiles.SelectedIndex=0;
         for(int i=0;i<Labels.Length;i++)
         {
-            var b=new Button{Tag=i,Content=Labels[i],Padding=new Thickness(10,6,10,6)};
+            var row=new DockPanel();
+            var icon=Glyph(Icons[i],15);
+            icon.Margin=new Thickness(0,0,9,0);
+            row.Children.Add(icon);
+            row.Children.Add(new TextBlock{Text=Labels[i],TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center});
+            var b=new Button{Tag=i,Content=row,Style=(Style)FindResource("Tile"),Padding=new Thickness(10,10,6,10),Margin=new Thickness(0,0,0,4)};
             b.Click+=Navigate;
             System.Windows.Automation.AutomationProperties.SetAutomationId(b,"Deploy"+i);
+            System.Windows.Automation.AutomationProperties.SetName(b,Labels[i]);
             Steps.Children.Add(b);
         }
-        Editor.SelectionChanged+=(_,_)=>Position.Text="Linha "+(Editor.GetLineIndexFromCharacterIndex(Editor.CaretIndex)+1);
+        SizeChanged+=(_,_)=>{
+            Rail.Width=ActualWidth<630?136:158;
+            Cards.Columns=ActualWidth>=810?3:ActualWidth<528?1:2;
+        };
+        Editor.SelectionChanged+=(_,_)=>UpdatePosition();
+        Editor.TextChanged+=(_,_)=>{
+            Numbers.Text=string.Join("\n",Enumerable.Range(1,1+Editor.Text.Count(c=>c=='\n')));
+            Syntax.Inlines.Clear();
+            ColorPreview.IsExpanded=false;
+            UpdatePosition();
+        };
+        Editor.AddHandler(ScrollViewer.ScrollChangedEvent,new ScrollChangedEventHandler((_,e)=>Gutter.ScrollToVerticalOffset(e.VerticalOffset)));
+        DrawCards();
         Show(0);
+    }
+    void UpdatePosition()=>Position.Text="Linha "+(1+Editor.Text.AsSpan(0,Math.Clamp(Editor.CaretIndex,0,Editor.Text.Length)).Count('\n'));
+    TextBlock Glyph(string text,int size)=>new(){Text=text,FontFamily=(System.Windows.Media.FontFamily)FindResource("Icons"),FontSize=size,VerticalAlignment=VerticalAlignment.Center};
+    void DrawCards()
+    {
+        ProfileName.Text=profile;
+        Cards.Children.Clear();
+        for(int i=0;i<SetupPlan.Profiles.Length;i++)
+        {
+            var name=SetupPlan.Profiles[i];
+            bool active=profile==name;
+            var stack=new StackPanel();
+            var top=new DockPanel();
+            var symbol=Glyph(Symbols[i],19);
+            symbol.SetResourceReference(ForegroundProperty,"Accent");
+            var badge=new Border{Child=symbol,Padding=new Thickness(8),CornerRadius=new CornerRadius(10)};
+            badge.SetResourceReference(BackgroundProperty,active?"Card":"Selected");
+            top.Children.Add(badge);
+            var state=Glyph(active?"\uE73E":"\uECCA",16);
+            state.HorizontalAlignment=HorizontalAlignment.Right;
+            state.SetResourceReference(ForegroundProperty,active?"Accent":"Faint");
+            top.Children.Add(state);
+            stack.Children.Add(top);
+            stack.Children.Add(new TextBlock{Text=i==1?"Gaming":name,FontSize=15,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,8,0,0),TextWrapping=TextWrapping.Wrap});
+            stack.Children.Add(new TextBlock{Text=Descriptions[i],Style=(Style)FindResource("Hint"),FontSize=12});
+            var button=new Button{Content=stack,Margin=new Thickness(5),Style=(Style)FindResource("Tile"),ToolTip="Aplicar "+name};
+            if(active)
+            {
+                button.SetResourceReference(BackgroundProperty,"Selected");
+                button.SetResourceReference(BorderBrushProperty,"Accent");
+            }
+            System.Windows.Automation.AutomationProperties.SetAutomationId(button,"Preset"+i);
+            System.Windows.Automation.AutomationProperties.SetName(button,name+(active?" selecionado":""));
+            button.Click+=(_,_)=>Run(()=>Apply(SetupPlan.Preset(name),true));
+            Cards.Children.Add(button);
+        }
+    }
+    void Highlight(object sender,RoutedEventArgs e)
+    {
+        Syntax.Inlines.Clear();
+        if(Editor.Text.Length>40000){ Syntax.Text="Prévia limitada a 40 mil caracteres.";return; }
+        foreach(System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(Editor.Text,"<[^>]*>|[^<]+|<"))
+        {
+            var run=new System.Windows.Documents.Run(m.Value);
+            run.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty,m.Value.StartsWith('<')?"Accent":"Fg");
+            Syntax.Inlines.Add(run);
+        }
+    }
+    void Advance(object sender,RoutedEventArgs e)=>Show(current+1);
+    void Previous(object sender,RoutedEventArgs e)=>Show(current-1);
+    void Review()
+    {
+        var p=Plan();
+        var options=new List<string>();
+        if(p.Brazil) options.Add("pt-BR · ABNT2 · Brasília");
+        if(p.Privacy) options.Add("Sem ajustes expressos");
+        if(p.Extensions) options.Add("Extensões visíveis");
+        if(p.Hidden) options.Add("Arquivos ocultos visíveis");
+        if(p.LongPaths) options.Add("Caminhos longos");
+        Summary.Text=$"{profile}   /   {Details.Text}\n{(p.Host==""?"Nome automático":p.Host)}   ·   {(p.Organization==""?"Sem organização":p.Organization)}\nDisco, contas e rede manuais\n{string.Join("\n",options)}\nAplicativos · {p.Apps.Length}     Debloat · {p.Debloat.Length}";
+        try
+        {
+            AnswerFile.Validate(Editor.Text,Xml());
+            ReviewState.Text="XML consistente com o projeto";
+            ReviewState.SetResourceReference(ForegroundProperty,"Good");
+        }
+        catch(Exception)
+        {
+            ReviewState.Text="Gere ou confira a prévia no editor antes de exportar.";
+            ReviewState.SetResourceReference(ForegroundProperty,"Warn");
+        }
+    }
+    void DrawImage(SetupImage? image)
+    {
+        Facts.Children.Clear();
+        foreach(var (label,value) in new[]{("WINDOWS",image?.Release),("BUILD",image?.Version),("EDIÇÃO",image?.Edition),("ARQUITETURA",image?.Architecture=="9"?"x64":image?.Architecture)})
+        {
+            var stack=new StackPanel();
+            stack.Children.Add(new TextBlock{Text=label,Style=(Style)FindResource("Label")});
+            stack.Children.Add(new TextBlock{Text=value??"—",FontSize=16,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap});
+            Facts.Children.Add(new Border{Style=(Style)FindResource("Box"),Child=stack,Margin=new Thickness(4)});
+        }
+        Compatibility.Text=DeploymentMatrix.Describe(image).Split('\n')[0]+" · Sem homologação em VM.";
     }
     IEnumerable<CheckBox> Apps=>Programs.Children.OfType<CheckBox>();
     void Populate()
     {
         if(Apps.Any()) return;
         foreach(var id in SetupPlan.Optional.Where(x=>AppPolicy.Title(x)!=null))
-            RemoveApps.Children.Add(new CheckBox{Content=AppPolicy.Title(id),Tag=id});
+            RemoveApps.Children.Add(new CheckBox{Margin=new Thickness(0,3,0,5),Content=AppPolicy.Title(id),Tag=id});
         foreach(var app in AppInstaller.Catalog())
-            Programs.Children.Add(new CheckBox{Content=app.Category+" · "+app.Name,Tag=app.WingetId});
+            Programs.Children.Add(new CheckBox{Margin=new Thickness(0,3,0,5),Content=app.Category+" · "+app.Name,Tag=app.WingetId});
     }
     void Filter(object sender,TextChangedEventArgs e)
     {
@@ -39,8 +152,20 @@ public partial class DeploymentPanel:UserControl
     }
     void Show(int index)
     {
-        Heading.Text=Labels[index];
-        if(index==2) Populate();
+        if(index<0||index>=Labels.Length) return;
+        current=index;
+        Heading.Text=Titles[index];
+        Subtitle.Text=Help[index];
+        Counter.Text=$"ETAPA {index+1:00}   /   07";
+        Progress.Value=index+1;
+        Back.Visibility=index==0?Visibility.Collapsed:Visibility.Visible;
+        Next.Visibility=index==6?Visibility.Collapsed:Visibility.Visible;
+        Next.Content=index==6?"": "Avançar   →";
+        Result.Text="";
+        if(index==1) DrawImage(Images.SelectedItem as SetupImage);
+        if(index==6) Review();
+        Dispatcher.InvokeAsync(()=>Counter.BringIntoView());
+        if(index==3) Populate();
         if(index==5) Matrix.Text=DeploymentMatrix.Describe(Images.SelectedItem as SetupImage);
         for(int i=0;i<Pages.Children.Count;i++)
         {
@@ -57,7 +182,7 @@ public partial class DeploymentPanel:UserControl
         try { Result.Text=""; action(); }
         catch(Exception ex){Result.Text="Não concluído · "+ex.Message;}
     }
-    SetupPlan Plan()=>new((string)Profiles.SelectedItem,Computer.Text.Trim(),Company.Text.Trim(),Brazil.IsChecked==true,
+    SetupPlan Plan()=>new(profile,Computer.Text.Trim(),Company.Text.Trim(),Brazil.IsChecked==true,
         Privacy.IsChecked==true,Extensions.IsChecked==true,Hidden.IsChecked==true,LongPaths.IsChecked==true,
         Apps.Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag).ToArray())
         { Debloat=RemoveApps.Children.OfType<CheckBox>().Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag).ToArray() };
@@ -68,21 +193,23 @@ public partial class DeploymentPanel:UserControl
             throw new InvalidDataException("Nome de imagem ambíguo.");
         return AnswerFile.Generate(Plan(),image,ByName.IsChecked==true);
     }
-    void Apply(SetupPlan plan)
+    void Apply(SetupPlan plan,bool preset=false)
     {
         plan.Check();
-        if(MessageBox.Show("Substituir o projeto e a prévia atuais?","Nexus",MessageBoxButton.YesNo)!=MessageBoxResult.Yes) return;
+        var old=Plan();
+        bool changed=old.Apps.Length+old.Debloat.Length>0 || Editor.Text.Length>0 || Images.SelectedItem!=null ||
+            (old with {Apps=Array.Empty<string>(),Debloat=Array.Empty<string>()}) != (SetupPlan.Preset(profile) with {Apps=Array.Empty<string>(),Debloat=Array.Empty<string>()});
+        if(changed && MessageBox.Show("Substituir o projeto e a prévia atuais?","Nexus",MessageBoxButton.YesNo)!=MessageBoxResult.Yes) return;
         Populate();
-        Profiles.SelectedItem=plan.Profile;
+        profile=plan.Profile; DrawCards();
         Computer.Text=plan.Host; Company.Text=plan.Organization;
         Brazil.IsChecked=plan.Brazil; Privacy.IsChecked=plan.Privacy;
         Extensions.IsChecked=plan.Extensions; Hidden.IsChecked=plan.Hidden; LongPaths.IsChecked=plan.LongPaths;
         foreach(var app in RemoveApps.Children.OfType<CheckBox>()) app.IsChecked=plan.Debloat.Contains((string)app.Tag);
         foreach(var app in Apps) app.IsChecked=plan.Apps.Contains((string)app.Tag);
-        Images.ItemsSource=null; Editor.Clear(); Show(2);
-        Result.Text="Projeto carregado. Confira a mídia e gere uma nova prévia.";
+        Images.ItemsSource=null; Editor.Clear(); Show(preset?0:2);
+        if(!preset) Result.Text="Projeto carregado. Confira a mídia e gere uma nova prévia.";
     }
-    void ApplyPreset(object sender,RoutedEventArgs e)=>Run(()=>Apply(SetupPlan.Preset((string)Profiles.SelectedItem)));
     void Save(string name,string value)
     {
         var dialog=new SaveFileDialog{FileName=name,Filter="Arquivo Nexus|*"+Path.GetExtension(name)};
@@ -102,7 +229,9 @@ public partial class DeploymentPanel:UserControl
     void Manual(object sender,RoutedEventArgs e)=>Images.ItemsSource=null;
     void ImageChanged(object sender,SelectionChangedEventArgs e)
     {
-        if(Details!=null) Details.Text=Images.SelectedItem is SetupImage i?$"Windows {i.Release} · {i} · Instalação não testada":"Seleção manual";
+        if(Details==null || Facts==null || Compatibility==null)return;
+        DrawImage(Images.SelectedItem as SetupImage);
+        Details.Text=Images.SelectedItem is SetupImage i?$"Windows {i.Release} · {i} · Instalação não testada":"Seleção manual";
     }
     async void Analyze(object sender,RoutedEventArgs e)
     {
@@ -175,5 +304,5 @@ public partial class DeploymentPanel:UserControl
         AnswerFile.Save(Path.Combine(d.FolderName,"autounattend.xml"),xml);
         Result.Text="Arquivo criado. Valide no Windows SIM antes de usar.";
     });
-    void Report(object sender,RoutedEventArgs e)=>Run(()=>Save("Plano.txt",$"Nexus · {Profiles.Text}\n{Details.Text}\nDisco, licença, rede e contas manuais. Valide no Windows SIM e teste em VM.\n{Xml()}\nProgramas para instalar manualmente no Software Center\n"+string.Join("\n",Plan().Apps)));
+    void Report(object sender,RoutedEventArgs e)=>Run(()=>Save("Plano.txt",$"Nexus · {profile}\n{Details.Text}\nDisco, licença, rede e contas manuais. Valide no Windows SIM e teste em VM.\n{Xml()}\nProgramas para instalar manualmente no Software Center\n"+string.Join("\n",Plan().Apps)));
 }
