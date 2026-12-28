@@ -55,6 +55,11 @@ public partial class DeploymentPanel
         Bind(DisplayLang,UnattendAdapter.Languages);
         Bind(LocaleChoice,UnattendAdapter.Locales);
         Bind(KeyboardChoice,UnattendAdapter.Keyboards);
+        Bind(HomeGeo,[new("","Padrão do Windows"),..UnattendAdapter.Locations]);
+        Bind(RegionTwo,UnattendAdapter.Locales);
+        Bind(RegionThree,UnattendAdapter.Locales);
+        Bind(InputTwo,UnattendAdapter.Keyboards);
+        Bind(InputThree,UnattendAdapter.Keyboards);
         Bind(ZoneChoice,UnattendAdapter.Zones);
         GpuChoice.ItemsSource=Destination.Gpus.Select(x=>x==""?"Escolher fabricante…":x).ToArray();
         PowerChoice.ItemsSource=Destination.Plans.Select(x=>x==""?"Manter plano atual":x).ToArray();
@@ -74,6 +79,10 @@ public partial class DeploymentPanel
         DisplayLang.SelectedValue=d.Display;
         LocaleChoice.SelectedValue=d.Locale;
         KeyboardChoice.SelectedValue=d.Keyboard;
+        HomeGeo.SelectedValue=d.HomeLocation;
+        RegionTwo.SelectedValue=d.Locale2;RegionThree.SelectedValue=d.Locale3;
+        InputTwo.SelectedValue=d.Keyboard2;InputThree.SelectedValue=d.Keyboard3;
+        UseSecond.IsChecked=d.UseKeyboard2;UseThird.IsChecked=d.UseKeyboard3;
         ZoneChoice.SelectedValue=d.Zone;
         GpuChoice.SelectedIndex=Array.IndexOf(Destination.Gpus,d.Gpu);
         PowerChoice.SelectedIndex=Array.IndexOf(Destination.Plans,d.Power);
@@ -88,6 +97,10 @@ public partial class DeploymentPanel
         Locale=(string)LocaleChoice.SelectedValue,Keyboard=(string)KeyboardChoice.SelectedValue,
         Zone=(string)ZoneChoice.SelectedValue,Gpu=Destination.Gpus[Math.Max(0,GpuChoice.SelectedIndex)],
         Model=GpuModel.Text,Power=Destination.Plans[Math.Max(0,PowerChoice.SelectedIndex)],
+        HomeLocation=(string)HomeGeo.SelectedValue,
+        Locale2=(string)RegionTwo.SelectedValue,Locale3=(string)RegionThree.SelectedValue,
+        Keyboard2=(string)InputTwo.SelectedValue,Keyboard3=(string)InputThree.SelectedValue,
+        UseKeyboard2=UseSecond.IsChecked==true,UseKeyboard3=UseSecond.IsChecked==true&&UseThird.IsChecked==true,
         Visual=ReadVisual(),Queue=UseQueue.IsChecked==true,
         Choices=Preferences.Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag)
             .Concat(CheckNexus.IsChecked==true?new[]{"Nexus"}:Array.Empty<string>()).ToArray()

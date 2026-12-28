@@ -143,6 +143,10 @@ internal static class AnswerFile
                     Set(pref.Path,pref.ValueName,"REG_DWORD",pref.Change("<ausente>",true)); break;
             }
         }
+        if(p.Brazil&&p.Target.HomeLocation!="")
+            commands.Add(E("SynchronousCommand",new XAttribute(W+"action","add"),
+                E("Order",commands.Elements().Count()+1),E("CommandLine",
+                    @"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Command Set-WinHomeLocation -GeoId "+p.Target.HomeLocation)));
         if(p.Target.Queue)
             commands.Add(E("SynchronousCommand",new XAttribute(W+"action","add"),
                 E("Order",commands.Elements().Count()+1),E("CommandLine",Provisioning.Command(p))));

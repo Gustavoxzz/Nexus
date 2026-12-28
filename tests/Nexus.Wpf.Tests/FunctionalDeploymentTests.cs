@@ -44,4 +44,33 @@ public class FunctionalDeploymentTests
         Assert.Contains("20d04fe0",Generate(new(){["DesktopIconsMode"]="Custom",["IconThisPC"]="On"}));
         Assert.Contains("REG_SZ /d 14",Generate(new(){["StickyKeysMode"]="Custom",["StickyKeysHotKeyActive"]="On"}));
     }
+    [Fact]
+    public void RegionalRoundTrip()
+    {
+        var target=new Destination{UseKeyboard2=true,UseKeyboard3=true,HomeLocation="32"};
+        var p=SetupPlan.Preset("Personalizado") with{ Target=target };
+        var copy=JsonSerializer.Deserialize<SetupPlan>(JsonSerializer.Serialize(p))!;
+        string xml=AnswerFile.Generate(copy);
+        AnswerFile.Validate(xml,xml);
+        Assert.Contains("0416:00010416;0407:00000407;0c0a:0000040a",xml,StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Set-WinHomeLocation -GeoId 32",xml);
+        foreach(var keyboard in UnattendAdapter.Keyboards)
+        {
+            var selected=target with{Keyboard=keyboard.Id};
+            var value=selected.Input.Split(';')[0];
+            Assert.Equal(keyboard.Type=="IME"?keyboard.Id:"0416:"+keyboard.Id,value);
+        }
+        Assert.Throws<InvalidDataException>(()=>(target with{UseKeyboard2=false}).Check());
+        Assert.Throws<InvalidDataException>(()=>(target with{HomeLocation="32 & cmd"}).Check());
+    }
+    [Fact]
+    public void OptionalX86RuntimeIsBoundToConsent()
+    {
+        var p=SetupPlan.Preset("Personalizado") with{Target=new(){Choices=["VcX86"]}};
+        Assert.Empty(Provisioning.Script(p));
+        var body=Provisioning.Script(p with{Target=p.Target with{Queue=true}});
+        Assert.Contains("Microsoft.VCRedist.2015+.x86",body);
+        Assert.Contains("query-failed",body);
+        Assert.Contains("offline",body);
+    }
 }

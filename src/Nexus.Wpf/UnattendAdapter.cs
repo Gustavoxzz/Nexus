@@ -9,7 +9,7 @@ namespace ResetExplode;
 // Data and schema only. No upstream scripts or polymorphic deserialization.
 internal static class UnattendAdapter
 {
-    internal sealed record Entry(string Id,string DisplayName,string? LCID=null);
+    internal sealed record Entry(string Id,string DisplayName,string? LCID=null,string? Type=null);
     sealed record Component(string Id,string[] Passes);
     static Stream Resource(string name)=>typeof(UnattendAdapter).Assembly.GetManifestResourceStream("Nexus.Unattend."+name)
         ?? throw new InvalidDataException("Recurso de implantação ausente.");
@@ -19,8 +19,9 @@ internal static class UnattendAdapter
         return JsonSerializer.Deserialize<T>(stream)??throw new InvalidDataException(name);
     }
     internal static readonly Entry[] Languages=Load<Entry[]>("ImageLanguage");
-    internal static readonly Entry[] Locales=Load<Entry[]>("UserLocale").Where(x=>x.LCID?.Length==4&&x.Id.Contains('-')).ToArray();
-    internal static readonly Entry[] Keyboards=Load<Entry[]>("KeyboardIdentifier").Where(x=>x.Id.Length==8).ToArray();
+    internal static readonly Entry[] Locales=Load<Entry[]>("UserLocale");
+    internal static readonly Entry[] Keyboards=Load<Entry[]>("KeyboardIdentifier");
+    internal static readonly Entry[] Locations=Load<Entry[]>("GeoId");
     internal static readonly Entry[] Zones=Load<Entry[]>("TimeOffset");
     internal static readonly string[] Optional=Load<string[]>("Optional");
     static readonly Dictionary<string,string[]> Passes=Load<Component[]>("Component").ToDictionary(x=>x.Id,x=>x.Passes);
@@ -54,6 +55,13 @@ internal sealed record Destination
     public string Setup {get;init;}="pt-BR";
     public string Locale {get;init;}="pt-BR";
     public string Keyboard {get;init;}="00010416";
+    public string HomeLocation {get;init;}="";
+    public string Locale2 {get;init;}="de-DE";
+    public string Keyboard2 {get;init;}="00000407";
+    public bool UseKeyboard2 {get;init;}
+    public string Locale3 {get;init;}="es-ES";
+    public string Keyboard3 {get;init;}="0000040a";
+    public bool UseKeyboard3 {get;init;}
     public string Zone {get;init;}="E. South America Standard Time";
     public string Gpu {get;init;}="";
     public string Model {get;init;}="";
@@ -84,6 +92,10 @@ internal sealed record Destination
     internal void Check()
     {
         VisualModifier.Check(Visual);
+        if((HomeLocation!=""&&!UnattendAdapter.Locations.Any(x=>x.Id==HomeLocation))||
+            !UnattendAdapter.Locales.Any(x=>x.Id==Locale2)||!UnattendAdapter.Locales.Any(x=>x.Id==Locale3)||
+            !UnattendAdapter.Keyboards.Any(x=>x.Id==Keyboard2)||!UnattendAdapter.Keyboards.Any(x=>x.Id==Keyboard3)||
+            (UseKeyboard3&&!UseKeyboard2))throw new InvalidDataException("Confira a região e a sequência dos teclados adicionais.");
         if(!UnattendAdapter.Languages.Any(x=>x.Id==Display)||!UnattendAdapter.Languages.Any(x=>x.Id==Setup)||
             !UnattendAdapter.Locales.Any(x=>x.Id==Locale)||!UnattendAdapter.Keyboards.Any(x=>x.Id==Keyboard)||
             !UnattendAdapter.Zones.Any(x=>x.Id==Zone)||!Gpus.Contains(Gpu)||!Plans.Contains(Power)||
@@ -91,5 +103,21 @@ internal sealed record Destination
             Choices.Any(x=>x==null||!Options.ContainsKey(x))||Choices.Distinct().Count()!=Choices.Length)
             throw new InvalidDataException("Opção de destino inválida. Confira o projeto.");
     }
-    internal string Input=>UnattendAdapter.Locales.Single(x=>x.Id==Locale).LCID+":"+Keyboard;
+    // Adapted from Schneegans modifier/Locales.cs (MIT). IMEs carry a complete input profile.
+    string Layout(string locale,string keyboard)
+    {
+        var pair=UnattendAdapter.Keyboards.Single(x=>x.Id==keyboard);
+        if(pair.Type=="IME")return pair.Id;
+        var selected=UnattendAdapter.Locales.Single(x=>x.Id==locale);
+        if(selected.LCID=="1000")
+        {
+            var replacement=UnattendAdapter.Locales.FirstOrDefault(x=>x.Id==Display);
+            if(replacement==null&&Display=="zh-CN")replacement=UnattendAdapter.Locales.Single(x=>x.Id=="zh");
+            if(replacement==null&&Display=="zh-TW")replacement=UnattendAdapter.Locales.Single(x=>x.Id=="zh-Hant");
+            selected=replacement??selected;
+        }
+        return selected.LCID+":"+keyboard;
+    }
+    internal string Input=>Layout(Locale,Keyboard)+(UseKeyboard2?";"+Layout(Locale2,Keyboard2):"")+
+        (UseKeyboard2&&UseKeyboard3?";"+Layout(Locale3,Keyboard3):"");
 }

@@ -99,6 +99,13 @@
          <TextBlock Style="{StaticResource Hint}" Text="Exibição no Windows"/><ComboBox Name="DisplayLang"/>
          <TextBlock Style="{StaticResource Hint}" Text="Região e formatos"/><ComboBox Name="LocaleChoice"/>
          <TextBlock Style="{StaticResource Hint}" Text="Teclado"/><ComboBox Name="KeyboardChoice"/>
+         <CheckBox Name="UseSecond" Content="Segundo teclado" Margin="0,8"/>
+         <StackPanel IsEnabled="{Binding IsChecked,ElementName=UseSecond}">
+          <ComboBox Name="RegionTwo"/><ComboBox Name="InputTwo"/>
+          <CheckBox Name="UseThird" Content="Terceiro teclado" Margin="0,8"/>
+          <StackPanel IsEnabled="{Binding IsChecked,ElementName=UseThird}"><ComboBox Name="RegionThree"/><ComboBox Name="InputThree"/></StackPanel>
+         </StackPanel>
+         <TextBlock Style="{StaticResource Hint}" Text="País ou região inicial do usuário · confirme se o idioma inclui os teclados selecionados."/><ComboBox Name="HomeGeo"/>
          <TextBlock Style="{StaticResource Hint}" Text="Fuso horário"/><ComboBox Name="ZoneChoice"/>
         </StackPanel>
        </Expander>
