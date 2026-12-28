@@ -1,0 +1,70 @@
+<UserControl x:Class="ResetExplode.DeploymentPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <UserControl.Resources>
+  <Style TargetType="Button" BasedOn="{StaticResource OutlineButton}"><Setter Property="Margin" Value="0,4,6,6"/></Style>
+ </UserControl.Resources>
+ <StackPanel>
+  <TextBlock Style="{StaticResource H1}" Text="Windows Deployment"/>
+  <TextBlock Style="{StaticResource Sub}" Text="Preparação local  ·  Windows 10 e 11 x64  ·  Disco e contas interativos"/>
+  <WrapPanel Margin="0,16,0,8" Name="Steps"/>
+  <Border Style="{StaticResource CardBorder}" Padding="20">
+   <StackPanel>
+    <TextBlock Name="Heading" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,12"/>
+    <StackPanel Name="Pages">
+     <StackPanel>
+      <TextBlock TextWrapping="Wrap" Text="Prepare um arquivo de resposta para uma nova instalação. Comece pela mídia para conferir edição, idioma e arquitetura ou crie um projeto sem selecionar imagem."/>
+      <UniformGrid Columns="3" Margin="0,18">
+       <Button Content="01   Analisar mídia" Tag="1" Click="Navigate"/>
+       <Button Content="02   Configurar" Tag="2" Click="Navigate"/>
+       <Button Content="03   Revisar XML" Tag="4" Click="Navigate"/>
+      </UniformGrid>
+      <TextBlock TextWrapping="Wrap" Style="{StaticResource Sub}" Text="Proteções preservadas   ·   Sem formatação, login automático ou chaves salvas. Teste em uma máquina virtual descartável antes de utilizar a mídia."/>
+     </StackPanel>
+     <StackPanel>
+      <TextBlock TextWrapping="Wrap" Text="Use mídia oficial local. ISO requer montagem temporária somente leitura. DISM pode exigir elevação. SWM depende do suporte do sistema."/>
+      <WrapPanel><Button Content="ISO, WIM, ESD ou SWM" Click="Analyze"/><Button Content="Pasta ou pendrive" Tag="folder" Click="Analyze"/><Button Content="Seleção manual" Click="Manual"/></WrapPanel>
+      <ComboBox Name="Images" Margin="0,8" SelectionChanged="ImageChanged"/>
+      <CheckBox Name="ByName" Content="Identificar imagem pelo nome em vez do índice"/>
+      <TextBlock Name="Details" TextWrapping="Wrap" Margin="0,12"/>
+     </StackPanel>
+     <StackPanel>
+      <TextBlock Text="Identidade   ·   Em branco mantém a escolha do Windows"/>
+      <UniformGrid Columns="2" Margin="0,8">
+       <StackPanel Margin="0,0,10,0"><TextBlock Text="Nome do computador"/><TextBox Name="Computer" MaxLength="15"/></StackPanel>
+       <StackPanel><TextBlock Text="Organização"/><TextBox Name="Company" MaxLength="63"/></StackPanel>
+      </UniformGrid>
+      <CheckBox Name="Brazil" Content="Brasil   ·   Português (Brasil), ABNT2 e Brasília" IsChecked="True" Margin="0,8"/>
+      <CheckBox Name="Privacy" Content="Não usar configurações expressas no OOBE" Margin="0,8"/>
+      <CheckBox Name="Extensions" Content="Exibir extensões no primeiro perfil" Margin="0,8"/>
+      <CheckBox Name="Hidden" Content="Mostrar arquivos ocultos no primeiro perfil" Margin="0,8"/>
+      <CheckBox Name="LongPaths" Content="Habilitar caminhos longos para aplicativos compatíveis" Margin="0,8"/>
+      <TextBlock TextWrapping="Wrap" Style="{StaticResource Sub}" Text="As opções avançadas geram comandos reg.exe visíveis no XML. Exigem revisão e podem depender do primeiro usuário administrador."/>
+      <Expander Header="Software Center   ·   Lista de pós-instalação manual" Margin="0,12">
+       <StackPanel><TextBox Name="Search" TextChanged="Filter" ToolTip="Pesquisar programas"/><ScrollViewer Height="175" VerticalScrollBarVisibility="Auto"><StackPanel Name="Programs"/></ScrollViewer></StackPanel>
+      </Expander>
+     </StackPanel>
+     <StackPanel>
+      <ComboBox Name="Profiles"/>
+      <WrapPanel><Button Content="Aplicar modelo" Click="ApplyPreset"/><Button Content="Salvar projeto" Click="SaveProject"/><Button Content="Importar projeto" Click="LoadProject"/></WrapPanel>
+      <TextBlock TextWrapping="Wrap" Text="Modelos editáveis. Produtividade e Gaming mostram extensões, Corporativo habilita caminhos longos e Privacidade recusa configurações expressas. A imagem deve ser selecionada novamente ao importar."/>
+     </StackPanel>
+     <StackPanel>
+      <WrapPanel><Button Content="Gerar prévia" Name="GeneratePreview" Click="Generate"/><Button Content="Importar XML" Click="Import"/><Button Content="Formatar" Click="Format"/><Button Content="Comparar" Click="Compare"/><Button Content="Copiar" Click="Copy"/></WrapPanel>
+      <DockPanel><Button DockPanel.Dock="Right" Content="Localizar" Click="FindText"/><TextBox Name="Query"/></DockPanel>
+      <TextBox Name="Editor" Height="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" AcceptsReturn="True" MaxLength="524288"/>
+      <TextBlock Name="Position" Style="{StaticResource Sub}"/>
+     </StackPanel>
+     <StackPanel>
+      <TextBlock TextWrapping="Wrap" Text="Confere a estrutura XML e a correspondência com o projeto atual. Comandos externos e alterações divergentes bloqueiam a exportação. Valide também no Windows SIM com a imagem exata."/>
+      <WrapPanel><Button Name="CheckAnswer" Content="Validar XML" Click="Check"/></WrapPanel>
+     </StackPanel>
+     <StackPanel>
+      <TextBlock TextWrapping="Wrap" Text="Use a raiz de um pendrive já preparado ou uma pasta vazia. Nenhum arquivo existente será substituído. O Windows Setup pode consumir o arquivo automaticamente."/>
+      <WrapPanel><Button Content="Exportar autounattend.xml" Click="Export"/><Button Content="Salvar relatório" Click="Report"/></WrapPanel>
+     </StackPanel>
+    </StackPanel>
+   </StackPanel>
+  </Border>
+  <ProgressBar Name="Busy" Height="4" Visibility="Collapsed"/>
+  <TextBlock Name="Result" Margin="0,16" TextWrapping="Wrap" Text="Projeto local   ·   Imagem manual   ·   Validação em VM pendente"/>
+ </StackPanel>
+</UserControl>

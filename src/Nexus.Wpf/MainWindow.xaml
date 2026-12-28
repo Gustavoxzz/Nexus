@@ -247,6 +247,12 @@
                                     <TextBlock Text="Game Boost" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            <RadioButton x:Name="NavDeployment" Style="{StaticResource NavItem}" Tag="PageDeployment" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Windows Deployment" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             <RadioButton x:Name="NavOverlay" Style="{StaticResource NavItem}" Tag="PageOverlay" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE81E;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
@@ -1520,6 +1526,7 @@
                     </Grid>
                 </Grid>
 
+                <ScrollViewer x:Name="PageDeployment" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><local:DeploymentPanel Margin="24,18"/></ScrollViewer>
                 <ScrollViewer x:Name="PageGameBoost" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="24,18,24,22" x:Name="GameBoostHost"/>
                 </ScrollViewer>
