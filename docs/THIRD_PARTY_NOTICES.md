@@ -25,4 +25,10 @@ Os [21 vetores identificados por ID](LOGOS.md) incluem Font Awesome Free 6.7.2, 
 
 ## Windows Deployment em desenvolvimento
 
-Referência funcional [UnattendGenerator](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d), MIT, copyright 2024–2026 Christoph Schneegans. A implementação local não redistribui código ou recursos da biblioteca. Consulte a [análise](DEPLOYMENT.md).
+[UnattendGenerator](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d) · Copyright (c) 2024-2026 Christoph Schneegans. [MIT integral](licenses/Schneegans-MIT.txt), também incluída na distribuição. Recursos incorporados em `src/Nexus.Wpf/Schneegans` da revisão indicada.
+
+- Originais · autounattend.xsd, Component.json, TimeOffset.json, KeyboardIdentifier.json, UserLocale.json e ImageLanguage.json.
+- Adaptado · Optional.json seleciona identificadores de Bloatware.json aceitos pelo Debloat local. A matriz de paridade registra nomes e opções do formulário para comparação.
+- Independentes · adaptador C#, fila PowerShell, integração WPF, regras de disco, planejamento e cópia. Nenhum script da referência é executado.
+
+Rufus e UEFI:NTFS foram consultados para [análise técnica e de licenciamento](BOOT_CREATOR_ARCHITECTURE.md). Nenhum componente dos dois é distribuído com o Nexus. A licença da mídia Windows, dos aplicativos e dos drivers continua a cargo de cada fornecedor.
