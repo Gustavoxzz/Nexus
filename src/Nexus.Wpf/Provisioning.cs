@@ -17,7 +17,7 @@ internal static class Provisioning
             throw new InvalidDataException("Escolha a GPU do destino, inclusive quando for integrada.");
         if(p.Debloat.Contains("Microsoft.GamingApp") && p.Profile=="Nexus Gaming")
             throw new InvalidDataException("Remova Xbox da lista Debloat no perfil Gaming. Jogos podem depender dele.");
-        if(p.Apps.Length==0 && p.Debloat.Length==0 && p.Target.Power=="" && !p.Target.Choices.Contains("Nexus") && p.Target.Gpu=="")
+        if(p.Apps.Length==0 && p.Debloat.Length==0 && p.Target.Power=="" && !p.Target.Choices.Any(x=>x is "Nexus" or "VcX86") && p.Target.Gpu=="")
             throw new InvalidDataException("Fila vazia. Escolha tarefas ou desligue a fila.");
         static string List(string[] ids)
         {
@@ -26,7 +26,7 @@ internal static class Provisioning
         }
         using var stream=typeof(Provisioning).Assembly.GetManifestResourceStream("Nexus.FirstLogin")!;
         using var reader=new StreamReader(stream);
-        var apps=p.Apps.OrderBy(id=>id.StartsWith("Microsoft.",StringComparison.Ordinal)?0:1).ToArray();
+        var apps=p.Apps.Concat(p.Target.Choices.Contains("VcX86")?new[]{"Microsoft.VCRedist.2015+.x86"}:Array.Empty<string>()).Distinct().OrderBy(id=>id.StartsWith("Microsoft.",StringComparison.Ordinal)?0:1).ToArray();
         string power=p.Target.Power==""?"":BoostPower.Plans[p.Target.Power];
         string gpu=p.Target.Gpu switch {"NVIDIA GeForce"=>"10DE","AMD Radeon"=>"1002","Intel Arc"=>"8086",_=>""};
         return reader.ReadToEnd().Replace("__APPS__",List(apps)).Replace("__REMOVE__",List(p.Debloat))

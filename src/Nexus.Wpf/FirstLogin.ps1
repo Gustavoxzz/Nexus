@@ -8,10 +8,17 @@ $nexus=__NEXUS__
 $admin=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $base=if($admin){"$env:windir\Logs"}else{$env:LOCALAPPDATA}
 $report=Join-Path $base ("Nexus-Deployment-"+[guid]::NewGuid().ToString('N')+".log")
+# Persist only status. A rerun always uses the reviewed, fixed identifiers above.
+$job=(Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash
+$summary=Join-Path $base ("Nexus-Queue-"+$job+".json")
+$states=[ordered]@{}
+foreach($id in $apps){$states[$id]='waiting'}
 $until=[DateTime]::UtcNow.AddMinutes(20)
 function Record([string]$item,[string]$state) {
     $line="$(Get-Date -Format s) $item $state"
     Add-Content -LiteralPath $report -Value $line -Encoding UTF8
+    $states[$item]=$state
+    $states | ConvertTo-Json | Set-Content -LiteralPath $summary -Encoding UTF8
     Write-Host $line
 }
 function Active {
@@ -59,7 +66,9 @@ function Invoke-Winget([string]$arguments,[int]$timeout){
     }finally{$p.Dispose()}
 }
 $busy=$false
-if($apps.Count){
+if($apps.Count -and ![Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable()){
+    foreach($id in $apps){Record $id offline}
+}elseif($apps.Count){
     try{
         $desktop=Get-AppxPackage -Name Microsoft.DesktopAppInstaller | Where-Object {$_.PublisherId -eq '8wekyb3d8bbwe' -and $_.SignatureKind -in 'Store','System'}
         $exe=Join-Path $desktop.InstallLocation winget.exe
@@ -71,7 +80,12 @@ if($apps.Count){
             Write-Progress -Activity "Nexus $i / $($apps.Count)" -Status $id -PercentComplete (100*($i-1)/$apps.Count)
             $common="--id $id --exact --source winget --disable-interactivity --accept-source-agreements"
             try{
-                if((Invoke-Winget "list $common" 25000) -eq 0){Record $id present;continue}
+                Record $id checking
+                $rc=Invoke-Winget "list $common" 25000
+                if($rc -eq 0){Record $id present;continue}
+                # APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND. Never install after a failed query.
+                if($rc -ne -1978335212){Record $id query-failed;continue}
+                Record $id installing
                 for($try=1;$try -le 2;$try++){
                     $rc=Invoke-Winget "install $common --silent --no-upgrade --accept-package-agreements" 150000
                     if((Invoke-Winget "list $common" 25000) -eq 0){break}
@@ -82,7 +96,10 @@ if($apps.Count){
             }catch{Record $id pending}
         }
         Write-Progress -Activity Nexus -Completed
-    }catch{Record WinGet unavailable-resume-later}
+    }catch{
+        foreach($id in $apps){if($states[$id] -eq 'waiting'){Record $id deferred}}
+        Record WinGet unavailable-resume-later
+    }
 }
 if($nexus){
     try{

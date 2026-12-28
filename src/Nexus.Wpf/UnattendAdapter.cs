@@ -78,6 +78,7 @@ internal sealed record Destination
         ["TaskbarSearch"]="Ocultar pesquisa na barra",
         ["GameMode"]="Solicitar Modo de Jogo",
         ["GameDVR"]="Parar captura em segundo plano da Game Bar",
+        ["VcX86"]="Fila · incluir Visual C++ 2015+ x86 para jogos de 32 bits",
         ["Nexus"]="Verificar instalador oficial do Nexus · instalação manual"
     };
     internal void Check()

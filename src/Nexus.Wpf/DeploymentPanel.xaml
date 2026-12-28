@@ -133,7 +133,7 @@
       </StackPanel></Border>
       <Border Style="{StaticResource Box}"><StackPanel>
        <TextBlock Text="Software Center" FontSize="15" FontWeight="SemiBold"/>
-       <WrapPanel Margin="0,6"><Button Content="Marcar lojas" Click="Stores" Tag="add"/><Button Content="Limpar lojas" Click="Stores"/></WrapPanel>
+       <WrapPanel Margin="0,6"><Button Content="Marcar lojas" Click="Stores" Tag="add"/><Button Content="Limpar lojas" Click="Stores"/><Button Content="Todos os apps" Tag="all" Click="Stores"/><Button Content="Limpar apps" Tag="none" Click="Stores"/></WrapPanel>
        <TextBox Name="Search" Tag="Pesquisar aplicativo ou categoria" TextChanged="Filter" Margin="0,12"/>
        <ScrollViewer Height="192" VerticalScrollBarVisibility="Auto"><StackPanel Name="Programs"/></ScrollViewer>
        <WrapPanel><Button Content="Exportar seleção" Tag="Software" Click="SaveSelection"/></WrapPanel>

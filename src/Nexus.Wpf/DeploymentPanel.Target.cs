@@ -99,8 +99,9 @@ public partial class DeploymentPanel
     }
     void Stores(object sender,RoutedEventArgs e)
     {
-        foreach(var box in Apps.Where(x=>Destination.Stores.Contains((string)x.Tag)))
-            box.IsChecked=((Button)sender).Tag!=null;
+        var action=((Button)sender).Tag as string;
+        foreach(var box in Apps.Where(x=>action is "all" or "none" || Destination.Stores.Contains((string)x.Tag)))
+            box.IsChecked=action is "all" or "add";
         Search.Clear();
     }
     void FilterOptions(object sender,TextChangedEventArgs e)
