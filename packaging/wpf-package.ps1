@@ -20,7 +20,6 @@ $inventory = foreach ($entry in $assets.libraries.GetEnumerator()) {
         $license = 'MIT'
     }
     Write-Host "NuGet $id $license"
-    if ($id -eq 'Vortice.Dxc.Native/1.0.5') { continue } # ExcludeAssets=all, verificado abaixo
     $dest = Join-Path $licenses ($id -replace '/', '-')
     New-Item -ItemType Directory $dest | Out-Null
     Get-ChildItem -LiteralPath $pkg -File -Recurse | Where-Object {

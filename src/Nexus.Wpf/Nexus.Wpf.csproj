@@ -28,9 +28,9 @@
     <PackageReference Include="Vortice.D3DCompiler" Version="3.8.3" />
     <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
     <PackageReference Include="Vortice.Direct3D12" Version="3.8.3" />
-    <PackageReference Include="Vortice.Dxc" Version="3.8.3" />
-    <!-- O código DXR permanece compilado. O Nexus não distribui o compilador nativo. -->
-    <PackageReference Include="Vortice.Dxc.Native" Version="1.0.5" ExcludeAssets="all" />
+    <EmbeddedResource Include="obj/NexusRay.dxil" LogicalName="Nexus.Ray.dxil" />
   </ItemGroup>
-
+  <Target Name="CompileNexusRay" BeforeTargets="PrepareForBuild" Inputs="NexusRay.hlsl;../../packaging/wpf-shader.ps1" Outputs="obj/NexusRay.dxil">
+    <Exec Command="pwsh -NoProfile -NonInteractive -File ../../packaging/wpf-shader.ps1" />
+  </Target>
 </Project>

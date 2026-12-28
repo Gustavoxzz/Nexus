@@ -23,9 +23,14 @@ public partial class MainWindow
         if (_gameBenchRunning) { _rtBench?.Cancel(); return; }
         if (AnyBenchRunning || TestRunning) { RtStatus.Text = "Termine o outro teste antes."; return; }
 
-        string adapterName = _gpus.Count > 0 ? _gpus[0].Name : "";
+        string adapterName = PrimaryDevice?.Name ?? "";
         RtStatus.Text = "Verificando suporte a ray tracing…";
-        string? why = await Task.Run(() => GpuRtBench.CheckSupport(adapterName));
+        BtnRtBench.IsEnabled=false;
+        string? why;
+        try { why=await Task.Run(()=>GpuRtBench.CheckSupport(adapterName)); }
+        finally { BtnRtBench.IsEnabled=true; }
+        if(_closing || TestRunning || AnyBenchRunning || PrimaryDevice?.Name!=adapterName)
+        { RtStatus.Text="GPU ou operação mudou. Verifique a seleção."; return; }
         if (why != null) { RtStatus.Text = why; return; }
 
         if (!ConfirmLoad(false, true, "O teste DXR aplica carga intensa à GPU.")) return;
@@ -53,14 +58,18 @@ public partial class MainWindow
 
         bool overlayWasOn = ChkOverlay.IsChecked == true;
         if (overlayWasOn) ChkOverlay.IsChecked = false;
-        var r = await Task.Factory.StartNew(bench.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        timer.Stop();
-        if (overlayWasOn) ChkOverlay.IsChecked = true;
-        SetGameBenchRunning(BtnRtBench, false);
-        RtProgress.ScaleX = 0;
-        RtFpsNow.Text = "—";
-        RtPhase.Text = "—";
-
+        GpuRtResult? r;
+        try { r=await Task.Factory.StartNew(bench.Run,CancellationToken.None,TaskCreationOptions.LongRunning,TaskScheduler.Default); }
+        catch(Exception ex) { RtStatus.Text="Falha no DXR · "+ex.Message; return; }
+        finally
+        {
+            timer.Stop();
+            if(overlayWasOn && !_closing) ChkOverlay.IsChecked=true;
+            SetGameBenchRunning(BtnRtBench,false);
+            RtProgress.ScaleX=0;
+            RtFpsNow.Text=RtPhase.Text="—";
+            _rtBench=null;
+        }
         if (guard.Expired) { RtStatus.Text = guard.Reason ?? Stale; return; }
         if (r == null)
         {

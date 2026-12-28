@@ -3,7 +3,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Vortice.Direct3D;
 using Vortice.Direct3D12;
-using Vortice.Dxc;
+using System.IO;
 using Vortice.DXGI;
 
 namespace ResetExplode;
@@ -74,18 +74,19 @@ public sealed class GpuRtBench
     /// <summary>Verifica se a placa tem ray tracing por hardware (DXR 1.1). Retorna null se tiver, senão o motivo.</summary>
     public static string? CheckSupport(string adapterName)
     {
-        if (!System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "dxcompiler.dll")) ||
-            !System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "dxil.dll")))
-            return "DXR indisponível. Esta versão não distribui o compilador nativo DXC.";
         try
         {
             using var factory = DXGI.CreateDXGIFactory1<IDXGIFactory4>();
             using var adapter = PickAdapter(factory, adapterName, out _);
             using var device = D3D12.D3D12CreateDevice<ID3D12Device5>(adapter, FeatureLevel.Level_12_0);
-            return device.Options5.RaytracingTier >= RaytracingTier.Tier1_1 ? null
-                 : "Esta placa não tem ray tracing por hardware (DXR 1.1). Precisa de RTX 20 ou mais nova, Radeon RX 6000 ou mais nova, ou Intel Arc.";
+            if(device.Options5.RaytracingTier < RaytracingTier.Tier1_1) return "Esta placa não tem ray tracing por hardware (DXR 1.1). Precisa de RTX 20 ou mais nova, Radeon RX 6000 ou mais nova, ou Intel Arc.";
+            var bytes=Shader();
+            using var signature=device.CreateRootSignature(bytes);
+            using var pipeline=device.CreateComputePipelineState<ID3D12PipelineState>(
+                new ComputePipelineStateDescription {RootSignature=signature, ComputeShader=bytes});
+            return null;
         }
-        catch (Exception ex) { return $"Direct3D 12 indisponível: {ex.Message}"; }
+        catch (Exception ex) { return $"Direct3D 12 / DXR 1.1 / Shader Model 6.5 indisponível. Confira o driver da GPU selecionada · {ex.Message}"; }
     }
 
     private static IDXGIAdapter1 PickAdapter(IDXGIFactory4 factory, string name, out string desc)
@@ -96,9 +97,10 @@ public sealed class GpuRtBench
             if ((a.Description1.Flags & AdapterFlags.Software) == 0) list.Add(a); else a.Dispose();
         }
         if (list.Count == 0) throw new InvalidOperationException("Nenhuma placa de vídeo encontrada.");
-        var pick = list.SingleOrDefault(a => name.Length > 0 && a.Description1.Description.Trim().Equals(name, StringComparison.OrdinalIgnoreCase))
-                ?? throw new InvalidOperationException("GPU monitorada não encontrada.");
-        foreach (var a in list) if (a != pick) a.Dispose();
+        var matches=list.Where(a=>name.Length>0 && a.Description1.Description.Trim().Equals(name.Trim(),StringComparison.OrdinalIgnoreCase)).ToList();
+        foreach(var a in list) if(matches.Count!=1 || a!=matches[0]) a.Dispose();
+        if(matches.Count!=1) throw new InvalidOperationException("GPU monitorada ausente ou ambígua.");
+        var pick=matches[0];
         desc = pick.Description1.Description;
         return pick;
     }
@@ -306,120 +308,17 @@ public sealed class GpuRtBench
 
     // ------------------------------------------------------------------ shader (HLSL SM 6.5, raios inline)
 
-    private const string Hlsl = """
-#define RS "CBV(b0), SRV(t0), SRV(t1), SRV(t2), SRV(t3), SRV(t4), DescriptorTable(UAV(u0))"
-struct Frame { row_major float4x4 InvViewProj; float3 CamPos; float Time; float3 SunDir; uint FrameIndex; uint Width; uint Height; uint Spp; uint Bounces; };
-ConstantBuffer<Frame> F : register(b0);
-RaytracingAccelerationStructure Scene : register(t0);
-struct Vtx { float3 pos; float3 nrm; };
-StructuredBuffer<Vtx> Verts : register(t1);
-StructuredBuffer<uint> Indices : register(t2);
-struct Mesh { uint indexOffset; uint vertexOffset; uint p0; uint p1; };
-StructuredBuffer<Mesh> Meshes : register(t3);
-struct Inst { float3 albedo; float metal; float rough; float emissive; uint mesh; float pad; };
-StructuredBuffer<Inst> Insts : register(t4);
-RWTexture2D<float4> Output : register(u0);
-
-uint Pcg(inout uint s) { s = s * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }
-float Rnd(inout uint s) { return (Pcg(s) & 0xFFFFFF) / 16777216.0; }
-
-float3 CosineDir(float3 n, inout uint s)
-{
-    float u = Rnd(s), v = Rnd(s), r = sqrt(u), phi = 6.2831853 * v;
-    float3 t = abs(n.y) < 0.99 ? normalize(cross(n, float3(0, 1, 0))) : float3(1, 0, 0);
-    float3 b = cross(n, t);
-    return normalize(t * (r * cos(phi)) + b * (r * sin(phi)) + n * sqrt(max(0, 1 - u)));
-}
-
-float3 Sky(float3 d)
-{
-    float3 sky = lerp(float3(0.85, 0.9, 1.0), float3(0.25, 0.45, 0.85), saturate(d.y));
-    float sun = pow(saturate(dot(d, -F.SunDir)), 900) * 60;
-    return sky * 0.8 + sun * float3(1.0, 0.92, 0.8);
-}
-
-struct Hit { float3 pos; float3 nrm; Inst mat; };
-
-bool Closest(float3 o, float3 d, out Hit h)
-{
-    RayQuery<RAY_FLAG_FORCE_OPAQUE> q;
-    RayDesc r; r.Origin = o; r.TMin = 0.002; r.Direction = d; r.TMax = 2000;
-    q.TraceRayInline(Scene, RAY_FLAG_NONE, 0xFF, r);
-    q.Proceed();
-    h = (Hit)0;
-    if (q.CommittedStatus() != COMMITTED_TRIANGLE_HIT) return false;
-    Inst m = Insts[q.CommittedInstanceID()];
-    Mesh me = Meshes[m.mesh];
-    uint i0 = me.indexOffset + q.CommittedPrimitiveIndex() * 3;
-    float2 bc = q.CommittedTriangleBarycentrics();
-    float3 n0 = Verts[me.vertexOffset + Indices[i0]].nrm, n1 = Verts[me.vertexOffset + Indices[i0 + 1]].nrm, n2 = Verts[me.vertexOffset + Indices[i0 + 2]].nrm;
-    float3 n = n0 * (1 - bc.x - bc.y) + n1 * bc.x + n2 * bc.y;
-    float3x4 o2w = q.CommittedObjectToWorld3x4();
-    n = normalize(mul((float3x3)o2w, n));
-    if (dot(n, d) > 0) n = -n;
-    h.pos = o + d * q.CommittedRayT() + n * 0.003;
-    h.nrm = n; h.mat = m;
-    return true;
-}
-
-bool Occluded(float3 o, float3 d, float tmax)
-{
-    RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_SKIP_CLOSEST_HIT_SHADER> q;
-    RayDesc r; r.Origin = o; r.TMin = 0.002; r.Direction = d; r.TMax = tmax;
-    q.TraceRayInline(Scene, RAY_FLAG_NONE, 0xFF, r);
-    q.Proceed();
-    return q.CommittedStatus() != COMMITTED_NOTHING;
-}
-
-[RootSignature(RS)]
-[numthreads(8, 8, 1)]
-void Main(uint3 id : SV_DispatchThreadID)
-{
-    if (id.x >= F.Width || id.y >= F.Height) return;
-    uint seed = (id.y * F.Width + id.x) * 9781u + F.FrameIndex * 6271u;
-    float3 color = 0;
-    for (uint s = 0; s < F.Spp; s++)
+    internal static byte[] Shader()
     {
-        float2 uv = (float2(id.xy) + float2(Rnd(seed), Rnd(seed))) / float2(F.Width, F.Height);
-        float4 p = mul(float4(uv.x * 2 - 1, 1 - uv.y * 2, 1, 1), F.InvViewProj);
-        float3 o = F.CamPos, d = normalize(p.xyz / p.w - F.CamPos);
-        float3 through = 1, acc = 0;
-        for (uint b = 0; b < F.Bounces; b++)
-        {
-            Hit h;
-            if (!Closest(o, d, h)) { acc += through * Sky(d); break; }
-            acc += through * h.mat.albedo * h.mat.emissive;
-            // Sombra suave do sol (direção sorteada num cone) + oclusão de ambiente (um raio no hemisfério).
-            float3 sd = normalize(-F.SunDir + (float3(Rnd(seed), Rnd(seed), Rnd(seed)) - 0.5) * 0.06);
-            float ndl = saturate(dot(h.nrm, sd));
-            float sunVis = ndl > 0 && !Occluded(h.pos, sd, 1000) ? 1 : 0;
-            float3 ad = CosineDir(h.nrm, seed);
-            float ao = Occluded(h.pos, ad, 6) ? 0.15 : 1;
-            float3 diffuse = h.mat.albedo * (1 - h.mat.metal);
-            acc += through * diffuse * (ndl * sunVis * float3(3.6, 3.3, 2.9) + ao * float3(0.12, 0.15, 0.2));
-            // Próxima rebatida: reflexo (metal) ou iluminação indireta (difuso).
-            if (h.mat.metal > 0.5)
-            {
-                float3 rd = reflect(d, h.nrm);
-                d = normalize(rd + (CosineDir(h.nrm, seed) - h.nrm) * h.mat.rough);
-                through *= h.mat.albedo;
-            }
-            else
-            {
-                d = CosineDir(h.nrm, seed);
-                through *= h.mat.albedo * 0.8;
-            }
-            o = h.pos;
-            if (max(through.x, max(through.y, through.z)) < 0.02) break;
-        }
-        color += acc;
+        using var input=typeof(GpuRtBench).Assembly.GetManifestResourceStream("Nexus.Ray.dxil")
+            ?? throw new InvalidDataException("Shader DXR ausente. Reinstale o Nexus.");
+        using var data=new MemoryStream();
+        input.CopyTo(data);
+        byte[] bytes=data.ToArray();
+        if(!bytes.AsSpan().StartsWith("DXBC"u8)) throw new InvalidDataException("Shader DXR inválido.");
+        return bytes;
     }
-    color /= F.Spp;
-    color = color / (1 + color);               // tone mapping (Reinhard)
-    color = pow(saturate(color), 1 / 2.2);     // gama
-    Output[id.xy] = float4(color, 1);
-}
-""";
+
 
     // ------------------------------------------------------------------ execução
 
@@ -479,10 +378,7 @@ void Main(uint3 id : SV_DispatchThreadID)
             var backBuffers = new[] { K(swap.GetBuffer<ID3D12Resource>(0)), K(swap.GetBuffer<ID3D12Resource>(1)) };
 
             // ---- Shader ----
-            using var compiled = DxcCompiler.Compile(DxcShaderStage.Compute, Hlsl, "Main",
-                new DxcCompilerOptions { ShaderModel = new DxcShaderModel(6, 5), OptimizationLevel = 3 });
-            var bytecode = compiled.GetObjectBytecodeMemory().ToArray();
-            if (bytecode.Length == 0) throw new InvalidOperationException("Falha ao compilar o shader: " + compiled.GetErrors());
+            var bytecode=Shader();
             var rootSig = K(device.CreateRootSignature(bytecode));
             var pso = K(device.CreateComputePipelineState<ID3D12PipelineState>(new ComputePipelineStateDescription
             {
