@@ -109,7 +109,7 @@ try {
         OpenPage $tab
         if ($tab -eq 'TabUpdates') {
             foreach ($control in @('WinCheck','WinDownload','WinRelease','WinForget','WinCopy','WinConnection')) { [void](Node $control) }
-            if ((Node 'WinVersion').Current.Name -notlike 'Instalada 1.3.0*') { throw 'Versão instalada divergente' }
+            if ((Node 'WinVersion').Current.Name -notlike 'Instalada 1.4.0*') { throw 'Versão instalada divergente' }
             (Node 'WinCheck').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
             for ($i=0; $i -lt 70; $i++) {
                 Start-Sleep -Milliseconds 500
@@ -208,6 +208,18 @@ try {
         }
     }
     OpenGroup 'GrpTools'
+    OpenPage 'NavDeployment'
+    foreach ($i in 1..6) {
+        (Node "Deploy$i").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Start-Sleep -Milliseconds 350
+        if ($i -in 2,4) { Capture (Join-Path $env:RUNNER_TEMP "nexus-wpf-deploy$i.png") }
+        if ($i -eq 4 -and (Node 'Editor').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -notlike '*pt-BR*') { throw 'Prévia ausente' }
+        if ($i -eq 5) {
+            (Node 'CheckAnswer').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+            Start-Sleep -Milliseconds 400
+            if ((Node 'Result').Current.Name -notlike 'XML corresponde*') { throw 'Validação ausente' }
+        }
+    }
     OpenPage 'NavOptimize'
     $null = Node 'BoostTitle'
     Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-boost.png')

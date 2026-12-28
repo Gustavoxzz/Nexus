@@ -5,7 +5,7 @@ $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if ($LASTEXITCODE) { throw 'InstallGuard' }
 & $compiler /Qp packaging\wpf-setup.iss
 if ($LASTEXITCODE) { throw 'Inno Setup' }
-$setup = (Resolve-Path artifacts/setup/Nexus-Setup-1.3.0-x64.exe).Path
+$setup = (Resolve-Path artifacts/setup/Nexus-Setup-1.4.0-x64.exe).Path
 $root = 'C:\Nexus'
 $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Nexus.Windows.x64_is1'
 $desktop = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Nexus.lnk'
@@ -30,7 +30,7 @@ function Verify-Install($version) {
 }
 if (Test-Path $root) { throw 'Destino já existe' }
 Invoke-Setup $setup clean
-Verify-Install '1.3.0'
+Verify-Install '1.4.0'
 foreach ($file in Get-ChildItem artifacts/wpf-win-x64 -Recurse -File) {
     $rel = [IO.Path]::GetRelativePath((Resolve-Path artifacts/wpf-win-x64).Path,$file.FullName)
     if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath (Join-Path $root $rel)).Hash) { throw "Arquivo divergente $rel" }
@@ -45,10 +45,10 @@ for ($i = 0; $i -lt 40 -and (Test-Path $root); $i++) {
 }
 if ((Test-Path $root) -and (Get-ChildItem -LiteralPath $root -Force)) { throw 'Pasta ainda ocupada após desinstalação' }
 if ((Test-Path "$root\Nexus.exe") -or (Test-Path $key) -or (Test-Path $desktop) -or (Test-Path $menu)) { throw 'Desinstalação incompleta' }
-$previous = 'artifacts/previous/Nexus-Setup-1.2.4-x64.exe'
-if ((Get-FileHash $previous).Hash -ne '3b6c018bfae18ede3038837150ebd2914a20b9f3e15c98395abbccf70269f28f') { throw 'SHA da versão anterior' }
+$previous = 'artifacts/previous/Nexus-Setup-1.3.0-x64.exe'
+if ((Get-FileHash $previous).Hash -ne 'fc5e307fc5a4a3677d9693ca0e5c8bf583fd17e02598ee032cf81c806963b2ad') { throw 'SHA da versão anterior' }
 Invoke-Setup (Resolve-Path $previous).Path baseline
-Verify-Install '1.2.4'
+Verify-Install '1.3.0'
 Set-Content "$root\unrelated.txt" 'preserve'
 $profileRoot = Split-Path $settings
 $historyTest = Join-Path $profileRoot 'Operations/preservation.test'
@@ -56,7 +56,7 @@ New-Item -ItemType Directory -Force (Split-Path $historyTest) | Out-Null
 Set-Content -LiteralPath $historyTest -Value 'preserve'
 $historyHash = (Get-FileHash $historyTest).Hash
 Invoke-Setup $setup upgrade
-Verify-Install '1.3.0'
+Verify-Install '1.4.0'
 if ((Get-FileHash "$root\Nexus.dll").Hash -ne (Get-FileHash artifacts/wpf-win-x64/Nexus.dll).Hash) { throw 'Atualização incompleta' }
 Start-Sleep 12
 $p = Get-Process Nexus -ErrorAction Stop
@@ -66,6 +66,6 @@ if ($p.HasExited -or $p.MainWindowTitle -ne 'Nexus' -or !$p.Responding -or !$p.C
 Invoke-Setup "$root\unins000.exe" uninstall
 if ((Get-FileHash $historyTest).Hash -ne $historyHash -or (Get-FileHash $settings).Hash -ne $before -or !(Test-Path "$root\unrelated.txt") -or (Test-Path "$root\Nexus.exe") -or (Test-Path $key) -or (Test-Path $desktop) -or (Test-Path $menu)) { throw 'Falha na preservação ou remoção' }
 $hash = (Get-FileHash $setup).Hash.ToLowerInvariant()
-"$hash  Nexus-Setup-1.3.0-x64.exe" | Set-Content -Encoding ascii "$setup.sha256"
+"$hash  Nexus-Setup-1.4.0-x64.exe" | Set-Content -Encoding ascii "$setup.sha256"
 Write-Host "SHA256 $hash"
-"Windows x64 · instalação, ACL, atalhos, navegação, atualização com instalador oficial 1.2.4, reabertura, desinstalação e preservação OK. SHA256 $hash" >> $env:GITHUB_STEP_SUMMARY
+"Windows x64 · instalação, ACL, atalhos, navegação, atualização com instalador oficial 1.3.0, reabertura, desinstalação e preservação OK. SHA256 $hash" >> $env:GITHUB_STEP_SUMMARY
