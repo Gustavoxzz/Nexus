@@ -14,7 +14,7 @@ public partial class MainWindow
     private string _connection = "não verificada";
 
     private int _updateEpoch;
-    private bool InstallBusy => WindowsBlocked || _lightRunning || ChkOverlay.IsChecked == true ||
+    private bool InstallBusy => Deployment.Running || WindowsBlocked || _lightRunning || ChkOverlay.IsChecked == true ||
         boost?.Busy==true || boost?.Armed==true;
 
     private void RenderUpdate()

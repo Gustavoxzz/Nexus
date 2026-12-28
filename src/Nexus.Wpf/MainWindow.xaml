@@ -200,6 +200,12 @@
                                     <TextBlock Text="Windows Deployment" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            <RadioButton x:Name="NavBootCreator" Style="{StaticResource NavItem}" Tag="PageDeployment" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE88E;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Boot Creator" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             <ToggleButton x:Name="GrpExplode" Style="{StaticResource NavGroup}" Content="HARDWARE" IsChecked="True"/>
                             <StackPanel x:Name="GrpExplodeItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpExplode, Converter={StaticResource BoolVis}}">
                             <RadioButton x:Name="NavSystem" Style="{StaticResource NavItem}" Tag="PageSystem" Checked="Nav_Checked">
@@ -1526,7 +1532,7 @@
                     </Grid>
                 </Grid>
 
-                <ScrollViewer x:Name="PageDeployment" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><local:DeploymentPanel Margin="24,18"/></ScrollViewer>
+                <ScrollViewer x:Name="PageDeployment" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><local:DeploymentPanel x:Name="Deployment" Margin="24,18"/></ScrollViewer>
                 <ScrollViewer x:Name="PageGameBoost" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="24,18,24,22" x:Name="GameBoostHost"/>
                 </ScrollViewer>

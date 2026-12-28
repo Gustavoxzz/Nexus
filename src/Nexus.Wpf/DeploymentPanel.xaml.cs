@@ -8,9 +8,9 @@ namespace ResetExplode;
 
 public partial class DeploymentPanel:UserControl
 {
-    static readonly string[] Labels=["Visão geral","Imagem","Instalação","Aplicativos","Editor XML","Validação","Exportação"];
-    static readonly string[] Icons=["\uE80F","\uE7F1","\uE713","\uE71D","\uE943","\uE9D5","\uE74E"];
-    static readonly string[] Titles=["Escolha seu perfil","Imagem do Windows","Configurar o Windows","Aplicativos e Debloat","Editor XML","Verificar compatibilidade","Revisão e exportação"];
+    static readonly string[] Labels=["Visão geral","Imagem","Instalação","Aplicativos","Editor XML","Validação","Exportação","Boot Creator"];
+    static readonly string[] Icons=["\uE80F","\uE7F1","\uE713","\uE71D","\uE943","\uE9D5","\uE74E","\uE88E"];
+    static readonly string[] Titles=["Escolha seu perfil","Imagem do Windows","Configurar o Windows","Aplicativos e Debloat","Editor XML","Verificar compatibilidade","Revisão e exportação","Nexus Boot Creator"];
     static readonly string[] Help=[
         "Escolha um ponto de partida. Todos os perfis são editáveis.",
         "Analise uma ISO, WIM, ESD ou SWM compatível ou deixe a seleção para o Setup.",
@@ -18,7 +18,8 @@ public partial class DeploymentPanel:UserControl
         "Escolha os programas e revise a fila opcional do computador de destino.",
         "autounattend.xml   /   UTF-8   /   x64",
         "A conferência local não substitui o teste com a imagem escolhida.",
-        "Confira o projeto antes de gravar os arquivos."];
+        "Confira o projeto antes de gravar os arquivos.",
+        "Etapa opcional · mídia UEFI para testes, sem formatação."];
     static readonly string[] Symbols=["\uE7FC","\uE9E9"];
     static readonly string[] Descriptions=["Steam, Discord, Visual C++ x64, extensões e Modo de Jogo. Escolha a GPU do destino.","Região brasileira e instalação interativa. Sem aplicativos, remoções ou otimizações adicionais."];
     string profile="Personalizado";
@@ -163,14 +164,17 @@ public partial class DeploymentPanel:UserControl
     void Show(int index)
     {
         if(index<0||index>=Labels.Length) return;
+        if(Running)return;
+        if(index!=7) ResetPlan();
+        if(index==7) PreparePage();
         current=index;
         Heading.Text=Titles[index];
         Subtitle.Text=Help[index];
-        Counter.Text=$"ETAPA {index+1:00}   /   07";
+        Counter.Text=$"ETAPA {index+1:00}   /   08";
         Progress.Value=index+1;
         Back.Visibility=index==0?Visibility.Collapsed:Visibility.Visible;
-        Next.Visibility=index==6?Visibility.Collapsed:Visibility.Visible;
-        Next.Content=index==6?"": "Avançar   →";
+        Next.Visibility=index==7?Visibility.Collapsed:Visibility.Visible;
+        Next.Content=index==6?"Criar pendrive bootável": "Avançar   →";
         Result.Text="";
         if(index==1) DrawImage(Images.SelectedItem as SetupImage);
         if(index==6) Review();
@@ -189,6 +193,7 @@ public partial class DeploymentPanel:UserControl
     void Navigate(object sender,RoutedEventArgs e)=>Show(Convert.ToInt32(((Button)sender).Tag));
     void Run(Action action)
     {
+        if(Running)return;
         try { Result.Text=""; action(); }
         catch(Exception ex){Result.Text="Não concluído · "+ex.Message;}
     }
@@ -205,6 +210,7 @@ public partial class DeploymentPanel:UserControl
     }
     void Apply(SetupPlan plan,bool preset=false)
     {
+        if(Running)return;
         plan=plan.Migrate();
         var old=Plan();
         bool changed=Editor.Text.Length>0 || Images.ItemsSource!=null ||
@@ -217,6 +223,7 @@ public partial class DeploymentPanel:UserControl
         Extensions.IsChecked=plan.Extensions; Hidden.IsChecked=plan.Hidden; LongPaths.IsChecked=plan.LongPaths;
         foreach(var app in RemoveApps.Children.OfType<CheckBox>()) app.IsChecked=plan.Debloat.Contains((string)app.Tag);
         foreach(var app in Apps) app.IsChecked=plan.Apps.Contains((string)app.Tag);
+        isoPath=null; IsoStatus.Text="Nenhuma ISO selecionada."; Expected.Clear();
         Images.ItemsSource=null; ByName.IsChecked=false; Search.Clear(); Editor.Clear(); Show(preset?0:2);
         if(!preset) Result.Text="Projeto carregado. Confira a mídia e gere uma nova prévia.";
     }
@@ -241,14 +248,15 @@ public partial class DeploymentPanel:UserControl
     {
         if(Details==null || Facts==null || Compatibility==null)return;
         DrawImage(Images.SelectedItem as SetupImage);
-        Details.Text=Images.SelectedItem is SetupImage i?$"Windows {i.Release} · {i} · Instalação não testada":"Seleção manual";
+        Details.Text=Images.SelectedItem is SetupImage i?$"Windows {i.Release} · {i} · {i.BootDetails} · Instalação não testada":"Seleção manual";
     }
     async void Analyze(object sender,RoutedEventArgs e)
     {
+        if(Running)return;
         try
         {
             string path;
-            if(((Button)sender).Tag!=null)
+            if(((Button)sender).Tag is "folder")
             {
                 var d=new OpenFolderDialog();
                 if(d.ShowDialog()!=true)return;
@@ -256,18 +264,36 @@ public partial class DeploymentPanel:UserControl
             }
             else
             {
-                var d=new OpenFileDialog{Filter="Mídia Windows|*.iso;*.wim;*.swm;*.esd"};
+                var d=new OpenFileDialog{Filter=((Button)sender).Tag is "iso"?"ISO|*.iso":"Mídia Windows|*.iso;*.wim;*.swm;*.esd"};
                 if(d.ShowDialog()!=true)return;
                 path=d.FileName;
             }
+            await InspectSource(path);
+        }
+        catch(Exception ex){ Result.Text=ex.Message; }
+    }
+    async Task InspectSource(string path)
+    {
+        if(Running)return;
+        try
+        {
+            ResetPlan();
+            isoPath=null;
+            Expected.Clear();
+            IsoStatus.Text="Nenhuma ISO selecionada.";
             Images.ItemsSource=null;
             IsEnabled=false; Busy.Visibility=Visibility.Visible; Busy.IsIndeterminate=true;
             Result.Text="Consultando DISM…";
             var images=await SetupMedia.Scan(path);
             Images.ItemsSource=images;
+            if(path.EndsWith(".iso",StringComparison.OrdinalIgnoreCase))
+            {
+                isoPath=path;
+                IsoStatus.Text=Path.GetFileName(path)+"\n"+string.Join("\n",images.Take(6).Select(x=>x.ToString()))+"\n"+images.First().BootDetails;
+            }
             Result.Text=$"{images.Length} imagens · Selecione um índice ou mantenha a escolha manual.";
         }
-        catch(Exception ex){Result.Text=ex.Message;}
+        catch(Exception ex){Result.Text=IsoStatus.Text=ex.Message;}
         finally{IsEnabled=true;Busy.IsIndeterminate=false;Busy.Visibility=Visibility.Collapsed;}
     }
     void Generate(object sender,RoutedEventArgs e)=>Run(()=>{
@@ -314,7 +340,8 @@ public partial class DeploymentPanel:UserControl
         var p=Plan();
         if(!Approve(p)) return;
         Provisioning.Export(d.FolderName,xml,p);
-        Result.Text="Arquivo criado. Valide no Windows SIM antes de usar.";
+        MediaMode.SelectedIndex=1;
+        Result.Text="Resposta exportada. Valide no Windows SIM. Para continuar, escolha Criar pendrive bootável.";
     });
     void Report(object sender,RoutedEventArgs e)=>Run(()=>Save("Plano.txt",$"Nexus · {profile}\n{Details.Text}\nDisco, licença, rede e contas manuais. Valide no Windows SIM e teste em VM.\n{Xml()}\nProgramas para instalar manualmente no Software Center\n"+string.Join("\n",Plan().Apps)));
 }

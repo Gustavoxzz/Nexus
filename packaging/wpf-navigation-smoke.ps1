@@ -224,10 +224,10 @@ try {
     Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-deploy-light.png')
     (Node 'BtnTheme').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Start-Sleep -Milliseconds 900
-    foreach ($i in 1..6) {
+    foreach ($i in 1..7) {
         (Node "Deploy$i").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Start-Sleep -Milliseconds 350
-        if ($i -in 1,2,3,4,5,6) { Capture (Join-Path $env:RUNNER_TEMP "nexus-wpf-deploy$i.png") }
+        if ($i -in 1,2,3,4,5,6,7) { Capture (Join-Path $env:RUNNER_TEMP "nexus-wpf-deploy$i.png") }
         if ($i -eq 4 -and (Node 'Editor').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -notlike '*pt-BR*') { throw 'Prévia ausente' }
         if ($i -eq 5) {
             (Node 'CheckAnswer').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -235,6 +235,10 @@ try {
             if ((Node 'DeployResult').Current.Name -notlike 'XML corresponde*') { throw 'Validação ausente' }
         }
     }
+    if ((Node 'WriteButton').Current.IsEnabled) { throw 'Gravação sem plano' }
+    OpenPage 'NavBootCreator'
+    if ((Node 'WriteButton').Current.IsEnabled) { throw 'Gravação independente sem plano' }
+    Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-deploy-boot.png')
     OpenPage 'NavOptimize'
     $null = Node 'BoostTitle'
     Capture (Join-Path $env:RUNNER_TEMP 'nexus-wpf-boost.png')

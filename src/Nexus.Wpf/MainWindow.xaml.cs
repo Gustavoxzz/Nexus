@@ -163,6 +163,7 @@ public partial class MainWindow : Window
         };
         Closing += (_, e) =>
         {
+            if(Deployment.Running){ e.Cancel=true; MessageBox.Show(this,"Aguarde a análise ou cancele a preparação de mídia antes de sair.","Nexus");return; }
             if (_winCts != null) { e.Cancel = true; _winCts.Cancel(); WinStatus.Text = "Aguarde o encerramento da operação."; return; }
             if (!_optimizing && !AnyBenchRunning && !_makerBusy && !_appsBusy && !_drvBusy && _launchCts == null) return;
             e.Cancel = true;
@@ -313,6 +314,8 @@ public partial class MainWindow : Window
         var item = (FrameworkElement)sender;
         string page = (string)item.Tag;
         ShowPage(page);
+        if(item==NavBootCreator) Deployment.OpenMedia();
+        if(item==NavDeployment) Deployment.Home();
         if (page == "PageStress") UpdateStressHardware();
 
         // Abre a categoria da página (ex.: quando o painel pula direto para o Benchmark)
@@ -415,6 +418,7 @@ public partial class MainWindow : Window
         {
             int mask = Marshal.ReadInt32(lParam, 12); // DEV_BROADCAST_VOLUME.dbcv_unitmask: bit 0 = A:
             var letters = Enumerable.Range(0, 26).Where(i => (mask & (1 << i)) != 0).Select(i => $"{(char)('A' + i)}:").ToList();
+            if(mask!=0) Deployment?.TopologyChanged();
             _lastVolumeEvent = DateTime.Now;
             OnVolumes(letters, ev == DBT_DEVICEARRIVAL);
         }
