@@ -26,7 +26,7 @@ public class FoundationTests
         Assert.Equal(222,sample.LowPointOneFps!.Value,4);
         Assert.Null(monitor.GetStats(43));
         Present(1,15000);
-        Assert.Null(monitor.GetStats(99));
+        Assert.Null(monitor.GetStats(42));
     }
     [Fact]
     public void RequireCompletePresentsAndEnoughIntervals()

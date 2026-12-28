@@ -121,8 +121,12 @@ public sealed class FrameMonitor : IDisposable
         double[] ts;
         lock(_lock)
         {
-            var best=streams.Where(x=>x.Key.Pid==pid && x.Value.Times.Count>=3 && Stopwatch.GetElapsedTime(x.Value.Seen).TotalSeconds<2)
-                .Select(x=>x.Value).OrderByDescending(x=>x.Times.Count(t=>t>=x.Last-1000))
+            var candidates=streams.Where(x=>x.Key.Pid==pid && Stopwatch.GetElapsedTime(x.Value.Seen).TotalSeconds<2)
+                .Select(x=>x.Value).ToArray();
+            if(candidates.Length==0) return null;
+            double cutoff=candidates.Max(x=>x.Last)-1000;
+            var best=candidates.Where(x=>x.Times.Count>=3 && x.Last>=cutoff)
+                .OrderByDescending(x=>x.Times.Count(t=>t>=cutoff))
                 .ThenByDescending(x=>x.Last).FirstOrDefault();
             if(best==null) return null;
             ts=best.Times.ToArray();
