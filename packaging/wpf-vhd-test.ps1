@@ -22,6 +22,7 @@ try {
     dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --filter 'FullyQualifiedName!~PublicReleaseOnline'
     if ($LASTEXITCODE) { throw 'WPF tests failed' }
     if (![IO.File]::Exists($volume.Path + 'autounattend.xml')) { throw 'VHD readback missing' }
+    if ((Get-DiskImage -ImagePath $env:NEXUS_TEST_ISO).Attached) { throw 'ISO still mounted' }
     Write-Host 'VHDX descartável GPT FAT32 verificado'
 } finally {
     if ((Test-Path -LiteralPath $file) -and (Get-DiskImage -ImagePath $file).Attached) { Dismount-DiskImage -ImagePath $file | Out-Null }

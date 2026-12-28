@@ -97,6 +97,27 @@ public class BootCreatorTests
         finally{dir.Delete(true);}
     }
     [Fact]
+    public async Task HostedDataIsoAndRejectionOfNonBootableImage()
+    {
+        if(Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT")!="github-hosted")return;
+        string iso=Environment.GetEnvironmentVariable("NEXUS_TEST_ISO")!;
+        BootStorage.CheckIso(iso);
+        Assert.True(await BootStorage.SourceNumber(iso)>=0);
+        using var source=MediaFile.Reader(iso);
+        var hash=await MediaFiles.Hash(source,null,default);
+        Assert.Equal(64,hash.Length);
+        var image=Assert.Single(await SetupMedia.Scan(iso));
+        Assert.Equal("NexusFixture",image.Name);
+        Assert.False(image.Efi);
+        await BootStorage.WithIso(iso,root=>{
+            Assert.True(File.Exists(Path.Combine(root,MediaFiles.Wim)));
+            Assert.Throws<InvalidDataException>(()=>MediaFiles.Scan(root,default));
+            return Task.FromResult(true);
+        });
+        source.Position=0;
+        Assert.Equal(hash,await MediaFiles.Hash(source,null,default));
+    }
+    [Fact]
     public async Task HostedDisposableVolume()
     {
         if(Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT")!="github-hosted")return;

@@ -32,6 +32,9 @@ jobs:
           dism.exe /Capture-Image "/ImageFile:$wim" "/CaptureDir:$dir" /Name:NexusFixture /Compress:none
           if ($LASTEXITCODE) { throw 'WIM' }
           "NEXUS_TEST_WIM=$wim" >> $env:GITHUB_ENV
+      - name: Wrap the WIM in a synthetic UDF data ISO using Windows IMAPI
+        shell: powershell
+        run: ./packaging/wpf-iso-test.ps1
       - name: Parse target script without running it
         shell: powershell
         run: |
