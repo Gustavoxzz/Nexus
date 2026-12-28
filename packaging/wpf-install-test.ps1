@@ -13,8 +13,9 @@ $menu = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'Nexus.lnk'
 function Invoke-Setup($file, $name) {
     $log = "$env:RUNNER_TEMP\$name.log"
     $extra = if ($name -eq "upgrade") { "/NEXUSREOPEN=1" } else { "" }
-    $p = Start-Process $file -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART $extra /LOG=`"$log`"" -PassThru
-    if (!$p.WaitForExit(150000)) { throw "Tempo de instalação excedido" }
+    # Only the upgrade leaves a child process running (Nexus). Wait for the full uninstaller tree.
+    $p = Start-Process $file -Wait:($name -ne "upgrade") -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART $extra /LOG=`"$log`"" -PassThru
+    if ($name -eq "upgrade" -and !$p.WaitForExit(150000)) { throw "Tempo de instalação excedido" }
     if ($p.ExitCode) { Get-Content $log -Tail 28; throw "$name falhou $($p.ExitCode)" }
 }
 function Verify-Install($version) {
@@ -38,6 +39,11 @@ foreach ($file in Get-ChildItem artifacts/wpf-win-x64 -Recurse -File) {
 $settings = "$env:APPDATA\Nexus\Wpf\settings.json"
 $before = (Get-FileHash $settings).Hash
 Invoke-Setup "$root\unins000.exe" remove
+for ($i = 0; $i -lt 40 -and (Test-Path $root); $i++) {
+    if (!(Get-ChildItem -LiteralPath $root -Force)) { break }
+    Start-Sleep -Milliseconds 250
+}
+if ((Test-Path $root) -and (Get-ChildItem -LiteralPath $root -Force)) { throw 'Pasta ainda ocupada após desinstalação' }
 if ((Test-Path "$root\Nexus.exe") -or (Test-Path $key) -or (Test-Path $desktop) -or (Test-Path $menu)) { throw 'Desinstalação incompleta' }
 $previous = 'artifacts/previous/Nexus-Setup-1.2.4-x64.exe'
 if ((Get-FileHash $previous).Hash -ne '3b6c018bfae18ede3038837150ebd2914a20b9f3e15c98395abbccf70269f28f') { throw 'SHA da versão anterior' }
