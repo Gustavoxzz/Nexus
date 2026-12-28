@@ -12,7 +12,7 @@ try {
     $image = Get-DiskImage -ImagePath $file
     $disk = @($image | Get-Disk)
     if (!$image.Attached -or $image.ImagePath -ne $file -or $disk.Count -ne 1 -or
-        [int]$disk[0].BusType -ne 15 -or $disk[0].Size -ne 256MB -or $disk[0].IsBoot -ne $false -or
+        [string]$disk[0].BusType -ne 'File Backed Virtual' -or $disk[0].Size -ne 256MB -or $disk[0].IsBoot -ne $false -or
         $disk[0].IsSystem -ne $false -or $disk[0].PartitionStyle -ne 'RAW') { throw 'Disposable identity not confirmed' }
     $part = $disk[0] | Initialize-Disk -PartitionStyle GPT -PassThru | New-Partition -UseMaximumSize
     if ($part.DiskNumber -ne ($image | Get-Disk).Number) { throw 'VHD changed' }
@@ -21,7 +21,7 @@ try {
     $env:NEXUS_TEST_VHD = $volume.Path
     dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --filter 'FullyQualifiedName!~PublicReleaseOnline'
     if ($LASTEXITCODE) { throw 'WPF tests failed' }
-    if (!(Test-Path -LiteralPath ($volume.Path + 'autounattend.xml'))) { throw 'VHD readback missing' }
+    if (![IO.File]::Exists($volume.Path + 'autounattend.xml')) { throw 'VHD readback missing' }
     Write-Host 'VHDX descartável GPT FAT32 verificado'
 } finally {
     if ((Test-Path -LiteralPath $file) -and (Get-DiskImage -ImagePath $file).Attached) { Dismount-DiskImage -ImagePath $file | Out-Null }
