@@ -61,7 +61,6 @@ public partial class DeploymentPanel:UserControl
     void DrawCards()
     {
         ProfileName.Text=profile;
-        GpuBox.Visibility=profile=="Nexus Gaming"?Visibility.Visible:Visibility.Collapsed;
         Cards.Children.Clear();
         for(int i=0;i<SetupPlan.Visible.Length;i++)
         {
@@ -110,7 +109,7 @@ public partial class DeploymentPanel:UserControl
     {
         var p=Plan();
         var options=new List<string>();
-        if(p.Brazil) options.Add($"{p.Target.Display} · {p.Target.Input} · {p.Target.Zone}");
+        if(p.Brazil) options.Add($"WinPE {p.Target.Setup} · Windows {p.Target.Display} · Região {p.Target.Locale} · {p.Target.Input} · {p.Target.Zone}");
         if(p.Privacy) options.Add("Sem ajustes expressos");
         if(p.Extensions) options.Add("Extensões visíveis");
         if(p.Hidden) options.Add("Arquivos ocultos visíveis");
@@ -188,6 +187,7 @@ public partial class DeploymentPanel:UserControl
             button.SetResourceReference(BackgroundProperty,i==index?"Selected":"Bg");
             button.SetResourceReference(ForegroundProperty,i==index?"Accent":"Fg");
         }
+        if(index==4) { QueueReview.IsExpanded=false; QueuePreview.Clear(); }
         if(index==4 && Editor.Text.Length==0 && !Plan().Target.Queue) Run(()=>Editor.Text=Xml());
     }
     void Navigate(object sender,RoutedEventArgs e)=>Show(Convert.ToInt32(((Button)sender).Tag));
@@ -284,6 +284,7 @@ public partial class DeploymentPanel:UserControl
             Images.ItemsSource=null;
             IsEnabled=false; Busy.Visibility=Visibility.Visible; Busy.IsIndeterminate=true;
             Result.Text="Consultando DISM…";
+            if(path.EndsWith(".iso",StringComparison.OrdinalIgnoreCase))BootStorage.CheckIso(path);
             var images=await SetupMedia.Scan(path);
             Images.ItemsSource=images;
             if(path.EndsWith(".iso",StringComparison.OrdinalIgnoreCase))
@@ -343,5 +344,5 @@ public partial class DeploymentPanel:UserControl
         MediaMode.SelectedIndex=1;
         Result.Text="Resposta exportada. Valide no Windows SIM. Para continuar, escolha Criar pendrive bootável.";
     });
-    void Report(object sender,RoutedEventArgs e)=>Run(()=>Save("Plano.txt",$"Nexus · {profile}\n{Details.Text}\nDisco, licença, rede e contas manuais. Valide no Windows SIM e teste em VM.\n{Xml()}\nProgramas para instalar manualmente no Software Center\n"+string.Join("\n",Plan().Apps)));
+    void Report(object sender,RoutedEventArgs e)=>Run(()=>Save("Plano.txt",$"Nexus · {profile}\n{Details.Text}\nDisco, licença, rede e contas manuais. Valide no Windows SIM e teste em VM.\n{Xml()}\n"+Describe(Plan())));
 }

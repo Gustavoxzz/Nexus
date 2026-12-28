@@ -145,7 +145,7 @@
       </StackPanel></Border>
      </StackPanel>
      <StackPanel>
-      <Expander Header="Conferir escolhas e fila gerada" Foreground="{DynamicResource Fg}" Margin="0,0,0,8" Expanded="ShowQueue">
+      <Expander Name="QueueReview" Header="Conferir escolhas e fila gerada" Foreground="{DynamicResource Fg}" Margin="0,0,0,8" Expanded="ShowQueue">
        <TextBox Name="QueuePreview" Height="228" IsReadOnly="True" FontFamily="Consolas" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
       </Expander>
       <WrapPanel>
@@ -203,6 +203,7 @@
        <TextBlock Style="{StaticResource Hint}" Text="Arraste a ISO oficial ou escolha um arquivo em disco fixo. O cálculo local não comprova autenticidade."/>
        <WrapPanel><Button Click="Analyze" Tag="iso" Content="Escolher ISO"/><Button Click="OfficialIso" Content="Microsoft · Windows 11"/></WrapPanel>
        <TextBlock Name="IsoStatus" TextWrapping="Wrap" Text="Nenhuma ISO selecionada."/>
+       <TextBlock Text="SHA-256 oficial da ISO · 64 caracteres" Style="{StaticResource Hint}"/>
        <TextBox Name="Expected" Margin="0,8,0,0" MaxLength="64" Tag="SHA-256 publicado pela Microsoft" TextChanged="InvalidateText"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Box}"><StackPanel>
@@ -226,14 +227,14 @@
       </StackPanel></Border>
       <Border Style="{StaticResource Box}"><StackPanel>
        <TextBlock Text="05   Planejamento e verificação" FontWeight="SemiBold" FontSize="15"/>
-       <TextBlock Style="{StaticResource Hint}" Text="Só use um pendrive descartável. Não remova durante a cópia. O arquivo de resposta pode expor nomes e preferências. Uma interrupção deixa arquivos parciais."/>
+       <TextBlock Style="{StaticResource Hint}" Text="Só use um pendrive descartável. Confira o destino e tenha backup. Não remova durante a cópia. O arquivo de resposta pode expor nomes e preferências. Uma interrupção deixa arquivos parciais."/>
        <WrapPanel><Button Name="PlanButton" Content="Analisar plano" Click="PlanBoot"/><Button Name="AbortMedia" Content="Cancelar" Click="CancelMedia" IsEnabled="False"/></WrapPanel>
        <ProgressBar Name="TransferBar" Height="5" Maximum="100" Foreground="{DynamicResource Accent}"/>
        <TextBlock Name="TransferLabel" Style="{StaticResource Hint}"/>
        <TextBlock Name="PlanText" Margin="0,8" TextWrapping="Wrap" Text="Para liberar a criação, selecione ISO, soma oficial e USB FAT32 vazio e confira o plano."/>
        <TextBox Name="Challenge" Tag="Código de confirmação do plano" TextChanged="ConfirmChanged"/>
        <WrapPanel><Button Name="WriteButton" Content="Criar pendrive bootável" IsEnabled="False" Click="WriteBoot" Style="{StaticResource PrimaryButton}" Margin="0,8"/></WrapPanel>
-       <Expander Foreground="{DynamicResource Fg}" Header="Histórico local · sem dados pessoais" Expanded="LoadMediaHistory">
+       <Expander Foreground="{DynamicResource Fg}" Header="Histórico local · 100 entradas recentes" Expanded="LoadMediaHistory">
         <StackPanel>
          <TextBox Name="MediaHistory" IsReadOnly="True" Height="120" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
          <WrapPanel><Button Content="Exportar histórico" Click="ExportMediaHistory"/><Button Content="Limpar" Click="ClearMediaHistory"/></WrapPanel>

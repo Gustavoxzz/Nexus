@@ -131,6 +131,7 @@ internal static class MediaFiles
             {
                 while((n=await source.ReadAsync(buffer,ct))>0)
                 {
+                    ensureSame();
                     sha.AppendData(buffer,0,n);
                     await output.WriteAsync(buffer.AsMemory(0,n),ct);
                     done+=n; copied+=n;
@@ -143,6 +144,7 @@ internal static class MediaFiles
             using var check=MediaFile.Reader(dest);
             while((n=await check.ReadAsync(buffer,ct))>0)
             {
+                ensureSame();
                 sha.AppendData(buffer,0,n);
                 done+=n;
                 status?.Report(new("Verificando",done,total,count));

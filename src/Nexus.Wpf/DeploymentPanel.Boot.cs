@@ -150,11 +150,11 @@ public partial class DeploymentPanel
             {
                 if(authorization==null||planned!=input||authorization.Challenge!=answer)
                     throw new InvalidDataException("Plano expirado. Analise novamente.");
-                if(input.Xml!=null&&!Approve(Plan()))return;
+                if(input.Xml!=null&&!Approve(Plan())){ResetPlan();return;}
                 if(MessageBox.Show("Gravar arquivos no dispositivo abaixo? Não o remova durante a cópia. Falhas podem deixar uma mídia incompleta.\n\n"+
                     input.Usb.Describe()+"\n"+Path.GetFileName(input.Iso)+" · "+input.Mode+
                     "\nUEFI x64 · FAT32 existente · sem formatação","Nexus Boot Creator",MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+                    MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes){ResetPlan();return;}
                 if(input!=planned||input!=Input())throw new IOException("Seleção alterada durante a confirmação.");
                 attempt=input;
             }
@@ -170,8 +170,9 @@ public partial class DeploymentPanel
                 TransferBar.IsIndeterminate=t.Total==0;
                 var pct=t.Total==0?0:100d*t.Done/t.Total;
                 TransferBar.Value=pct;
+                var rate=t.Done/Math.Max(0.01,timer.Elapsed.TotalSeconds)/1048576d;
                 TransferLabel.Text=t.Total==0?t.Stage:
-                    $"{t.Stage} · {pct:N1}% · {t.Done/1048576d:N1} / {t.Total/1048576d:N1} MiB · {t.Files} arquivos · {timer.Elapsed:mm\\:ss}";
+                    $"{t.Stage} · {pct:N1}% · {t.Done/1048576d:N1} / {t.Total/1048576d:N1} MiB · {rate:N1} MiB/s desde o início · {t.Files} arquivos · {timer.Elapsed:mm\\:ss}";
             }));
             var preview=await Task.Run(()=>BootEngine.Run(input,authorization,answer,()=>Interlocked.Read(ref topology),progress,stop.Token));
             stop.Token.ThrowIfCancellationRequested();

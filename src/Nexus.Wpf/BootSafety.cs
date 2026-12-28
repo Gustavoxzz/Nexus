@@ -10,7 +10,7 @@ internal sealed record UsbTarget(int Number,string Model,string Serial,string Un
     bool Removable,bool SystemDisk,bool Boot,bool Page,bool Dump,bool Essential,bool Healthy)
 {
     public override string ToString()=>$"Disco {Number} · {Model} · {Size/1073741824d:N1} GiB · {Letter}";
-    public string Describe()=>$"{this} · {Bus} / {Scheme} / {Format}\n{Partitions}\nSérie {Serial} · ID {Unique}\n{Free/1073741824d:N1} GiB livres de {Capacity/1073741824d:N1} GiB";
+    public string Describe()=>$"{this} · {Bus} / {Scheme} / {Format}\n{Partitions}\nSérie {Serial} · ID {Unique}\n{Free/1073741824d:N1} GiB livres de {Capacity/1073741824d:N1} GiB · {(Capacity-Free)/1073741824d:N1} GiB usados";
     internal string? Block(int sourceDisk)
     {
         if(sourceDisk<0||Number<0||Number==sourceDisk)return "Origem igual ao destino ou não identificada.";

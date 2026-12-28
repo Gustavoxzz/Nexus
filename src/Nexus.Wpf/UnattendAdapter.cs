@@ -77,7 +77,7 @@ internal sealed record Destination
         ["TaskbarSearch"]="Ocultar pesquisa na barra",
         ["GameMode"]="Solicitar Modo de Jogo",
         ["GameDVR"]="Parar captura em segundo plano da Game Bar",
-        ["Nexus"]="Oferecer instalação do Nexus da release oficial"
+        ["Nexus"]="Verificar instalador oficial do Nexus · instalação manual"
     };
     internal void Check()
     {

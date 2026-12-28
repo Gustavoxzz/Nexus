@@ -51,4 +51,31 @@ public class DeploymentIntegrationTests
         }
         finally{dir.Delete(true);}
     }
+    [Fact]
+    public void AllTimeZonesAndDisplayLanguagesRoundTrip()
+    {
+        var p=SetupPlan.Preset("Personalizado") with { LongPaths=true };
+        foreach(var target in UnattendAdapter.Languages.Select(x=>new Destination{Display=x.Id})
+            .Concat(UnattendAdapter.Zones.Select(x=>new Destination{Zone=x.Id})))
+        {
+            var xml=AnswerFile.Generate(p with { Target=target });
+            AnswerFile.Validate(xml,xml);
+            var tree=AnswerFile.Parse(xml);
+            Assert.Contains(tree.Descendants(),e=>e.Name.LocalName=="TimeZone"&&e.Value==target.Zone);
+            Assert.Contains(tree.Descendants(),e=>e.Name.LocalName=="UILanguage"&&e.Value==target.Display);
+            Assert.Contains("LongPathsEnabled",xml);
+        }
+    }
+    [Fact]
+    public void RestrictTaskbarAndFilterQueue()
+    {
+        var p=SetupPlan.Preset("Personalizado") with { Target=new(){Choices=["LeftTaskbar","ShowEndTask"]} };
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(p));
+        var modern=new SetupImage(1,"Windows 11 Pro","Professional","amd64","10.0.26100.1","pt-BR");
+        string xml=AnswerFile.Generate(p,modern);
+        Assert.Contains("TaskbarAl",xml);
+        Assert.Contains("TaskbarEndTask",xml);
+        Assert.DoesNotContain("Nexus-FirstLogin",xml);
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(p with{Target=new(){Choices=["Execute"]}}));
+    }
 }
