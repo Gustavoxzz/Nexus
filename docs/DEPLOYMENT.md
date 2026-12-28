@@ -28,3 +28,20 @@ Confira `Nexus-Deployment-*.log` em Windows/Logs ou no LocalAppData do usuário 
 ## Integração Schneegans
 
 [Referência MIT](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d). O projeto de origem oferece alvo .NET 10, Newtonsoft.Json 13.0.4, modelos, validação e modificadores XML em GenerateXml. A ativação integral exigiria auditar rotas de bypass, scripts livres e rotinas de disco. O Nexus reutiliza diretamente esquema e catálogos, com adaptador local e geração restrita por System.Xml.Linq. [Recursos e licença](THIRD_PARTY_NOTICES.md) · [Paridade](UNATTEND_PARITY.md) · [Compatibilidade](WINDOWS_COMPATIBILITY.md) · [Evidências](TEST_MATRIX.md).
+
+## Atualização funcional · segundo instalador experimental
+
+Em Instalação, ative a regionalização para configurar até três layouts e um país ou região inicial. O terceiro layout depende do segundo. O gerador reconhece os identificadores IME completos e usa a localidade de exibição como alternativa para LCID 1000. Confira se o WinPE inclui os layouts e idiomas selecionados. O país é aplicado no primeiro login. O arquivo não transporta pacotes de idioma.
+
+As quatro seções de personalização começam em **Manter padrão**. Em **Personalizado**, marque todos os itens que deseja habilitar. Desmarcar equivale a desligar ou ocultar naquele grupo. Os efeitos usam os valores de sistema no specialize e a seleção de perfil no primeiro login. Não marque simultaneamente os controles isolados de miniaturas ou fontes. Ícones e pastas usam os catálogos e formatos da referência. O modo de teclas de aderência atinge só o primeiro usuário. Reveja impactos de acessibilidade. Menu Iniciar e Explorer podem exigir novo login ou ignorar preferências por política da edição.
+
+Para jogos de 32 bits no Windows x64, escolha o redistribuível Visual C++ x86 em Explorer, aparência e Game Boost. O redistribuível x64 continua no catálogo. Confira as seleções após usar os botões de lote. A fila requer confirmação e pode instalar muitos programas se todos forem marcados.
+
+A fila grava também `Nexus-Queue-<SHA do script>.json` ao lado do log. Um relatório é atualizado a cada tentativa. Sem interface de rede disponível, os itens recebem o estado offline. Com rede local e internet indisponível, a consulta pode expirar. Só o retorno WinGet de pacote ausente autoriza tentar instalar. Uma verificação inconclusiva não dispara reinstalação. A retomada é manual e reconsulta o catálogo, sem consumir comandos do relatório. Não há agente agendado. Revise as ações antes de repetir a execução no destino, pois energia e Appx também são reavaliados.
+
+## Windows SIM · procedimento pendente
+
+1. Em VM isolada, obter ISO oficial e conferir SHA-256 independente. Registrar revisão, idioma, edição, índice e modo de firmware. Usar a versão compatível do ADK com Deployment Tools.
+2. Copiar install.wim para diretório local gravável. Abrir o índice exato em Windows System Image Manager e criar ou carregar o catálogo correspondente.
+3. Abrir a resposta exportada. Em Tools, escolher Validate Answer File. Guardar os avisos por passe, inclusive componentes, valores e arquitetura. Repetir para cada SKU e perfil.
+4. Conferir a estrutura OEM e os comandos separadamente. Inicializar apenas VM descartável e guardar os logs do Setup, do primeiro login e da fila. Restaurar o snapshot antes do próximo caso. O SIM não executa nem homologa scripts.

@@ -1,4 +1,13 @@
-# Trabalho em andamento · 28/12/2026
+# Retomada · segunda compilação experimental 1.4.0 · 28/12/2026
+
+[Relatório e instalador](FUNCTIONAL_140.md) · [CI](https://github.com/Gustavoxzz/Nexus/actions/runs/52369975493) · revisão compilada `597e518` em `feat/windows-deployment-140`. Checkpoint inicial `checkpoint/pre-functional-140`. 327 testes aprovados, zero falhas ou ignorados. A publicação permanece bloqueada. Última estável v1.3.0.
+
+P0 parcial, 54 integrais entre 470 na geração. P1 validada apenas em laboratório para particionamento GPT/MBR FAT32, processo filho MBR e divisão e reconstrução de WIM de dados acima de 4 GiB. Sem worker físico elevado. P2 parcial, relatório de fila, retorno WinGet e modo offline simulado. P3 sem Windows SIM, boot e instalação em VM. P4 pendente. P5 entregue para testes, sem assinatura.
+
+Próxima ação em VM isolada com mídia autorizada do Windows 11 25H2 x64 pt-BR. Seguir o [procedimento SIM](DEPLOYMENT.md), validar os passes no índice escolhido, inicializar a mídia e testar primeiro login com e sem rede. Não habilitar formatação física. Continuar a integração MIT e a revisão das dependências por SKU.
+
+## Histórico da primeira compilação
+
 
 [Relatório, artefatos, capturas e SHA-256](DEV_1.4.0.md) · [CI Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/52365830846)
 

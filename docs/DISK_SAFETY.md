@@ -16,3 +16,9 @@ O Boot Creator deste desenvolvimento só cria arquivos novos. Não há rota de a
 Em falha, cancele, aguarde o encerramento das operações externas, confirme a desmontagem e ejete de forma segura. Não inicialize mídia parcial. Reveja a identidade antes de decidir o destino dos arquivos. O Nexus não tenta excluir sobras do USB automaticamente.
 
 Referências de engenharia · [MSFT_Disk](https://learn.microsoft.com/windows-hardware/drivers/storage/msft-disk), [nomes de volume](https://learn.microsoft.com/windows/win32/fileio/naming-a-volume), [discos virtuais](https://learn.microsoft.com/windows/win32/api/virtdisk/).
+
+## Processo de laboratório
+
+O processo filho de `packaging/wpf-vhd-worker.ps1` roda com a conta já autorizada do runner, fora do pacote distribuído. Ele cria exclusivamente um VHDX novo de 256 MiB em diretório aleatório. Não recebe caminhos de destino ou números de disco. A solicitação usa pipes anônimos herdados, desafio aleatório de 32 bytes, mensagem única, fechamento de entrada e mutex local. Falta ou duplicação de resposta cancela antes de criar o disco. O processo revalida a associação entre arquivo e dispositivo virtual antes de inicializar MBR. O ensaio GPT é separado.
+
+Este protocolo testa o isolamento do laboratório. Não autentica um cliente WPF em uma fronteira UAC. Variáveis do CI não comprovam identidade. Não distribuir esse script como serviço privilegiado. O aplicativo permanece asInvoker, sem operação de formatação. Antes de um worker físico serão necessários identidade verificável do cliente, ACL do canal e binário, instalação protegida, consentimento privilegiado, bloqueio do dispositivo e ensaios de substituição, desconexão e concorrência.

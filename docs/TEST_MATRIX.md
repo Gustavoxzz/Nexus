@@ -9,7 +9,7 @@
 | Fila | IDs, conflitos Gaming, integridade do script, exportação e parser do Windows PowerShell | Sem execução de pós-instalação |
 | Disco | Papéis EFI, sistema, boot, paginação, dump, USB fixo e interno, série, GUID, partição, letra, troca e capacidade | Simulação por objetos. Sem acessar discos físicos para escrita |
 | Autorização | Trocas de origem e configuração, repetição, uso concorrente do mesmo código | Valida política em memória |
-| Arquivos | Caminhos, limites FAT32, cancelamento, truncamento, desconexão, não sobrescrever e reler | Dados temporários, falhas injetadas. Divisão real de WIM grande pendente |
+| Arquivos | Caminhos, limites FAT32, cancelamento, truncamento, desconexão, não sobrescrever e reler | Dados temporários, falhas injetadas. Validação de imagem oficial pelo Setup pendente |
 | Inventário e VHDX | Get-Disk e Storage do runner. VHDX novo de 256 MiB. GPT e FAT32 gerados só pelo teste. Gravação e leitura de XML e arquivo de exemplo | Não usa credencial de USB nem libera volumes virtuais no produto |
 | ISO UDF | IMAPI cria ISO sintética com WIM capturado de arquivo texto. Consulta DISM, valida hash antes e depois, verifica desmontagem e rejeita ausência de EFI | Não inclui instalador do Windows. Não testa uma ISO válida para boot |
 | WPF | Seleção dos dois perfis, oito etapas, entrada independente, botão de gravação bloqueado, temas, janela compacta e capturas | Runner a 96 DPI. Conferir 120, 144 e 192 DPI e troca de monitor |
@@ -31,3 +31,10 @@ Nenhum boot de instalação de Windows foi executado nesta rodada. Não havia VM
 - Validar modelo, série, número, capacidade, proteção de discos essenciais, remoção antes de iniciar, nova confirmação e transferência.
 - Ejetar, reconectar, conferir os arquivos e hashes em outra leitura. Testar o menu de boot UEFI mantendo as proteções. Não prosseguir com instalação em máquina de produção.
 - Registrar versão de firmware, estado de Secure Boot, modelo do USB, porta, resultado e eventuais falhas, sem divulgar identificadores pessoais.
+
+## Segunda rodada experimental
+
+- `FunctionalDeploymentTests` altera cada um dos 45 itens de personalização separadamente e compara o resultado após serialização JSON e validação XML. Testa modos, combinações inválidas, layouts, identificadores IME e seleção de runtime.
+- `wpf-large-wim.ps1` cria cinco arquivos de 832 MiB distintos por conteúdo, captura um WIM de dados sem compressão e registra hashes em diretório privado do ensaio. O teste usa o método SplitWim do produto e valida cabeçalhos, sequência e limite FAT32. A leitura de retorno usa DISM em pasta nova, sem aplicar Windows a uma unidade.
+- `wpf-queue-test.ps1` executa duas vezes uma cópia controlada da fila com conectividade simulada como indisponível e instalador bloqueado. Não comprova instalação online, retomada após reboot ou comportamento de OOBE.
+- O ensaio VHDX cobre GPT e MBR em imagens novas. Não cobre reutilização de discos com dados. Consulte [limites do processo filho](DISK_SAFETY.md).

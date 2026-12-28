@@ -20,7 +20,7 @@ Aplique os patches oficiais do ADK. Os nomes LTSC exigem EditionId compatível. 
 | Operação | Requisito e bloqueio | O que ainda conferir |
 |---|---|---|
 | Instalação | Imagem única por nome ou índice, amd64, build e família reconhecidas. Seleção manual sem metadados continua possível no editor. | Catálogo do Windows SIM por SKU e idioma. |
-| Regionalização | UILanguage da instalação presente no índice escolhido. Primeiro layout, LCID e fuso dos catálogos. | Idioma de WinPE e pacotes de idioma, layouts IME. |
+| Regionalização | UILanguage da instalação presente no índice escolhido. Até três layouts, LCID e fuso dos catálogos. | Idioma de WinPE e pacotes de idioma, layouts IME. |
 | Barra | Alinhamento e Finalizar tarefa exigem imagem reconhecida com build 22631 ou superior. | Revisão cumulativa, Shell e políticas podem ignorar valores HKCU. |
 | Demais ajustes da sessão | Conta apta a usar FirstLogonCommands. A fila depende do contexto, PowerShell permitido e estado da rede. | Perfis adicionais, ordem em relação a outros comandos, S mode. |
 | Apps e Debloat | App Installer confiável, internet, IDs do catálogo. Appx removível somente no perfil atual. | LTSC pode não oferecer Store ou WinGet. Preservar itens protegidos. |

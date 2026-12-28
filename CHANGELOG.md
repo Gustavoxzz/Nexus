@@ -2,6 +2,8 @@
 
 ## 1.4.0 — Em desenvolvimento, sem release
 
+- Rodada funcional com modificadores de visual, teclados e IME, país, fila por pacote, VC++ x86 opcional e progresso por etapa. Validação de SWM e FAT32 em laboratório. [Resultados](docs/FUNCTIONAL_140.md).
+
 - [Windows Deployment](docs/DEPLOYMENT.md) com dois perfis editáveis, migração de projetos, recursos MIT de regionalização e esquema, validação de imagem e configuração de primeiro login opcional.
 - [Boot Creator](docs/BOOT_CREATOR.md) na oitava etapa e no menu. Plano vinculado a ISO, XML e destino, confirmação única, cópia UEFI x64 para FAT32 vazio e releitura de arquivos. Sem formatação de USB.
 - [Testes](docs/TEST_MATRIX.md) de política, VHDX de dados, ISO de laboratório, regressões e instalador. Boot, Windows SIM e implantação completa continuam pendentes.
