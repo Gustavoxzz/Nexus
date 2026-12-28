@@ -25,7 +25,19 @@ internal static class SetupMedia
         if ($vol.Count -ne 1 -or !$vol[0].Path) { throw 'Volume ambíguo.' }
         $root=$vol[0].Path
       }
+      $pe=''
+      $efi=$false
+      $setup=''
       if ($owned -or [IO.Directory]::Exists($root)) {
+        $efi=[IO.File]::Exists([IO.Path]::Combine($root,'efi','boot','bootx64.efi'))
+        $boot=[IO.Path]::Combine($root,'sources','boot.wim')
+        if([IO.File]::Exists($boot)){
+          try { $pe=[string](Get-WindowsImage -ImagePath $boot -Index 2).Version } catch { $pe='' }
+        }
+        $setupPath=[IO.Path]::Combine($root,'setup.exe')
+        if([IO.File]::Exists($setupPath)){
+          try { $setup=[Diagnostics.FileVersionInfo]::GetVersionInfo($setupPath).FileVersion }catch{$setup=''}
+        }
         $list=@('install.wim','install.esd','install.swm' | ForEach-Object {
           $file=[IO.Path]::Combine($root,'sources',$_)
           if ([IO.File]::Exists($file)) { $file }
@@ -37,7 +49,7 @@ internal static class SetupMedia
       if (!$items.Count -or $items.Count -gt 100) { throw 'Índices inválidos.' }
       $data=foreach ($item in $items) {
         $x=Get-WindowsImage -ImagePath $root -Index $item.ImageIndex
-        [pscustomobject]@{Index=[int]$x.ImageIndex; Name=[string]$x.ImageName; Edition=[string]$x.EditionId;
+        [pscustomobject]@{PE=$pe;Efi=$efi;SetupVersion=$setup;Container=[IO.Path]::GetExtension($root);Index=[int]$x.ImageIndex; Name=[string]$x.ImageName; Edition=[string]$x.EditionId;
           Version=[string]$x.Version; Architecture=([string]$x.Architecture).ToLowerInvariant(); Languages=($x.Languages -join ',')}
       }
       ConvertTo-Json -InputObject @($data) -Compress

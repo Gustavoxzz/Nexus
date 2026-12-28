@@ -9,6 +9,11 @@ namespace ResetExplode;
 
 internal record SetupImage(int Index,string Name,string Edition,string Architecture,string Version,string Languages)
 {
+    public string PE {get;init;}="";
+    public bool Efi {get;init;}
+    public string SetupVersion {get;init;}="";
+    public string Container {get;init;}="";
+    internal string BootDetails=>$"{Container} · WinPE {(string.IsNullOrWhiteSpace(PE)?"?":PE)} · Setup {(string.IsNullOrWhiteSpace(SetupVersion)?"?":SetupVersion)} · EFI x64 {(Efi?"presente":"não confirmado")}";
     internal int Build => System.Version.TryParse(Version,out var v)?v.Build:-1;
     internal string Release => Build switch {
         26300=>"11 26H2",28000=>"11 26H1",26200=>"11 25H2",
