@@ -41,6 +41,9 @@
       <Expander Header="Software Center   ·   Lista de pós-instalação manual" Margin="0,12">
        <StackPanel><TextBox Name="Search" TextChanged="Filter" ToolTip="Pesquisar programas"/><ScrollViewer Height="175" VerticalScrollBarVisibility="Auto"><StackPanel Name="Programs"/></ScrollViewer></StackPanel>
       </Expander>
+      <Expander Header="Debloat   ·   Seleção para revisão posterior">
+       <StackPanel><TextBlock TextWrapping="Wrap" Text="A remoção pode apagar dados e afetar dependências. Importe a lista no Nexus de destino e revise o inventário antes de confirmar."/><StackPanel Name="RemoveApps"/></StackPanel>
+      </Expander>
      </StackPanel>
      <StackPanel>
       <ComboBox Name="Profiles"/>
@@ -51,20 +54,34 @@
       <WrapPanel><Button Content="Gerar prévia" Name="GeneratePreview" Click="Generate"/><Button Content="Importar XML" Click="Import"/><Button Content="Formatar" Click="Format"/><Button Content="Comparar" Click="Compare"/><Button Content="Copiar" Click="Copy"/></WrapPanel>
       <DockPanel><Button DockPanel.Dock="Right" Content="Localizar" Click="FindText"/><TextBox Name="Query"/></DockPanel>
       <TextBox Name="Editor" Height="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" AcceptsReturn="True" MaxLength="524288"/>
+      <Expander Header="Revisão de scripts   ·   Somente leitura, sem execução" Margin="0,10">
+       <StackPanel>
+        <TextBlock TextWrapping="Wrap" Text="Organize arquivos confiáveis por ordem de inclusão. Podem alterar todo o sistema. Esta lista é temporária e não é incorporada à resposta."/>
+        <ComboBox Name="Context" SelectedIndex="0">
+         <ComboBoxItem Content="Windows PE · sistema"/><ComboBoxItem Content="Specialize · sistema"/><ComboBoxItem Content="Perfil padrão · sistema"/><ComboBoxItem Content="Primeiro login · usuário"/><ComboBoxItem Content="Cada usuário · usuário"/>
+        </ComboBox>
+        <WrapPanel><Button Content="Importar para revisão" Click="ReviewScript"/><Button Content="Limpar lista" Click="ClearScripts"/></WrapPanel>
+        <ComboBox Name="Scripts" DisplayMemberPath="Label" SelectionChanged="SelectScript"/>
+        <TextBox Name="ScriptView" IsReadOnly="True" FontFamily="Consolas" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Height="180"/>
+       </StackPanel>
+      </Expander>
       <TextBlock Name="Position" Style="{StaticResource Sub}"/>
      </StackPanel>
      <StackPanel>
       <TextBlock TextWrapping="Wrap" Text="Confere a estrutura XML e a correspondência com o projeto atual. Comandos externos e alterações divergentes bloqueiam a exportação. Valide também no Windows SIM com a imagem exata."/>
       <WrapPanel><Button Name="CheckAnswer" Content="Validar XML" Click="Check"/></WrapPanel>
+      <TextBlock Name="Matrix" Margin="0,12" TextWrapping="Wrap"/>
      </StackPanel>
      <StackPanel>
       <TextBlock TextWrapping="Wrap" Text="Use a raiz de um pendrive já preparado ou uma pasta vazia. Nenhum arquivo existente será substituído. O Windows Setup pode consumir o arquivo automaticamente."/>
       <WrapPanel><Button Content="Exportar autounattend.xml" Click="Export"/><Button Content="Salvar relatório" Click="Report"/></WrapPanel>
+      <WrapPanel><Button Content="Lista Software Center" Tag="Software" Click="SaveSelection"/><Button Content="Perfil Debloat" Tag="Debloat" Click="SaveSelection"/></WrapPanel>
+      <TextBlock TextWrapping="Wrap" Text="Importe os arquivos JSON em Windows → Software Center ou Debloat no computador de destino. As listas não executam alterações sozinhas."/>
      </StackPanel>
     </StackPanel>
    </StackPanel>
   </Border>
   <ProgressBar Name="Busy" Height="4" Visibility="Collapsed"/>
-  <TextBlock Name="Result" Margin="0,16" TextWrapping="Wrap" Text="Projeto local   ·   Imagem manual   ·   Validação em VM pendente"/>
+  <TextBlock AutomationProperties.AutomationId="DeployResult" Name="Result" Margin="0,16" TextWrapping="Wrap" Text="Projeto local   ·   Imagem manual   ·   Validação em VM pendente"/>
  </StackPanel>
 </UserControl>

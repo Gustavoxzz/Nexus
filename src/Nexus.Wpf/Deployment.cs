@@ -22,13 +22,23 @@ internal record SetupImage(int Index,string Name,string Edition,string Architect
 
 internal record SetupPlan(string Profile,string Host,string Organization,bool Brazil,bool Privacy,bool Extensions,bool Hidden,bool LongPaths,string[] Apps)
 {
+    public string[] Debloat {get;init;}=[];
+    internal static readonly string[] Optional=["Microsoft.GamingApp","Microsoft.Copilot","Microsoft.OutlookForWindows","MSTeams","Microsoft.BingNews","Microsoft.BingWeather","Microsoft.WindowsFeedbackHub","Microsoft.MicrosoftSolitaireCollection","Clipchamp.Clipchamp"];
+    internal SelectionFile Selection(string module)
+    {
+        Check();
+        var ids=module switch {"Debloat"=>Debloat,"Software"=>Apps,_=>throw new InvalidDataException()};
+        if(ids.Length==0) throw new InvalidDataException("Selecione pelo menos um item.");
+        return new SelectionFile(module,ids);
+    }
     internal static readonly string[] Profiles=["Windows Clean","Nexus Gaming","Produtividade","Corporativo","Privacidade","Personalizado"];
     internal static SetupPlan Preset(string name)=>new(name,"","",true,name=="Privacidade",name is "Produtividade" or "Nexus Gaming",false,name=="Corporativo",[]);
     internal void Check()
     {
         if(!Profiles.Contains(Profile)||Host==null||Organization==null||Organization.Length>63||Organization.Any(char.IsControl)||
             Host!="" && (!Regex.IsMatch(Host,@"\A[A-Za-z0-9](?:[A-Za-z0-9-]{0,13}[A-Za-z0-9])?\z")||Host.All(char.IsDigit))||
-            Apps==null||Apps.Distinct().Count()!=Apps.Length||Apps.Any(id=>!AppInstaller.Catalog().Any(a=>a.WingetId==id)))
+            Debloat==null||Debloat.Length>Optional.Length||Debloat.Distinct().Count()!=Debloat.Length||Debloat.Any(id=>!Optional.Contains(id)||AppPolicy.Title(id)==null)||
+            Apps==null||Apps.Length>200||Apps.Distinct().Count()!=Apps.Length||Apps.Any(id=>!AppInstaller.Catalog().Any(a=>a.WingetId==id)))
             throw new InvalidDataException("Confira perfil, programas, organização e nome do PC (até 15 letras, números ou hífens).");
     }
 }

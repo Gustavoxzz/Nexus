@@ -217,7 +217,7 @@ try {
         if ($i -eq 5) {
             (Node 'CheckAnswer').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
             Start-Sleep -Milliseconds 400
-            if ((Node 'Result').Current.Name -notlike 'XML corresponde*') { throw 'Validação ausente' }
+            if ((Node 'DeployResult').Current.Name -notlike 'XML corresponde*') { throw 'Validação ausente' }
         }
     }
     OpenPage 'NavOptimize'

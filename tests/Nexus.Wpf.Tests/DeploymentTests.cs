@@ -64,3 +64,32 @@ public class DeploymentTests
         await Assert.ThrowsAsync<IOException>(()=>SetupMedia.Scan("malformed.txt"));
     }
 }
+
+public class DeploymentSelectionTests
+{
+    [Fact]
+    public void ReusesSelectionContractWithoutRemovalCommands()
+    {
+        var plan=SetupPlan.Preset("Nexus Gaming") with{Apps=[AppInstaller.Catalog()[0].WingetId],Debloat=["Microsoft.BingNews"]};
+        Assert.Equal(plan.Apps,plan.Selection("Software").Items);
+        Assert.Equal(plan.Debloat,plan.Selection("Debloat").Items);
+        Assert.Throws<InvalidDataException>(()=>(plan with{Debloat=["Microsoft.WindowsStore"]}).Check());
+        Assert.Throws<InvalidDataException>(()=>(plan with{Apps=["arbitrary"]}).Check());
+        Assert.DoesNotContain("BingNews",AnswerFile.Generate(plan));
+    }
+}
+
+public class MatrixTests
+{
+    [Fact]
+    public void LtscIsNotInferredFromBuildAlone()
+    {
+        var image=new SetupImage(1,"Windows 11 Enterprise LTSC","EnterpriseS","amd64","10.0.26100.500","pt-BR");
+        Assert.Equal("11 LTSC 2024",image.Release);
+        Assert.Equal("11 24H2",(image with {Edition="Enterprise"}).Release);
+        Assert.Equal("10 LTSC 2021",(image with {Version="10.0.19044.1"}).Release);
+        Assert.Contains("Incompatível",DeploymentMatrix.Describe(image with{Architecture="arm64"}));
+        Assert.Contains("10.1.28000.3481",DeploymentMatrix.Describe(image with{Version="10.0.28000.1"}));
+        Assert.DoesNotContain(DeploymentMatrix.Options,x=>x.Evidence=="Validado");
+    }
+}

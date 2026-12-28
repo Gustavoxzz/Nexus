@@ -28,6 +28,8 @@ public partial class DeploymentPanel:UserControl
     void Populate()
     {
         if(Apps.Any()) return;
+        foreach(var id in SetupPlan.Optional.Where(x=>AppPolicy.Title(x)!=null))
+            RemoveApps.Children.Add(new CheckBox{Content=AppPolicy.Title(id),Tag=id});
         foreach(var app in AppInstaller.Catalog())
             Programs.Children.Add(new CheckBox{Content=app.Category+" · "+app.Name,Tag=app.WingetId});
     }
@@ -39,6 +41,7 @@ public partial class DeploymentPanel:UserControl
     {
         Heading.Text=Labels[index];
         if(index==2) Populate();
+        if(index==5) Matrix.Text=DeploymentMatrix.Describe(Images.SelectedItem as SetupImage);
         for(int i=0;i<Pages.Children.Count;i++)
         {
             Pages.Children[i].Visibility=i==index?Visibility.Visible:Visibility.Collapsed;
@@ -54,7 +57,8 @@ public partial class DeploymentPanel:UserControl
     }
     SetupPlan Plan()=>new((string)Profiles.SelectedItem,Computer.Text.Trim(),Company.Text.Trim(),Brazil.IsChecked==true,
         Privacy.IsChecked==true,Extensions.IsChecked==true,Hidden.IsChecked==true,LongPaths.IsChecked==true,
-        Apps.Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag).ToArray());
+        Apps.Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag).ToArray())
+        { Debloat=RemoveApps.Children.OfType<CheckBox>().Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag).ToArray() };
     string Xml()
     {
         var image=Images.SelectedItem as SetupImage;
@@ -71,6 +75,7 @@ public partial class DeploymentPanel:UserControl
         Computer.Text=plan.Host; Company.Text=plan.Organization;
         Brazil.IsChecked=plan.Brazil; Privacy.IsChecked=plan.Privacy;
         Extensions.IsChecked=plan.Extensions; Hidden.IsChecked=plan.Hidden; LongPaths.IsChecked=plan.LongPaths;
+        foreach(var app in RemoveApps.Children.OfType<CheckBox>()) app.IsChecked=plan.Debloat.Contains((string)app.Tag);
         foreach(var app in Apps) app.IsChecked=plan.Apps.Contains((string)app.Tag);
         Images.ItemsSource=null; Editor.Clear(); Show(2);
         Result.Text="Projeto carregado. Confira a mídia e gere uma nova prévia.";
@@ -83,6 +88,10 @@ public partial class DeploymentPanel:UserControl
         AnswerFile.Save(dialog.FileName,value);
         Result.Text="Salvo · "+dialog.FileName;
     }
+    void SaveSelection(object sender,RoutedEventArgs e)=>Run(()=>{
+        var module=(string)((Button)sender).Tag;
+        Save("Nexus-"+module+".json",JsonSerializer.Serialize(Plan().Selection(module)));
+    });
     void SaveProject(object sender,RoutedEventArgs e)=>Run(()=>{var p=Plan();p.Check();Save("Nexus.json",JsonSerializer.Serialize(p));});
     void LoadProject(object sender,RoutedEventArgs e)=>Run(()=>{
         var d=new OpenFileDialog{Filter="Projeto|*.json"};
@@ -125,7 +134,7 @@ public partial class DeploymentPanel:UserControl
     });
     void Import(object sender,RoutedEventArgs e)=>Run(()=>{
         var d=new OpenFileDialog{Filter="Resposta|*.xml"};
-        if(d.ShowDialog()==true) Editor.Text=AnswerFile.Parse(AnswerFile.Read(d.FileName)).ToString();
+        if(d.ShowDialog()==true) { var xml=AnswerFile.Parse(AnswerFile.Read(d.FileName)); if(xml.Descendants().Any(x=>x.Name.LocalName is "Password" or "ProductKey" or "Credentials" or "AutoLogon")) throw new InvalidDataException("Remova credenciais antes de importar."); Editor.Text=xml.ToString(); }
     });
     void Format(object sender,RoutedEventArgs e)=>Run(()=>Editor.Text=AnswerFile.Parse(Editor.Text).ToString());
     void Compare(object sender,RoutedEventArgs e)=>Run(()=>{
@@ -134,6 +143,18 @@ public partial class DeploymentPanel:UserControl
         int same=lines.Zip(other).TakeWhile(x=>x.First==x.Second).Count();
         Result.Text=same==Math.Max(lines.Length,other.Length)?"Conteúdo idêntico":"Primeira diferença na linha "+(same+1);
     });
+    sealed record ReviewItem(string Label,string Body);
+    void ReviewScript(object sender,RoutedEventArgs e)=>Run(()=>{
+        var dialog=new OpenFileDialog{Filter="Script|*.cmd;*.ps1;*.reg"};
+        if(dialog.ShowDialog()!=true) return;
+        if(Scripts.Items.Count>=20||Path.GetExtension(dialog.FileName).ToLowerInvariant() is not (".cmd" or ".ps1" or ".reg"))
+            throw new InvalidDataException("Até 20 arquivos CMD, PS1 ou REG.");
+        string body=AnswerFile.Read(dialog.FileName);
+        if(body.Contains('\0')) throw new InvalidDataException("Use texto UTF-8 ou Unicode com BOM.");
+        Scripts.SelectedIndex=Scripts.Items.Add(new ReviewItem($"{Scripts.Items.Count+1} · {Context.Text} · {dialog.SafeFileName}",body));
+    });
+    void ClearScripts(object sender,RoutedEventArgs e)=>Scripts.Items.Clear();
+    void SelectScript(object sender,SelectionChangedEventArgs e)=>ScriptView.Text=(Scripts.SelectedItem as ReviewItem)?.Body??"";
     void Copy(object sender,RoutedEventArgs e)=>Run(()=>Clipboard.SetText(Editor.Text));
     void FindText(object sender,RoutedEventArgs e)=>Run(()=>{
         int i=Editor.Text.IndexOf(Query.Text,Editor.SelectionStart+Editor.SelectionLength,StringComparison.OrdinalIgnoreCase);
