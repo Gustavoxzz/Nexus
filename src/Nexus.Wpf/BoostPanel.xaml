@@ -1,7 +1,7 @@
 <UserControl x:Class="ResetExplode.BoostPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
  <Border Style="{StaticResource CardBorder}" Padding="18" Margin="0,0,0,16">
   <StackPanel>
-   <TextBlock Text="NEXUS BOOST" Style="{StaticResource H1}" AutomationProperties.AutomationId="BoostTitle"/>
+   <TextBlock x:Name="BoostHeading" Text="NEXUS BOOST" Style="{StaticResource H1}" AutomationProperties.AutomationId="BoostTitle"/>
    <TextBlock Text="Visão geral  ·  Ações manuais com prévia e histórico" Style="{StaticResource Sub}"/>
    <TextBlock Name="Metrics" TextWrapping="Wrap" Margin="0,10"/>
    <Viewbox Height="48" Stretch="Fill"><Canvas Background="{DynamicResource Panel}" Width="600" Height="100"><Polyline Name="Graph" Stroke="{DynamicResource Accent}" StrokeThickness="3"/></Canvas></Viewbox>

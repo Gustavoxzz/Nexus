@@ -195,7 +195,7 @@ try {
     Write-Host 'Pré-verificação sem carga OK'
     OpenPage 'NavOc'
     OpenGroup 'GrpGames'
-    foreach ($id in @('NavLauncher','NavGames','NavBottleneck','NavOverlay')) { OpenPage $id }
+    foreach ($id in @('NavLauncher','NavGameBoost','NavOverlay')) { OpenPage $id }
     OpenGroup 'GrpTools'
     OpenPage 'NavOptimize'
     $null = Node 'BoostTitle'

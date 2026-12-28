@@ -12,12 +12,12 @@ public partial class MainWindow
 {
     BoostPanel? boost;
     int boostTick;
-    void OpenBoost()
+    void OpenBoost(bool gaming=false)
     {
         if (boost==null)
         {
             boost=new BoostPanel(()=>TestRunning || AnyBenchRunning || _optimizing,()=>NavLauncher.IsChecked=true);
-            ((StackPanel)PageOptimize.Content).Children.Insert(0,boost);
+
             Closing+=(_,args)=>{
                 if (boost.Busy || boost.Armed)
                 {
@@ -26,7 +26,14 @@ public partial class MainWindow
                 }
             };
         }
+        var host=gaming ? GameBoostHost : (StackPanel)PageOptimize.Content;
+        if(boost.Parent!=host)
+        {
+            (boost.Parent as Panel)?.Children.Remove(boost);
+            host.Children.Insert(0,boost);
+        }
         boost.Visit(_settings.CustomGames);
+        boost.Navigate(gaming);
     }
 }
 
@@ -116,11 +123,17 @@ public partial class BoostPanel : UserControl
         Changes.SelectedIndex=Log.Pending.Count>0?0:-1;
         LastTrim.Text=Log.Events.FirstOrDefault(e=>e.Contains("· RAM ·"))??"Sem otimização de RAM registrada.";
     }
-    void Tab(object sender,RoutedEventArgs e)=>Guarded(()=>{
-        var index=int.Parse((string)((Button)sender).Tag);
+    internal void Navigate(bool gaming)
+    {
+        BoostHeading.Text=gaming?"GAME BOOST":"NEXUS BOOST";
+        if(!Busy) SelectSection(gaming?3:0);
+    }
+    void Tab(object sender,RoutedEventArgs e)=>SelectSection(int.Parse((string)((Button)sender).Tag));
+    void SelectSection(int index)=>Guarded(()=>{
+
         for(int i=0;i<Sections.Children.Count;i++) Sections.Children[i].Visibility=i==index?Visibility.Visible:Visibility.Collapsed;
         if(index==5) RefreshHistory();
-        if(index==2) PowerStatus(sender,e);
+        if(index==2) PowerStatus(this,new RoutedEventArgs());
         if(index==3) { Delay.SelectedIndex=int.Parse(BoostKeys.Get(false)); Speed.SelectedIndex=int.Parse(BoostKeys.Get(true)); }
     });
     void Discover(object sender,RoutedEventArgs e)=>Guarded(()=>{

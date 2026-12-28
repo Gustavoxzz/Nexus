@@ -83,27 +83,6 @@ public sealed class AppSettings
     /// <summary>Itens escolhidos para o overlay (chaves de OverlayMetrics); null = padrão.</summary>
     public List<string>? OverlayItems { get; set; }
 
-    [System.Text.Json.Serialization.JsonIgnore] // nunca gravar a chave em texto puro
-    public string? HowManyFpsKey
-    {
-        get
-        {
-            if (string.IsNullOrEmpty(HowManyFpsKeyProtected)) return null;
-            try
-            {
-                var bytes = ProtectedData.Unprotect(Convert.FromBase64String(HowManyFpsKeyProtected), null, DataProtectionScope.CurrentUser);
-                return Encoding.UTF8.GetString(bytes);
-            }
-            catch { return null; }
-        }
-        set
-        {
-            HowManyFpsKeyProtected = string.IsNullOrWhiteSpace(value)
-                ? null
-                : Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(value.Trim()), null, DataProtectionScope.CurrentUser));
-        }
-    }
-
     public static AppSettings Load() => LoadFrom(FilePath);
 
     internal string? LoadError { get; private set; }

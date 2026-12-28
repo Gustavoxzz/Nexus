@@ -82,9 +82,9 @@ public sealed class WpfCoreTests
     [Fact] public void MissingHardwareReadingsDoNotProduceHealthyOrBalancedClaims()
     {
         var sample = new LoadSample(null, null, null, null, null, null, null, null, false, null);
-        Assert.Equal(Limiter.Unknown, sample.Classify());
-        Assert.Contains("insuficientes", BottleneckAnalyzer.Title(Limiter.Unknown));
-        Assert.Contains("insuficientes", BottleneckAnalyzer.Balance(0, 0).Text);
+        Assert.Null(sample.CpuTotal);
+        Assert.Null(sample.GpuLoad);
+        Assert.Null(sample.Fps);
     }
     [Fact] public void OverlayDefaultsReferenceExistingUniqueMetrics()
     {

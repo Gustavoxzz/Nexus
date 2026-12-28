@@ -14,7 +14,7 @@ public partial class MainWindow
     private CancellationTokenSource? _winCts;
     private string _module = "";
     private bool WindowsBlocked => !BtnReport.IsEnabled || TestRunning || AnyBenchRunning || _optimizing || _makerBusy || _appsBusy ||
-        _drvBusy || _launchCts != null || _lightBusy || _netRunning || _bnSession != null;
+        _drvBusy || _launchCts != null || _lightBusy || _netRunning;
 
     private async void WindowsTab_Checked(object sender, RoutedEventArgs e)
     {
@@ -132,7 +132,7 @@ public partial class MainWindow
                 Link("Modo de Jogo", "GameMode");
                 Link("Energia", "Power");
                 Link("Preferências gráficas", "Graphics");
-                Link("Gargalos", "Bottleneck");
+                Link("Game Boost", "GameBoost");
                 Link("Overlay", "Overlay");
                 Link("Jogos", "Launcher");
                 break;
@@ -160,7 +160,7 @@ public partial class MainWindow
                 catch { WinGuideInfo.Text += "\nExtensões indisponíveis ou gerenciadas por política."; }
                 break;
             case "Updates":
-                WinGuideInfo.Text = "Use uma conta com leitura do repositório privado. O Nexus nunca baixa ou instala sem confirmação.";
+                WinGuideInfo.Text = "Consulta pública. O Nexus nunca baixa ou instala sem confirmação.";
 
                 RenderUpdate();
                 break;
@@ -242,7 +242,7 @@ public partial class MainWindow
                 case "Startup": NavStartup.IsChecked = true; return;
                 case "Launcher": NavLauncher.IsChecked = true; return;
                 case "Overlay": NavOverlay.IsChecked = true; return;
-                case "Bottleneck": NavBottleneck.IsChecked = true; return;
+                case "GameBoost": NavGameBoost.IsChecked = true; return;
                 case "Notes": case "Check": case "Download": await UpdateCommand(command, cancel.Token); return;
                 case "Clear": WinPackages.UnselectAll(); ShowCatalog(); return;
                 case "Low": case "Moderate": case "High": case "Gamer": case "Minimal":
