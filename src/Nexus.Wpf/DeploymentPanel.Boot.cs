@@ -165,14 +165,20 @@ public partial class DeploymentPanel
             TransferBar.IsIndeterminate=true;
             PlanText.Text="Conferindo a identidade da origem e do destino…";
             TransferLabel.Text="Aguarde a análise.";
+            var phase=new Stopwatch();
+            long phaseTotal=0;
             var progress=new LimitedProgress(t=>Dispatcher.InvokeAsync(()=>{
                 if(mediaStop!=stop||stop.IsCancellationRequested)return;
                 TransferBar.IsIndeterminate=t.Total==0;
                 var pct=t.Total==0?0:100d*t.Done/t.Total;
                 TransferBar.Value=pct;
-                var rate=t.Done/Math.Max(0.01,timer.Elapsed.TotalSeconds)/1048576d;
+                if(phaseTotal!=t.Total){phase.Restart();phaseTotal=t.Total;}
+                double rate=t.Done/Math.Max(0.01,phase.Elapsed.TotalSeconds)/1048576d;
+                double seconds=(t.Total-t.Done)/1048576d/rate;
+                string estimate=phase.Elapsed.TotalSeconds>=3&&seconds is >0 and <86400
+                    ?$" · restante da etapa ≈ {TimeSpan.FromSeconds(seconds):hh\\:mm\\:ss}":"";
                 TransferLabel.Text=t.Total==0?t.Stage:
-                    $"{t.Stage} · {pct:N1}% · {t.Done/1048576d:N1} / {t.Total/1048576d:N1} MiB · {rate:N1} MiB/s desde o início · {t.Files} arquivos · {timer.Elapsed:mm\\:ss}";
+                    $"{t.Stage} · {pct:N1}% · {t.Done/1048576d:N1} / {t.Total/1048576d:N1} MiB · {rate:N1} MiB/s · {t.Files} arquivos · {timer.Elapsed:hh\\:mm\\:ss}{estimate}";
             }));
             var preview=await Task.Run(()=>BootEngine.Run(input,authorization,answer,()=>Interlocked.Read(ref topology),progress,stop.Token));
             stop.Token.ThrowIfCancellationRequested();

@@ -42,6 +42,9 @@ jobs:
           $source = (Get-Content src/Nexus.Wpf/FirstLogin.ps1 -Raw).Replace('__APPS__',"@('Valve.Steam')").Replace('__REMOVE__','@()').Replace('__NEXUS__','$false')
           [void][System.Management.Automation.Language.Parser]::ParseInput($source,[ref]$null,[ref]$errorsFound)
           if ($errorsFound) { throw $errorsFound[0] }
+      - name: Exercise queue twice with simulated offline network and blocked installers
+        shell: powershell
+        run: ./packaging/wpf-queue-test.ps1
       - name: Capture uncompressed data WIM over 4 GiB
         run: ./packaging/wpf-large-wim.ps1
       - name: Test WPF services and safety guards

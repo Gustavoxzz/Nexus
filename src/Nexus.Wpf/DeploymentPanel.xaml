@@ -61,7 +61,7 @@
        <TextBlock Text="GPU do computador de destino" FontWeight="SemiBold"/>
        <ComboBox Name="GpuChoice" Margin="0,10"/>
        <TextBox Name="GpuModel" MaxLength="80" Tag="Modelo opcional"/>
-       <TextBlock Style="{StaticResource Hint}" Text="A fila confere o fabricante no destino. Aplicativo gráfico e driver exigem revisão manual do modelo. Nenhum driver será instalado."/>
+       <TextBlock Style="{StaticResource Hint}" Text="A fila confere o fabricante no destino. Aplicativo gráfico e driver exigem revisão manual do modelo. Nenhum driver será instalado. Consulte o fabricante do equipamento para confirmar o software compatível."/>
       </StackPanel></Border>
       <TextBlock Style="{StaticResource Hint}" Text="O perfil pode ser editado. Nenhum aplicativo será instalado sem autorizar a fila e exportar os arquivos."/>
      </StackPanel>

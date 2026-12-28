@@ -128,6 +128,7 @@ public partial class DeploymentPanel
         var d=p.Target;
         return string.Join("\n",new[]{
             string.Join("\n",VisualModifier.Groups.Where(g=>d.Visual.ContainsKey(g.Id)).Select(g=>g.Title+" · "+d.Visual[g.Id]+" "+string.Join(", ",g.Fields.Where(x=>d.Visual.ContainsKey(x.Key)).Select(x=>x.Value)))),
+            p.Brazil&&d.HomeLocation!=""?"Região inicial · "+UnattendAdapter.Locations.Single(x=>x.Id==d.HomeLocation).DisplayName:"",
             d.Gpu==""?"":"GPU · "+d.Gpu+" "+d.Model+" · revisão manual",
             d.Power==""?"":"Plano no destino · "+d.Power,
             d.Queue?"Fila autorizada no primeiro login":"Fila desligada · apps, remoções, energia e Nexus manuais",

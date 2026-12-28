@@ -88,7 +88,9 @@ if($apps.Count -and ![Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvai
                 Record $id installing
                 for($try=1;$try -le 2;$try++){
                     $rc=Invoke-Winget "install $common --silent --no-upgrade --accept-package-agreements" 150000
-                    if((Invoke-Winget "list $common" 25000) -eq 0){break}
+                    $check=Invoke-Winget "list $common" 25000
+                    if($check -eq 0){break}
+                    if($check -ne -1978335212 -or $rc -in 3010,1641){throw 'pending verification'}
                     if($try -eq 2 -or $rc -eq 0){throw 'unverified'}
                     Start-Sleep -Seconds 4
                 }
