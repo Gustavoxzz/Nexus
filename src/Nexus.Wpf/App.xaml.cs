@@ -24,7 +24,7 @@ public partial class App : Application
             try
             {
                 using var started=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file.Name) {
-                    WorkingDirectory=System.IO.Path.GetDirectoryName(file.Name)!, UseShellExecute=true, Verb="runas", Arguments="/NEXUSREOPEN=1"
+                    WorkingDirectory=System.IO.Path.GetDirectoryName(file.Name)!, UseShellExecute=true, Arguments="/NEXUSREOPEN=1"
                 }) ?? throw new System.IO.IOException();
             }
             catch

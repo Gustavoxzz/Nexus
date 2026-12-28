@@ -83,3 +83,28 @@ public class FoundationTests
         Assert.Equal(3,attempts);
     }
 }
+
+public class PreferenceTests
+{
+    [Fact]
+    public void GameOverridesPreserveOtherFields()
+    {
+        var gpu=GamePreference.For(@"GPU/C:\Games\MyGame.exe");
+        var result=gpu.Change("Other=1;GpuPreference=1;",true);
+        Assert.Equal("Other=1;GpuPreference=2;",result);
+        Assert.True(gpu.Enabled(result));
+        Assert.False(gpu.Enabled(gpu.Change(result,false)));
+        Assert.Throws<InvalidDataException>(()=>gpu.Change(result+result,true));
+        Assert.Throws<InvalidOperationException>(()=>GamePreference.For("GPU/game.exe"));
+        Assert.Equal("0",GamePreference.For("Sem gravação histórica").Change("<ausente>",true));
+        Assert.Equal("1",GamePreference.For("Modo de Jogo").Change("<ausente>",true));
+    }
+
+    [Fact]
+    public void OnlyOneExplicitDnsAddress()
+    {
+        Assert.True(BoostDns.IsSingleV4("1.1.1.1"));
+        foreach(string bad in new[]{"127.0.0.1","0.0.0.0","1.1.1.1,8.8.8.8","::1","1.1.1.1 & echo","1.1"})
+            Assert.False(BoostDns.IsSingleV4(bad));
+    }
+}

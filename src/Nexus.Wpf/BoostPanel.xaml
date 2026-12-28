@@ -9,20 +9,20 @@
     <Button Content="RAM" Tag="0" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab0"/>
     <Button Content="Armazenamento" Tag="1" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab1"/>
     <Button Content="Energia" Tag="2" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab2"/>
-    <Button Content="Gaming Boost" Tag="3" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab3"/>
+    <Button Content="Game Boost" Tag="3" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab3"/>
     <Button Content="Rede" Tag="4" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab4"/>
     <Button Content="Histórico e restauração" Tag="5" Click="Tab" Style="{StaticResource OutlineButton}" Margin="0,0,5,6" AutomationProperties.AutomationId="BoostTab5"/>
    </WrapPanel>
    <Grid Name="Sections">
     <StackPanel>
-     <TextBlock Text="APLICATIVOS EM SEGUNDO PLANO" Style="{StaticResource Label}"/>
+     <TextBlock Text="MEMÓRIA RESIDENTE · SEGUNDO PLANO" Style="{StaticResource Label}"/>
      <TextBlock Text="Reduz a memória residente sem encerrar programas. O efeito pode ser temporário e aumentar as falhas de página. Sem limpeza automática ou garantia de FPS." TextWrapping="Wrap"/>
      <StackPanel Name="Targets" Margin="0,8"/>
      <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Buscar aplicativos" Click="Discover"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Otimizar memória RAM" Click="Trim"/></WrapPanel>
      <TextBlock Name="LastTrim" TextWrapping="Wrap"/>
     </StackPanel>
     <StackPanel Visibility="Collapsed">
-     <TextBlock Text="ARMAZENAMENTO" Style="{StaticResource Label}"/>
+     <TextBlock Text="ARMAZENAMENTO · ANÁLISE E LIMPEZA" Style="{StaticResource Label}"/>
      <TextBlock Text="A análise verifica todas as categorias. A limpeza inclui somente as marcadas. Shaders podem recompilar e causar travamentos momentâneos. Exclusão definitiva, sem restauração garantida." TextWrapping="Wrap"/>
      <CheckBox Name="Recent" Content="Incluir arquivos recentes elegíveis (padrão acima de 7 dias)" Margin="0,10"/>
      <StackPanel Name="Areas"/>
@@ -44,7 +44,7 @@
      <TextBlock Text="PERFIL DE JOGO" Style="{StaticResource Label}"/>
      <ComboBox Name="Profiles" Margin="0,6"/>
      <TextBlock Text="Selecione um jogo adicionado manualmente na Biblioteca. Autorize uma sessão por vez. Mantenha o Nexus aberto até o jogo terminar." TextWrapping="Wrap"/>
-     <ComboBox Name="Games" DisplayMemberPath="Name" Margin="0,6"/>
+     <ComboBox Name="Games" SelectionChanged="GameChanged" DisplayMemberPath="Name" Margin="0,6"/>
      <CheckBox Name="Reduced" Content="Reduzir coletas secundárias do Nexus"/>
      <CheckBox Name="SessionPower" Content="Alternar o plano durante a sessão"/>
      <ComboBox Name="GamePlan" Margin="0,6"/>
@@ -55,8 +55,68 @@
      <TextBlock Name="SessionStatus" TextWrapping="Wrap"/>
      <TextBlock Text="Repetição de teclas · não mede latência física. Atraso de 0 a 3 e velocidade de 0 a 31." TextWrapping="Wrap" Margin="0,10"/>
      <WrapPanel><TextBlock Text="Atraso"/><ComboBox Name="Delay" Width="70"/><TextBlock Text="Velocidade"/><ComboBox Name="Speed" Width="70"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Aplicar repetição" Click="Keys"/></WrapPanel>
-     <TextBlock Text="Preferência por jogo e HAGS dependem do hardware e podem pedir reinicialização. Unreal Engine sem ajustes específicos validados. Configurações abaixo são gerenciadas pelo Windows." TextWrapping="Wrap" Margin="0,10"/>
-     <TextBlock Text="GPU por jogo · adicione o executável nas opções gráficas e escolha Alto desempenho. Em Capturas, desative somente Gravar o que aconteceu para preservar a captura manual. Na Entrega, desative downloads de outros PCs para manter a origem oficial." TextWrapping="Wrap" Margin="0,6"/>
+     <TextBlock Text="PREFERÊNCIAS DO WINDOWS" Style="{StaticResource Label}" Margin="0,16,0,4"/>
+     <TextBlock Text="O estado indica o valor configurado. O jogo e o driver determinam o efeito. Restaure pelo histórico. Unreal Engine · nenhum ajuste validado por título." TextWrapping="Wrap"/>
+      <Border Style="{StaticResource CardBorder}" Padding="14,12" Margin="0,4">
+       <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="20"/>
+        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+         <TextBlock Text="Modo de Jogo" FontWeight="SemiBold"/>
+         <TextBlock Text="Prioridade de jogos do Windows. Reinicie o jogo para conferir o efeito." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,3"/>
+         <TextBlock Name="PrefState0" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <CheckBox Grid.Column="2" Name="Pref0" AutomationProperties.Name="Modo de Jogo" Tag="Modo de Jogo" VerticalAlignment="Center" Click="TogglePreference"/>
+       </Grid>
+      </Border>
+      <Border Style="{StaticResource CardBorder}" Padding="14,12" Margin="0,4">
+       <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="20"/>
+        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+         <TextBlock Text="GPU de alto desempenho" FontWeight="SemiBold"/>
+         <TextBlock Text="Usa o executável selecionado acima. Em sistemas híbridos pode aumentar o consumo." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,3"/>
+         <TextBlock Name="PrefState1" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <CheckBox Grid.Column="2" Name="Pref1" AutomationProperties.Name="GPU de alto desempenho" Tag="GPU" VerticalAlignment="Center" Click="TogglePreference"/>
+       </Grid>
+      </Border>
+      <Border Style="{StaticResource CardBorder}" Padding="14,12" Margin="0,4">
+       <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="&#xE7F8;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="20"/>
+        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+         <TextBlock Text="Pausar captura em segundo plano" FontWeight="SemiBold"/>
+         <TextBlock Text="Desliga o histórico da Game Bar e mantém a captura manual." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,3"/>
+         <TextBlock Name="PrefState2" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <CheckBox Grid.Column="2" Name="Pref2" AutomationProperties.Name="Pausar captura em segundo plano" Tag="Sem gravação histórica" VerticalAlignment="Center" Click="TogglePreference"/>
+       </Grid>
+      </Border>
+      <Border Style="{StaticResource CardBorder}" Padding="14,12" Margin="0,4">
+       <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="&#xE7F9;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="20"/>
+        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+         <TextBlock Text="Latência em janela" FontWeight="SemiBold"/>
+         <TextBlock Text="Windows 11 · jogos DX10 e DX11 compatíveis. Reabra o jogo. Sem ajuste de temporizadores." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,3"/>
+         <TextBlock Name="PrefState3" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <CheckBox Grid.Column="2" Name="Pref3" AutomationProperties.Name="Latência em janela" Tag="Janela otimizada" VerticalAlignment="Center" Click="TogglePreference"/>
+       </Grid>
+      </Border>
+      <Border Style="{StaticResource CardBorder}" Padding="14,12" Margin="0,4">
+       <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="&#xE839;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="20"/>
+        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+         <TextBlock Text="Desligar P2P de atualizações" FontWeight="SemiBold"/>
+         <TextBlock Text="Administrador local · preserva downloads HTTP do Windows. Só em máquina sem política anterior." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,3"/>
+         <TextBlock Name="PrefState4" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <CheckBox Grid.Column="2" Name="Pref4" AutomationProperties.Name="Desligar P2P de atualizações" Tag="Entrega" VerticalAlignment="Center" Click="TogglePreference"/>
+       </Grid>
+      </Border>
      <WrapPanel><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="GPU e HAGS" Tag="display-advancedgraphics" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Modo de Jogo" Tag="gaming-gamemode" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Capturas" Tag="gaming-gamedvr" Click="SettingsPage"/><Button Style="{StaticResource OutlineButton}" Margin="0,4,6,4" Content="Entrega P2P" Tag="delivery-optimization" Click="SettingsPage"/></WrapPanel>
      <Expander Header="Avançado · administrador · ações individuais" Margin="0,12,0,0">
       <StackPanel>
@@ -81,6 +141,12 @@
      <WrapPanel>
       <Button Style="{StaticResource OutlineButton}" Content="Consultar suspensão" Click="AdapterRead"/>
       <Button Style="{StaticResource OutlineButton}" Content="Alternar suspensão" Click="AdapterChange"/>
+     </WrapPanel>
+     <TextBlock Text="DNS IPv4 · somente interface física ativa com DNS automático ou um servidor. Pode interromper resoluções. Sem garantia de ping." TextWrapping="Wrap" Margin="0,12,0,4"/>
+     <WrapPanel>
+      <Button Style="{StaticResource OutlineButton}" Content="Cloudflare · 1.1.1.1" Tag="1.1.1.1" Click="ChangeDns"/>
+      <Button Style="{StaticResource OutlineButton}" Content="Google · 8.8.8.8" Tag="8.8.8.8" Click="ChangeDns"/>
+      <Button Style="{StaticResource OutlineButton}" Content="Restaurar DNS" Click="RestoreDns"/>
      </WrapPanel>
      <TextBlock Name="DnsList" TextWrapping="Wrap"/>
     </StackPanel>

@@ -134,7 +134,7 @@ public partial class BoostPanel : UserControl
         for(int i=0;i<Sections.Children.Count;i++) Sections.Children[i].Visibility=i==index?Visibility.Visible:Visibility.Collapsed;
         if(index==5) RefreshHistory();
         if(index==2) PowerStatus(this,new RoutedEventArgs());
-        if(index==3) { Delay.SelectedIndex=int.Parse(BoostKeys.Get(false)); Speed.SelectedIndex=int.Parse(BoostKeys.Get(true)); }
+        if(index==3) { ReadPreferences(); Delay.SelectedIndex=int.Parse(BoostKeys.Get(false)); Speed.SelectedIndex=int.Parse(BoostKeys.Get(true)); }
     });
     void ShowTargets(BoostTarget[] apps,BoostTarget[] selected)
     {
@@ -401,6 +401,15 @@ public partial class BoostPanel : UserControl
                 if(!Confirm("Restaurar suspensão seletiva do adaptador "+id+"? Pode interromper a rede. Não prossiga em sessão remota ou VPN.")) throw new InvalidOperationException("Rede preservada");
                 Log.Restore(c,()=>BoostWindows.Adapter(id),v=>BoostWindows.Adapter(id,v),Log.Save);
                 break;
+            case "Entrega":
+                Log.Restore(c,LocalDelivery.Read,LocalDelivery.Write,Log.Save); break;
+            case string preference when preference.StartsWith("Preferência/",StringComparison.Ordinal):
+                var option=GamePreference.For(preference["Preferência/".Length..]);
+                Log.Restore(c,option.Read,option.Write,Log.Save); break;
+            case string dns when dns.StartsWith("DNS/",StringComparison.Ordinal):
+                Guid network=Guid.Parse(dns[4..]);
+                if(!Confirm("Restaurar DNS IPv4 da interface "+network+"? Pode interromper conexões. Não continue em VPN.")) throw new IOException("DNS preservado.");
+                Log.Restore(c,()=>BoostDns.Read(network),value=>BoostDns.Set(network,value),Log.Save); break;
             case "NTFS": Log.Restore(c,BoostAdvanced.Access,BoostAdvanced.SetAccess,Log.Save); break;
             case "SysMain": case "WSearch":
                 Log.Restore(c,()=>BoostAdvanced.Status(c.Key),v=>BoostAdvanced.SetStatus(c.Key,v),Log.Save); break;
@@ -430,6 +439,75 @@ public partial class BoostPanel : UserControl
         Record(failures.Count==0?"Restauração concluída":"Pendências · "+string.Join("\n",failures));
     });
 
+    string OptionId(CheckBox box)=>box==Pref1 ? "GPU/"+(Games.SelectedItem as CustomGame)?.Exe : (string)box.Tag;
+    void GameChanged(object sender,SelectionChangedEventArgs e)
+    {
+        if(Pref4!=null) ReadPreferences();
+    }
+    void ReadPreferences()
+    {
+        foreach(var (box,label) in new[]{(Pref0,PrefState0),(Pref1,PrefState1),(Pref2,PrefState2),(Pref3,PrefState3),(Pref4,PrefState4)})
+        {
+            try
+            {
+                bool? enabled;
+                if(box==Pref4)
+                {
+                    enabled=LocalDelivery.Read()=="HTTP";
+                    box.IsEnabled=enabled==false || Log.Pending.Any(x=>x.Key=="Entrega");
+                }
+                else
+                {
+                    var option=GamePreference.For(OptionId(box));
+                    enabled=option.Enabled(option.Read());
+                    box.IsEnabled=true;
+                }
+                box.IsChecked=enabled==true;
+                label.Text=enabled switch {true=>"Configurado · ligado",false=>"Configurado · desligado",_=>"Padrão do Windows"};
+                if(box==Pref4 && enabled==false) label.Text="Sem política local de bloqueio";
+            }
+            catch(Exception ex) { box.IsEnabled=false; box.IsChecked=false; label.Text=ex.Message; }
+        }
+    }
+    void TogglePreference(object sender,RoutedEventArgs e)
+    {
+        var box=(CheckBox)sender;
+        try
+        {
+            bool enable=box.IsChecked==true;
+            if(box==Pref4)
+            {
+                if(!Confirm("Alterar política local de entrega? O compartilhamento P2P pode mudar. Downloads oficiais permanecem habilitados.")) return;
+                if(enable) Log.Apply("Entrega","HTTP",LocalDelivery.Read,LocalDelivery.Write,Log.Save,"Sem política");
+                else Restore(Log.Pending.Last(x=>x.Key=="Entrega"));
+            }
+            else
+            {
+                var option=GamePreference.For(OptionId(box));
+                if(box==Pref1 && !File.Exists(option.ValueName)) throw new IOException("Executável ausente.");
+                var before=option.Read();
+                var next=option.Change(before,enable);
+                if(!Confirm($"{option.Id} · {(enable?"ativar":"desativar")}? Confirme após reabrir o jogo.")) return;
+                Log.Apply("Preferência/"+option.Id,next,option.Read,option.Write,Log.Save,before);
+            }
+            Record("Preferência verificada · "+OptionId(box));
+        }
+        catch(Exception ex) { Result.Text="Não concluído · "+ex.Message; }
+        finally { ReadPreferences(); }
+    }
+    void ChangeDns(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        Guid id=AdapterId;
+        string original=BoostDns.Read(id),value=(string)((Button)sender).Tag;
+        if(!Confirm($"{((NetworkInterface)Adapters.SelectedItem).Name} · DNS IPv4 {original} → {value}. O provedor receberá consultas. Não prossiga em VPN, acesso remoto ou rede gerenciada.")) return;
+        Log.Apply("DNS/"+id,value,()=>BoostDns.Read(id),v=>BoostDns.Set(id,v),Log.Save,original);
+        Record("DNS IPv4 confirmado · "+value);
+        Network(sender,e);
+    });
+    void RestoreDns(object sender,RoutedEventArgs e)=>Guarded(()=>{
+        string name="DNS/"+AdapterId;
+        Restore(Log.Pending.LastOrDefault(x=>x.Key==name)??throw new IOException("Sem alteração para esta interface."));
+        Network(sender,e);
+    });
     void Library(object sender,RoutedEventArgs e)=>library();
     void SettingsPage(object sender,RoutedEventArgs e)=>Guarded(()=>{
         string page=(string)((Button)sender).Tag;

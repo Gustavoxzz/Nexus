@@ -110,7 +110,13 @@ try {
         if ($tab -eq 'TabUpdates') {
             foreach ($control in @('WinCheck','WinDownload','WinRelease','WinForget','WinCopy','WinConnection')) { [void](Node $control) }
             if ((Node 'WinVersion').Current.Name -notlike 'Instalada 1.3.0*') { throw 'Versão instalada divergente' }
-            Write-Host 'Atualizador público · versão e controles OK'
+            (Node 'WinCheck').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+            for ($i=0; $i -lt 70; $i++) {
+                Start-Sleep -Milliseconds 500
+                if ((Node 'WinConnection').Current.Name -like '*GitHub acessível*') { break }
+            }
+            if ($i -ge 70) { throw (Node 'WinConnection').Current.Name }
+            Write-Host 'Atualizador público · versão, consulta anônima e controles OK'
         }
         if ($tab -eq 'TabSoftware') {
             for ($i = 0; $i -lt 60 -and !(Node 'WinRefresh').Current.IsEnabled; $i++) { Start-Sleep -Milliseconds 250 }
@@ -195,7 +201,12 @@ try {
     Write-Host 'Pré-verificação sem carga OK'
     OpenPage 'NavOc'
     OpenGroup 'GrpGames'
-    foreach ($id in @('NavLauncher','NavGameBoost','NavOverlay')) { OpenPage $id }
+    foreach ($id in @('NavLauncher','NavGameBoost','NavOverlay')) {
+        OpenPage $id
+        if ($id -eq 'NavGameBoost') {
+            foreach ($k in 0..4) { [void](Node "Pref$k") }
+        }
+    }
     OpenGroup 'GrpTools'
     OpenPage 'NavOptimize'
     $null = Node 'BoostTitle'

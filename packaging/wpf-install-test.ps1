@@ -12,7 +12,9 @@ $desktop = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'N
 $menu = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'Nexus.lnk'
 function Invoke-Setup($file, $name) {
     $log = "$env:RUNNER_TEMP\$name.log"
-    $p = Start-Process $file -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$log`"" -PassThru -Wait
+    $extra = if ($name -eq "upgrade") { "/NEXUSREOPEN=1" } else { "" }
+    $p = Start-Process $file -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART $extra /LOG=`"$log`"" -PassThru
+    if (!$p.WaitForExit(150000)) { throw "Tempo de instalação excedido" }
     if ($p.ExitCode) { Get-Content $log -Tail 28; throw "$name falhou $($p.ExitCode)" }
 }
 function Verify-Install($version) {
@@ -50,8 +52,9 @@ $historyHash = (Get-FileHash $historyTest).Hash
 Invoke-Setup $setup upgrade
 Verify-Install '1.3.0'
 if ((Get-FileHash "$root\Nexus.dll").Hash -ne (Get-FileHash artifacts/wpf-win-x64/Nexus.dll).Hash) { throw 'Atualização incompleta' }
-$p = Start-Process "$root\Nexus.exe" -PassThru
-Start-Sleep 10
+Start-Sleep 12
+$p = Get-Process Nexus -ErrorAction Stop
+if ($p.Path -ne "$root\Nexus.exe") { throw "Reabertura automática incorreta" }
 $p.Refresh()
 if ($p.HasExited -or $p.MainWindowTitle -ne 'Nexus' -or !$p.Responding -or !$p.CloseMainWindow() -or !$p.WaitForExit(15000)) { throw 'Reabertura após atualização' }
 Invoke-Setup "$root\unins000.exe" uninstall

@@ -43,7 +43,7 @@ Name: "{commonprograms}\Nexus"; Filename: "{app}\Nexus.exe"; WorkingDir: "{app}"
 Type: dirifempty; Name: "{app}"
 [Run]
 Filename: "{app}\Nexus.exe"; Description: "Abrir Nexus"; Flags: nowait postinstall skipifsilent unchecked runasoriginaluser; Check: not ReopenNexus
-Filename: "{app}\Nexus.exe"; Flags: nowait skipifsilent runasoriginaluser; Check: ReopenNexus
+Filename: "{app}\Nexus.exe"; Flags: nowait runasoriginaluser; Check: ReopenNexus
 [Code]
 function ReopenNexus: Boolean;
 begin
