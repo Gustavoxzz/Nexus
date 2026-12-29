@@ -1,0 +1,155 @@
+// Probe the built library independently of WPF. Generated commands are data only.
+using System.Collections.Immutable;
+using System.Drawing;
+using System.Xml;
+using Schneegans.Unattend;
+
+var generator = new UnattendGenerator();
+var assembly = typeof(UnattendGenerator).Assembly;
+int total = 0, failed = 0;
+void Check(string name, Func<bool> test)
+{
+    total++;
+    try
+    {
+        if (!test()) throw new InvalidDataException();
+        Console.WriteLine($"PASS {name}");
+    }
+    catch (Exception e)
+    {
+        // Upstream exception messages may include user data. Never dump XML.
+        failed++;
+        Console.Error.WriteLine($"FAIL {name} {e.GetBaseException().GetType().Name}");
+    }
+}
+bool Reject(Action test)
+{
+    try { test(); return false; }
+    catch (ConfigurationException) { return true; }
+}
+byte[] Emit(Configuration input)
+{
+    // GenerateXml also runs the upstream schema check after processing the modifiers.
+    var bytes = UnattendGenerator.Serialize(generator.GenerateXml(input));
+    using var reader = XmlReader.Create(new MemoryStream(bytes),
+        new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+    if (reader.MoveToContent() != XmlNodeType.Element || reader.LocalName != "unattend"
+        || reader.NamespaceURI != "urn:schemas-microsoft-com:unattend") throw new InvalidDataException();
+    while (reader.Read()) { }
+    return bytes;
+}
+var files = Directory.GetFiles("vendor/Schneegans/resource");
+Check("resource count", () => files.Length == 36 && assembly.GetManifestResourceNames().Length == files.Length);
+foreach (var path in files)
+{
+    var name = Path.GetFileName(path);
+    Check($"embedded {name}", () => {
+        using var stream = assembly.GetManifestResourceStream("Schneegans.Unattend.resource." + name)!;
+        using var bytes = new MemoryStream();
+        stream.CopyTo(bytes);
+        return bytes.ToArray().SequenceEqual(File.ReadAllBytes(path));
+    });
+}
+var modifiers = assembly.GetTypes().Where(t => t.BaseType?.FullName == "Schneegans.Unattend.Modifier").ToArray();
+Check("28 modifiers", () => modifiers.Length == 28);
+var catalogs = typeof(UnattendGenerator).GetProperties().Where(p => p.PropertyType.IsGenericType
+    && p.PropertyType.GetGenericTypeDefinition() == typeof(IImmutableDictionary<,>)).ToArray();
+Check("10 catalogs", () => catalogs.Length == 10);
+foreach (var p in catalogs)
+{
+    var count = ((System.Collections.IEnumerable)p.GetValue(generator)!).Cast<object>().Count();
+    Check($"catalog {p.Name} entries={count}", () => count > 0);
+}
+
+var language = new UnattendedLanguageSettings(generator.ImageLanguages["en-US"],
+    new LocaleAndKeyboard(generator.UserLocales["en-US"], generator.KeyboardIdentifiers["00000409"]),
+    null, null, generator.GeoLocations["244"]);
+Check("original Example.Main exact XML bytes", () => {
+    var old = Environment.GetEnvironmentVariable("TEMP");
+    var dir = Directory.CreateTempSubdirectory("nexus-example-");
+    var path = Path.Combine(dir.FullName, "autounattend.xml");
+    try
+    {
+        Environment.SetEnvironmentVariable("TEMP", dir.FullName);
+        if (Environment.ExpandEnvironmentVariables(@"%TEMP%\autounattend.xml") != path) throw new IOException();
+        assembly.GetType("Schneegans.Unattend.Example", true)!.GetMethod("Main")!.Invoke(null, [Array.Empty<string>()]);
+        var expected = Emit(Configuration.Default with {
+            LanguageSettings = language,
+            Bloatwares = [generator.Bloatwares["RemoveTeams"], generator.Bloatwares["RemoveOutlook"]]
+        });
+        return expected.SequenceEqual(File.ReadAllBytes(path));
+    }
+    finally
+    {
+        Environment.SetEnvironmentVariable("TEMP", old);
+        File.Delete(path);
+        dir.Delete();
+    }
+});
+
+var basis = Configuration.Default with {
+    PESettings = new DefaultPESettings(new InteractiveEditionSettings(), false, false),
+    ExpressSettings = ExpressSettingsMode.Interactive,
+    KeepSensitiveFiles = true
+};
+var baseline = Emit(basis);
+var key = new LockKeySetting(LockKeyInitial.On, LockKeyBehavior.Toggle);
+var shell = new ComponentAndPass("Microsoft-Windows-Shell-Setup", Pass.specialize);
+var variants = basis with {
+    LanguageSettings = language,
+    AccountSettings = new InteractiveLocalAccountSettings(),
+    LockoutSettings = new CustomLockoutSettings(10, 15, 10),
+    PasswordExpirationSettings = new CustomPasswordExpirationSettings(30),
+    ProcessAuditSettings = new EnabledProcessAuditSettings(false),
+    ComputerNameSettings = new CustomComputerNameSettings("NEXUS-CI"),
+    TimeZoneSettings = generator.CreateExplicitTimeZoneSettings("UTC"),
+    WifiSettings = new SkipWifiSettings(),
+    AppLockerSettings = new ConfigureAppLockerSettings("<AppLockerPolicy Version=\"1\"/>"),
+    ProcessorArchitectures = [ProcessorArchitecture.amd64, ProcessorArchitecture.arm64],
+    Components = basis.Components.Add(shell, "<RegisteredOrganization>Lab</RegisteredOrganization>"),
+    Bloatwares = [generator.Bloatwares["RemoveTeams"]],
+    ExpressSettings = ExpressSettingsMode.DisableAll,
+    ScriptSettings = new ScriptSettings([new Script("rem offline", ScriptPhase.System, ScriptType.Cmd)], false),
+    LockKeySettings = new ConfigureLockKeySettings(key, key, key),
+    WallpaperSettings = new SolidWallpaperSettings(Color.Black),
+    LockScreenSettings = new ScriptLockScreenSettings("# test"),
+    ColorSettings = new CustomColorSettings(ColorTheme.Dark, ColorTheme.Light, true, false, false, Color.DarkBlue),
+    PESettings = new DefaultPESettings(new FirmwareEditionSettings(), false, false),
+    ActivationKey = new ProductKey(string.Join("-", Enumerable.Repeat(new string('A', 5), 5))),
+    HideFiles = HideModes.HiddenSystem,
+    TaskbarSearch = TaskbarSearchMode.Icon,
+    StartPinsSettings = new EmptyStartPinsSettings(),
+    StartTilesSettings = new EmptyStartTilesSettings(),
+    TaskbarIcons = new EmptyTaskbarIcons(),
+    Effects = new BestPerformanceEffects(),
+    DesktopIcons = new CustomDesktopIconSettings(generator.DesktopIcons.Values.ToDictionary(x => x, _ => true)),
+    StickyKeysSettings = new DisabledStickyKeysSettings(),
+    StartFolderSettings = new CustomStartFolderSettings(generator.StartFolders.Values.ToDictionary(x => x, _ => true))
+};
+Check("deterministic baseline", () => Emit(basis).SequenceEqual(baseline));
+foreach (var parameter in typeof(Configuration).GetConstructors().Single().GetParameters())
+{
+    var p = typeof(Configuration).GetProperty(parameter.Name!)!;
+    Check($"option {p.Name}", () => {
+        var before = p.Name == nameof(Configuration.HidePowerShellWindows) ? basis with {EnableLongPaths = true} : basis;
+        var change = before with { };
+        p.SetValue(change, p.PropertyType == typeof(bool) ? !(bool)p.GetValue(before)! : p.GetValue(variants));
+        return !Emit(before).SequenceEqual(Emit(change));
+    });
+}
+foreach (var (id, item) in generator.Bloatwares)
+    Check($"catalog option {id}", () => !Emit(basis with { Bloatwares = [item] }).SequenceEqual(baseline));
+foreach (var layout in Enum.GetValues<PartitionLayout>())
+    Check($"WinPE {layout}", () => {
+        var pe = new GeneratePESettings(new UnattendedPartitionSettings(new GeneratedTargetDiskSettings(), layout,
+            RecoveryMode.Partition), new EditionInstallFromSettings(generator.WindowsEditions["pro"]),
+            new AutomaticPagingFileSettings(), false, false, true, true, false, false);
+        return !Emit(basis with { LanguageSettings = language, PESettings = pe }).SequenceEqual(Emit(basis with { LanguageSettings = language }));
+    });
+Check("reject invalid name", () => Reject(() => new CustomComputerNameSettings("not valid!")));
+Check("reject invalid key", () => Reject(() => new ProductKey("invalid")));
+Check("reject invalid WLAN", () => Reject(() => new XmlWifiSettings("<invalid/>")));
+Check("reject invalid AppLocker", () => Reject(() => Emit(basis with {AppLockerSettings = new ConfigureAppLockerSettings("<bad/>")})));
+Check("reject nested component", () => Reject(() => Emit(basis with {Components = basis.Components.Add(shell, "<component/>")})));
+Console.WriteLine($"Schneegans direct checks={total} passed={total-failed} failed={failed}");
+return failed == 0 ? 0 : 1;

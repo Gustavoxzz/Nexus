@@ -34,6 +34,9 @@ jobs:
         with: {dotnet-version: '10.0.x'}
       - name: Build complete original library
         run: ./engines/upstream/build.ps1 -Engine Schneegans
+      - name: Exercise original DLL, settings, catalogs, resources and upstream example
+        run: dotnet run --project engines/upstream/Managed -c Release --no-launch-profile
+      - run: python engines/upstream/verify.py
       - name: Verify managed consumers
         run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --filter FullyQualifiedName~Engine140Tests
   regression:
