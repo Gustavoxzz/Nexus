@@ -22,15 +22,36 @@ static int check_read(const char* image, const char* member, uint32_t length, co
     free(data);
     return error;
 }
+// Only accept a brand new, automatically deleted regular file in the disposable fixture folder.
+static int write_check(void) {
+    DWORD n = 0;
+    unsigned char readback[512], block[512] = { 0x5a, 0x73 };
+    HANDLE f = CreateFileW(L"nexus-check.tmp", GENERIC_WRITE | GENERIC_READ, 0, NULL,
+        CREATE_NEW, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
+    if (f == INVALID_HANDLE_VALUE) return 106;
+    int result = 107;
+    if (GetFileType(f) != FILE_TYPE_DISK) goto done;
+    if (!WriteFileWithRetry(f, block, sizeof(block), &n, 1) || n != sizeof(block)) goto done;
+    if (SetFilePointer(f, 0, NULL, FILE_BEGIN) != 0) goto done;
+    if (!ReadFile(f, readback, sizeof(readback), &n, NULL) || n != sizeof(block) || memcmp(block, readback, n)) goto done;
+    ErrorStatus = RUFUS_ERROR(ERROR_CANCELLED);
+    if (WriteFileWithRetry(f, block, sizeof(block), &n, 1) || GetFileSize(f, NULL) != sizeof(block)) goto done;
+    ErrorStatus = 0;
+    if (WriteFileWithRetry(INVALID_HANDLE_VALUE, block, sizeof(block), &n, 1)) goto done;
+    result = 0;
+done:
+    CloseHandle(f);
+    return result;
+}
 int WINAPI WinMain(HINSTANCE a,HINSTANCE b,LPSTR c,int d) {
     int result = TestHashes();
     if (result != 0) return result;
     if (check_read("windows_to_go.iso", "/readme.txt", 74, "This is a NO")) return 101;
-    if (check_read("menu_c32_test.iso", "/isolinux.cfg", 50, "DEFAULT menu")) return 102;
-    if (check_read("esp_test.iso", "/efi/boot/bootx64.efi", 23552, "MZ")) return 103;
+    if (check_read("menu_c32_test.iso", "/ISOLINUX.CFG", 50, "DEFAULT menu")) return 102;
+    if (check_read("esp_test.iso", "/EFI/Boot/bootx64.efi", 23552, "MZ")) return 103;
     if (check_read("casper_test.iso", "/absent.txt", 0, "")) return 104;
     if (check_read("absent.iso", "/readme.txt", 0, "")) return 105;
-    return 0;
+    return write_check();
 }
 '@
 [IO.File]::WriteAllText($main,$text,$encoding)
@@ -40,6 +61,6 @@ if (!$text.Contains('#if defined(_DEBUG) || defined(TEST) || defined(ALPHA)')) {
 & $env:NEXUS_MSBUILD "$src/rufus.sln" /m:2 /v:minimal /p:Platform=x64 /p:Configuration=Release /p:PlatformToolset=$env:NEXUS_TOOLSET /p:ImportDirectoryBuildProps=false /p:ImportDirectoryBuildTargets=false
 if ($LASTEXITCODE) {throw 'Hash test build'}
 $p=Start-Process "$src/x64/Release/rufus.exe" -WorkingDirectory "$src/res/loc/test" -PassThru -Wait
-if ($p.ExitCode -ne 0) {throw "TestHashes (1..16) or ISO fixture (101..105) error $($p.ExitCode)"}
+if ($p.ExitCode -ne 0) {throw "TestHashes (1..16) or fixture (101..105 ISO, 106..107 file) error $($p.ExitCode)"}
 if ((Get-FileHash $first.Path).Hash -ne $first.Hash) {throw 'Pristine output changed'}
-Write-Host 'PASS upstream TestHashes: 16 vectors and 5 original ISO reader checks. Pristine binary unchanged.'
+Write-Host 'PASS upstream TestHashes: 16 vectors, 5 original ISO reader checks, file write/readback, cancellation and invalid handle. Pristine binary unchanged.'

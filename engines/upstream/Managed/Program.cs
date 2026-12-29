@@ -38,8 +38,10 @@ byte[] Emit(Configuration input)
     while (reader.Read()) { }
     return bytes;
 }
-var files = Directory.GetFiles("vendor/Schneegans/resource");
-Check("resource count", () => files.Length == 36 && assembly.GetManifestResourceNames().Length == files.Length);
+var project = System.Xml.Linq.XDocument.Load("vendor/Schneegans/UnattendGenerator.csproj");
+var files = project.Descendants("EmbeddedResource")
+    .Select(x => Path.Combine("vendor/Schneegans", x.Attribute("Include")!.Value)).ToArray();
+Check("resource count", () => files.Length == 35 && assembly.GetManifestResourceNames().Length == files.Length);
 foreach (var path in files)
 {
     var name = Path.GetFileName(path);
@@ -151,5 +153,53 @@ Check("reject invalid key", () => Reject(() => new ProductKey("invalid")));
 Check("reject invalid WLAN", () => Reject(() => new XmlWifiSettings("<invalid/>")));
 Check("reject invalid AppLocker", () => Reject(() => Emit(basis with {AppLockerSettings = new ConfigureAppLockerSettings("<bad/>")})));
 Check("reject nested component", () => Reject(() => Emit(basis with {Components = basis.Components.Add(shell, "<component/>")})));
+var admin = new Account("LabAdmin", "Lab", "", Constants.AdministratorsGroup);
+var user = new Account("LabUser", "Lab", "", Constants.UsersGroup);
+foreach (var login in new IAutoLogonSettings[] {new NoneAutoLogonSettings(), new OwnAutoLogonSettings(), new BuiltinAutoLogonSettings("")})
+    Check($"local accounts {login.GetType().Name}", () =>
+        !Emit(basis with {AccountSettings = new UnattendedAccountSettings([admin, user], login, true)}).SequenceEqual(baseline));
+Check("reject duplicate accounts", () => Reject(() => new UnattendedAccountSettings([admin, admin], new NoneAutoLogonSettings(), true)));
+Check("reject missing admin", () => Reject(() => new UnattendedAccountSettings([user], new NoneAutoLogonSettings(), true)));
+Check("reject invalid disk range", () => Reject(() => new GeneratedTargetDiskSettings(80, 40)));
+Check("reject invalid lockout", () => Reject(() => new CustomLockoutSettings(10, 5, 10)));
+Check("reject invalid pins", () => Reject(() => Emit(basis with { StartPinsSettings = new CustomStartPinsSettings("{") })));
+Check("IME and secondary keyboard", () => {
+    var ime = generator.KeyboardIdentifiers.Values.First(x => x.Type == InputType.IME);
+    var c = basis with { LanguageSettings = language with {
+        LocaleAndKeyboard2 = new LocaleAndKeyboard(generator.UserLocales["ja-JP"], ime),
+        LocaleAndKeyboard3 = new LocaleAndKeyboard(generator.UserLocales["pt-BR"],generator.KeyboardIdentifiers["00010416"]) } };
+    return System.Text.Encoding.UTF8.GetString(Emit(c)).Contains(ime.Id);
+});
+Check("WLAN XML roundtrip", () => {
+    var wifi = new ParameterizedWifiSettings("Lab", "", false, WifiAuthentications.Open, false);
+    var xml = new XmlWifiSettings(wifi.ProfileXml.OuterXml);
+    return xml.Ssid == wifi.Ssid && !Emit(basis with {WifiSettings = xml}).SequenceEqual(baseline)
+        && !Emit(basis with {WifiSettings = wifi}).SequenceEqual(baseline);
+});
+foreach (var edition in generator.WindowsEditions.Values)
+    Check($"edition {edition.Id}", () => !Emit(basis with { PESettings =
+        new DefaultPESettings(new UnattendedEditionSettings(edition), false, false) }).SequenceEqual(baseline));
+foreach (var phase in Enum.GetValues<ScriptPhase>())
+foreach (var type in Enum.GetValues<ScriptType>())
+{
+    if (phase == ScriptPhase.DefaultUser && type == ScriptType.Vbs)
+        Check("reject incompatible script", () => Reject(() => new Script("' sample", phase, type)));
+    else
+        Check($"script {phase} {type}", () => !Emit(basis with {
+            ScriptSettings = new ScriptSettings([new Script(type switch {
+                ScriptType.Cmd => "rem fixture", ScriptType.Vbs => "' fixture",
+                ScriptType.Reg => "Windows Registry Editor Version 5.00\r\n\r\n; fixture", _ => "# fixture"
+            }, phase, type)], false)
+        }).SequenceEqual(baseline));
+}
+foreach (var pass in Enum.GetValues<Pass>())
+    Check($"component pass {pass}", () => {
+        var component = generator.Components.Values.First(c => c.Passes.Contains(pass));
+        var bytes = Emit(basis with {Components = basis.Components.Add(new ComponentAndPass(component.Id, pass),
+            "<Probe>CI-PASS</Probe>")});
+        var doc = new XmlDocument {XmlResolver = null};
+        doc.Load(new MemoryStream(bytes));
+        return doc.SelectSingleNode($"//*[@pass='{pass}']//*[local-name()='Probe']")?.InnerText == "CI-PASS";
+    });
 Console.WriteLine($"Schneegans direct checks={total} passed={total-failed} failed={failed}");
 return failed == 0 ? 0 : 1;

@@ -44,9 +44,16 @@ $module=[NativeInspection]::LoadLibraryEx($exe,0,2)
 if (!$module){throw 'LoadLibraryEx as data failed'}
 try {
     $seen=@{}
+    $empty=0
     foreach($line in Get-Content "$src/src/rufus.rc") {
         if($line -notmatch '^(\w+)\s+RCDATA\s+"([^"]+)"'){continue}
         $key=$Matches[1]; $path=$Matches[2]
+        # MS resource compiler omits precisely these zero-length files in the official tree.
+        if ($key -in 'IDR_DBX_IA64','IDR_DBX_RISCV64','IDR_DBX_LOONGARCH64') {
+            if ((Get-Item -LiteralPath "$src/src/$path").Length -ne 0) {throw "Review changed DBX $key"}
+            $empty++
+            continue
+        }
         $embedded=[NativeInspection]::Read($module,$index[$key])
         $actual=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($embedded))
         if((Get-FileHash -LiteralPath "$src/src/$path").Hash -ne $actual){throw "RCDATA differs: $key"}
@@ -55,12 +62,23 @@ try {
     foreach ($key in 'IDR_LC_RUFUS_LOC','IDR_UEFI_NTFS','IDR_SETUP_X64','IDR_DBX_X64','IDR_FD_KERNEL_SYS','IDR_GR_GRUB2_CORE_IMG') {
         if(!$seen[$key]){throw "Resource not checked: $key"}
     }
-    if ($seen.Count -ne 71) {throw 'Unexpected RCDATA manifest'}
-    Write-Host "PASS $($seen.Count) original RCDATA entries compared byte-for-byte by SHA256"
+    if ($seen.Count -ne 68 -or $empty -ne 3) {throw 'Unexpected RCDATA manifest'}
+    Write-Host "PASS $($seen.Count) original RCDATA entries compared byte-for-byte by SHA256. $empty source DBX files empty."
 } finally {[void][NativeInspection]::FreeLibrary($module)}
+# Every explicitly linked Windows SDK library should resolve on this runner, including delay-load dependencies.
+[xml]$project=Get-Content "$src/.vs/rufus.vcxproj" -Raw
+$libs=@($project.Project.ItemDefinitionGroup.Link.AdditionalDependencies | ForEach-Object { $_ -split ';' } |
+    Where-Object { $_ -match '^\w+\.lib$' } | Sort-Object -Unique)
+if ($libs.Count -lt 10) {throw 'Could not read Windows SDK dependencies'}
+foreach($lib in $libs){
+    $dll=[IO.Path]::ChangeExtension($lib,'dll')
+    if (!(Test-Path -LiteralPath "$env:SystemRoot/System32/$dll")){throw "Missing dependency $dll"}
+}
+Write-Host "PASS $($libs.Count) Windows SDK libraries present: $libs"
 # No clicks or key events. Never pass a target or a write command.
 $folder=Split-Path $exe
 Set-Content -LiteralPath "$folder/rufus.ini" -Value 'UpdateCheckInterval = -1' -Encoding ascii -NoNewline
+function Test-RufusDiscovery([int]$expected) {
 $p=Start-Process -FilePath $exe -ArgumentList '-g' -WorkingDirectory $folder -PassThru
 try {
     $deadline=[datetime]::UtcNow.AddSeconds(45)
@@ -78,10 +96,32 @@ try {
     $modes=[NativeInspection]::Count($boot)
     $enabled=[NativeInspection]::IsWindowEnabled($start)
     Write-Host "Rufus original x64 responsive. Devices=$count BootModes=$modes StartEnabled=$enabled"
-    if ($count -lt 0 -or $modes -lt 4 -or ($count -eq 0 -and $enabled)) {throw 'Unexpected discovery or safety state'}
+    if ($count -ne $expected -or $modes -lt 4 -or ($count -eq 0 -and $enabled)) {throw 'Unexpected discovery or safety state'}
     if(!$p.CloseMainWindow() -or !$p.WaitForExit(15000)){throw 'Rufus did not exit normally'}
     Write-Host "PASS original Rufus started, device list inspected, closed, exit=$($p.ExitCode)"
 } finally {
     if(!$p.HasExited){$p.Kill()}
     $p.Dispose()
+}
+
+}
+# Compare no media vs one disposable, empty, unpartitioned VHDX. Never start a media operation.
+Test-RufusDiscovery 0
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
+$file = Join-Path $dir.FullName 'blank.vhdx'
+if ($file -notmatch '^[A-Za-z]:\\[A-Za-z0-9_. \\-]+$' -or (Test-Path -LiteralPath $file)) { throw 'Unexpected VHD path' }
+$script = Join-Path $dir.FullName 'fixture.txt'
+@("create vdisk file=`"$file`" maximum=512 type=expandable","select vdisk file=`"$file`"", 'attach vdisk', 'exit') | Set-Content -Encoding ascii $script
+try {
+    & "$env:SystemRoot/System32/diskpart.exe" /s $script
+    if ($LASTEXITCODE) { throw 'VHD attach failed' }
+    $image = Get-DiskImage -ImagePath $file
+    $disk = @($image | Get-Disk)
+    if (!$image.Attached -or $image.ImagePath -ne $file -or $disk.Count -ne 1 -or
+        [string]$disk[0].BusType -ne 'File Backed Virtual' -or $disk[0].Size -ne 512MB -or $disk[0].IsBoot -ne $false -or
+        $disk[0].IsSystem -ne $false -or $disk[0].PartitionStyle -ne 'RAW') { throw 'Disposable identity not confirmed' }
+    Test-RufusDiscovery 1
+    if (($image | Get-Disk).PartitionStyle -ne 'RAW') { throw 'Unexpected change to blank VHDX' }
+} finally {
+    if (Test-Path -LiteralPath $file) { Dismount-DiskImage -ImagePath $file -ErrorAction SilentlyContinue | Out-Null }
 }
