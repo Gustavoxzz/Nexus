@@ -94,7 +94,10 @@ internal static class UnattendEngine
             root.Descendants(u+name).Remove();
         foreach(var text in root.DescendantNodes().OfType<XText>().ToArray())
         {
-            text.Value=text.Value.Replace("-ExecutionPolicy \"Unrestricted\" ","")
+            // UserOnceModifier embeds reg.exe arguments using a backslash and doubled quotes.
+            const string nestedQuote="\\\"\"";
+            text.Value=text.Value.Replace($"-ExecutionPolicy {nestedQuote}Unrestricted{nestedQuote} ","")
+                .Replace("-ExecutionPolicy \"Unrestricted\" ","")
                 .Replace("-ExecutionPolicy \\\"Unrestricted\\\" ","");
             if(text.Value.Contains("-ExecutionPolicy",StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("O comando exige mudança de política. Exportação bloqueada.");
