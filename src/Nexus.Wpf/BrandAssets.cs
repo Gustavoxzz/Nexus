@@ -85,8 +85,14 @@ internal static partial class BrandAssets
                 }
                 return Decode(bytes??await Original(asset),asset,light);
             }).ConfigureAwait(false);
-            lock(Images) Images[key]=result;
-            return result;
+            // Every accepted source has the same pinned digest. Concurrent readers
+            // must share the frozen image even when both missed the first lookup.
+            lock(Images)
+            {
+                if(Images.TryGetValue(key,out var existing)) return existing;
+                Images.Add(key,result);
+                return result;
+            }
         }
         finally { Slots.Release(); }
     }

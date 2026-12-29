@@ -5,6 +5,17 @@ using System.IO;
 public class BrandTests
 {
     [Fact]
+    public async Task ConcurrentReadersShareFrozenAsset()
+    {
+        foreach(string id in BrandAssets.Index.Keys)
+        {
+            var reads=await Task.WhenAll(Enumerable.Range(0,8).Select(_=>BrandAssets.Read(id,true)));
+            Assert.NotNull(reads[0]);
+            Assert.All(reads,image=>Assert.Same(reads[0],image));
+        }
+    }
+
+    [Fact]
     public async Task AllLicensedIconsRenderOffline()
     {
         Assert.Equal(21,BrandAssets.Index.Count);
