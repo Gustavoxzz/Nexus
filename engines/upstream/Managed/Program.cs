@@ -204,5 +204,34 @@ foreach (var pass in Enum.GetValues<Pass>())
         doc.Load(new MemoryStream(bytes));
         return doc.SelectSingleNode($"//*[@pass='{pass}']//*[local-name()='Probe']")?.InnerText == "CI-PASS";
     });
+// Remaining concrete option types. These values are used only for in-memory serialization.
+void Variant(string id, Configuration config) => Check($"variant {id}", () => !Emit(config).SequenceEqual(baseline));
+Variant("ScriptComputerNameSettings", basis with {ComputerNameSettings = new ScriptComputerNameSettings("'NEXUS-CI'")});
+Variant("PromptComputerNameSettings", basis with {ComputerNameSettings = new PromptComputerNameSettings()});
+Variant("DisableLockoutSettings", basis with {LockoutSettings = new DisableLockoutSettings()});
+Variant("UnlimitedPasswordExpirationSettings", basis with {PasswordExpirationSettings = new UnlimitedPasswordExpirationSettings()});
+Variant("CustomStickyKeysSettings", basis with {StickyKeysSettings = new CustomStickyKeysSettings(new HashSet<StickyKeys> {StickyKeys.HotKeyActive})});
+Variant("ScriptWallpaperSettings", basis with {WallpaperSettings = new ScriptWallpaperSettings("# offline")});
+Variant("CustomStartPinsSettings", basis with {StartPinsSettings = new CustomStartPinsSettings("{\"pinnedList\":[]}")});
+Variant("CustomStartTilesSettings", basis with {StartTilesSettings = new CustomStartTilesSettings("<LayoutModificationTemplate/>")});
+Variant("CustomTaskbarIcons", basis with {TaskbarIcons = new CustomTaskbarIcons("<LayoutModificationTemplate/>")});
+Variant("BestAppearanceEffects", basis with {Effects = new BestAppearanceEffects()});
+Variant("CustomEffects", basis with {Effects = new CustomEffects(Enum.GetValues<Effect>().ToImmutableDictionary(x => x, _ => false))});
+Variant("CustomEditionSettings", basis with {PESettings = new DefaultPESettings(new CustomEditionSettings(variants.ActivationKey!), false, false)});
+Variant("ScriptPESetttings", basis with {PESettings = new ScriptPESetttings("rem fixture")});
+var generated = new GeneratePESettings(new InteractivePartitionSettings(), new InteractiveInstallFromSettings(),
+    new AutomaticPagingFileSettings(), false, false, true, true, false, false);
+Variant("InteractivePartitionSettings", basis with {PESettings = generated});
+Variant("IndexInstallFromSettings", basis with {PESettings = generated with {InstallFromSettings = new IndexInstallFromSettings(1)}});
+Variant("NameInstallFromSettings", basis with {PESettings = generated with {InstallFromSettings = new NameInstallFromSettings("Windows 11 Pro")}});
+Variant("CustomPagingFileSettings", basis with {PESettings = generated with {PagingFileSettings = new CustomPagingFileSettings(1024, 2048)}});
+Variant("NoPagingFileSettings", basis with {PESettings = generated with {PagingFileSettings = new NoPagingFileSettings()}});
+Variant("CustomPartitionSettings", basis with {PESettings = generated with {PartitionSettings = new CustomPartitionSettings(Constants.SampleDiskpartScript)}});
+foreach (var target in new ITargetDiskSettings[] { new InteractiveTargetDiskSettings(), new FixedTargetDiskSettings(1),
+    new ScriptTargetDiskSettings(Constants.SampleTargetDiskScript) })
+    Variant(target.GetType().Name, basis with {PESettings = generated with {PartitionSettings =
+        new UnattendedPartitionSettings(target, PartitionLayout.GPT, RecoveryMode.None)}});
+Check("reject PE component conflict", () => Reject(() => Emit(basis with {PESettings = generated,
+    Components = basis.Components.Add(new ComponentAndPass("Microsoft-Windows-Setup", Pass.windowsPE), "<Probe/>")})));
 Console.WriteLine($"Schneegans direct checks={total} passed={total-failed} failed={failed}");
 return failed == 0 ? 0 : 1;
