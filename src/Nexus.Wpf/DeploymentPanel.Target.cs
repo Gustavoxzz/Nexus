@@ -216,7 +216,7 @@ public partial class DeploymentPanel
             "As políticas locais podem bloquear o acesso à instalação de destino. Revise os limites antes de autorizar.\n\n"+
             Describe(p)+"\n\nAutorizar a política no XML?","Nexus · contas",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return false;
         if(p.Target.RemoveProvisioned.Length!=0&&MessageBox.Show(
-            "O XML removerá pacotes provisionados na instalação de destino. A remoção usa AllUsers e pode causar perda de dados em todos os perfis. Use apenas em VM descartável.\n\n"+
+            "O XML removerá pacotes ou recursos do Windows na instalação de destino. Isso pode afetar todos os perfis, remover dados, interromper sincronização e acesso SSH ou exigir reinstalação. Use apenas em VM descartável.\n\n"+
             string.Join(", ",UnattendEngine.Packages.Where(x=>p.Target.RemoveProvisioned.Contains(x.Id)).Select(x=>x.DisplayName))+
             "\n\nAutorizar esta exportação?","Nexus · instalação",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return false;
         if(!p.Target.Queue)return true;

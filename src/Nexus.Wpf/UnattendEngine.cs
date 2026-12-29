@@ -17,7 +17,12 @@ internal static class UnattendEngine
         "RemoveClock","RemoveCalculator","RemoveCamera","RemoveYourPhone","RemoveGetHelp","RemoveFeedbackHub",
         "RemoveOffice365","RemoveGetStarted","RemoveCortana","RemoveMailCalendar","RemoveMixedReality","RemoveWallet"
     ];
-    internal static IEnumerable<S.Bloatware> Packages=>PackageIds.Select(key=>Library.Value.Bloatwares[key]);
+    internal static readonly string[] Capabilities=[
+        "RemoveWindowsMediaPlayer","RemoveWordPad","RemoveStepsRecorder","RemoveMathInputPanel",
+        "RemovePowerShellISE","RemoveOpenSSHClient","RemoveHandwriting","RemoveOneSync"
+    ];
+    internal static readonly string[] RemovalIds=[..PackageIds,..Capabilities,"RemovePowerShell2"];
+    internal static IEnumerable<S.Bloatware> Packages=>RemovalIds.Select(key=>Library.Value.Bloatwares[key]);
     internal static S.Configuration Configure(SetupPlan p,SetupImage? image)
     {
         p.Check();
@@ -46,7 +51,10 @@ internal static class UnattendEngine
         foreach(var pkg in packages)
         {
             if(image==null||image.Release=="desconhecido"||image.Edition.StartsWith("Server",StringComparison.OrdinalIgnoreCase)||
-                pkg.Steps.Count==0||pkg.Steps.Any(step=>step is not S.PackageBloatwareStep item||
+                pkg.Steps.Count!=1||pkg.Steps.Any(step=>step is not S.SelectorBloatwareStep item||
+                    !(PackageIds.Contains(pkg.Id) ? step is S.PackageBloatwareStep :
+                      Capabilities.Contains(pkg.Id) ? step is S.CapabilityBloatwareStep :
+                      pkg.Id=="RemovePowerShell2" && step is S.OptionalFeatureBloatwareStep)||
                     !step.AppliesTo.Contains("Windows "+image.Release.Split(' ')[0])||p.Debloat.Contains(item.Selector,StringComparer.OrdinalIgnoreCase)))
                 throw new InvalidDataException($"Confira a imagem e remova escolhas duplicadas na fila · {pkg.DisplayName}.");
         }

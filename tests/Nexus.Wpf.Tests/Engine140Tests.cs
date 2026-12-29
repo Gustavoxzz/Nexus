@@ -118,6 +118,23 @@ public class Engine140Tests
         Assert.Throws<InvalidDataException>(()=>UnattendAdapter.Validate(root));
     }
 
+    public static IEnumerable<object[]> SystemRemovals()=>UnattendEngine.RemovalIds
+        .Except(UnattendEngine.PackageIds).Select(id=>new object[]{id});
+
+    [Theory,MemberData(nameof(SystemRemovals))]
+    public void OriginalSystemRemoval(string id)
+    {
+        var item=UnattendEngine.Packages.Single(x=>x.Id==id);
+        var step=Assert.IsAssignableFrom<S.SelectorBloatwareStep>(Assert.Single(item.Steps));
+        var plan=Plan() with{Target=new(){RemoveProvisioned=[id]}};
+        var result=AnswerFile.Generate(plan,Modern);
+        Assert.Contains(step.Selector,result);
+        Assert.Contains(id=="RemovePowerShell2"?"Disable-WindowsOptionalFeature":"Remove-WindowsCapability",result);
+        Assert.DoesNotContain(step.Selector,AnswerFile.Generate(Plan(),Modern));
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(plan));
+        AnswerFile.Validate(result,AnswerFile.Generate(plan,Modern));
+    }
+
     public static IEnumerable<object[]> Ids()=>UnattendEngine.PackageIds.Select(id=>new object[]{id});
     [Theory,MemberData(nameof(Ids))]
     public void OriginalPackageStep(string id)

@@ -168,7 +168,7 @@
       <Border Style="{StaticResource Box}"><StackPanel>
        <Expander Header="Schneegans · instalação de novos perfis" Foreground="{DynamicResource Fg}" Margin="0,0,0,12">
         <StackPanel>
-         <TextBlock Style="{StaticResource Hint}" Text="Avançado · exclui pacotes provisionados durante a instalação. Afeta todos os usuários (AllUsers). Há risco de perda de dados. Pode exigir reinstalação. Confira a edição da imagem. Não repita a seleção no Debloat."/>
+         <TextBlock Style="{StaticResource Hint}" Text="Avançado · exclui pacotes ou recursos opcionais durante a instalação. Afeta todos os usuários (AllUsers). Há risco de perda de dados. Pode exigir reinstalação. Confira a edição da imagem. Não repita a seleção no Debloat."/>
          <TextBox Name="PackageSearch" Tag="Pesquisar nome ou identificador" TextChanged="FindPackage"/>
          <StackPanel Name="RemoveDuringSetup" Margin="0,8,0,0"/>
         </StackPanel>

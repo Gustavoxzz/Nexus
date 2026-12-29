@@ -141,9 +141,9 @@ internal sealed record Destination
     {
         CheckPolicy();
         VisualModifier.Check(Visual);
-        if(RemoveProvisioned==null||RemoveProvisioned.Length>UnattendEngine.PackageIds.Length||
+        if(RemoveProvisioned==null||RemoveProvisioned.Length>UnattendEngine.RemovalIds.Length||
             RemoveProvisioned.Distinct().Count()!=RemoveProvisioned.Length||
-            RemoveProvisioned.Any(id=>!UnattendEngine.PackageIds.Contains(id)))
+            RemoveProvisioned.Any(id=>!UnattendEngine.RemovalIds.Contains(id)))
             throw new InvalidDataException("Pacote de instalação desconhecido ou repetido.");
         foreach(string color in new[]{Accent,Background})
             if(color==null||color!=""&&!System.Text.RegularExpressions.Regex.IsMatch(color,@"\A#[a-fA-F0-9]{6}\z"))

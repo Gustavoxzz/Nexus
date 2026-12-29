@@ -24,8 +24,12 @@ for line in Path('docs/compliance/releases.jsonl').read_text().splitlines():
             with f.open('rb') as stream:
                 if 'sha256:'+hashlib.file_digest(stream,'sha256').hexdigest()!=a['digest']: raise ValueError(path)
             if path.endswith('.exe'):
-                r=subprocess.run([Path('reader/target/debug/examples/list').resolve(),f],cwd=d,capture_output=True,text=True,errors='replace',timeout=120,check=True)
+                r=subprocess.run([Path('reader/target/debug/examples/list').resolve(),f],cwd=d,capture_output=True,text=True,errors='replace',timeout=120,check=False)
                 files=r.stdout.splitlines()
+                if r.returncode:
+                    print(path, r.stderr[:250])
+                    out[path]=dict(files=files, incomplete=True, diagnostic=r.stderr[:500])
+                    continue
                 slots={n:s.read_bytes() for i,n in enumerate(names) if (s:=Path(d)/f'slot{i}').exists()}
             else:
                 with zipfile.ZipFile(f) as z:
@@ -35,4 +39,5 @@ for line in Path('docs/compliance/releases.jsonl').read_text().splitlines():
             out[path]=dict(files=files,sha256={n:digest(b) for n,b in slots.items()},matchingModules=matches,
                 mentions016=b'0.1.6' in slots.get(names[1],b''),serialResourceHints=[s for s in ('CH341SER.SYS','silabser.sys','ftdibus.sys','arduino.inf') if s.lower().encode() in slots.get(names[4],b'').lower()])
             print(path,len(files),len(matches))
+if len(out)!=17 or any(not row["files"] for row in out.values()): raise ValueError("Incomplete list")
 Path('archives.json').write_text(json.dumps(out,indent=1))
