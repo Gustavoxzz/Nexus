@@ -9,6 +9,15 @@ internal static class UnattendEngine
 {
     internal const string Revision="cd033fc466bf3ba68c0799eda70796cbb4b7114d";
     static readonly Lazy<S.UnattendGenerator> Library=new(()=>new());
+    // Exact package-only steps audited at Revision. New upstream entries require review.
+    internal static readonly string[] PackageIds=[
+        "RemoveZuneMusic","RemovePaint3D","RemoveSkype","RemoveZuneVideo","RemovePhotos","RemoveNews",
+        "RemoveWeather","RemovePeople","RemoveToDo","RemoveSolitaire","RemoveStickyNotes","Remove3DViewer",
+        "RemoveMaps","RemoveVoiceRecorder","RemoveClipchamp","RemovePowerAutomate","RemoveOneNote",
+        "RemoveClock","RemoveCalculator","RemoveCamera","RemoveYourPhone","RemoveGetHelp","RemoveFeedbackHub",
+        "RemoveOffice365","RemoveGetStarted","RemoveCortana","RemoveMailCalendar","RemoveMixedReality","RemoveWallet"
+    ];
+    internal static IEnumerable<S.Bloatware> Packages=>PackageIds.Select(key=>Library.Value.Bloatwares[key]);
     internal static S.Configuration Configure(SetupPlan p,SetupImage? image)
     {
         p.Check();
@@ -33,7 +42,24 @@ internal static class UnattendEngine
             throw new InvalidDataException("Ative a configuração do estado inicial do teclado.");
         S.LockKeySetting Key(string name)=>new(Is(name)?S.LockKeyInitial.On:S.LockKeyInitial.Off,S.LockKeyBehavior.Toggle);
         S.LocaleAndKeyboard Pair(string locale,string keyboard)=>new(g.UserLocales[locale],g.KeyboardIdentifiers[keyboard]);
+        var packages=Packages.Where(x=>d.RemoveProvisioned.Contains(x.Id)).ToImmutableList();
+        foreach(var pkg in packages)
+        {
+            if(image==null||image.Release=="desconhecido"||image.Edition.StartsWith("Server",StringComparison.OrdinalIgnoreCase)||
+                pkg.Steps.Count==0||pkg.Steps.Any(step=>step is not S.PackageBloatwareStep item||
+                    !step.AppliesTo.Contains("Windows "+image.Release.Split(' ')[0])||p.Debloat.Contains(item.Selector,StringComparer.OrdinalIgnoreCase)))
+                throw new InvalidDataException($"Confira a imagem e remova escolhas duplicadas na fila · {pkg.DisplayName}.");
+        }
+        if(d.AccentStart&&!Is("SystemColorTheme"))
+            throw new InvalidDataException("A cor no menu Iniciar requer tema de sistema escuro.");
         var c=S.Configuration.Default with {
+            Bloatwares=packages,
+            ColorSettings=d.Accent==""?new S.DefaultColorSettings():new S.CustomColorSettings(
+                Is("SystemColorTheme")?S.ColorTheme.Dark:S.ColorTheme.Light,
+                Is("AppsColorTheme")?S.ColorTheme.Dark:S.ColorTheme.Light,!Is("EnableTransparency"),
+                d.AccentStart,d.AccentBorders,System.Drawing.ColorTranslator.FromHtml(d.Accent)),
+            WallpaperSettings=d.Background==""?new S.DefaultWallpaperSettings():
+                new S.SolidWallpaperSettings(System.Drawing.ColorTranslator.FromHtml(d.Background)),
             PESettings=new S.DefaultPESettings(new S.InteractiveEditionSettings(),false,false),
             // No secrets, implicit cleanup, unattended login or external scripts in this profile.
             KeepSensitiveFiles=true,

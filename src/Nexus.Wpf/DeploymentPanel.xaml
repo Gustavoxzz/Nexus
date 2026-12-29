@@ -124,6 +124,15 @@
          <TextBlock Style="{StaticResource Hint}" Text="Opções do sistema e de novos perfis. Podem exigir novo login. Desfaça nas configurações do Windows. O driver e o jogo podem ignorar o Modo de Jogo."/>
         </StackPanel>
        </Expander>
+       <Expander Header="Cores e plano de fundo" Foreground="{DynamicResource Fg}" Margin="0,6">
+        <StackPanel>
+         <TextBlock Style="{StaticResource Hint}" Text="Use #RRGGBB ou deixe em branco para manter o padrão. Com realce, os temas não marcados ficam claros e a transparência fica ligada, salvo escolha acima."/>
+         <TextBlock Text="Plano de fundo sólido"/><TextBox Name="BackgroundColor" MaxLength="7" Tag="#18171C"/>
+         <TextBlock Text="Realce" Margin="0,8,0,0"/><TextBox Name="AccentColor" MaxLength="7" Tag="#8957F7"/>
+         <CheckBox Name="AccentStart" Content="Aplicar ao Iniciar (tema escuro)" Margin="0,8,0,0"/>
+         <CheckBox Name="AccentBorders" Content="Aplicar às bordas" Margin="0,8,0,0"/>
+        </StackPanel>
+       </Expander>
        <StackPanel Name="VisualSections"/>
        <TextBlock Style="{StaticResource Hint}" Text="Revise os scripts e os dados pessoais no XML. Algumas opções executam como sistema no destino. A política local pode impedir scripts. Não inclua senhas ou chaves."/>
       </StackPanel></Border>
@@ -146,6 +155,13 @@
        <WrapPanel><Button Content="Exportar seleção" Tag="Software" Click="SaveSelection"/></WrapPanel>
       </StackPanel></Border>
       <Border Style="{StaticResource Box}"><StackPanel>
+       <Expander Header="Schneegans · instalação de novos perfis" Foreground="{DynamicResource Fg}" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Style="{StaticResource Hint}" Text="Avançado · exclui pacotes provisionados durante a instalação. Pode afetar todos os perfis novos e exigir reinstalação. Confira a edição da imagem. Não repita a seleção no Debloat."/>
+         <TextBox Name="PackageSearch" Tag="Pesquisar nome ou identificador" TextChanged="FindPackage"/>
+         <StackPanel Name="RemoveDuringSetup" Margin="0,8,0,0"/>
+        </StackPanel>
+       </Expander>
        <TextBlock Text="Debloat" FontSize="15" FontWeight="SemiBold"/>
        <TextBlock Style="{StaticResource Hint}" Text="Reveja dependências e faça backup antes de remover dados no destino."/>
        <StackPanel Name="RemoveApps" Margin="0,12,0,0"/>

@@ -68,6 +68,11 @@ internal sealed record Destination
     public string Power {get;init;}="";
     public string[] Choices {get;init;}=[];
     public Dictionary<string,string> Visual {get;init;}=new();
+    public string[] RemoveProvisioned {get;init;}=[];
+    public string Background {get;init;}="";
+    public string Accent {get;init;}="";
+    public bool AccentBorders {get;init;}
+    public bool AccentStart {get;init;}
     public bool Queue {get;init;}
     internal static readonly string[] Gpus=["","NVIDIA GeForce","AMD Radeon","Intel Arc","Integrado ou outro"];
     internal static readonly string[] Plans=["","Economia de energia","Equilibrado","Alto desempenho","Ultimate Performance","Nexus Gaming"];
@@ -116,6 +121,15 @@ internal sealed record Destination
     internal void Check()
     {
         VisualModifier.Check(Visual);
+        if(RemoveProvisioned==null||RemoveProvisioned.Length>UnattendEngine.PackageIds.Length||
+            RemoveProvisioned.Distinct().Count()!=RemoveProvisioned.Length||
+            RemoveProvisioned.Any(id=>!UnattendEngine.PackageIds.Contains(id)))
+            throw new InvalidDataException("Pacote de instalação desconhecido ou repetido.");
+        foreach(string color in new[]{Accent,Background})
+            if(color==null||color!=""&&!System.Text.RegularExpressions.Regex.IsMatch(color,@"\A#[a-fA-F0-9]{6}\z"))
+                throw new InvalidDataException("Use uma cor hexadecimal no formato #RRGGBB.");
+        if(Accent==""&&(AccentStart||AccentBorders))
+            throw new InvalidDataException("Escolha a cor de realce antes de aplicá-la.");
         if((HomeLocation!=""&&!UnattendAdapter.Locations.Any(x=>x.Id==HomeLocation))||
             !UnattendAdapter.Locales.Any(x=>x.Id==Locale2)||!UnattendAdapter.Locales.Any(x=>x.Id==Locale3)||
             !UnattendAdapter.Keyboards.Any(x=>x.Id==Keyboard2)||!UnattendAdapter.Keyboards.Any(x=>x.Id==Keyboard3)||

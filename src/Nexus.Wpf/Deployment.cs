@@ -114,6 +114,7 @@ internal static class AnswerFile
         }
         foreach(string key in p.Target.Choices)
         {
+            if(p.Target.Accent!=""&&key is ("SystemColorTheme" or "AppsColorTheme" or "EnableTransparency"))continue;
             switch(key)
             {
                 case "ThumbnailsOrIcon": Set(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced","IconsOnly","REG_DWORD","1"); break;

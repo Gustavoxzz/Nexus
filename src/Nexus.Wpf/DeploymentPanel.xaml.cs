@@ -19,7 +19,7 @@ public partial class DeploymentPanel:UserControl
         "autounattend.xml   /   UTF-8   /   x64",
         "A conferência local não substitui o teste com a imagem escolhida.",
         "Confira o projeto antes de gravar os arquivos.",
-        "Etapa opcional · mídia UEFI para testes, sem formatação."];
+        "Somente análise · gravação física bloqueada."];
     static readonly string[] Symbols=["\uE7FC","\uE9E9"];
     static readonly string[] Descriptions=["Steam, Discord, Visual C++ x64, extensões e Modo de Jogo. Escolha a GPU do destino.","Região brasileira e instalação interativa. Sem aplicativos, remoções ou otimizações adicionais."];
     string profile="Personalizado";
@@ -117,7 +117,7 @@ public partial class DeploymentPanel:UserControl
         if(p.Extensions) options.Add("Extensões visíveis");
         if(p.Hidden) options.Add("Arquivos ocultos visíveis");
         if(p.LongPaths) options.Add("Caminhos longos");
-        Summary.Text=$"{profile}   /   {Details.Text}\n{(p.Host==""?"Nome automático":p.Host)}   ·   {(p.Organization==""?"Sem organização":p.Organization)}\nDisco, contas e rede manuais\n{string.Join("\n",options)}\nAplicativos · {p.Apps.Length}     Debloat · {p.Debloat.Length}\n"+Describe(p);
+        Summary.Text=$"{profile}   /   {Details.Text}\n{(p.Host==""?"Nome automático":p.Host)}   ·   {(p.Organization==""?"Sem organização":p.Organization)}\nDisco manual · confirme as opções de conta e rede\n{string.Join("\n",options)}\nAplicativos · {p.Apps.Length}     Debloat · {p.Debloat.Length}\n"+Describe(p);
         try
         {
             AnswerFile.Validate(Editor.Text,Xml());
@@ -345,7 +345,7 @@ public partial class DeploymentPanel:UserControl
         if(!Approve(p)) return;
         Provisioning.Export(d.FolderName,xml,p);
         MediaMode.SelectedIndex=1;
-        Result.Text="Resposta exportada. Valide no Windows SIM. Para continuar, escolha Criar pendrive bootável.";
+        Result.Text="Resposta exportada. Valide no Windows SIM. O Boot Creator permite apenas planejamento.";
     });
-    void Report(object sender,RoutedEventArgs e)=>Run(()=>Save("Plano.txt",$"Nexus · {profile}\n{Details.Text}\nDisco, licença, rede e contas manuais. Valide no Windows SIM e teste em VM.\n{Xml()}\n"+Describe(Plan())));
+    void Report(object sender,RoutedEventArgs e)=>Run(()=>Save("Plano.txt",$"Nexus · {profile}\n{Details.Text}\nDisco e licença interativos. Confira as opções de rede e contas. Valide no Windows SIM e teste em VM.\n{Xml()}\n"+Describe(Plan())));
 }

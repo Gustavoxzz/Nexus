@@ -113,6 +113,39 @@ public class Engine140Tests
         Assert.Throws<InvalidDataException>(()=>UnattendAdapter.Validate(root));
     }
 
+    public static IEnumerable<object[]> Ids()=>UnattendEngine.PackageIds.Select(id=>new object[]{id});
+    [Theory,MemberData(nameof(Ids))]
+    public void OriginalPackageStep(string id)
+    {
+        var item=UnattendEngine.Packages.Single(x=>x.Id==id);
+        var step=Assert.IsType<S.PackageBloatwareStep>(Assert.Single(item.Steps));
+        var image=step.AppliesTo.Contains("Windows 11")?Modern:Modern with{Name="Windows 10 Pro",Version="10.0.19045.1"};
+        var plan=Plan() with{Target=new(){RemoveProvisioned=[id]}};
+        var result=AnswerFile.Generate(plan,image);
+        Assert.Contains(step.Selector,result);
+        Assert.Contains("Remove-AppxProvisionedPackage",result,StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(step.Selector,AnswerFile.Generate(Plan(),image));
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(plan));
+        AnswerFile.Validate(result,AnswerFile.Generate(JsonSerializer.Deserialize<SetupPlan>(JsonSerializer.Serialize(plan))!,image));
+    }
+
+    [Fact]
+    public void ConstrainProvisioningAndColorInput()
+    {
+        foreach(string id in new[]{"RemoveStore","RemoveWindowsHello","RemoveDefender","RemoveFamily","'bad'"})
+            Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(Plan() with{Target=new(){RemoveProvisioned=[id]}},Modern));
+        var p=Plan() with{Target=new(){RemoveProvisioned=["RemoveNews"]}};
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(p,Modern with{Name="Windows 10 Pro",Version="10.0.19045.1"}));
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(Plan() with{Target=new(){Background="bad"}}));
+        var custom=Plan() with{Target=new(){Accent="#223355",Background="#E3F6EE",AccentBorders=true}};
+        var xml=AnswerFile.Generate(custom);
+        Assert.Contains("SetColorTheme.ps1",xml);
+        Assert.Contains("SetWallpaper.ps1",xml);
+        Assert.Contains("#223355",xml,StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("#E3F6EE",xml,StringComparison.OrdinalIgnoreCase);
+        AnswerFile.Validate(xml,AnswerFile.Generate(custom));
+    }
+
     sealed class Clock:TimeProvider
     {
         internal long Now;

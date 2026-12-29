@@ -42,6 +42,14 @@ public partial class DeploymentPanel
         }
         return result;
     }
+    IEnumerable<CheckBox> SetupPackages=>RemoveDuringSetup.Children.OfType<CheckBox>();
+    void FindPackage(object sender,TextChangedEventArgs e)
+    {
+        if(RemoveDuringSetup==null)return;
+        foreach(var box in SetupPackages)
+            box.Visibility=($"{box.Content} {box.Tag} {box.ToolTip}").Contains(PackageSearch.Text,StringComparison.OrdinalIgnoreCase)
+                ?Visibility.Visible:Visibility.Collapsed;
+    }
     void InitTarget()
     {
         void Bind(ComboBox box,UnattendAdapter.Entry[] entries)
@@ -65,6 +73,9 @@ public partial class DeploymentPanel
         PowerChoice.ItemsSource=Destination.Plans.Select(x=>x==""?"Manter plano atual":x).ToArray();
         foreach(var pair in Destination.Options.Where(x=>x.Key!="Nexus"))
             Tweaks.Children.Add(new CheckBox{Tag=pair.Key,Content=new TextBlock{Text=pair.Value,MaxWidth=240,TextWrapping=TextWrapping.Wrap},Margin=new Thickness(0,8,0,0)});
+        foreach(var package in UnattendEngine.Packages.OrderBy(x=>x.DisplayName))
+            RemoveDuringSetup.Children.Add(new CheckBox{Tag=package.Id,Content=package.DisplayName,
+                ToolTip=package.StepsLabel+" · "+string.Join(", ",package.Steps[0].AppliesTo),Margin=new Thickness(0,6,0,4)});
         void Dependencies()
         {
             bool Enabled(string id)=>Preferences.Any(b=>(string)b.Tag==id&&b.IsChecked==true);
@@ -96,6 +107,12 @@ public partial class DeploymentPanel
             mode.SelectedIndex=Array.IndexOf(g.Modes,d.Visual.GetValueOrDefault(g.Id,"Default"));
             foreach(CheckBox box in fields.Children)box.IsChecked=d.Visual.ContainsKey((string)box.Tag);
         }
+        foreach(var box in SetupPackages)box.IsChecked=d.RemoveProvisioned.Contains((string)box.Tag);
+        PackageSearch.Clear();
+        BackgroundColor.Text=d.Background;
+        AccentColor.Text=d.Accent;
+        AccentBorders.IsChecked=d.AccentBorders;
+        AccentStart.IsChecked=d.AccentStart;
         SetupLang.SelectedValue=d.Setup;
         DisplayLang.SelectedValue=d.Display;
         LocaleChoice.SelectedValue=d.Locale;
@@ -123,6 +140,8 @@ public partial class DeploymentPanel
         Keyboard2=(string)InputTwo.SelectedValue,Keyboard3=(string)InputThree.SelectedValue,
         UseKeyboard2=UseSecond.IsChecked==true,UseKeyboard3=UseSecond.IsChecked==true&&UseThird.IsChecked==true,
         Visual=ReadVisual(),Queue=UseQueue.IsChecked==true,
+        RemoveProvisioned=SetupPackages.Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag).ToArray(),
+        Background=BackgroundColor.Text.Trim(),Accent=AccentColor.Text.Trim(),AccentBorders=AccentBorders.IsChecked==true,AccentStart=AccentStart.IsChecked==true,
         Choices=Preferences.Where(x=>x.IsChecked==true).Select(x=>(string)x.Tag)
             .Concat(CheckNexus.IsChecked==true?new[]{"Nexus"}:Array.Empty<string>()).ToArray()
     };
@@ -154,6 +173,9 @@ public partial class DeploymentPanel
             d.Power==""?"":"Plano no destino · "+d.Power,
             d.Queue?"Fila autorizada no primeiro login":"Fila desligada · apps, remoções, energia e Nexus manuais",
             string.Join(" · ",d.Choices.Select(x=>Destination.Options[x])),
+            d.RemoveProvisioned.Length>0?"Remoção na instalação · "+string.Join(", ",d.RemoveProvisioned):"",
+            d.Background!=""?"Fundo · "+d.Background:"",
+            d.Accent!=""?$"Realce · {d.Accent} · Iniciar {(d.AccentStart?"sim":"não")} · bordas {(d.AccentBorders?"sim":"não")}":"",
             p.Apps.Length>0?"Programas · "+string.Join(", ",p.Apps):"",
             p.Debloat.Length>0?"Remover · "+string.Join(", ",p.Debloat):""
         }.Where(x=>x.Length>0));
@@ -165,6 +187,10 @@ public partial class DeploymentPanel
     });
     static bool Approve(SetupPlan p)
     {
+        if(p.Target.RemoveProvisioned.Length!=0&&MessageBox.Show(
+            "O XML removerá pacotes provisionados na instalação de destino. Isso afeta novos perfis. Pode ser necessário reinstalar os aplicativos.\n\n"+
+            string.Join(", ",UnattendEngine.Packages.Where(x=>p.Target.RemoveProvisioned.Contains(x.Id)).Select(x=>x.DisplayName))+
+            "\n\nAutorizar esta exportação?","Nexus · instalação",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return false;
         if(!p.Target.Queue)return true;
         return MessageBox.Show("O primeiro login pode ter privilégios administrativos. A fila pode aceitar termos de pacotes do WinGet, remover dados do usuário e alterar o plano de energia. Revise o script no editor.\n\n"+
             Describe(p)+"\n\nAutorizar estas ações no destino?","Nexus · primeiro login",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes;
