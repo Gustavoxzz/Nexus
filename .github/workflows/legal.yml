@@ -2,7 +2,7 @@ name: Nexus licensing P0
 on:
   push:
     branches: [compliance/gplv3-p0, main, feat/full-upstream-140]
-    paths: ['compliance/**', '.github/workflows/legal.yml', 'src/**', 'tests/**','vendor/**','packaging/**','LICENSE']
+    tags: ['*']
   pull_request:
   workflow_dispatch:
 permissions: {contents: read}
@@ -23,6 +23,11 @@ jobs:
           }
       - run: ./compliance/inspect.ps1
       - run: python compliance/collect.py
+      - run: python compliance/test_gate.py
+      - run: python compliance/gate.py --audit
+      - name: Refuse unapproved distribution
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        run: python compliance/gate.py --release
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: {name: legal-inventory, path: artifacts/legal, if-no-files-found: error}
   archives:

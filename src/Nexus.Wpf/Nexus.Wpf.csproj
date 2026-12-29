@@ -10,6 +10,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Nexus</AssemblyName>
     <Product>Nexus</Product>
+    <Authors>Gustavo Stelzer</Authors>
+    <RepositoryUrl>https://github.com/Gustavoxzz/Nexus</RepositoryUrl>
     <ApplicationIcon>Nexus.ico</ApplicationIcon>
     <Description>Monitoramento e diagnóstico de hardware para Windows x64</Description>
     <Version>1.4.0</Version>

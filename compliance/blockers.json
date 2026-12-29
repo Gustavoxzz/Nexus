@@ -1,0 +1,9 @@
+{
+ "ownership": "Titularidade das contribuições, scripts, arte, marcas e permissão sobre a composição final",
+ "modules": "Fontes, compilação e teste de substituição dos módulos LGPL assinados e bibliotecas MPL",
+ "runtime": "Conferência individual dos componentes nativos, runtime e termos do compilador Inno usado",
+ "native": "Bootloaders, blobs e dependências do Rufus e UEFI:NTFS fora da distribuição",
+ "history": "Revisão e correção por artefato histórico, inclusive fontes correspondentes",
+ "sources": "Pacote reproduzível e acesso às fontes correspondentes para cada destinatário",
+ "validation": "Paridade e homologação em VM, mídias e hardware pendentes"
+}

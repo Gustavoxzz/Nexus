@@ -3,6 +3,7 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
 $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /out:artifacts\InstallGuard.exe packaging\wpf-guard.cs
 if ($LASTEXITCODE) { throw 'InstallGuard' }
+Write-Host "Inno compiler $((Get-Item $compiler).VersionInfo.ProductVersion)"
 & $compiler /Qp packaging\wpf-setup.iss
 if ($LASTEXITCODE) { throw 'Inno Setup' }
 $setup = (Resolve-Path artifacts/setup/Nexus-Setup-1.4.0-x64.exe).Path
@@ -19,6 +20,16 @@ function Invoke-Setup($file, $name) {
     if ($p.ExitCode) { Get-Content $log -Tail 28; throw "$name falhou $($p.ExitCode)" }
 }
 function Verify-Install($version) {
+    if ($version -eq '1.4.0') {
+        $src = (Resolve-Path 'artifacts/wpf-win-x64/licenses').Path
+        $files = @(Get-ChildItem -File -Recurse $src)
+        if (!$files.Count) { throw 'Missing notices' }
+        foreach ($file in $files) {
+            $dest = Join-Path "$root\licenses" ([IO.Path]::GetRelativePath($src,$file.FullName))
+            if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $dest).Hash) { throw "Notice mismatch: $dest" }
+        }
+        Write-Host "Verified $($files.Count) installed notices and metadata files"
+    }
     if ((Get-ItemProperty $key).DisplayVersion -ne $version) { throw 'Registro de versão incorreto' }
     foreach ($link in $desktop,$menu) {
         if (!(Test-Path $link) -or (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath -ne "$root\Nexus.exe") { throw "Atalho inválido $link" }

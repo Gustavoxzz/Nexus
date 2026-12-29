@@ -1,0 +1,20 @@
+{
+ "LICENSE": "45b671072cb01ccffc5a649c152b61ecb5a986aea708170e6efac48858e0a7c5",
+ "THIRD-PARTY-NOTICES.md": "ee5ee7708be2f52d67e29f6abdc37cd87b39f547519b58f98e67dc06c0db5ea7",
+ "docs/BUILD.md": "1efae7475355bf583ed26d9794b20cffb70237a963044ba5181ed59872202ca2",
+ "docs/LICENSING.md": "8fca78458ed061ff470d80b42a448753777ae173ba1646a9e04609587e4bbe7d",
+ "docs/THIRD_PARTY_NOTICES.md": "e20d5aaa2a1e72f4c17028f2e0b18ff93d15ce9f7a51ffb8ba361dc43f97aea4",
+ "docs/licenses/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+ "docs/licenses/Dotnet-MIT.txt": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
+ "docs/licenses/GPL-3.0.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+ "docs/licenses/LibreHardwareMonitor-MPL-2.0.txt": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+ "docs/licenses/LibreHardwareMonitor-PawnIO-COPYING.txt": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+ "docs/licenses/LibreHardwareMonitor-PawnIO-README.txt": "f963dc98b676bda72ebbb0d479a846ab17fff031d8dabb6830a9ceb6ad777c4d",
+ "docs/licenses/LibreHardwareMonitor-Third-Party.txt": "a60d5ee62f4d700caff38566f42874d554b8b530437c72804fb28b958cfbda9b",
+ "docs/licenses/Mono.Posix-MIT.txt": "40bb5cfeacbe0378721f04a6dfc0af8c33c484d13ca7d2c75463614650f65260",
+ "docs/licenses/Nexus-Icons.txt": "250892387edb6e6afeec174eacb3931f30cba8f58ccb18b8437ed27c72b6b29d",
+ "docs/licenses/PawnIO-Headers.txt": "7d13a8f7eec4ce9344dc64da4ba543a1207433f399d1fadf4d5afef167dfd257",
+ "docs/licenses/PawnIO-Upstream-README.txt": "c0933e9986afe65cb8629b2f1f1bf64c765d172f51ca325b0a17037f1fb2e348",
+ "docs/licenses/ResetExplode-MIT.txt": "017bc0c72fdd4a9ecbe63265e41a7928b445e5fa0af4a942ea1b61d25bfe63a0",
+ "docs/licenses/Schneegans-MIT.txt": "4f3c3b929b555fdc7739ddee072ef05bafdaafc5942f3e14496f6aaa72b69c7c"
+}

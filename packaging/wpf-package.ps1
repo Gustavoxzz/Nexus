@@ -2,7 +2,11 @@ $ErrorActionPreference = 'Stop'
 $publish = (Resolve-Path 'artifacts/wpf-win-x64').Path
 $licenses = Join-Path $publish 'licenses'
 New-Item -ItemType Directory $licenses | Out-Null
+& ./compliance/inspect.ps1
 Copy-Item docs/licenses/* $licenses
+foreach ($file in 'LICENSE','THIRD-PARTY-NOTICES.md','docs/THIRD_PARTY_NOTICES.md','docs/LICENSING.md','docs/BUILD.md','docs/compliance/nuget.json','docs/compliance/sbom.cdx.json','docs/compliance/sources.json','docs/compliance/pawn.json') {
+    Copy-Item -LiteralPath $file -Destination $licenses
+}
 Copy-Item src/Nexus.Wpf/LEIA-ME.txt $publish
 $assets = Get-Content -Raw src/Nexus.Wpf/obj/project.assets.json | ConvertFrom-Json -AsHashtable
 $root = @($assets.packageFolders.Keys)[0]

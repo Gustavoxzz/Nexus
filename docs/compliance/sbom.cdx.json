@@ -1,0 +1,3752 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "metadata": {
+  "component": {
+   "type": "application",
+   "name": "Nexus",
+   "version": "1.4.0"
+  }
+ },
+ "components": [
+  {
+   "type": "library",
+   "name": "Avalonia.Angle.Windows.Natives",
+   "version": "2.1.27548.20260419",
+   "purl": "pkg:nuget/Avalonia.Angle.Windows.Natives@2.1.27548.20260419",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "975ee72375d50cdde8327a637f6a67989834613c0ae26e8d2ec9ff8ad0230cc74e6d317137bec3e45d4cf6c44c49f562498dca29cb1ed5139ccf082858b26c9c"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.BuildServices",
+   "version": "12.0.0",
+   "purl": "pkg:nuget/Avalonia.BuildServices@12.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "98748d998cd29794f27252096031aaca01934c87fab56393af4ba0299efa9204494fae498e6696cb3081fad7d50d500880caa9198da18509a404ce2b79ba9fe1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2023-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.Desktop",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.Desktop@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "d19bfa0f77b6c45cbf40310d76bbd98db12d4ca845c11c982890412eda1e331ad7baf06bffb4be41c948a0811047657b76218b7dc642417a49db4b65dd82e3e0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.Fonts.Inter",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.Fonts.Inter@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "eaca16cb587caadc667de0753ec481d543dc41d09b4d709639994719bddbad293e78f0ba4b31bd44e5fb04b738bf602a600530f8832773c136397a75fc09d6f9"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.FreeDesktop.AtSpi",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.FreeDesktop.AtSpi@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "7680dc7f2201a9974c2bb25769357d1913b29116d24a08b8c74ec0fdc9fee08f6a1473978d6750672c5d67c1babb2dca73cd699c88b32258c2a6d39dd2e62bcc"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.FreeDesktop",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.FreeDesktop@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "9b2f43a9071275208611c4bd1327a7f1759faebfd00a8366889e6293c2361011ed8a90c5843003d02ace26a8f981fd95787ea13e2d73b39c83c49657e1e25d0f"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.HarfBuzz",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.HarfBuzz@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "b2300a943491ee36b92924eaa8ff361f95228a8f02ac7e48b34993851660b27bc28f4075a73d2a36eecd1ee0cb2b92f5b68e4a3e19b32684ca011644e3811f2d"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.Headless.XUnit",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.Headless.XUnit@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "8f27441a3e1d9f506a276b731a2bacf27f3d34c70751c575acf8d8da3c1124c566d208e4d5ce17b3fd5ee4035b6237bdc03f595eca6ba5e2eec94036012c7739"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.Headless",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.Headless@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "24a76734919dcce6179ab1085ce87372f476055818ecc5e97ec2080b4a56e386636cac3d87cb4135514018b8348bb597ff554e1abac0163ccfd46457c1735fe2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.Native",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.Native@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "2258501c97dcbb353f90c3c89e4d0708e7058e06e428a5ee92d6c4d4f6734d2b3085bdef422f82514e0b5218bb648e30308a9a3c82c8ce71bcccbf7f2030facd"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.Remote.Protocol",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.Remote.Protocol@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "07d1a42374d41083513ecfb35164993fd430d94f465916f829836072fcbf579b38cae3d40d17d6185c1cfdeabbda860001a5a33863b42e05d8644ef3a04caf83"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.Skia",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.Skia@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "e9638f643a3340945df872fe7caac550c6abb5fb7131fc7ed40ad2d15dd5f877dcd9774a352f6522693b558e0ea1a8494147403695bfdff824694839642244e2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.Themes.Fluent",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.Themes.Fluent@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "6caf8111ef5e3915649db7cd0dc8e4dd7147b60908a933a7c93e125f920c92f37f65557879bcb731c96aa5ba196a6df62892e91b12ed785965d825a683925d74"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.Win32",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.Win32@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "1f0e714a58c5485a6f30cf5e4b82836f94b26087d4561b075f869cb31d12d69c8e66afb9dd5bebd8cbb717438fce82ac476d8a56d2bfbdc2988de7ee87a38ee8"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia.X11",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia.X11@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "1a038d982483fa0563dd6c026ad61fd213dcfe4b9ee801e80e96d9da647ccfc040c255ee852680b0439f46b7df6f7cd1b3f8f2dee6c93bdcd6ca94b0c06f4243"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "Avalonia",
+   "version": "12.2.2",
+   "purl": "pkg:nuget/Avalonia@12.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "410aa4cb3540f5ffe3af4d563f9d3607fdaa20aefb055006c16efa4738b60f84604cefb440e70dd6e75b984db0083c54835c84d6c928ef14905c1c6a4f22ddf8"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
+   "author": "Avalonia Team"
+  },
+  {
+   "type": "library",
+   "name": "BlackSharp.Core",
+   "version": "1.0.7",
+   "purl": "pkg:nuget/BlackSharp.Core@1.0.7",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "2db11ce30d2867bc38a7afbc3a33d9830b095b8ef469046e619819f5a30dd8f5bd47bf695b73a7650df6015571ff6d6bb2d5fd98a6d768e2d6a52031a00358c5"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MPL-2.0"
+     }
+    }
+   ],
+   "copyright": "Florian K.",
+   "author": "BlackSharp.Core"
+  },
+  {
+   "type": "library",
+   "name": "DiskInfoToolkit",
+   "version": "1.1.2",
+   "purl": "pkg:nuget/DiskInfoToolkit@1.1.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "bcde3ab2fb758500e49b6ebda7a0b37f00e96ff7dbca9f28350b9e3dcbe3352af23cb7ecc4825953c6a61218abfb1e5bb0a774ca63974f24b33f014ef28d1da7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MPL-2.0"
+     }
+    }
+   ],
+   "copyright": "Florian K.",
+   "author": "DiskInfoToolkit"
+  },
+  {
+   "type": "library",
+   "name": "HarfBuzzSharp.NativeAssets.Linux",
+   "version": "8.3.1.3",
+   "purl": "pkg:nuget/HarfBuzzSharp.NativeAssets.Linux@8.3.1.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "448e80d4b826a28537d3ee1023216de6b9810b33f45734d1fb9f3b209486bd822c1c75a56a116e7e2858c6dada2dfb08856ec8f1d9fafb15fe0d91b280e3ca59"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "HarfBuzzSharp.NativeAssets.WebAssembly",
+   "version": "8.3.1.3",
+   "purl": "pkg:nuget/HarfBuzzSharp.NativeAssets.WebAssembly@8.3.1.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "c3641f74d9bd533fec51ad01e43f8e9d5421caadc6fdf06aea26d031d581950aaac21d20d3fe63dd116f62a640991679f91cef8d57bca3c48516759851292ec4"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "HarfBuzzSharp.NativeAssets.Win32",
+   "version": "8.3.1.3",
+   "purl": "pkg:nuget/HarfBuzzSharp.NativeAssets.Win32@8.3.1.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "6f1f0213c26cf97197f0f5310070810c4391b7969a058b4c3781ebf5016ce7b5e2b6187aca353262a92c8b31fa7910e1264c2c188f925d698f98c9bc9590bd3f"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "HarfBuzzSharp.NativeAssets.macOS",
+   "version": "8.3.1.3",
+   "purl": "pkg:nuget/HarfBuzzSharp.NativeAssets.macOS@8.3.1.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "28f4ead319ec96423a9c0a348e1de9b5c40f26f659afb3166176b68d47b84a71dcf6af8994712598d5e9d2c7c5a224e0a025fb58e62962cbabca9b87f467a1c7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "HarfBuzzSharp",
+   "version": "8.3.1.3",
+   "purl": "pkg:nuget/HarfBuzzSharp@8.3.1.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "346676f9954d3ccf8d74707f6ac5b4ff29169e0c875b072a8eb6cdda70de1f507f6a9b4f1a509497cc24436712271c397dd5a076620f98db933d6a4bc0d5575a"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "HidSharp",
+   "version": "2.6.4",
+   "purl": "pkg:nuget/HidSharp@2.6.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "51c1afb675c571ab701c15ebf9e8bc1845ef83fff08c6983190e97bdbfbb338bc78d44408522c827e75266fd019c08501293651fc1b83fb271627307f00a61e2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "copyright": "Copyright 2010-2025 James Bellinger",
+   "author": "James F. Bellinger"
+  },
+  {
+   "type": "library",
+   "name": "LibreHardwareMonitorLib",
+   "version": "0.9.6",
+   "purl": "pkg:nuget/LibreHardwareMonitorLib@0.9.6",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "5b8850e496b9d7fd5c10366787d906e541c50708e3636fa8229494852b207985ca44a7b3ae4c37b0416b85092b3aea39df1917c9f595f1912b32a42e1aa58831"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MPL-2.0"
+     }
+    }
+   ],
+   "copyright": "LibreHardwareMonitor",
+   "author": "LibreHardwareMonitorLib"
+  },
+  {
+   "type": "library",
+   "name": "MicroCom.Runtime",
+   "version": "0.11.7",
+   "purl": "pkg:nuget/MicroCom.Runtime@0.11.7",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "cc2c2b6c7a9713beda479f9f321f9654305f9c0152ab0b02ebda4cf62badcaebb11965c007429e021857eda916b2a45c5d26e044dbd1b15c1e5cfdb355e55a12"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright 2021 \u00a9 Nikita Tsukanov",
+   "author": "MicroCom.Runtime"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.ApplicationInsights",
+   "version": "2.23.0",
+   "purl": "pkg:nuget/Microsoft.ApplicationInsights@2.23.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "9d602b5194dd53b8aa64bc9c2ca59ed130e6b38f0a28613aa4e347dad7ab60d6bc4445e2aa2c6b30e91fd6c9390c718c6944ea38d5366244b84805c184b4ad83"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Bcl.AsyncInterfaces",
+   "version": "6.0.0",
+   "purl": "pkg:nuget/Microsoft.Bcl.AsyncInterfaces@6.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "51c4a33ecb2df837c07491950ecbb7e3a157d1c8b46a1fa5c37591b67d7c354c04a91b7bd0768e43b948ef6bf2dfed4bc6da88dd3e465b0577f6b412ac2cc07a"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.CodeCoverage",
+   "version": "17.14.1",
+   "purl": "pkg:nuget/Microsoft.CodeCoverage@17.14.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "a664eb85f148a299731556e157052ab93fbbec26c61fe878ff7981a5d988958b418bd9c007e90a23a74ddc0fe75780c58b7c0b2f1fc194720f2be3246d0e93a6"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Data.Sqlite.Core",
+   "version": "10.0.16",
+   "purl": "pkg:nuget/Microsoft.Data.Sqlite.Core@10.0.16",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "bab42d380f03c1f99c8135d65b25f39ef935524564603cfc8addc04ffe86e846790911230673d41675f4393078dea55e2d161abb99ecd42672e71b22f55039cf"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Data.Sqlite",
+   "version": "10.0.16",
+   "purl": "pkg:nuget/Microsoft.Data.Sqlite@10.0.16",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "f7c6b3b2d532f10576c7bb2efaf63a7d3462103067cb590177ebfe4f35db234808b7b3df4c7a12161fe3acf28ab160aa59234d9bdd5dd0bc4ae40e6051c2d699"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Diagnostics.NETCore.Client",
+   "version": "0.2.510501",
+   "purl": "pkg:nuget/Microsoft.Diagnostics.NETCore.Client@0.2.510501",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "8eea2a258303b3e951aeb6723a45d73089891e7782176ddcbaf3b8c1a1517760ecee3f99b8620f6c99b463fcf3df805d79a1a28b0196ada3149659f4e56d4f09"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Diagnostics.Tracing.TraceEvent",
+   "version": "3.2.8",
+   "purl": "pkg:nuget/Microsoft.Diagnostics.Tracing.TraceEvent@3.2.8",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "403b5010e68007f6ed79c620fd14b4b05b1c005b6da9f6eaab3b79f91d0cdf1d9e3d87dfe6a70ade6788c86b314fae1c59c68394ae22e781284c5ef8e5e86444"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Extensions.DependencyInjection.Abstractions",
+   "version": "6.0.0",
+   "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@6.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "c65ce2d886111091f7fe6ebe954ad096e8f35fcc038ad9b84069d4bba9145d340058fb9963c8beb6270525bcdfa9a7ad2c0e8a47facee84c3f1ee603f9bc627e"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Extensions.DependencyInjection",
+   "version": "6.0.0",
+   "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection@6.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "93a3d640cba80431861ce413b72a22b36bb8030c95708c0bd8b6922e54d9426d8261c275a716edea37c09e95a6cc4340ff07eb61123f5fd0d32e852413802c2f"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Extensions.Logging.Abstractions",
+   "version": "6.0.0",
+   "purl": "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@6.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "fc78205816d3c32f1381e6c6497e43059db89dd8738bddec1d4043bcfd48c5b643ec50e8918cdd02bebebdb5868f0d9701f476109d6c7ca528b698c79c558fc4"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Extensions.Logging",
+   "version": "6.0.0",
+   "purl": "pkg:nuget/Microsoft.Extensions.Logging@6.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "7886f28f8d100e0d4d0f3d07056d12e5fdf0acb5672969c327f26d67ec890c59c38fdd15a0fba83e616479a5ebb6efb470a9b9191030a037fe7415972b44d476"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Extensions.Options",
+   "version": "6.0.0",
+   "purl": "pkg:nuget/Microsoft.Extensions.Options@6.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "7735cdd3e5750328ce7b6c5c27ce906e8db7dca1ee2c46349e37ff3f62b0f127c953e778e47352d9cb49767127ad66ccf587b678581a0b9323f68b51314e88b1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Extensions.Primitives",
+   "version": "6.0.0",
+   "purl": "pkg:nuget/Microsoft.Extensions.Primitives@6.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "f7e3e7ce64057c414d47d2766834df2461aea528478ceb86c38554bfe241d38e1b8921eb9e6088303fa624799bd87ed8af2adf0445c3babc50e3b80965d08a35"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.NET.ILLink.Tasks",
+   "version": "10.0.16",
+   "purl": "pkg:nuget/Microsoft.NET.ILLink.Tasks@10.0.16",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "43d229b7a6ff70bd8a7fa6f1bb8df6c6351471cbf305cb14abfe0a8bc6be65c0efb36573e14e23995cedfe238a7c5a281179a22d2e0d40f829fc698e9f2f32fd"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Core,src/Nexus.Persistence,src/Nexus.Platform,tests/Nexus.Tests,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.NET.Test.Sdk",
+   "version": "17.14.1",
+   "purl": "pkg:nuget/Microsoft.NET.Test.Sdk@17.14.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "1c92aa28e13ebec857adad9a107a62d93971617ed9f5515892bf84e6bc04bc70bc7885e2c8ef8af64366f2f98da26ddedab039e96ab153efcdf4d2652c65ec25"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.TestPlatform.ObjectModel",
+   "version": "17.14.1",
+   "purl": "pkg:nuget/Microsoft.TestPlatform.ObjectModel@17.14.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "c533f55ba322e925a6bb17776be8e3f46f54a02f39d161b0654a6cd566a1f6bd59c605e17497e3d50a832c99058c70c2bcde36a832f63ece4a8d0616514d3371"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.TestPlatform.TestHost",
+   "version": "17.14.1",
+   "purl": "pkg:nuget/Microsoft.TestPlatform.TestHost@17.14.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "77bf0b3f318a909c2c257010c2c6c927b2c4ec3d7007eac0ca11c701a38317e443490d0d80c8c3164480d438f0d7c56bc4eefa1a52808d152197e1fc34bf19f9"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Testing.Extensions.Telemetry",
+   "version": "1.9.1",
+   "purl": "pkg:nuget/Microsoft.Testing.Extensions.Telemetry@1.9.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "368e40b9d64c9926feb8d5e39602f6cb7fecb470f6213e2ec6a739c87c2413efe736ec7d8db29c68932f729f52c203f80d50fc2fdfcfdce533f269a672f10875"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Testing.Extensions.TrxReport.Abstractions",
+   "version": "1.9.1",
+   "purl": "pkg:nuget/Microsoft.Testing.Extensions.TrxReport.Abstractions@1.9.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "00be3a5ded56062f3936d77898d3ef6ade594ac676b9e8e256aa0a0b2a6bf09df02b47a5039c49dc03781bf438188c335059e0819a07fc30639ebf49d7c20efe"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Testing.Platform.MSBuild",
+   "version": "1.9.1",
+   "purl": "pkg:nuget/Microsoft.Testing.Platform.MSBuild@1.9.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "a1352dc91e17fecf72b6e88d036f451ac342087d2b36663959d9b5e0d08a2e34ccd5c4fd79d552940fab192fe6566bac3ea70fd25ff1f6a3a7317835eaff3b45"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Testing.Platform",
+   "version": "1.9.1",
+   "purl": "pkg:nuget/Microsoft.Testing.Platform@1.9.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "41a7cdb4d4a6108d336b375e6e7b089032a616d4d2a66c7fe4f2ce8d4456c28cdc3dbdedbd1c73a2c4122fcc7060d33588f8612a2064b1767245213608e8acac"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Microsoft.Win32.Registry",
+   "version": "5.0.0",
+   "purl": "pkg:nuget/Microsoft.Win32.Registry@5.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "743a0a8b43e70f3df5c80c844df467b6c2c0ad3955015cd4cc222fbc40ec0ecb9cae5df70e5f292091b4e9e3d3253237b46a5ec874bd0aaec5a1cfece0478a72"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Mono.Posix.NETStandard",
+   "version": "1.0.0",
+   "purl": "pkg:nuget/Mono.Posix.NETStandard@1.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "bd237f2f5b9a5702ac88b6bde5b62ed921a4174898df131b9537f173c6a54b388fb957c9a63de0795a8718003be49edc66432e2a91558a4cfcd8ba3acba2cb74"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Newtonsoft.Json",
+   "version": "13.0.3",
+   "purl": "pkg:nuget/Newtonsoft.Json@13.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "1eb0b9057765d3420ff73795fb467ce3c4163c0a02afd3f76c311982e23e8242dc04a00ec62c7fb4b1000070be52f0cd3efe1ad9dd7c94e45e1cc39a80f6becd"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright \u00a9 James Newton-King 2008",
+   "author": "James Newton-King"
+  },
+  {
+   "type": "library",
+   "name": "Newtonsoft.Json",
+   "version": "13.0.4",
+   "purl": "pkg:nuget/Newtonsoft.Json@13.0.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "a5d80d34c6a2df3bf9d56e5aab6ebcb2e8d7532c7b48d744d9b8f5c197168c042b28c159576eb495ba98a29d5dd8633aec923586e2d1c31a3d66a9df17f942e8"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests,vendor/Schneegans"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright \u00a9 James Newton-King 2008",
+   "author": "James Newton-King"
+  },
+  {
+   "type": "library",
+   "name": "RAMSPDToolkit-NDD",
+   "version": "1.4.2",
+   "purl": "pkg:nuget/RAMSPDToolkit-NDD@1.4.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "a6a2309ff1ea5c59d6e0554ac9baba81987760ad7838e2c65a4819cc375ec230089c23aef3a10ed8bf85090a3c8f5fefd6c2b0bfebe05f9a677a1c72ae525827"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MPL-2.0"
+     }
+    }
+   ],
+   "copyright": "Florian K.",
+   "author": "RAMSPDToolkit-NDD"
+  },
+  {
+   "type": "library",
+   "name": "SQLitePCLRaw.bundle_e_sqlite3",
+   "version": "2.1.14",
+   "purl": "pkg:nuget/SQLitePCLRaw.bundle_e_sqlite3@2.1.14",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "63a2bb9beece0c5986c000bf029258ddcebc46ae163e0a088f818e71e6a0693a30e6d2f3689c03f629ef496cd4f1b48c4dc28e475d356b565a5342d0e52a17fd"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright 2014-2024 SourceGear, LLC",
+   "author": "Eric Sink"
+  },
+  {
+   "type": "library",
+   "name": "SQLitePCLRaw.core",
+   "version": "2.1.14",
+   "purl": "pkg:nuget/SQLitePCLRaw.core@2.1.14",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "2eac8f99cdfcb139d91a2bdab6b27dd7c0e19e8851e12520f88fbda6cfa762b877542d6c45a923a5b25f8912c746cb514fb3bd97e04e3ffcec7abf2fc3ea8f3f"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright 2014-2024 SourceGear, LLC",
+   "author": "Eric Sink"
+  },
+  {
+   "type": "library",
+   "name": "SQLitePCLRaw.lib.e_sqlite3",
+   "version": "2.1.14",
+   "purl": "pkg:nuget/SQLitePCLRaw.lib.e_sqlite3@2.1.14",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "877d9fefc521306cebde5da43bcb75faaa7b22da9f6e6c801532e3047a8bd77fe435e28e47a2ba1613907bf80ece51e751214060d52ddc9a153c0123151201f6"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright 2014-2024 SourceGear, LLC",
+   "author": "Eric Sink"
+  },
+  {
+   "type": "library",
+   "name": "SQLitePCLRaw.provider.e_sqlite3",
+   "version": "2.1.14",
+   "purl": "pkg:nuget/SQLitePCLRaw.provider.e_sqlite3@2.1.14",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "e7796b1d32a8cf98c29b05238a2603fe6654af7e1708093e09dd93e5f06b086b3bcc8f79e9c052a2e5a85f9a303baed0038e58973b1629250913f0237398756d"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright 2014-2024 SourceGear, LLC",
+   "author": "Eric Sink"
+  },
+  {
+   "type": "library",
+   "name": "SharpGen.Runtime.COM",
+   "version": "2.4.2-beta",
+   "purl": "pkg:nuget/SharpGen.Runtime.COM@2.4.2-beta",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "f65c4314c89ea6aa379494333128c408220e35e09cd9fdc3ae89208fa1edad32d970949fb4d81c2db0fafe25d88f68a9864c20ad96f5a0bb03399c6815991ac1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "(c) 2010-2017 Alexandre Mutel, 2017-2023 Jeremy Koritzinsky, 2023-2024 Amer Koleci",
+   "author": "jkoritzinsky"
+  },
+  {
+   "type": "library",
+   "name": "SharpGen.Runtime",
+   "version": "2.4.2-beta",
+   "purl": "pkg:nuget/SharpGen.Runtime@2.4.2-beta",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "9e24ed580528bf517bc19180955784bd6f939eabe0e724e6848eebc6662ed94b68caed936c2f6d596a54a4cb343d083996ee6cbe8629080ced363c42a8c14fff"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "(c) 2010-2017 Alexandre Mutel, 2017-2023 Jeremy Koritzinsky, 2023-2024 Amer Koleci",
+   "author": "jkoritzinsky"
+  },
+  {
+   "type": "library",
+   "name": "SkiaSharp.NativeAssets.Linux",
+   "version": "3.119.4",
+   "purl": "pkg:nuget/SkiaSharp.NativeAssets.Linux@3.119.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "500c95cdba8d7d9b196ca6f38faf335cbc94c85fd26d32a6cd37ce3baa83bbef9db4850c313ccf05ef283aecd4fc389ec297caa14525392b099aa59ce9b97107"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "SkiaSharp.NativeAssets.WebAssembly",
+   "version": "3.119.4",
+   "purl": "pkg:nuget/SkiaSharp.NativeAssets.WebAssembly@3.119.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "4b51cec6d05b0f86d80ed0367bd587e535fe971a91ad33ef2a3ae3b6d461c671cd36eed863c545a3f2de08feed36aa1303a3d5fbcbecbcd6e6454102da2a7c45"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "SkiaSharp.NativeAssets.Win32",
+   "version": "3.119.4",
+   "purl": "pkg:nuget/SkiaSharp.NativeAssets.Win32@3.119.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "5cea5bc7fe0245e3b6c18b2adaceab6ef75ab9ce9d9ed1b866fe3df6c1c64c9f3b6f065a157b33164c2a977f8521931cf2450f79a8f7331d9ecc8266a3c6b52a"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "SkiaSharp.NativeAssets.macOS",
+   "version": "3.119.4",
+   "purl": "pkg:nuget/SkiaSharp.NativeAssets.macOS@3.119.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "7e004e584a9b634d76c7b80c7c95387b3833e9d7e125bdf467a61d5b7e61f396687b7f7e6bc60d6c00302f6f6284f7d6a29a60e408efc8a3730f5a02be5a96c0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "SkiaSharp",
+   "version": "3.119.4",
+   "purl": "pkg:nuget/SkiaSharp@3.119.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "e7734e49467552cfbdd529b4b829088af87f93b8cea30444ad94f6b085b03c537d98b52f7719c4eab4b8b16a38db9e7e45dd8c594485fa3d0d3191c3e8291ef9"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "System.CodeDom",
+   "version": "10.0.16",
+   "purl": "pkg:nuget/System.CodeDom@10.0.16",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "87d477ce48202575f12b93b8b51d4895eebaa2a05c1ab2b7d07385e1d92ee007e5c494d4facb8315422104d025dfdff0d73d3cebc791b3938e299950688b99fc"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,tests/Nexus.Tests,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "System.IO.FileSystem.AccessControl",
+   "version": "5.0.0",
+   "purl": "pkg:nuget/System.IO.FileSystem.AccessControl@5.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "4b11c1de7b8dae9a6d564faf67f17eece1c4a681d420a28c974d9b52660742bd6bfa095b650c6cee946db1fe0434edbd4d59b64c7dc011e7a9d9f25ccbdda863"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "66cd38999fdd42d68543e86940d0ed8a306cfba68cf63d9f40fa7cccd6537e1f036e854d36fed2c3a807d34853f8f55c021128ce57d3fa7e7d4af9ba520f1138"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "System.Management",
+   "version": "10.0.16",
+   "purl": "pkg:nuget/System.Management@10.0.16",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "c7aa6728dff53925941a8e4f1c7beee9ab5a2a11df52600464c7e3ae5bf217bcbb6ce21d3978445c30c73a8e3b2dfcd2d9030efac8dd821330afb8639544f2e1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "System.Reflection.TypeExtensions",
+   "version": "4.7.0",
+   "purl": "pkg:nuget/System.Reflection.TypeExtensions@4.7.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "5726e968e41086a13ab221e9a4c92d8df181c35182c2f0aa8ae7ea98ff05d678fb7d350db56df92ce12ddd465312c1027e8f842c097ff68f67271dd4f758bbbc"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "Tmds.DBus.Protocol",
+   "version": "0.94.1",
+   "purl": "pkg:nuget/Tmds.DBus.Protocol@0.94.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "d7560cafb16701b2fcddb4265719616c8287bd22f18cef350f5d848f440c4865cc0d3c4d03d31339ae0c431c78de7bf97a5fde7ee3c7c33cab8fa6b985ada0ba"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Tom Deseyn",
+   "author": "Tom Deseyn"
+  },
+  {
+   "type": "library",
+   "name": "Vortice.D3DCompiler",
+   "version": "3.8.3",
+   "purl": "pkg:nuget/Vortice.D3DCompiler@3.8.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "3a618f3217ffc670fcfc76749acd71ef1485cb3fba7ba9af782aa1bb4122a0c15060a24cdf9fd954b2e8f85201e4aa6cae5aa133f8ef60760f031bb8e5838d1a"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright (c) Amer Koleci and Contributors",
+   "author": "Amer Koleci"
+  },
+  {
+   "type": "library",
+   "name": "Vortice.DXGI",
+   "version": "3.8.3",
+   "purl": "pkg:nuget/Vortice.DXGI@3.8.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "31b0149d3790e960fdf5cb4076b8f90903b623ba1a6b1d0ab767957564948f46d83fd11dd3bdbafacedd2077b8fadaa1a6620d5bf75c3edd2636d73bda8f84d3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright (c) Amer Koleci and Contributors",
+   "author": "Amer Koleci"
+  },
+  {
+   "type": "library",
+   "name": "Vortice.Direct3D11",
+   "version": "3.8.3",
+   "purl": "pkg:nuget/Vortice.Direct3D11@3.8.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "260154b30bb69a0ad2c1c7742911760277de13955b30481c89c9b13c3d60db25f2a263c81db9d7df095d04d1cf3b3cc3d14442d5627fa4ed7299f8b78a6670be"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright (c) Amer Koleci and Contributors",
+   "author": "Amer Koleci"
+  },
+  {
+   "type": "library",
+   "name": "Vortice.Direct3D12",
+   "version": "3.8.3",
+   "purl": "pkg:nuget/Vortice.Direct3D12@3.8.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "cb70821868c83b6ea337035ef835c79edf0c78f08350f2d1273ffe2d27a2d9f37ed1383bc84244fe3cf6871bbd86983264d41b398765ddb030ab5347b6c9b845"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright (c) Amer Koleci and Contributors",
+   "author": "Amer Koleci"
+  },
+  {
+   "type": "library",
+   "name": "Vortice.DirectX",
+   "version": "3.8.3",
+   "purl": "pkg:nuget/Vortice.DirectX@3.8.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "9cac126afbf4c39ac317ba6b49e7ea0153c3713caaadf6712853157edb625cf7e6eb655d03fd5df9bdcf8426695b8c4eee35dccd70f08d0756803d731acbccf3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright (c) Amer Koleci and Contributors",
+   "author": "Amer Koleci"
+  },
+  {
+   "type": "library",
+   "name": "Vortice.Mathematics",
+   "version": "2.1.0",
+   "purl": "pkg:nuget/Vortice.Mathematics@2.1.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "28af928cd4ae29d3fecdb6af7a4b9b8bebda79bd49a3893ced917a08c9155a3afa46327073ca5e56d9a0cd75c320ccb8642dd9212ca4de5958deaeb92123a405"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "Copyright (c) Amer Koleci and Contributors",
+   "author": "Amer Koleci"
+  },
+  {
+   "type": "library",
+   "name": "runtime.android-arm.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.android-arm.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "e96e2a657d17ec517e3c733d29a6b966c4cb706240cc253b141e138f2d6f4e0dab5081230ea8a3593b69cfcbd8ea007365a1beb43d3f10a5321a77eae9dfddfd"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.android-arm64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.android-arm64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "e0e74d8360eed64be6d1be2d484ae4038c1f1f7d989a052a7922f37a493a35d091eb56eb0a9e2fb6d4c99747a964cc1b469a57bb2fe363ba55d16b4fe329a77d"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.android-x64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.android-x64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "9cfef12520d2a9192d57890477492be27d31873245b908e1ecbfc082b281dc2e102b94c0ffc362989993975a209e0be75e7daf8a51f61e4fa478122fba819608"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.android-x86.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.android-x86.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "7ff9deaa28e8569825fcf72b5d878b35f082dadef85d821c687bed49a177cda21d27785fe70af0442f60cd82d71d12e0fe3e0346c087130f2b96ec7f74d87b5c"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.linux-arm.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.linux-arm.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "7308909b2f7965de362b890ccc3b7c1a45cd2875839116482326f732d791ae024ab9b1f60cc03a558dc9885791fb5850ee2df50a4f9d632b7cc14904959fcdad"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.linux-arm64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.linux-arm64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "704c7e5e6d1934fb2ea184c5c1767aa91b2dc1743bbc98db6f78d6ce8e6ce7121e120a530dd7e25234e02b71a5eb5f265a06fbf869fa56de694f4ed1c450b6f1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.linux-bionic-arm64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.linux-bionic-arm64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "901db5b0dce52a04e3dd5fcb6619d32c5b958a218ab648941b619d116fb3de375e52d468c6a0415ebcb332acb4a143b2e627415b6a40e9b87e88b19a8fe19384"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.linux-bionic-x64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.linux-bionic-x64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "fd477b1187699c1189ff1ec376a545109390b4471ff6bb03ebfd62c9404935f861b3c2658d92dec091e9d5c5ebd4354269659cf6349621ce20f90a4c72dff6d8"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.linux-musl-arm.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.linux-musl-arm.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "a41b9bba49265c3f5ee09bb4d386c41cbdd31399986a138d095c2b2796feeff723f2c9926361f9b0a4f251189517511f5f9e723912b24f24377402c0e724d396"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.linux-musl-arm64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.linux-musl-arm64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "f8547a4afa59c9aeba5afdba31510ae25da09e37d99c1554cfaef979a4dc310fca580cbe18c68fca145a0483274097f981fbaedf1d6a81e033a6678590e3c607"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.linux-musl-x64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.linux-musl-x64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "11ed579ce48a81e24605c9ddecb2cb9325c46c4fc9729437a5495b3d7aae825d180f9e6356e6e961e6f319823e8a5ae704b091895d0147cdb66f65e67ab20a1b"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.linux-x64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.linux-x64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "53e66bd4ab810c8230811da04cc15b040b64af85a729d117c669273dadd7f10cbaa028b8f8c4d19aadb399387bc315d05d376685f5e0dadcb2ec3b951ed07ec5"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.maccatalyst-arm64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.maccatalyst-arm64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "f724e087764a0814c610ee184bbea0fcad79b36a9275e1190ea5ad7a2c543de46c113b2e054c143c5dfd164dfd38f95183086a12e86d1f2d477fa0523844df02"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.maccatalyst-x64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.maccatalyst-x64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "d20c6a519610d53d68e55ce0c8430a8923ca26d3db95e1769db8d96b940a650bcf81296b6452fe16b5b82f2c08936b1c3a95eef9577932ff0018657bb2585858"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "ed4dc75b427301e83d3d669805cc962c532ad9149ec6027cb95091dc4d9054927f2199d14f4c18461c84c77cc149b298ccddca13a30389177a08de2147b624a8"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.osx-arm64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.osx-arm64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "aa71235e521acf169102105eb7412ea56a0943d3cab178d386930a18ffd9b028d980711bfb3b3dc1fb7cdb0636ece6a0c8f38283d0f88491d62ade4b4db24d66"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "runtime.osx-x64.runtime.native.System.IO.Ports",
+   "version": "10.0.3",
+   "purl": "pkg:nuget/runtime.osx-x64.runtime.native.System.IO.Ports@10.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "2f581c38be6471f79eba32906ea266a5e4cbb13d1ce8379a27dc3a3d8f6867efd6112cb26be663ed2b4a82e5d1e63f77a37a3ce858dc374e72b9fa680b3ed1da"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
+   "author": "Microsoft"
+  },
+  {
+   "type": "library",
+   "name": "xunit.abstractions",
+   "version": "2.0.3",
+   "purl": "pkg:nuget/xunit.abstractions@2.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "a68b7523860ec655a321be639b0bef40d6d3ad9de5250fa35069068d613784414cd25e603a70564be1f7aac7b1ebcb3970ee7683ee38be91b3840b7ee36bf02a"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "author": "James Newkirk,Brad Wilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.analyzers",
+   "version": "1.18.0",
+   "purl": "pkg:nuget/xunit.analyzers@1.18.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "3ad14c1cdf32a887183fdc1c548809aead3501f4f18a38c0a950f2fd6790552cab0c2d51cc159e40fced2f8f43376b325d16a1f136277ef934df9b3b2fde4465"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson,marcind"
+  },
+  {
+   "type": "library",
+   "name": "xunit.analyzers",
+   "version": "1.27.0",
+   "purl": "pkg:nuget/xunit.analyzers@1.27.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "cbfa7121068bbe4fe4c40a039195bd1a71cb084ab3c25e535b4bed5f7a707b24298e2cc1f72dc35e16fda64c36746794aa12e3b31bef24cd64f3d268c14eb3de"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson,marcind"
+  },
+  {
+   "type": "library",
+   "name": "xunit.assert",
+   "version": "2.9.3",
+   "purl": "pkg:nuget/xunit.assert@2.9.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "fcaab6f1f084ecc8ce578d982d5440273445d16984aac99f966d1c7e93231adcd0da5479998563d7f8b463cb8300e2dcce42f7fe302baf07a17cc0f462880c00"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.core",
+   "version": "2.9.3",
+   "purl": "pkg:nuget/xunit.core@2.9.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "062004bea1afca67b5f70134c1329d0031fe365a18aa292253499c9e688dc97685f47c87984eacaffdc30b9be706482c59a13ac8fc96b332923d202959d45579"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.extensibility.core",
+   "version": "2.9.3",
+   "purl": "pkg:nuget/xunit.extensibility.core@2.9.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "91fdec8b46139f66bc27c79935bfb3169c1fa32bc8ad0ee2bcd939658039cae624d5b12d31ee03c49d8217faac4609849c3afb3275b59b1ca505a1d3678a84ac"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.extensibility.execution",
+   "version": "2.9.3",
+   "purl": "pkg:nuget/xunit.extensibility.execution@2.9.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "c8c6fabcc112952ac4dd67e3ed5e9c8d0dd2e135dd5e946a61e344237cec5f7d6e4ec18c263130ea80f9179bb57079cca6d8e11040a79994ac3f107a0a16470d"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.runner.visualstudio",
+   "version": "3.1.5",
+   "purl": "pkg:nuget/xunit.runner.visualstudio@3.1.5",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "b4a8bb7524f03f89b99bd7973ccd8899ee0a9fbc4d7f8c78cd3f6c74b3bf1b88595674024623135a8499a88fe961355e236ee83cfa8704a608fc38c9f46b1880"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.v3.assert",
+   "version": "3.2.2",
+   "purl": "pkg:nuget/xunit.v3.assert@3.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "04f72206086010468937f246d3441f0980df11f9cb81085f9d8132fa3d62ce878754d61de7edd69bc189e89818cac3a1a413d8184fac6dfef926dad173b8eb74"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.v3.common",
+   "version": "3.2.2",
+   "purl": "pkg:nuget/xunit.v3.common@3.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "1e3efbe4f107e864db6e0d307ca46f1b684db290c2bd31fd8ab5e11f8a885a076b392575b1096a3e27be0cebc57a282c160d9fc5233764069a08342cf8aade14"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.v3.core.mtp-v1",
+   "version": "3.2.2",
+   "purl": "pkg:nuget/xunit.v3.core.mtp-v1@3.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "19ae5a03609af64b73fb9937839ba4cf07dec70a2ac0352957acfb6ad48452faad77a26ec9b5355e8a47aa0d6815defc41d4df660644f61e6c1e93b8a98222e7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.v3.extensibility.core",
+   "version": "3.2.2",
+   "purl": "pkg:nuget/xunit.v3.extensibility.core@3.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "b2b63ccffa0c3ef87fb7c6b1b4ed83c2b1da8e114c1fbb67a8a8a576f62b55021f2028bc7ce9f7c880569153c072b2a61ccc2f5d127f5ec40cdd5311e833987d"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.v3.mtp-v1",
+   "version": "3.2.2",
+   "purl": "pkg:nuget/xunit.v3.mtp-v1@3.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "3b8d5a03360a053e4f5aa0136b5a04595342c84532a45438bdae8ad24cf7edd76e57710acd734c695d949c486e7f353809c7b5237de0834a25752f2d18be48d0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.v3.runner.common",
+   "version": "3.2.2",
+   "purl": "pkg:nuget/xunit.v3.runner.common@3.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "fe19079100b31abba07a53807a1a6b9bb44859db1415598855a0fa8c31fff033460b299394a28f4db1a8903e5ccdb01fa9f7b1e3b9813f4b1bd336c7630acefe"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.v3.runner.inproc.console",
+   "version": "3.2.2",
+   "purl": "pkg:nuget/xunit.v3.runner.inproc.console@3.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "ba558e752bc293e6cf5e28c967bddbb61f4dca8387b00b3564ebda9986c2903e0334b5ff05ddbd55ed99354c016cad0ca9f2185971d9562cbf1caadd102fe2cf"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit.v3",
+   "version": "3.2.2",
+   "purl": "pkg:nuget/xunit.v3@3.2.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "2fee3fe32d14a9c83cfddea17e7c619f08788fd15a7942ef79f4f0ae4df4aebd68e27fef74f7f2510f24d32cc7f15271edb9851240dd7117dbb5b8c41e569870"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.UiTests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "xunit",
+   "version": "2.9.3",
+   "purl": "pkg:nuget/xunit@2.9.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "4e55d00629cadf92e938f28702a6cb638c6511e9fd4c169f8ecd15e4a9c0e3066ca102d02628ab091e026c85ef387f0dce45b861e24a3f93ff067ae8766d21f5"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:projects",
+     "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "copyright": "Copyright (C) .NET Foundation",
+   "author": "jnewkirk,bradwilson"
+  },
+  {
+   "type": "library",
+   "name": "ResetExplode",
+   "version": "d5df989fac07141c17aaa3262bddab2ac196cd29",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "scope": "required",
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/GustavoReset/ResetExplode"
+    },
+    {
+     "name": "nexus:role",
+     "value": "base, excluding Drivers"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "PawnIO.Modules",
+   "version": "e12a858d952461ee2e919897cacbff7f905fe370",
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "scope": "required",
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/namazso/PawnIO.Modules"
+    },
+    {
+     "name": "nexus:role",
+     "value": "12 modules"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "PawnIO",
+   "version": "9d52965895588b0ffa3703b72eec75ba19f4ccc0",
+   "licenses": [
+    {
+     "license": {
+      "name": "GPL-2.0-or-later with exception"
+     }
+    }
+   ],
+   "scope": "excluded",
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/namazso/PawnIO"
+    },
+    {
+     "name": "nexus:role",
+     "value": "external reference"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "PawnPP",
+   "version": "8caadf22f4296a545d0c40346914616e252ffe4f",
+   "licenses": [
+    {
+     "license": {
+      "name": "MPL-2.0"
+     }
+    }
+   ],
+   "scope": "excluded",
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/namazso/PawnPP"
+    },
+    {
+     "name": "nexus:role",
+     "value": "external reference"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "Rufus",
+   "version": "bed2c33669048a432c7135441d8cbcae72fd315f",
+   "licenses": [
+    {
+     "license": {
+      "name": "GPL-3.0-or-later"
+     }
+    }
+   ],
+   "scope": "excluded",
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/pbatard/rufus.git"
+    },
+    {
+     "name": "nexus:role",
+     "value": "lab"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "Schneegans",
+   "version": "cd033fc466bf3ba68c0799eda70796cbb4b7114d",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "scope": "required",
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/cschneegans/unattend-generator.git"
+    },
+    {
+     "name": "nexus:role",
+     "value": "embedded"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "BlackSharp.Core",
+   "version": "c70b735c6cec123ee8a046ac4a0bc6c606f52cf0",
+   "licenses": [
+    {
+     "license": {
+      "name": "MPL-2.0"
+     }
+    }
+   ],
+   "scope": "excluded",
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/Blacktempel/BlackSharp"
+    },
+    {
+     "name": "nexus:role",
+     "value": "NuGet"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "DiskInfoToolkit",
+   "version": "25319eae5781e75bcf141e844ceab2afe94d40ea",
+   "licenses": [
+    {
+     "license": {
+      "name": "MPL-2.0"
+     }
+    }
+   ],
+   "scope": "excluded",
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/Blacktempel/DiskInfoToolkit"
+    },
+    {
+     "name": "nexus:role",
+     "value": "NuGet"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "LibreHardwareMonitorLib",
+   "version": "3d331e3370efb858411f19511373eff65a218701",
+   "licenses": [
+    {
+     "license": {
+      "name": "MPL-2.0"
+     }
+    }
+   ],
+   "scope": "excluded",
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor"
+    },
+    {
+     "name": "nexus:role",
+     "value": "NuGet"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "RAMSPDToolkit-NDD",
+   "version": "3b47b960e0830fef344624ad5e389675d5f0a1ce",
+   "licenses": [
+    {
+     "license": {
+      "name": "MPL-2.0"
+     }
+    }
+   ],
+   "scope": "excluded",
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/Blacktempel/RAMSPDToolkit"
+    },
+    {
+     "name": "nexus:role",
+     "value": "NuGet"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "AMDFamily0F.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "1788550c02100ad6bbc91604399ed6e055058ea0f6c0c828c02d9b01a09ad27f"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "AMDFamily10.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "79be1396621aa44eb149c5dc6d1bab4519b9cfa49a32af5e022cb9f9ca887658"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "AMDFamily17.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "099dc01d6db97ea997fec4a461e191cc64b9d7ce47c9d2153c451c56c2adcf50"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "IntelMSR.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "ed41a0d0de082f4668a9caccb9681ebbad97a8ed3452c41918dda1eb454b77a9"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "IsaBridgeEC.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "7218c633384bd019cce09e8df91f74996f980765ac44dde0f22b0b5318c20f03"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "LpcACPIEC.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "c38fd116e7aff4d1fdb0a494e296be0a6708e5a22fc72f14587442fb7f8f7906"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "LpcCrOSEC.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "277ed6ce6b5f647d5dae9b06c83ed39e904974b06f95598d49f4737237974776"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "LpcIO.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "3dcf8b2bc80ff642d97c4608511a818642b5bf315ff53df3df393d043e71d101"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "RyzenSMU.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "0cf0fe1296c5c38f4bee0f96352b35f14d32ab97cb58fd17600646d98507d8aa"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "SmbusI801.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "76b082a144027244fe7bbf3ca0e987e7dfa279aa87e0ccc2a6a918e10e2038e1"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "SmbusNCT6793.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "385bd1b229faa44aefe2eb1f938ac629f6d897f1a4931dab5341b18b3bd432c1"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "SmbusPIIX4.bin",
+   "version": "0.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "3f8b44c93eb030d59fb68c6fdc6857c61313eab2b6aa0ed64595396d71bf3ea3"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "steam.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/steam.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "battle-net.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/battle-net.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "itch-io.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/itch-io.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "gimp.svg",
+   "version": "16.41.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC-BY-SA-4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/gimp.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "inkscape.svg",
+   "version": "16.41.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC-BY-SA-3.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/inkscape.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "discord.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/discord.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "telegram.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/telegram.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "slack.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/slack.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "chrome.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/chrome.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "firefox-browser.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/firefox-browser.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "brave.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/brave.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "opera.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/opera.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "vivaldi.svg",
+   "version": "16.41.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC-BY-4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/vivaldi.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "edge.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/edge.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "git-alt.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/git-alt.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "github.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/github.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "python.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/python.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "node-js.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/node-js.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "docker.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/docker.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "spotify.svg",
+   "version": "6.7.2",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC BY 4.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/brands/spotify.svg"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "dotnet.svg",
+   "version": "16.41.0",
+   "licenses": [
+    {
+     "license": {
+      "name": "CC0-1.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/dotnet.svg"
+    }
+   ]
+  }
+ ]
+}

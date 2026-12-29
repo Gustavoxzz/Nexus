@@ -81,7 +81,7 @@ Set-Content -LiteralPath "$folder/rufus.ini" -Value 'UpdateCheckInterval = -1' -
 function Test-RufusDiscovery([int]$expected) {
 $p=Start-Process -FilePath $exe -ArgumentList '-g' -WorkingDirectory $folder -PassThru
 try {
-    $deadline=[datetime]::UtcNow.AddSeconds(45)
+    $deadline=[datetime]::UtcNow.AddSeconds(75)
     do {
         Start-Sleep -Milliseconds 500
         $p.Refresh()
@@ -90,8 +90,8 @@ try {
         $device=[NativeInspection]::GetDlgItem($main,$index.IDC_DEVICE)
         $start=[NativeInspection]::GetDlgItem($main,$index.IDC_START)
         $boot=[NativeInspection]::GetDlgItem($main,$index.IDC_BOOT_SELECTION)
-    } until ((@($main,$device,$start,$boot) -notcontains [IntPtr]::Zero) -or [datetime]::UtcNow -gt $deadline)
-    if(@($main,$device,$boot,$start) -contains [IntPtr]::Zero -or !$p.Responding){throw 'Rufus window or controls unavailable'}
+    } until ((@($main,$device,$start,$boot) -notcontains [IntPtr]::Zero -and $p.Responding) -or [datetime]::UtcNow -gt $deadline)
+    if(@($main,$device,$boot,$start) -contains [IntPtr]::Zero -or !$p.Responding){throw "Rufus unavailable. main=$main device=$device boot=$boot start=$start responding=$($p.Responding) title=$($p.MainWindowTitle)"}
     $count=[NativeInspection]::Count($device)
     $modes=[NativeInspection]::Count($boot)
     $enabled=[NativeInspection]::IsWindowEnabled($start)

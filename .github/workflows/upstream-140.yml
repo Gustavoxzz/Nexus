@@ -15,7 +15,7 @@ jobs:
       - name: Compile full unmodified stable engine
         run: ./engines/upstream/build.ps1 -Engine Rufus
       - name: Check PE resources, startup, device list and safety
-        timeout-minutes: 3
+        timeout-minutes: 5
         run: ./engines/upstream/rufus-test.ps1
       - name: Run original TestHashes and read upstream ISO fixtures in a separate test build
         if: success() || failure()

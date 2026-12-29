@@ -1,7 +1,7 @@
 name: Nexus WPF Windows x64
 on:
   push:
-    branches: [feat/windows-deployment-140, feat/full-integration-140, main]
+    branches: [compliance/gplv3-p0, feat/windows-deployment-140, feat/full-integration-140, main]
     paths: ['vendor/**', '.gitmodules', 'src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**', 'packaging/wpf-*', 'docs/licenses/**', 'global.json', '.github/workflows/wpf-ci.yml']
   pull_request:
     paths: ['vendor/**', '.gitmodules', 'src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**', 'packaging/wpf-*', 'docs/licenses/**', 'global.json', '.github/workflows/wpf-ci.yml']

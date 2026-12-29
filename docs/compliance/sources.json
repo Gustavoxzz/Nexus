@@ -1,0 +1,66 @@
+{
+  "ResetExplode": {
+    "url": "https://github.com/GustavoReset/ResetExplode",
+    "commit": "d5df989fac07141c17aaa3262bddab2ac196cd29",
+    "license": "MIT",
+    "role": "base, excluding Drivers"
+  },
+  "PawnIO.Modules": {
+    "url": "https://github.com/namazso/PawnIO.Modules",
+    "commit": "e12a858d952461ee2e919897cacbff7f905fe370",
+    "license": "LGPL-2.1-or-later",
+    "role": "12 modules"
+  },
+  "PawnIO": {
+    "url": "https://github.com/namazso/PawnIO",
+    "commit": "9d52965895588b0ffa3703b72eec75ba19f4ccc0",
+    "license": "GPL-2.0-or-later with exception",
+    "role": "external reference"
+  },
+  "PawnPP": {
+    "url": "https://github.com/namazso/PawnPP",
+    "commit": "8caadf22f4296a545d0c40346914616e252ffe4f",
+    "license": "MPL-2.0",
+    "role": "external reference"
+  },
+  "Rufus": {
+    "url": "https://github.com/pbatard/rufus.git",
+    "commit": "bed2c33669048a432c7135441d8cbcae72fd315f",
+    "license": "GPL-3.0-or-later",
+    "role": "lab"
+  },
+  "Schneegans": {
+    "url": "https://github.com/cschneegans/unattend-generator.git",
+    "commit": "cd033fc466bf3ba68c0799eda70796cbb4b7114d",
+    "license": "MIT",
+    "role": "embedded"
+  },
+  "BlackSharp.Core": {
+    "commit": "c70b735c6cec123ee8a046ac4a0bc6c606f52cf0",
+    "type": "git",
+    "url": "https://github.com/Blacktempel/BlackSharp",
+    "license": "MPL-2.0",
+    "role": "NuGet"
+  },
+  "DiskInfoToolkit": {
+    "commit": "25319eae5781e75bcf141e844ceab2afe94d40ea",
+    "type": "git",
+    "url": "https://github.com/Blacktempel/DiskInfoToolkit",
+    "license": "MPL-2.0",
+    "role": "NuGet"
+  },
+  "LibreHardwareMonitorLib": {
+    "commit": "3d331e3370efb858411f19511373eff65a218701",
+    "type": "git",
+    "url": "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor",
+    "license": "MPL-2.0",
+    "role": "NuGet"
+  },
+  "RAMSPDToolkit-NDD": {
+    "commit": "3b47b960e0830fef344624ad5e389675d5f0a1ce",
+    "type": "git",
+    "url": "https://github.com/Blacktempel/RAMSPDToolkit",
+    "license": "MPL-2.0",
+    "role": "NuGet"
+  }
+}

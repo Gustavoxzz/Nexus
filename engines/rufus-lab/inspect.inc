@@ -1,4 +1,4 @@
-// Laboratory adaptation to Rufus 2d3f2dd. SPDX-License-Identifier: GPL-3.0-or-later
+// Laboratory adaptation to Rufus bed2c33. SPDX-License-Identifier: GPL-3.0-or-later
 // Linked into the original hash.c translation unit. There is no UI or device command.
 #include "drive.h"
 extern int NexusCompressed(const char* path);
