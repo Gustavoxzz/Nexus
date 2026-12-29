@@ -36,3 +36,15 @@ $builder.Root.AddTree($stage.FullName,$false)
 $data=$builder.CreateResultImage()
 [FixtureStream]::Write($data.ImageStream,$data.TotalBlocks,$data.BlockSize,$iso)
 "NEXUS_TEST_ISO=$iso" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+# Independent data ISO, this time without an answer file. No Windows setup.
+$clean=New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
+Copy-Item "$($stage.FullName)/boot","$($stage.FullName)/efi" $clean.FullName -Recurse
+$iso2=Join-Path $env:RUNNER_TEMP 'Joliet Nexus.iso'
+$other=New-Object -ComObject IMAPI2FS.MsftFileSystemImage
+$other.ChooseImageDefaultsForMediaType(12)
+$other.FileSystemsToCreate=3
+$other.Root.AddTree($clean.FullName,$false)
+$result=$other.CreateResultImage()
+[FixtureStream]::Write($result.ImageStream,$result.TotalBlocks,$result.BlockSize,$iso2)
+"NEXUS_JOLIET=$iso2" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append

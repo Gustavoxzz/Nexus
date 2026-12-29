@@ -49,3 +49,9 @@ if((await RufusProbe.Inspect(gzip,default)).Marker!=true)throw new Exception("Mi
 try{await RufusProbe.Inspect(dd+".vhdx",default);throw new Exception("Virtual disk accepted");}
 catch(InvalidDataException){}
 Console.WriteLine("PASS compressed GZip marker, VHDX rejection");
+var joliet=await RufusProbe.Inspect(args[4],default);
+Console.WriteLine(string.Join(", ",joliet.Entries));
+joliet.CheckPlan(Hex(SHA256.HashData(File.ReadAllBytes(args[4]))),null);
+foreach(var key in new[]{"efi","grub"})
+    if(joliet.Entries[key]!=both[0].Entries[key])throw new Exception("Joliet differs from UDF");
+Console.WriteLine("PASS ISO9660/Joliet without answer");

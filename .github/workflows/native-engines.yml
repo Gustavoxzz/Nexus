@@ -68,7 +68,7 @@ jobs:
           dotnet build engines/rufus-lab/Probe.csproj -c Release -o "$env:RUNNER_TEMP/probe" -warnaserror
           if ($LASTEXITCODE) {throw 'Bridge'}
           Copy-Item upstream/rufus/x64/Release/rufus.exe "$env:RUNNER_TEMP/probe/Nexus.RufusLab.exe"
-          dotnet "$env:RUNNER_TEMP/probe/Probe.dll" "$env:NEXUS_TEST_ISO" "$env:NEXUS_PAYLOAD/efi/boot/bootx64.efi" "$env:NEXUS_PAYLOAD/boot/grub/grub.cfg" "$env:NEXUS_PAYLOAD/autounattend.xml"
+          dotnet "$env:RUNNER_TEMP/probe/Probe.dll" "$env:NEXUS_TEST_ISO" "$env:NEXUS_PAYLOAD/efi/boot/bootx64.efi" "$env:NEXUS_PAYLOAD/boot/grub/grub.cfg" "$env:NEXUS_PAYLOAD/autounattend.xml" "$env:NEXUS_JOLIET"
   schneegans:
     runs-on: windows-2022
     steps:
