@@ -23,7 +23,15 @@ foreach(var answer in new string?[]{null,"project"})
     catch(InvalidDataException){}
 }
 var clean=both[0] with{Entries=new(both[0].Entries)};
-clean.Entries.Remove("answer");
+foreach(var key in new[]{"answer","unattend","sources_unattend","sources_auto"})
+{
+    if(!clean.Entries.Remove(key,out var hash)||hash!=both[0].Entries["answer"])
+        throw new Exception($"Missing XML at {key}");
+    var single=both[0] with{Entries=new(){["efi"]=both[0].Entries["efi"],[key]=hash}};
+    try{single.CheckPlan(expected[2],"project");throw new Exception($"Conflict accepted at {key}");}
+    catch(InvalidDataException){}
+}
+Console.WriteLine("PASS four XML conflict paths independently via Rufus");
 clean.CheckPlan(expected[2],"project");
 try{clean.CheckPlan(expected[1],null);throw new Exception("Digest mismatch");}
 catch(InvalidDataException){}

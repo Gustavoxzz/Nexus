@@ -7,12 +7,12 @@ extern int NexusFamilies(HANDLE out);
 int NexusInspect(void)
 {
     static const char hex[] = "0123456789abcdef";
-    static const char* names[] = { "/efi/boot/bootx64.efi", "/boot/grub/grub.cfg", "/isolinux/isolinux.cfg", "/bootmgr", "/autounattend.xml" };
-    static const char* upper[] = { "/EFI/BOOT/BOOTX64.EFI", "/BOOT/GRUB/GRUB.CFG", "/ISOLINUX/ISOLINUX.CFG", "/BOOTMGR", "/AUTOUNATTEND.XML" };
-    static const char* keys[] = { "efi", "grub", "isolinux", "bootmgr", "answer" };
+    static const char* names[] = { "/efi/boot/bootx64.efi", "/boot/grub/grub.cfg", "/isolinux/isolinux.cfg", "/bootmgr", "/autounattend.xml", "/unattend.xml", "/sources/unattend.xml", "/sources/autounattend.xml" };
+    static const char* upper[] = { "/EFI/BOOT/BOOTX64.EFI", "/BOOT/GRUB/GRUB.CFG", "/ISOLINUX/ISOLINUX.CFG", "/BOOTMGR", "/AUTOUNATTEND.XML", "/UNATTEND.XML", "/SOURCES/UNATTEND.XML", "/SOURCES/AUTOUNATTEND.XML" };
+    static const char* keys[] = { "efi", "grub", "isolinux", "bootmgr", "answer", "unattend", "sources_unattend", "sources_auto" };
     HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
     HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
-    char op[2], path[4096], result[1024];
+    char op[2], path[4096], result[2048];
     wchar_t wide[1024], root[] = L"C:\\";
     uint8_t hash[64], *data = NULL;
     DWORD got, written, attr;

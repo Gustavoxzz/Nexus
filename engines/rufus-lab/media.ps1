@@ -3,6 +3,10 @@ if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'tru
 $stage=New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
 $iso=Join-Path $env:RUNNER_TEMP 'laboratorio Nexus.iso'
 Copy-Item "$env:RUNNER_TEMP/nexus-lab-answer.xml" "$($stage.FullName)/autounattend.xml"
+New-Item -ItemType Directory "$($stage.FullName)/sources" | Out-Null
+foreach ($path in 'unattend.xml','sources/unattend.xml','sources/autounattend.xml') {
+    Copy-Item "$env:RUNNER_TEMP/nexus-lab-answer.xml" "$($stage.FullName)/$path"
+}
 New-Item -ItemType Directory "$($stage.FullName)/efi/boot","$($stage.FullName)/boot/grub" | Out-Null
 Copy-Item upstream/uefi/x64/Release/*.efi "$($stage.FullName)/efi/boot/bootx64.efi"
 Set-Content "$($stage.FullName)/boot/grub/grub.cfg" '# Fixture. Not bootable.' -Encoding ASCII

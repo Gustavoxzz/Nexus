@@ -78,7 +78,7 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
     {
         string[] lines=reply.Split('\n');
         int[] widths=[32,40,64,128];
-        if(lines.Length<5||lines.Length>(iso?10:6)||lines[^1]!=""||
+        if(lines.Length<5||lines.Length>(iso?13:6)||lines[^1]!=""||
            widths.Where((size,i)=>lines[i].Length!=size||!Regex.IsMatch(lines[i],"^[a-f0-9]+$")).Any())
             throw new InvalidDataException("Hashes inválidos.");
         Dictionary<string,string> entries=[];
@@ -90,7 +90,7 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         foreach(var line in lines[4..^1])
         {
             var fields=line.Split('=');
-            if(fields.Length!=2||fields[0] is not ("efi" or "grub" or "isolinux" or "bootmgr" or "answer")||
+            if(fields.Length!=2||fields[0] is not ("efi" or "grub" or "isolinux" or "bootmgr" or "answer" or "unattend" or "sources_unattend" or "sources_auto")||
                !Regex.IsMatch(fields[1],"^[a-f0-9]{64}$")||!entries.TryAdd(fields[0],fields[1]))
                 throw new InvalidDataException("Índice de imagem inválido.");
         }
@@ -100,7 +100,7 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
     {
         if(Marker!=null||!string.Equals(Digests[2],expected,StringComparison.OrdinalIgnoreCase)||!Entries.ContainsKey("efi"))
             throw new InvalidDataException("Leitura divergente da ISO ou EFI x64 ausente.");
-        if(Entries.ContainsKey("answer"))
+        if(Entries.Keys.Any(k=>k is "answer" or "unattend" or "sources_unattend" or "sources_auto"))
             throw new InvalidDataException(answer==null?"A ISO já contém uma resposta. Use uma origem limpa.":"O XML do projeto não pode sobrescrever a resposta da ISO.");
 
     }
