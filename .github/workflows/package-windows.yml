@@ -55,9 +55,8 @@ jobs:
           Compress-Archive -Path artifacts/win-x64/* -DestinationPath artifacts/release/Nexus-win-x64.zip
           Compress-Archive -Path artifacts/licenses/* -DestinationPath artifacts/release/Nexus-licenses.zip
           Get-ChildItem artifacts/release -File | Where-Object Name -ne 'SHA256SUMS.txt' | Sort-Object Name | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name } | Set-Content artifacts/release/SHA256SUMS.txt -Encoding ascii
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Nexus-windows-x64-release-candidate
-          path: artifacts/release/*
-          retention-days: 7
-          if-no-files-found: error
+      - name: P0 licensing hold - no distribution
+        shell: pwsh
+        run: |
+          "P0 licensing hold. No binaries or previews may be uploaded." >> $env:GITHUB_STEP_SUMMARY
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { throw 'Distribution blocked pending legal clearance' }

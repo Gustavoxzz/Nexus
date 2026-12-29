@@ -1,0 +1,138 @@
+{
+  "AMDFamily0F.bin": {
+    "sha256": "1788550c02100ad6bbc91604399ed6e055058ea0f6c0c828c02d9b01a09ad27f",
+    "matches": {
+      "0.2.9": "AMDFamily0F.bin",
+      "0.2.8": "AMDFamily0F.bin",
+      "0.2.7": "AMDFamily0F.bin",
+      "0.2.6": "AMDFamily0F.bin",
+      "0.2.5": "AMDFamily0F.bin",
+      "0.2.4": "AMDFamily0F.bin",
+      "0.2.3": "AMDFamily0F.bin",
+      "0.2.2": "AMDFamily0F.bin",
+      "0.2.1": "AMDFamily0F.bin",
+      "0.2.0": "AMDFamily0F.bin"
+    }
+  },
+  "AMDFamily10.bin": {
+    "sha256": "79be1396621aa44eb149c5dc6d1bab4519b9cfa49a32af5e022cb9f9ca887658",
+    "matches": {
+      "0.2.9": "AMDFamily10.bin",
+      "0.2.8": "AMDFamily10.bin",
+      "0.2.7": "AMDFamily10.bin",
+      "0.2.6": "AMDFamily10.bin",
+      "0.2.5": "AMDFamily10.bin",
+      "0.2.4": "AMDFamily10.bin",
+      "0.2.3": "AMDFamily10.bin",
+      "0.2.2": "AMDFamily10.bin",
+      "0.2.1": "AMDFamily10.bin",
+      "0.2.0": "AMDFamily10.bin"
+    }
+  },
+  "AMDFamily17.bin": {
+    "sha256": "099dc01d6db97ea997fec4a461e191cc64b9d7ce47c9d2153c451c56c2adcf50",
+    "matches": {
+      "0.2.9": "AMDFamily17.bin",
+      "0.2.8": "AMDFamily17.bin",
+      "0.2.7": "AMDFamily17.bin",
+      "0.2.6": "AMDFamily17.bin",
+      "0.2.5": "AMDFamily17.bin",
+      "0.2.4": "AMDFamily17.bin",
+      "0.2.3": "AMDFamily17.bin",
+      "0.2.2": "AMDFamily17.bin"
+    }
+  },
+  "IntelMSR.bin": {
+    "sha256": "ed41a0d0de082f4668a9caccb9681ebbad97a8ed3452c41918dda1eb454b77a9",
+    "matches": {
+      "0.2.3": "IntelMSR.bin",
+      "0.2.2": "IntelMSR.bin"
+    }
+  },
+  "IsaBridgeEC.bin": {
+    "sha256": "7218c633384bd019cce09e8df91f74996f980765ac44dde0f22b0b5318c20f03",
+    "matches": {
+      "0.2.3": "IsaBridgeEC.bin",
+      "0.2.2": "IsaBridgeEC.bin",
+      "0.2.1": "IsaBridgeEC.bin",
+      "0.2.0": "IsaBridgeEC.bin"
+    }
+  },
+  "LpcACPIEC.bin": {
+    "sha256": "c38fd116e7aff4d1fdb0a494e296be0a6708e5a22fc72f14587442fb7f8f7906",
+    "matches": {
+      "0.2.12": "LpcACPIEC.bin",
+      "0.2.11": "LpcACPIEC.bin",
+      "0.2.10": "LpcACPIEC.bin",
+      "0.2.9": "LpcACPIEC.bin",
+      "0.2.8": "LpcACPIEC.bin",
+      "0.2.7": "LpcACPIEC.bin",
+      "0.2.6": "LpcACPIEC.bin",
+      "0.2.5": "LpcACPIEC.bin",
+      "0.2.4": "LpcACPIEC.bin",
+      "0.2.3": "LpcACPIEC.bin",
+      "0.2.2": "LpcACPIEC.bin",
+      "0.2.1": "LpcACPIEC.bin",
+      "0.2.0": "LpcACPIEC.bin",
+      "0.1.6": "LpcACPIEC.bin",
+      "0.1.5": "LpcACPIEC.bin",
+      "0.1.4": "LpcACPIEC.bin",
+      "0.1.3": "LpcACPIEC.bin"
+    }
+  },
+  "LpcCrOSEC.bin": {
+    "sha256": "277ed6ce6b5f647d5dae9b06c83ed39e904974b06f95598d49f4737237974776",
+    "matches": {
+      "0.2.2": "LpcCrOSEC.bin",
+      "0.2.1": "LpcCrOSEC.bin",
+      "0.2.0": "LpcCrOSEC.bin"
+    }
+  },
+  "LpcIO.bin": {
+    "sha256": "3dcf8b2bc80ff642d97c4608511a818642b5bf315ff53df3df393d043e71d101",
+    "matches": {
+      "0.2.7": "LpcIO.bin",
+      "0.2.6": "LpcIO.bin",
+      "0.2.5": "LpcIO.bin",
+      "0.2.4": "LpcIO.bin",
+      "0.2.3": "LpcIO.bin",
+      "0.2.2": "LpcIO.bin",
+      "0.2.1": "LpcIO.bin",
+      "0.2.0": "LpcIO.bin",
+      "0.1.6": "LpcIO.bin"
+    }
+  },
+  "RyzenSMU.bin": {
+    "sha256": "0cf0fe1296c5c38f4bee0f96352b35f14d32ab97cb58fd17600646d98507d8aa",
+    "matches": {
+      "0.2.2": "RyzenSMU.bin"
+    }
+  },
+  "SmbusI801.bin": {
+    "sha256": "76b082a144027244fe7bbf3ca0e987e7dfa279aa87e0ccc2a6a918e10e2038e1",
+    "matches": {
+      "0.2.3": "SmbusI801.bin",
+      "0.2.2": "SmbusI801.bin",
+      "0.2.1": "SmbusI801.bin",
+      "0.2.0": "SmbusI801.bin"
+    }
+  },
+  "SmbusNCT6793.bin": {
+    "sha256": "385bd1b229faa44aefe2eb1f938ac629f6d897f1a4931dab5341b18b3bd432c1",
+    "matches": {
+      "0.2.3": "SmbusNCT6793.bin",
+      "0.2.2": "SmbusNCT6793.bin",
+      "0.2.1": "SmbusNCT6793.bin",
+      "0.2.0": "SmbusNCT6793.bin"
+    }
+  },
+  "SmbusPIIX4.bin": {
+    "sha256": "3f8b44c93eb030d59fb68c6fdc6857c61313eab2b6aa0ed64595396d71bf3ea3",
+    "matches": {
+      "0.2.3": "SmbusPIIX4.bin",
+      "0.2.2": "SmbusPIIX4.bin",
+      "0.2.1": "SmbusPIIX4.bin",
+      "0.2.0": "SmbusPIIX4.bin"
+    }
+  }
+}

@@ -93,24 +93,11 @@ jobs:
           }
       - name: Validate setup, navigation, upgrade and uninstall on hosted Windows
         run: ./packaging/wpf-install-test.ps1
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: nexus-wpf-preview
-          path: ${{ runner.temp }}/nexus-wpf*.png
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          path: artifacts/setup/Nexus-Setup-1.4.0-x64.exe
-          archive: false
-          retention-days: 14
-          if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          path: artifacts/setup/Nexus-Setup-1.4.0-x64.exe.sha256
-          archive: false
-          retention-days: 14
-          if-no-files-found: error
+      - name: P0 licensing hold - no distribution
+        shell: pwsh
+        run: |
+          "P0 licensing hold. No binaries or previews may be uploaded." >> $env:GITHUB_STEP_SUMMARY
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { throw 'Distribution blocked pending legal clearance' }
       - name: Record distribution failure
         if: failure()
         shell: pwsh

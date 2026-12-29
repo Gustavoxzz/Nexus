@@ -4,7 +4,7 @@ A base C# e XAML do [ResetExplode v0.17](https://github.com/GustavoReset/ResetEx
 
 O pacote preserva [avisos](licenses) e metadados NuGet. Veja `licenses/NuGet.csv` para as versões resolvidas e referências aos repositórios de origem. A lista inclui dependências transitivas da restauração e pode exceder os ativos efetivamente carregados no Windows.
 
-- [LibreHardwareMonitor 0.9.6](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6), sem alterações, MPL 2.0. Os [módulos PawnIO 0.1.6](https://github.com/namazso/PawnIO.Modules/tree/0.1.6) têm avisos LGPL 2.1. O driver PawnIO é separado.
+- [LibreHardwareMonitor 0.9.6](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6), sem alterações, MPL 2.0. Os [módulos PawnIO 0.2.2](https://github.com/namazso/PawnIO.Modules/tree/e12a858d952461ee2e919897cacbff7f905fe370) têm avisos LGPL 2.1. O driver PawnIO é separado.
 - DiskInfoToolkit, RAMSPDToolkit-NDD e BlackSharp.Core usam MPL 2.0. HidSharp inclui a licença Apache 2.0.
 - Os componentes gerenciados TraceEvent, Vortice e SharpGen usam MIT. O pacote [Mono.Posix.NETStandard 1.0.0](https://www.nuget.org/packages/Mono.Posix.NETStandard/1.0.0) referencia [a licença da biblioteca de classes](https://go.microsoft.com/fwlink/?linkid=869050). O aviso MIT está em [Mono.Posix-MIT.txt](licenses/Mono.Posix-MIT.txt).
 - O Windows SDK compila o shader HLSL derivado da base MIT durante o build. Apenas o shader DXIL resultante é incorporado. O CI exclui dxcompiler.dll, dxil.dll, auxiliares nativos de depuração do TraceEvent, drivers seriais, NVML e SDK Corsair.
