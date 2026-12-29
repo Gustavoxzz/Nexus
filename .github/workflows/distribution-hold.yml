@@ -1,0 +1,14 @@
+name: P0 - distribution suspended
+on:
+  push:
+    tags: ['*']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  distribution:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Reject releases pending source and license clearance
+        run: |
+          echo "::error::Redistribuição suspensa. Pendências de licenças, fontes correspondentes e homologação."
+          exit 1
