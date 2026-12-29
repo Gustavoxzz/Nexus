@@ -28,7 +28,8 @@ public static class NativeInspection {
     public static byte[] Read(IntPtr h,int id) {
         var entry=FindResource(h,(IntPtr)id,(IntPtr)10);
         var size=SizeofResource(h,entry);
-        if(size<=0) throw new Exception("Missing RCDATA "+id);
+        if(entry==IntPtr.Zero) throw new Exception("Missing RCDATA "+id);
+        if(size==0) return Array.Empty<byte>();
         var buffer=new byte[size];
         Marshal.Copy(LockResource(LoadResource(h,entry)),buffer,0,size);
         return buffer;
@@ -54,6 +55,7 @@ try {
     foreach ($key in 'IDR_LC_RUFUS_LOC','IDR_UEFI_NTFS','IDR_SETUP_X64','IDR_DBX_X64','IDR_FD_KERNEL_SYS','IDR_GR_GRUB2_CORE_IMG') {
         if(!$seen[$key]){throw "Resource not checked: $key"}
     }
+    if ($seen.Count -ne 71) {throw 'Unexpected RCDATA manifest'}
     Write-Host "PASS $($seen.Count) original RCDATA entries compared byte-for-byte by SHA256"
 } finally {[void][NativeInspection]::FreeLibrary($module)}
 # No clicks or key events. Never pass a target or a write command.
@@ -70,8 +72,8 @@ try {
         $device=[NativeInspection]::GetDlgItem($main,$index.IDC_DEVICE)
         $start=[NativeInspection]::GetDlgItem($main,$index.IDC_START)
         $boot=[NativeInspection]::GetDlgItem($main,$index.IDC_BOOT_SELECTION)
-    } until (($main -and $device -and $start -and $boot) -or [datetime]::UtcNow -gt $deadline)
-    if(!$main -or !$device -or !$boot -or !$start -or !$p.Responding){throw 'Rufus window or controls unavailable'}
+    } until ((@($main,$device,$start,$boot) -notcontains [IntPtr]::Zero) -or [datetime]::UtcNow -gt $deadline)
+    if(@($main,$device,$boot,$start) -contains [IntPtr]::Zero -or !$p.Responding){throw 'Rufus window or controls unavailable'}
     $count=[NativeInspection]::Count($device)
     $modes=[NativeInspection]::Count($boot)
     $enabled=[NativeInspection]::IsWindowEnabled($start)

@@ -1,6 +1,6 @@
 # Nexus 1.4.0 · incorporação interna dos projetos originais
 
-Branch `feat/full-upstream-140`. Checkpoint `checkpoint/engines-readonly-140` em `915fad5`. O proprietário priorizou o projeto integral, independente da WPF e sem novo instalador. A stable v1.3.0 permanece intacta. O laboratório anterior de leitura da revisão de desenvolvimento permanece como histórico. Nesta branch, a base nativa é a última tag estável v4.16 e o gerador mantém o commit MIT anterior. Inicializar ambos com `git submodule update --init --recursive` e conferir `python engines/upstream/verify.py`. A incorporação está em teste.
+Branch `feat/full-upstream-140`. Checkpoint `checkpoint/engines-readonly-140` em `915fad5`. O proprietário priorizou o projeto integral, independente da WPF e sem novo instalador. A stable v1.3.0 permanece intacta. O laboratório anterior de leitura da revisão de desenvolvimento permanece como histórico. Nesta branch, a base nativa é a última tag estável v4.16 e o gerador mantém o commit MIT anterior. Inicializar ambos com `git submodule update --init --recursive` e conferir `python engines/upstream/verify.py`. Primeiro CI [52549734131](https://github.com/Gustavoxzz/Nexus/actions/runs/52549734131) com 392 regressões aprovadas, dois motores compilados e 16 vetores de hash aprovados. A verificação de recursos confundiu um DBX vazio de origem com recurso ausente. Revalidar RCDATA, abertura, leitura de imagens e o consumidor direto da DLL no próximo run.
 
 ## Histórico do checkpoint anterior
 

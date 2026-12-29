@@ -17,7 +17,7 @@ jobs:
       - name: Check PE resources, startup, device list and safety
         timeout-minutes: 3
         run: ./engines/upstream/rufus-test.ps1
-      - name: Run original TestHashes in a separate test build
+      - name: Run original TestHashes and read upstream ISO fixtures in a separate test build
         if: success() || failure()
         timeout-minutes: 6
         run: ./engines/upstream/rufus-vectors.ps1
