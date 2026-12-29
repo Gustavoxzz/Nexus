@@ -1,6 +1,8 @@
 # Paridade Rufus · 1.4.0 experimental
 
-[Origem fixada](https://github.com/pbatard/rufus/tree/2d3f2ddb06b140c6002cd899bbd63ebe9a1c4cfe/src) e [UEFI:NTFS](https://github.com/pbatard/uefi-ntfs/tree/3d4316490dda4f5900415c1f1b3ad732ed0dba16). Revisão por subsistema e etapas distintas de uma mesma operação. Consultar uma regra, formatar e validar boot são entregas distintas. Inventário de trabalho aberto. A lista não certifica cobertura de todas as combinações, opções ocultas ou builds.
+[Origem fixada](https://github.com/pbatard/rufus/tree/bed2c33669048a432c7135441d8cbcae72fd315f/src) e [UEFI:NTFS](https://github.com/pbatard/uefi-ntfs/tree/3d4316490dda4f5900415c1f1b3ad732ed0dba16). Revisão por subsistema e etapas distintas de uma mesma operação. Consultar uma regra, formatar e validar boot são entregas distintas. Inventário de trabalho aberto. A lista não certifica cobertura de todas as combinações, opções ocultas ou builds.
+
+[Teste nativo 4.16](https://github.com/Gustavoxzz/Nexus/actions/runs/52627075695) em laboratório com verificação independente de conflitos de autounattend.xml e unattend.xml na raiz e em sources. Sem emissão de mídia. A matriz abaixo mede o adaptador. A [matriz de 220 capacidades](RUFUS_PARITY_MATRIX.md) mede o original.
 
 - Implementação completa no recorte de laboratório · **5/161 (3.11%)**. 83 parciais, 22 não iniciadas, 51 bloqueadas. Nenhuma retirada do denominador. O instalador contém zero funções nativas do Rufus.
 - Validação final de mídia e distribuição · **0/161 (0%)**. Paridade final total e aplicável comprovada 0%. O denominador é provisório. Não atribuir esse percentual de implementação ao universo inteiro do Rufus.

@@ -2,7 +2,7 @@
 
 [Formulário](https://schneegans.de/windows/unattend-generator/) conferido em 29/12/2026, SHA-256 do HTML `29e71e0f328bb492ce52c5f9a18053498be4ec30333a43cf10688155cfa22c78`. O parser identificou 539 elementos input, select ou textarea e os mesmos **470 nomes** da revisão d399385. Mantidos os índices repetidos de usuários, scripts e componentes. Nove elementos sem nome, incluindo controles auxiliares de seleção, não entram na série histórica. O inventário do site não é uma especificação exaustiva do motor. [Listas da coleta anterior](UNATTEND_VALUES.json).
 
-**Implementação da geração por campo** · 123/470 (26.17%). 24 parciais, 279 não iniciados e 44 bloqueados. As 34 exclusões anteriores foram reavaliadas e continuam no denominador. Anteriormente 54 integrais, 38 parciais, 344 pendentes e 34 excluídos. Não há campos declarados não aplicáveis.
+**Implementação da geração por campo** · 137/470 (29.15%). 24 parciais, 265 não iniciados e 44 bloqueados. As 34 exclusões anteriores foram reavaliadas e continuam no denominador. Anteriormente 54 integrais, 38 parciais, 344 pendentes e 34 excluídos. Não há campos declarados não aplicáveis.
 
 **Validação de efeito em Windows instalado** · 0/470. Paridade integral comprovada 0%, aplicável 0%. A porcentagem de geração mede cobertura de implementação, sem crédito para resultados parciais. XML indica alcance de teste estrutural ou da família de opções, sujeito ao [resultado do CI](INTEGRATION_140.md), sem alegar teste de todas as combinações. O efeito depende de SKU, build, privilégios, políticas de scripts e OOBE.
 
@@ -71,7 +71,7 @@
 | Setup settings | BypassNetworkCheck | sim / não | desmarcado | Bypass | — | X | Bloqueio revisto. Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — | pendente |
 | Setup settings | HidePowerShellWindows | sim / não | desmarcado | Optimizations | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
 | Setup settings | KeepSensitiveFiles | sim / não | desmarcado | Delete | — | X | Bloqueio revisto. Persistência sensível ou política de execução. Não mudar política ou manter segredos após o Setup. | — | pendente |
-| Setup settings | UseNarrator | sim / não | desmarcado | Accessibility | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
+| Setup settings | UseNarrator | sim / não | desmarcado | Accessibility | E | I | OriginalOptionChangesDocument. Opção explícita no XML. Sem captura de linha de comando na auditoria. | E | XML / VM pendente |
 | Computer name | ComputerNameMode | Random, Custom, Prompt, Script | Random | ComputerName | E | P | Interativo ou nome ASCII de até 15 caracteres, sem script ou domínio. Evitar colisões na rede. | R | XML / VM pendente |
 | Computer name | ComputerName | text minlength=1 maxlength=15 | vazio | ComputerName | E | P | Interativo ou nome ASCII de até 15 caracteres, sem script ou domínio. Evitar colisões na rede. | R | XML / VM pendente |
 | Computer name | ComputerNameScript | textarea | vazio | ComputerName | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
@@ -173,11 +173,11 @@
 | System tweaks | DisableSystemRestore | sim / não | desmarcado | Optimizations | — | X | Bloqueio revisto. Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — | pendente |
 | System tweaks | EnableLongPaths | sim / não | desmarcado | Optimizations | E | I | Configuração tipada e modificador original. Respeitar modo pai, versão e políticas do destino. | R | XML / VM pendente |
 | System tweaks | EnableRemoteDesktop | sim / não | desmarcado | Optimizations | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
-| System tweaks | HardenSystemDriveAcl | sim / não | desmarcado | Optimizations | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
+| System tweaks | HardenSystemDriveAcl | sim / não | desmarcado | Optimizations | E | I | OriginalOptionChangesDocument. Opção explícita no XML. Sem captura de linha de comando na auditoria. | E | XML / VM pendente |
 | System tweaks | DeleteJunctions | sim / não | desmarcado | Optimizations | — | X | Bloqueio revisto. Requer política de segurança, autorização ou isolamento ainda não homologado. | — | pendente |
 | System tweaks | AllowPowerShellScripts | sim / não | desmarcado | Optimizations | — | X | Bloqueio revisto. Persistência sensível ou política de execução. Não mudar política ou manter segredos após o Setup. | — | pendente |
 | System tweaks | DisableLastAccess | sim / não | desmarcado | Optimizations | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
-| System tweaks | PreventAutomaticReboot | sim / não | desmarcado | Optimizations | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
+| System tweaks | PreventAutomaticReboot | sim / não | desmarcado | Optimizations | E | I | OriginalOptionChangesDocument. Opção explícita no XML. Sem captura de linha de comando na auditoria. | E | XML / VM pendente |
 | System tweaks | TurnOffSystemSounds | sim / não | desmarcado | Optimizations | E | I | Modificador original. Valores conforme coluna de opções. Perfil de destino e compatibilidade da edição condicionam o efeito. | E | XML / VM pendente |
 | System tweaks | DisableAppSuggestions | sim / não | desmarcado | Optimizations | E | I | Modificador original. Valores conforme coluna de opções. Perfil de destino e compatibilidade da edição condicionam o efeito. | E | XML / VM pendente |
 | System tweaks | PreventDeviceEncryption | sim / não | desmarcado | Optimizations | — | X | Bloqueio revisto. Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — | pendente |
@@ -189,7 +189,7 @@
 | System tweaks | DisableAutomaticRestartSignOn | sim / não | desmarcado | Optimizations | E | I | Modificador original. Valores conforme coluna de opções. Perfil de destino e compatibilidade da edição condicionam o efeito. | E | XML / VM pendente |
 | System tweaks | DisableWpbt | sim / não | desmarcado | Optimizations | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
 | System tweaks | PreventDeviceApps | sim / não | desmarcado | Optimizations | E | I | Modificador original. Valores conforme coluna de opções. Perfil de destino e compatibilidade da edição condicionam o efeito. | E | XML / VM pendente |
-| System tweaks | ProcessAudit | sim / não | desmarcado | Optimizations | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
+| System tweaks | ProcessAudit | sim / não | desmarcado | Optimizations | E | I | OriginalOptionChangesDocument. Opção explícita no XML. Sem captura de linha de comando na auditoria. | E | XML / VM pendente |
 | System tweaks | ProcessAuditCommandLine | sim / não | desmarcado | Optimizations | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
 | Visual effects | EffectsMode | Default, Appearance, Performance, Custom | Default | Optimizations | E | I | Configuração tipada e modificador original. Respeitar modo pai, versão e políticas do destino. | F | XML / VM pendente |
 | Visual effects | ControlAnimations | sim / não | desmarcado | Optimizations | E | I | Configuração tipada e modificador original. Respeitar modo pai, versão e políticas do destino. | F | XML / VM pendente |
@@ -209,7 +209,7 @@
 | Visual effects | FontSmoothing | sim / não | desmarcado | Optimizations | E | I | Configuração tipada e modificador original. Respeitar modo pai, versão e políticas do destino. | F | XML / VM pendente |
 | Visual effects | ListBoxSmoothScrolling | sim / não | desmarcado | Optimizations | E | I | Configuração tipada e modificador original. Respeitar modo pai, versão e políticas do destino. | F | XML / VM pendente |
 | Visual effects | DropShadow | sim / não | desmarcado | Optimizations | E | I | Configuração tipada e modificador original. Respeitar modo pai, versão e políticas do destino. | F | XML / VM pendente |
-| Desktop icons | DeleteEdgeDesktopIcon | sim / não | desmarcado | Optimizations | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
+| Desktop icons | DeleteEdgeDesktopIcon | sim / não | desmarcado | Optimizations | E | I | OriginalOptionChangesDocument. Opção explícita no XML. Sem captura de linha de comando na auditoria. | E | XML / VM pendente |
 | Desktop icons | DesktopIconsMode | Default, Custom | Default | Optimizations | E | I | Configuração tipada e modificador original. Respeitar modo pai, versão e políticas do destino. | F | XML / VM pendente |
 | Desktop icons | IconControlPanel | sim / não | desmarcado | Optimizations | E | I | Configuração tipada e modificador original. Respeitar modo pai, versão e políticas do destino. | F | XML / VM pendente |
 | Desktop icons | IconDesktop | sim / não | desmarcado | Optimizations | E | I | Configuração tipada e modificador original. Respeitar modo pai, versão e políticas do destino. | F | XML / VM pendente |
@@ -286,11 +286,11 @@
 | Remove bloatware | RemoveFeedbackHub | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveGameAssist | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
 | Remove bloatware | RemoveGetHelp | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
-| Remove bloatware | RemoveHandwriting | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
+| Remove bloatware | RemoveHandwriting | sim / não | desmarcado | Bloatware | E | I | OriginalSystemRemoval. Seletor auditado, imagem compatível e confirmação. A remoção pode exigir reinstalação. | E | XML / VM pendente |
 | Remove bloatware | RemoveInternetExplorer | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
 | Remove bloatware | RemoveMailCalendar | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveMaps | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
-| Remove bloatware | RemoveMathInputPanel | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
+| Remove bloatware | RemoveMathInputPanel | sim / não | desmarcado | Bloatware | E | I | OriginalSystemRemoval. Seletor auditado, imagem compatível e confirmação. A remoção pode exigir reinstalação. | E | XML / VM pendente |
 | Remove bloatware | RemoveMediaFeatures | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
 | Remove bloatware | RemoveStore | sim / não | desmarcado | Bloatware | — | X | Bloqueio revisto. Dependência de instalação e manutenção de aplicativos. Remoção bloqueada. | — | pendente |
 | Remove bloatware | RemoveMixedReality | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
@@ -300,16 +300,16 @@
 | Remove bloatware | RemoveOffice365 | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveOneDrive | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
 | Remove bloatware | RemoveOneNote | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
-| Remove bloatware | RemoveOneSync | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
-| Remove bloatware | RemoveOpenSSHClient | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
+| Remove bloatware | RemoveOneSync | sim / não | desmarcado | Bloatware | E | I | OriginalSystemRemoval. Seletor auditado, imagem compatível e confirmação. A remoção pode exigir reinstalação. | E | XML / VM pendente |
+| Remove bloatware | RemoveOpenSSHClient | sim / não | desmarcado | Bloatware | E | I | OriginalSystemRemoval. Seletor auditado, imagem compatível e confirmação. A remoção pode exigir reinstalação. | E | XML / VM pendente |
 | Remove bloatware | RemoveOutlook | sim / não | desmarcado | Bloatware | Q | P | Fila autorizada. Só pacote opcional no usuário atual, sem desprovisionar. Risco de perder dados. Xbox bloqueado em Gaming. | Q | parcial / VM pendente |
 | Remove bloatware | RemovePaint | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
 | Remove bloatware | RemovePaint3D | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemovePeople | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemovePhotos | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemovePowerAutomate | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
-| Remove bloatware | RemovePowerShell2 | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
-| Remove bloatware | RemovePowerShellISE | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
+| Remove bloatware | RemovePowerShell2 | sim / não | desmarcado | Bloatware | E | I | OriginalSystemRemoval. Seletor auditado, imagem compatível e confirmação. A remoção pode exigir reinstalação. | E | XML / VM pendente |
+| Remove bloatware | RemovePowerShellISE | sim / não | desmarcado | Bloatware | E | I | OriginalSystemRemoval. Seletor auditado, imagem compatível e confirmação. A remoção pode exigir reinstalação. | E | XML / VM pendente |
 | Remove bloatware | RemoveQuickAssist | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
 | Remove bloatware | RemoveRecall | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
 | Remove bloatware | RemoveRdpClient | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
@@ -317,7 +317,7 @@
 | Remove bloatware | RemoveSnippingTool | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
 | Remove bloatware | RemoveSolitaire | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveSpeech | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
-| Remove bloatware | RemoveStepsRecorder | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
+| Remove bloatware | RemoveStepsRecorder | sim / não | desmarcado | Bloatware | E | I | OriginalSystemRemoval. Seletor auditado, imagem compatível e confirmação. A remoção pode exigir reinstalação. | E | XML / VM pendente |
 | Remove bloatware | RemoveStickyNotes | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveTeams | sim / não | desmarcado | Bloatware | Q | P | Fila autorizada. Só pacote opcional no usuário atual, sem desprovisionar. Risco de perder dados. Xbox bloqueado em Gaming. | Q | parcial / VM pendente |
 | Remove bloatware | RemoveGetStarted | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
@@ -325,10 +325,10 @@
 | Remove bloatware | RemoveVoiceRecorder | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveWallet | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveWeather | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
-| Remove bloatware | RemoveWindowsMediaPlayer | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
+| Remove bloatware | RemoveWindowsMediaPlayer | sim / não | desmarcado | Bloatware | E | I | OriginalSystemRemoval. Seletor auditado, imagem compatível e confirmação. A remoção pode exigir reinstalação. | E | XML / VM pendente |
 | Remove bloatware | RemoveZuneMusic | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveWindowsTerminal | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
-| Remove bloatware | RemoveWordPad | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
+| Remove bloatware | RemoveWordPad | sim / não | desmarcado | Bloatware | E | I | OriginalSystemRemoval. Seletor auditado, imagem compatível e confirmação. A remoção pode exigir reinstalação. | E | XML / VM pendente |
 | Remove bloatware | RemoveXboxApps | sim / não | desmarcado | Bloatware | Q | P | Fila autorizada. Só pacote opcional no usuário atual, sem desprovisionar. Risco de perder dados. Xbox bloqueado em Gaming. | Q | parcial / VM pendente |
 | Remove bloatware | RemoveYourPhone | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | System scripts | SystemScript0 | textarea | vazio | Script | — | A | Conteúdo externo somente para revisão. Faltam consentimento por script e validação de contexto. | — | pendente |

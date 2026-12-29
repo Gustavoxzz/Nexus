@@ -1,6 +1,8 @@
 # Desenvolvimento do Nexus
 
-Na linha 1.4.0 continue em `feat/full-upstream-140`. Leia [procedimentos](docs/UPSTREAM_140.md), [retomada](docs/PROJECT_STATUS.md), [segurança](docs/DISK_SAFETY.md) e [licenças](docs/UPSTREAM_LICENSES.md). A etapa atual incorpora os dois projetos originais independentemente, sem interface, empacotamento ou publicação. Preserve os checkpoints. A última estável é v1.3.0.
+Prioridade P0. Consulte docs/COMPLIANCE-AUDIT.md e compliance/blockers.json. A autorização GPLv3 é condicional. Execute python compliance/evidence.py e python compliance/test_gate.py. A aprovação interna não libera distribuição. Preserve o bloqueio dos workflows e as erratas históricas.
+
+Na linha 1.4.0 continue em `compliance/gplv3-p0`. Leia [procedimentos](docs/UPSTREAM_140.md), [retomada](docs/PROJECT_STATUS.md), [segurança](docs/DISK_SAFETY.md) e [licenças](docs/UPSTREAM_LICENSES.md). A etapa atual incorpora os dois projetos originais independentemente, sem interface, empacotamento ou publicação. Preserve os checkpoints. A última estável é v1.3.0.
 
 Execute `git submodule update --init --recursive` e `python engines/upstream/verify.py`. Preserve a íntegra de vendor/Rufus e vendor/Schneegans. Não use ramos flutuantes, não modifique os clones do proprietário e não substitua os motores por reimplementações. Atualize as matrizes RUFUS_PARITY_MATRIX e UNATTEND_PARITY_MATRIX com resultados reais e limites. As matrizes antigas medem a integração anterior e os controles web.
 

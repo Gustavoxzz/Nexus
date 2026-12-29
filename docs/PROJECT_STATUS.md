@@ -1,3 +1,17 @@
+# Nexus 1.4.0 • conformidade e integração
+
+Retomar em **compliance/gplv3-p0** ou checkpoint/legal-140. [Auditoria](COMPLIANCE-AUDIT.md) · [condições](LICENSING.md) · [build](BUILD.md) · [atribuições corrigidas](compliance/ERRATA.md).
+
+Em 29/12/2026 a main pública permanecia em 6996e4c com a distribuição suspensa. A última release estável era v1.3.0. A errata foi acrescentada às 13 releases sem trocar anexos. Não aplicar GPLv3 até resolver os itens de compliance/blockers.json. Não liberar gravação física, uploads ou publicação manual.
+
+- [Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/52627075757) e [regressão](https://github.com/Gustavoxzz/Nexus/actions/runs/52627075711) em 9a20cfc. 357 testes WPF, um online, 45 core e quatro legados, 407 sem falhas. Os 79 testes do adaptador já estão incluídos. Foram verificados instalação, atualização de 1.3.0, ACL, atalhos, navegação e preservação. Cache de ícones corrigido em 69fb0e8 após falha concorrente.
+- [Laboratório](https://github.com/Gustavoxzz/Nexus/actions/runs/52627075695) em 9a20cfc. Rufus fixado em bed2c33 também no leitor. Verificados individualmente quatro caminhos de resposta em imagem de teste. Não houve criação de mídia de instalação funcional. [Matriz do leitor](RUFUS_PARITY.md) e [matriz do original](RUFUS_PARITY_MATRIX.md).
+- Schneegans cd033fc com 260 verificações diretas. Cinco preferências e nove remoções com testes de geração. [137/470 campos completos na geração WPF](UNATTEND_PARITY.md). O [ensaio direto do gerador](UNATTEND_PARITY_MATRIX.md) é separado da homologação em Windows.
+- Prosseguir pela conferência dos fontes, compilação e substituição dos módulos PawnIO e DLLs MPL, avisos do runtime, permissões de arte, código pré-compilado, complementos de fontes das versões antigas e proteção administrativa das tags. As ferramentas em _pawn precisam de revisão. Não contornar a assinatura do driver.
+- Próxima frente de integração em laboratório após P0. Validar dependências do formulário e implementar novas famílias pelo adaptador, testar a normalização das entradas JSON, conferir caminhos alternativos na mídia e validar o motor nativo em disco virtual descartável com proteção de identidade. Não executar instalações no anfitrião. Homologar em VM e depois em hardware autorizado.
+
+## Checkpoint anterior
+
 # Nexus 1.4.0 · projetos originais em laboratório · 29/12/2026
 
 **Retomar em `feat/full-upstream-140`** ou no checkpoint `checkpoint/full-upstream-140`. Base preservada em `checkpoint/engines-readonly-140` no SHA 915fad5. A branch histórica `feat/windows-deployment-140` ficou em d399385 e `checkpoint/pre-functional-140` em 9d8108c. Main e release estável v1.3.0 preservadas. O repositório foi encontrado público. Nenhum binário novo publicado.

@@ -11,7 +11,7 @@ A unidade principal é um parâmetro do construtor público de `Configuration` e
 | C · disponibilidade interna | 73/73, 100% das entradas principais | `Configuration` consumida diretamente pela DLL x64 no processo .NET 10. Nenhum filtro da WPF nessa via |
 | D · teste direto | 73/73, 100% dos campos com ao menos uma variação testada | Além disso, 60/60 opções de remoção, 13/13 edições, 7/7 passes, 16/16 pares fase e tipo de script, incluindo uma rejeição esperada. Sem medição de cobertura de linhas, efeitos no Windows ou produto cartesiano de valores |
 | E · instalação real | 0% | Zero famílias homologadas em instalação até o primeiro login |
-| F · nova exposição | 0/73, 0% | O consumidor não possui interface. A [integração WPF anterior](UNATTEND_PARITY.md) continua com cobertura própria |
+| F · cobertura WPF | [Matriz de campos](UNATTEND_PARITY.md) | Cinco preferências e nove remoções adicionadas. As alternativas não são parâmetros independentes do construtor. |
 
 ## Leitura da matriz
 
@@ -23,7 +23,7 @@ Cada linha S é compilada pelo projeto original em `vendor/Schneegans` e chamada
 | S002 | AccountSettings | Delete.cs, Users.cs | DLL · G | Obscurecimento não é criptografia |
 | S003 | LockoutSettings | Lockout.cs | DLL · G | Conferir efeito no Windows |
 | S004 | PasswordExpirationSettings | PasswordExpiration.cs | DLL · G | Conferir efeito no Windows |
-| S005 | ProcessAuditSettings | Optimizations.cs | DLL · G | Conferir efeito no Windows |
+| S005 | ProcessAuditSettings | Optimizations.cs | DLL · G · WPF XML | Conferir efeito no Windows |
 | S006 | ComputerNameSettings | ComputerName.cs, Users.cs | DLL · G | Conferir efeito no Windows |
 | S007 | TimeZoneSettings | TimeZone.cs | DLL · G | Conferir efeito no Windows |
 | S008 | WifiSettings | Wifi.cs | DLL · G | Sem conectar a redes |
@@ -42,11 +42,11 @@ Cada linha S é compilada pelo projeto original em `vendor/Schneegans` e chamada
 | S021 | BypassNetworkCheck | Bypass.cs | DLL · G | Conferir efeito no Windows |
 | S022 | EnableLongPaths | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S023 | EnableRemoteDesktop | Optimizations.cs | DLL · G | Conferir efeito no Windows |
-| S024 | HardenSystemDriveAcl | Optimizations.cs | DLL · G | Conferir efeito no Windows |
+| S024 | HardenSystemDriveAcl | Optimizations.cs | DLL · G · WPF XML | Conferir efeito no Windows |
 | S025 | DeleteJunctions | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S026 | AllowPowerShellScripts | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S027 | DisableLastAccess | Optimizations.cs | DLL · G | Conferir efeito no Windows |
-| S028 | PreventAutomaticReboot | Optimizations.cs | DLL · G | Conferir efeito no Windows |
+| S028 | PreventAutomaticReboot | Optimizations.cs | DLL · G · WPF XML | Conferir efeito no Windows |
 | S029 | DisableSac | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S030 | DisableUac | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S031 | DisableSmartScreen | Optimizations.cs | DLL · G | Conferir efeito no Windows |
@@ -69,7 +69,7 @@ Cada linha S é compilada pelo projeto original em `vendor/Schneegans` e chamada
 | S048 | HideEdgeFre | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S049 | DisableEdgeStartupBoost | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S050 | MakeEdgeUninstallable | Optimizations.cs | DLL · G | Conferir efeito no Windows |
-| S051 | DeleteEdgeDesktopIcon | Optimizations.cs | DLL · G | Conferir efeito no Windows |
+| S051 | DeleteEdgeDesktopIcon | Optimizations.cs | DLL · G · WPF XML | Conferir efeito no Windows |
 | S052 | LaunchToThisPC | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S053 | DisableWindowsUpdate | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S054 | DisablePointerPrecision | Optimizations.cs | DLL · G | Conferir efeito no Windows |
@@ -78,7 +78,7 @@ Cada linha S é compilada pelo projeto original em `vendor/Schneegans` e chamada
 | S057 | HidePowerShellWindows | Main.cs / CommandBuilder | DLL · G | Base com scripts para haver diferença |
 | S058 | ShowEndTask | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S059 | KeepSensitiveFiles | Delete.cs | DLL · G | Nunca registrar arquivos sensíveis |
-| S060 | UseNarrator | Accessibility.cs, Disk.cs | DLL · G | Conferir efeito no Windows |
+| S060 | UseNarrator | Accessibility.cs, Disk.cs | DLL · G · WPF XML | Conferir efeito no Windows |
 | S061 | DisableCoreIsolation | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S062 | DisableAutomaticRestartSignOn | Optimizations.cs | DLL · G | Conferir efeito no Windows |
 | S063 | HideInfoTip | Optimizations.cs | DLL · G | Conferir efeito no Windows |
@@ -100,13 +100,13 @@ O ID vem de Bloatware.json e da regra de Bloatware.Id em Main.cs. **G** indica t
 | ID | Entrada original | Windows citados nos passos | Via e teste | Pendente |
 |---|---|---|---|---|
 | B001 | RemoveInternetExplorer | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
-| B002 | RemoveWindowsMediaPlayer | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
+| B002 | RemoveWindowsMediaPlayer | Windows 10, Windows 11 | DLL · G · WPF XML | Aplicar em VM compatível |
 | B003 | RemoveZuneMusic | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
 | B004 | RemoveMediaFeatures | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
-| B005 | RemoveWordPad | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
+| B005 | RemoveWordPad | Windows 10, Windows 11 | DLL · G · WPF XML | Aplicar em VM compatível |
 | B006 | RemoveNotepadClassic | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
 | B007 | RemoveNotepad | Windows 11 | DLL · G | Aplicar em VM compatível |
-| B008 | RemoveStepsRecorder | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
+| B008 | RemoveStepsRecorder | Windows 10, Windows 11 | DLL · G · WPF XML | Aplicar em VM compatível |
 | B009 | RemovePaint | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
 | B010 | RemovePaint3D | Windows 10 | DLL · G | Aplicar em VM compatível |
 | B011 | RemoveSkype | Windows 10 | DLL · G | Aplicar em VM compatível |
@@ -136,9 +136,9 @@ O ID vem de Bloatware.json e da regra de Bloatware.Id em Main.cs. **G** indica t
 | B035 | RemoveOffice365 | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
 | B036 | RemoveGetStarted | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
 | B037 | RemoveCortana | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
-| B038 | RemoveMathInputPanel | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
-| B039 | RemovePowerShellISE | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
-| B040 | RemoveOpenSSHClient | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
+| B038 | RemoveMathInputPanel | Windows 10, Windows 11 | DLL · G · WPF XML | Aplicar em VM compatível |
+| B039 | RemovePowerShellISE | Windows 10, Windows 11 | DLL · G · WPF XML | Aplicar em VM compatível |
+| B040 | RemoveOpenSSHClient | Windows 10, Windows 11 | DLL · G · WPF XML | Aplicar em VM compatível |
 | B041 | RemoveOneDrive | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
 | B042 | RemoveTeams | Windows 11, Windows 11 23H2, Windows 11 24H2 | DLL · G | Aplicar em VM compatível |
 | B043 | RemoveQuickAssist | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
@@ -153,10 +153,10 @@ O ID vem de Bloatware.json e da regra de Bloatware.Id em Main.cs. **G** indica t
 | B052 | RemoveRdpClient | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
 | B053 | RemoveWallet | Windows 10 | DLL · G | Aplicar em VM compatível |
 | B054 | RemoveWindowsHello | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
-| B055 | RemovePowerShell2 | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
-| B056 | RemoveHandwriting | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
+| B055 | RemovePowerShell2 | Windows 10, Windows 11 | DLL · G · WPF XML | Aplicar em VM compatível |
+| B056 | RemoveHandwriting | Windows 10, Windows 11 | DLL · G · WPF XML | Aplicar em VM compatível |
 | B057 | RemoveSpeech | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
-| B058 | RemoveOneSync | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
+| B058 | RemoveOneSync | Windows 10, Windows 11 | DLL · G · WPF XML | Aplicar em VM compatível |
 | B059 | RemoveGameAssist | Windows 11 27902.1000 | DLL · G | Aplicar em VM compatível |
 | B060 | RemoveStore | Windows 10, Windows 11 | DLL · G | Aplicar em VM compatível |
 
