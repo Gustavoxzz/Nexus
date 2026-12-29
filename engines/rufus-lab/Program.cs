@@ -35,3 +35,9 @@ foreach(var invalid in new[]{"",string.Join("\n",expected)+"\nwrite=1\n",string.
 try{await RufusProbe.Inspect(dd,new CancellationToken(true));throw new Exception("Cancel");}
 catch(OperationCanceledException){}
 Console.WriteLine($"PASS ISO + IMG concurrent, MD5/SHA1/SHA256/SHA512, UEFI:NTFS + GRUB + Schneegans XML extraction, MBR marker, XML conflicts, protocol and cancellation. ISO SHA256 {expected[2]}");
+
+var rules=await RufusProbe.Families(default);
+if(rules.Length!=9||rules[1].Formats!="FAT16, FAT32"||rules[2].Schemes!="MBR"||
+    rules[8].Formats!="NTFS, exFAT"||rules[8].Firmware!="UEFI"||!rules[7].Formats.Contains("ext3"))
+    throw new Exception("Unexpected upstream boot rules");
+foreach(var rule in rules)Console.WriteLine(rule);

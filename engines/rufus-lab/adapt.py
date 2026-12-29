@@ -14,3 +14,44 @@ with open('src/hash.c','ab') as f:
  f.write(b'\n'+pathlib.Path(__file__).with_name('inspect.inc').read_bytes())
 patch('src/rufus.manifest',b'requireAdministrator',b'asInvoker')
 patch('.vs/rufus.vcxproj',b'>RequireAdministrator<',b'>AsInvoker<',6)
+
+# Use Rufus' actual boot-family rules, without the later Win32 dialog and
+# without asserting that a particular device or image has passed its checks.
+source=pathlib.Path("src/rufus.c")
+lines=source.read_bytes().replace(b'\r\n',b'\n')
+def rule_body(prefix,selector):
+    group=lines.split(prefix,1)[1]
+    start=group.index(b'switch ('+selector+b') {')
+    end=group.index(b'\n\t}',start)+3
+    block=group[start:end]
+    if b'case BT_GRUB2:' not in block or b'case BT_UEFI_NTFS:' not in block:
+        raise ValueError('upstream rules changed')
+    return block
+fs=rule_body(b'static void SetAllowedFileSystems(void)\n{',b'selection_default')
+pt=rule_body(b'static void SetPartitionSchemeAndTargetSystem(BOOL only_target)\n{',b'boot_type')
+with source.open("ab") as f:
+    f.write(b"""
+int NexusFamilies(HANDLE out) {
+    int i, j, n=0, mask;
+    BOOL is_windows_to_go_selected=FALSE;
+    DWORD written;
+    char table[256];
+    for(i=BT_NON_BOOTABLE;i<BT_MAX;i++) {
+        BOOL allowed_partition_scheme[3]={TRUE,TRUE,FALSE};
+        BOOL allowed_target_system[3]={TRUE,TRUE,FALSE};
+        if(i==BT_IMAGE) continue;
+        selection_default=i;
+        boot_type=i;
+        memset(allowed_filesystem,0,sizeof(allowed_filesystem));
+    """+fs+b"\n"+pt+b"""
+        mask=0;
+        for(j=0;j<FS_MAX;j++) if(allowed_filesystem[j]) mask|=1<<j;
+        for(j=0;j<3;j++) {
+            if(allowed_partition_scheme[j]) mask|=1<<(9+j);
+            if(allowed_target_system[j]) mask|=1<<(12+j);
+        }
+        n+=sprintf_s(table+n,sizeof(table)-n,"%d=%d\\n",i,mask);
+    }
+    return WriteFile(out,table,(DWORD)n,&written,NULL)&&written==(DWORD)n ? 0:10;
+}
+""")

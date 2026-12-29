@@ -1,6 +1,7 @@
 // Laboratory adaptation to Rufus 2d3f2dd. SPDX-License-Identifier: GPL-3.0-or-later
 // Linked into the original hash.c translation unit. There is no UI or device command.
 #include "drive.h"
+extern int NexusFamilies(HANDLE out);
 int NexusInspect(void)
 {
     static const char hex[] = "0123456789abcdef";
@@ -16,7 +17,9 @@ int NexusInspect(void)
     int p = 0, i, j;
     uint32_t size;
     if (GetFileType(in) != FILE_TYPE_PIPE || GetFileType(out) != FILE_TYPE_PIPE ||
-        !ReadFile(in, op, 2, &got, NULL) || got != 1 || (op[0] != 'I' && op[0] != 'D')) return 2;
+        !ReadFile(in, op, 2, &got, NULL) || got != 1) return 2;
+    if (op[0]=='R') return NexusFamilies(out);
+    if (op[0]!='I' && op[0]!='D') return 2;
     got = GetEnvironmentVariableW(L"NEXUS_LOCAL_IMAGE", wide, ARRAYSIZE(wide));
     root[0] = got > 0 && got < ARRAYSIZE(wide) ? wide[0] : 0;
     if (got < 7 || got >= ARRAYSIZE(wide) || wide[1] != L':' || wide[2] != L'\\' ||

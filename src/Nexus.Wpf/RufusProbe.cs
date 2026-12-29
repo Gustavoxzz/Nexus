@@ -20,11 +20,17 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         for(FileSystemInfo? f=new FileInfo(path);f!=null;f=f is FileInfo fi?fi.Directory:((DirectoryInfo)f).Parent)
             if(f.Attributes.HasFlag(FileAttributes.ReparsePoint))throw new IOException("Links não são aceitos.");
         using var locked=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);
+        return Parse(await Exchange(kind,path,cancel),kind=='I');
+    }
+
+    static async Task<string> Exchange(char kind,string? path,CancellationToken cancel)
+    {
         var start=new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"Nexus.RufusLab.exe")){
             WorkingDirectory=AppContext.BaseDirectory,CreateNoWindow=true,UseShellExecute=false,
             RedirectStandardInput=true,RedirectStandardOutput=true
         };
-        start.Environment["NEXUS_LOCAL_IMAGE"]=path;
+        if(path!=null)start.Environment["NEXUS_LOCAL_IMAGE"]=path;
+        else start.Environment.Remove("NEXUS_LOCAL_IMAGE");
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromMinutes(30));
         using var child=Process.Start(start)??throw new IOException("Falha ao iniciar o laboratório.");
@@ -37,10 +43,34 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             if(n==bytes.Length)throw new InvalidDataException("Resposta muito longa.");
             await child.WaitForExitAsync(limit.Token);
             if(child.ExitCode!=0)throw new IOException($"Leitura Rufus falhou (código {child.ExitCode}).");
-            return Parse(System.Text.Encoding.ASCII.GetString(bytes,0,n),kind=='I');
+            return System.Text.Encoding.ASCII.GetString(bytes,0,n);
         }
         finally { if(!child.HasExited)child.Kill(); }
     }
+    internal sealed record Family(string Label,string Formats,string Schemes,string Firmware);
+    internal static async Task<Family[]> Families(CancellationToken cancel)
+    {
+        string[] names=["Sem boot","MS-DOS","FreeDOS","","Syslinux 4","Syslinux 6","ReactOS","GRUB4DOS","GRUB 2","UEFI:NTFS"];
+        string[] fs=["FAT16","FAT32","NTFS","UDF","exFAT","ReFS","ext2","ext3","ext4"];
+        var list=new List<Family>();
+        var rows=(await Exchange('R',null,cancel)).Split('\n');
+        if(rows.Length!=10||rows[^1]!="")throw new InvalidDataException("Tabela de modos incompleta.");
+        for(int i=0;i<names.Length;i++)
+        {
+            if(i==3)continue;
+            var pair=rows[list.Count].Split('=');
+            if(pair.Length!=2||pair[0]!=i.ToString()||!int.TryParse(pair[1],out int value)||value is <1 or >=32768)
+                throw new InvalidDataException("Regra de boot inválida.");
+            string Read(int bit,string[] labels)
+            {
+                var result=string.Join(", ",labels.Where((_,index)=>(value&(1<<(bit+index)))!=0));
+                return result!=""?result:throw new InvalidDataException("Conjunto vazio.");
+            }
+            list.Add(new(names[i],Read(0,fs),Read(9,["MBR","GPT","SFD"]),Read(12,["BIOS","UEFI","Duplo"])));
+        }
+        return list.ToArray();
+    }
+
     internal static RufusProbe Parse(string reply,bool iso)
     {
         string[] lines=reply.Split('\n');

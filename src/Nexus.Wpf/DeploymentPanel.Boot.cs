@@ -97,6 +97,31 @@ public partial class DeploymentPanel
         e.Handled=true;
         if(!Running&&Dropped(e) is string path)await InspectSource(path);
     }
+    async void LoadFamilies(object sender,RoutedEventArgs e)
+    {
+#if RUFUS_LAB
+        if(Families.ItemsSource!=null||!Families.IsEnabled)return;
+        Families.IsEnabled=false;
+        try
+        {
+            using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            Families.ItemsSource=await RufusProbe.Families(timeout.Token);
+            Families.SelectedIndex=0;
+        }
+        catch(Exception ex){FamilyInfo.Text=ex.Message;}
+        finally{Families.IsEnabled=true;}
+#else
+        await Task.CompletedTask;
+#endif
+    }
+    void FamilyChanged(object sender,SelectionChangedEventArgs e)
+    {
+#if RUFUS_LAB
+        if(Families.SelectedItem is RufusProbe.Family f)
+            FamilyInfo.Text=$"{f.Schemes} · {f.Firmware}\n{f.Formats}";
+#endif
+    }
+
     async void NativeRead(object sender,RoutedEventArgs e)
     {
 #if RUFUS_LAB
