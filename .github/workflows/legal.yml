@@ -31,7 +31,17 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with: {persist-credentials: false}
-      - run: sudo apt-get update -qq && sudo apt-get install -y innoextract
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: russellbanks/inno
+          ref: 786c29fbff702c3e593ae49e8932dd3f34e0783d
+          path: reader
+          persist-credentials: false
+      - run: |
+          mkdir -p reader/core/examples
+          cp compliance/list.rs reader/core/examples/list.rs
+          cd reader
+          cargo build --locked -p inno --example list
       - run: python3 compliance/archives.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: {name: archive-listings, path: archives.json, if-no-files-found: error}
