@@ -1,0 +1,37 @@
+$ErrorActionPreference='Stop'
+if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'true') { throw 'Hosted Windows only' }
+$stage=New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
+$iso=Join-Path $env:RUNNER_TEMP 'laboratorio Nexus.iso'
+New-Item -ItemType Directory "$($stage.FullName)/efi/boot","$($stage.FullName)/boot/grub" | Out-Null
+Copy-Item upstream/uefi/x64/Release/*.efi "$($stage.FullName)/efi/boot/bootx64.efi"
+Set-Content "$($stage.FullName)/boot/grub/grub.cfg" '# Fixture. Not bootable.' -Encoding ASCII
+"NEXUS_PAYLOAD=$($stage.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+public static class FixtureStream {
+    public static void Write(object source, int blocks, int bytesPerBlock, string path) {
+        var stream=(IStream)source;
+        var size=Marshal.AllocCoTaskMem(4);
+        try {
+            var bytes=new byte[bytesPerBlock];
+            using (var file=new FileStream(path, FileMode.CreateNew)) {
+                for (int block=0;block<blocks;block++) {
+                    stream.Read(bytes,bytes.Length,size);
+                    if (Marshal.ReadInt32(size)!=bytes.Length) throw new EndOfStreamException();
+                    file.Write(bytes,0,bytes.Length);
+                }
+            }
+        } finally { Marshal.FreeCoTaskMem(size); }
+    }
+}
+'@
+$builder=New-Object -ComObject IMAPI2FS.MsftFileSystemImage
+$builder.ChooseImageDefaultsForMediaType(12)
+$builder.FileSystemsToCreate=3
+$builder.Root.AddTree($stage.FullName,$false)
+$data=$builder.CreateResultImage()
+[FixtureStream]::Write($data.ImageStream,$data.TotalBlocks,$data.BlockSize,$iso)
+"NEXUS_TEST_ISO=$iso" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append

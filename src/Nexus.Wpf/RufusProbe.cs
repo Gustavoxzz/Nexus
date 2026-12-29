@@ -1,0 +1,62 @@
+#if RUFUS_LAB
+using System.Diagnostics;
+using System.IO;
+using System.Text.RegularExpressions;
+
+namespace ResetExplode;
+
+internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> Entries)
+{
+    internal static async Task<RufusProbe> Inspect(string file,CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        var path=Path.GetFullPath(file);
+        var kind=Path.GetExtension(path).ToLowerInvariant() switch
+        {
+            ".iso"=>'I', ".img"=>'D', _=>throw new InvalidDataException("Use ISO ou IMG local.")
+        };
+        if(!Regex.IsMatch(path,@"^[A-Za-z]:\\[^:]+$")||new DriveInfo(path[..3]).DriveType!=DriveType.Fixed)
+            throw new InvalidDataException("Selecione uma imagem em disco local.");
+        for(FileSystemInfo? f=new FileInfo(path);f!=null;f=f is FileInfo fi?fi.Directory:((DirectoryInfo)f).Parent)
+            if(f.Attributes.HasFlag(FileAttributes.ReparsePoint))throw new IOException("Links não são aceitos.");
+        using var locked=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);
+        var start=new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"Nexus.RufusLab.exe")){
+            WorkingDirectory=AppContext.BaseDirectory,CreateNoWindow=true,UseShellExecute=false,
+            RedirectStandardInput=true,RedirectStandardOutput=true
+        };
+        start.Environment["NEXUS_LOCAL_IMAGE"]=path;
+        using var limit=CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(TimeSpan.FromMinutes(30));
+        using var child=Process.Start(start)??throw new IOException("Falha ao iniciar o laboratório.");
+        try
+        {
+            child.StandardInput.BaseStream.WriteByte((byte)kind);
+            child.StandardInput.Close();
+            var bytes=new byte[1025];
+            int n=await child.StandardOutput.BaseStream.ReadAtLeastAsync(bytes,bytes.Length,false,limit.Token);
+            if(n==bytes.Length)throw new InvalidDataException("Resposta muito longa.");
+            await child.WaitForExitAsync(limit.Token);
+            if(child.ExitCode!=0)throw new IOException($"Leitura Rufus falhou (código {child.ExitCode}).");
+            return Parse(System.Text.Encoding.ASCII.GetString(bytes,0,n),kind=='I');
+        }
+        finally { if(!child.HasExited)child.Kill(); }
+    }
+    internal static RufusProbe Parse(string reply,bool iso)
+    {
+        string[] lines=reply.Split('\n');
+        int[] widths=[32,40,64,128];
+        if(lines.Length<5||lines.Length>(iso?9:5)||lines[^1]!=""||
+           widths.Where((size,i)=>lines[i].Length!=size||!Regex.IsMatch(lines[i],"^[a-f0-9]+$")).Any())
+            throw new InvalidDataException("Hashes inválidos.");
+        Dictionary<string,string> entries=[];
+        foreach(var line in lines[4..^1])
+        {
+            var fields=line.Split('=');
+            if(fields.Length!=2||fields[0] is not ("efi" or "grub" or "isolinux" or "bootmgr")||
+               !Regex.IsMatch(fields[1],"^[a-f0-9]{64}$")||!entries.TryAdd(fields[0],fields[1]))
+                throw new InvalidDataException("Índice de imagem inválido.");
+        }
+        return new(lines[..4],entries);
+    }
+}
+#endif

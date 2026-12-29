@@ -2,7 +2,7 @@ name: Pinned upstream engines
 on:
   push:
     branches: [feat/full-integration-140]
-    paths: ['.github/workflows/native-engines.yml','engines/**']
+    paths: ['.github/workflows/native-engines.yml','engines/**','src/Nexus.Wpf/RufusProbe.cs']
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
@@ -47,6 +47,25 @@ jobs:
           msbuild uefi-ntfs.sln /m:2 /v:minimal /p:Platform=x64 /p:Configuration=Release /p:PlatformToolset=$env:TOOLS
           if ($LASTEXITCODE) {throw 'UEFI'}
           Get-FileHash x64/Release/*.efi
+      - name: Build laboratory adaptation without GUI or device commands
+        working-directory: upstream/rufus
+        run: |
+          python ../../engines/rufus-lab/adapt.py
+          if ($LASTEXITCODE) {throw 'Patch mismatch'}
+          msbuild rufus.sln /m:2 /v:minimal /p:Platform=x64 /p:Configuration=Release /p:PlatformToolset=$env:TOOLS
+          if ($LASTEXITCODE) {throw 'RufusLab'}
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {dotnet-version: '10.0.x'}
+      - name: Prepare synthetic ISO with compiled EFI file
+        shell: powershell
+        run: ./engines/rufus-lab/media.ps1
+      - name: Check real reader against .NET and original EFI bytes
+        timeout-minutes: 3
+        run: |
+          dotnet build engines/rufus-lab/Probe.csproj -c Release -o "$env:RUNNER_TEMP/probe" -warnaserror
+          if ($LASTEXITCODE) {throw 'Bridge'}
+          Copy-Item upstream/rufus/x64/Release/rufus.exe "$env:RUNNER_TEMP/probe/Nexus.RufusLab.exe"
+          dotnet "$env:RUNNER_TEMP/probe/Probe.dll" "$env:NEXUS_TEST_ISO" "$env:NEXUS_PAYLOAD/efi/boot/bootx64.efi" "$env:NEXUS_PAYLOAD/boot/grub/grub.cfg"
   schneegans:
     runs-on: windows-2022
     steps:

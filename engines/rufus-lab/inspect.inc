@@ -1,0 +1,51 @@
+// Laboratory adaptation to Rufus 2d3f2dd. SPDX-License-Identifier: GPL-3.0-or-later
+// Linked into the original hash.c translation unit. There is no UI or device command.
+int NexusInspect(void)
+{
+    static const char hex[] = "0123456789abcdef";
+    static const char* names[] = { "/efi/boot/bootx64.efi", "/boot/grub/grub.cfg", "/isolinux/isolinux.cfg", "/bootmgr" };
+    static const char* keys[] = { "efi", "grub", "isolinux", "bootmgr" };
+    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
+    char op[2], path[4096], result[1024];
+    wchar_t wide[1024], root[] = L"C:\\";
+    uint8_t hash[64], *data = NULL;
+    DWORD got, written, attr;
+    int p = 0, i, j;
+    uint32_t size;
+    if (GetFileType(in) != FILE_TYPE_PIPE || GetFileType(out) != FILE_TYPE_PIPE ||
+        !ReadFile(in, op, 2, &got, NULL) || got != 1 || (op[0] != 'I' && op[0] != 'D')) return 2;
+    got = GetEnvironmentVariableW(L"NEXUS_LOCAL_IMAGE", wide, ARRAYSIZE(wide));
+    root[0] = got > 0 && got < ARRAYSIZE(wide) ? wide[0] : 0;
+    if (got < 7 || got >= ARRAYSIZE(wide) || wide[1] != L':' || wide[2] != L'\\' ||
+        wcschr(wide+2, L':') != NULL || GetDriveTypeW(root) != DRIVE_FIXED ||
+        _wcsicmp(wide+got-4, op[0]=='I' ? L".iso" : L".img") != 0) return 3;
+    attr = GetFileAttributesW(wide);
+    if ((attr & (FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT|FILE_ATTRIBUTE_DEVICE)) != 0) return 4;
+    if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide, -1, path, sizeof(path), NULL, NULL)) return 5;
+    for (i=HASH_MD5; i<=HASH_SHA512; ++i) {
+        if (!HashFile(i, path, hash)) return 6;
+        for (j=0; j<(int)hash_count[i]; ++j) {
+            result[p++]=hex[hash[j]>>4];
+            result[p++]=hex[hash[j]&15];
+        }
+        result[p++]='\n';
+    }
+    if (op[0]=='I') {
+        for(i=0;i<4;i++) {
+            data=NULL;
+            size=ReadISOFileToBuffer(path,names[i],&data);
+            if (size && data) {
+                if (!HashBuffer(HASH_SHA256,data,size,hash)) {free(data);return 7;}
+                p+=sprintf_s(result+p,sizeof(result)-p,"%s=",keys[i]);
+                for(j=0;j<32;j++) {
+                    result[p++]=hex[hash[j]>>4];
+                    result[p++]=hex[hash[j]&15];
+                }
+                result[p++]='\n';
+            }
+            free(data);
+        }
+    }
+    return (WriteFile(out,result,(DWORD)p,&written,NULL) && written==(DWORD)p) ? 0 : 8;
+}

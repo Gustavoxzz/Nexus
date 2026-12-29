@@ -1,0 +1,3 @@
+[submodule "vendor/Schneegans"]
+	path = vendor/Schneegans
+	url = https://github.com/cschneegans/unattend-generator.git
