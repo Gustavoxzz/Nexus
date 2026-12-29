@@ -71,6 +71,18 @@ internal sealed record Destination
     public string[] Choices {get;init;}=[];
     public Dictionary<string,string> Visual {get;init;}=new();
     public string[] RemoveProvisioned {get;init;}=[];
+    public int? PasswordAge {get;init;}
+    public int? FailureLimit {get;init;}
+    public int? LockMinutes {get;init;}
+    public int? ResetMinutes {get;init;}
+    internal void CheckPolicy()
+    {
+        if(PasswordAge is <1 or >999)throw new InvalidDataException("Validade de senha entre 1 e 999 dias.");
+        if(FailureLimit==null&&LockMinutes==null&&ResetMinutes==null)return;
+        if(FailureLimit is null or <1 or >999||LockMinutes is null or <1 or >99999||
+           ResetMinutes is null or <1 or >99999||ResetMinutes>LockMinutes)
+            throw new InvalidDataException("Preencha os três limites. A janela deve ser menor ou igual à duração.");
+    }
     public string Background {get;init;}="";
     public string Accent {get;init;}="";
     public bool AccentBorders {get;init;}
@@ -122,6 +134,7 @@ internal sealed record Destination
     };
     internal void Check()
     {
+        CheckPolicy();
         VisualModifier.Check(Visual);
         if(RemoveProvisioned==null||RemoveProvisioned.Length>UnattendEngine.PackageIds.Length||
             RemoveProvisioned.Distinct().Count()!=RemoveProvisioned.Length||

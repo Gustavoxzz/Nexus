@@ -53,6 +53,8 @@ internal static class UnattendEngine
         if(d.AccentStart&&!Is("SystemColorTheme"))
             throw new InvalidDataException("A cor no menu Iniciar requer tema de sistema escuro.");
         var c=S.Configuration.Default with {
+            PasswordExpirationSettings=d.PasswordAge==null?new S.DefaultPasswordExpirationSettings():new S.CustomPasswordExpirationSettings(d.PasswordAge),
+            LockoutSettings=d.FailureLimit==null?new S.DefaultLockoutSettings():new S.CustomLockoutSettings(d.FailureLimit,d.LockMinutes,d.ResetMinutes),
             Bloatwares=packages,
             ColorSettings=d.Accent==""?new S.DefaultColorSettings():new S.CustomColorSettings(
                 Is("SystemColorTheme")?S.ColorTheme.Dark:S.ColorTheme.Light,

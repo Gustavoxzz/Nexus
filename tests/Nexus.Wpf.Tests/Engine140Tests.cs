@@ -146,6 +146,20 @@ public class Engine140Tests
         AnswerFile.Validate(xml,AnswerFile.Generate(custom));
     }
 
+    [Fact]
+    public void OriginalAccountPolicies()
+    {
+        var d=new Destination{PasswordAge=30,FailureLimit=10,ResetMinutes=10,LockMinutes=15};
+        var p=Plan() with{Target=d};
+        var xml=AnswerFile.Generate(p);
+        Assert.Contains("/maxpwage:30",xml);
+        Assert.Contains("/lockoutthreshold:10 /lockoutduration:15 /lockoutwindow:10",xml);
+        Assert.DoesNotContain("net.exe accounts",AnswerFile.Generate(Plan()));
+        foreach(var bad in new[]{d with{PasswordAge=0},d with{FailureLimit=0},d with{LockMinutes=9},d with{ResetMinutes=null}})
+            Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(p with{Target=bad}));
+        AnswerFile.Validate(xml,AnswerFile.Generate(JsonSerializer.Deserialize<SetupPlan>(JsonSerializer.Serialize(p))!));
+    }
+
     sealed class Clock:TimeProvider
     {
         internal long Now;

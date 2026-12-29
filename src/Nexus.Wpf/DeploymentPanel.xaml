@@ -109,6 +109,17 @@
          <TextBlock Style="{StaticResource Hint}" Text="Fuso horário"/><ComboBox Name="ZoneChoice"/>
         </StackPanel>
        </Expander>
+       <Expander Header="Contas · políticas locais avançadas" Foreground="{DynamicResource Fg}" Margin="0,6">
+        <StackPanel>
+         <TextBlock Style="{StaticResource Hint}" Text="Em branco mantém os padrões. Pode bloquear o acesso à máquina de destino. As políticas corporativas prevalecem. Nunca digite senhas aqui."/>
+         <TextBlock Text="Validade da senha · dias"/><TextBox Name="MaxAgeInput" Tag="1 a 999" MaxLength="3" TextChanged="PolicyChanged"/>
+         <TextBlock Style="{StaticResource Hint}" Text="Para configurar o bloqueio, preencha os três campos."/>
+         <TextBlock Text="Tentativas de entrada"/><TextBox Name="FailureInput" Tag="1 a 999" MaxLength="3" TextChanged="PolicyChanged"/>
+         <TextBlock Text="Duração do bloqueio · minutos"/><TextBox Name="DurationInput" Tag="1 a 99999" MaxLength="5" TextChanged="PolicyChanged"/>
+         <TextBlock Text="Janela de contagem · minutos"/><TextBox Name="WindowInput" Tag="1 a 99999" MaxLength="5" TextChanged="PolicyChanged"/>
+         <TextBlock Name="PolicyError" TextWrapping="Wrap" Foreground="{DynamicResource Warn}"/>
+        </StackPanel>
+       </Expander>
        <CheckBox Name="Privacy" Content="Recusar ajustes expressos" Margin="0,10,0,0"/>
        <TextBlock Style="{StaticResource Hint}" Text="O disco continua interativo. A conta local e a rede dependem da edição e do OOBE."/>
       </StackPanel></Border>

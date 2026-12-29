@@ -50,6 +50,25 @@ public partial class DeploymentPanel
             box.Visibility=($"{box.Content} {box.Tag} {box.ToolTip}").Contains(PackageSearch.Text,StringComparison.OrdinalIgnoreCase)
                 ?Visibility.Visible:Visibility.Collapsed;
     }
+    Destination Policy()
+    {
+        static int? Read(TextBox input)
+        {
+            if(string.IsNullOrWhiteSpace(input.Text))return null;
+            if(!int.TryParse(input.Text,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int n))
+                return 0; // Sentinela inválida. A validação bloqueia gravação sem interromper a navegação.
+            return n;
+        }
+        var policy=new Destination{PasswordAge=Read(MaxAgeInput),FailureLimit=Read(FailureInput),
+            LockMinutes=Read(DurationInput),ResetMinutes=Read(WindowInput)};
+        return policy;
+    }
+    void PolicyChanged(object sender,TextChangedEventArgs e)
+    {
+        if(PolicyError==null)return;
+        try{Policy().CheckPolicy();PolicyError.Text="";}
+        catch(System.IO.InvalidDataException ex){PolicyError.Text=ex.Message;}
+    }
     void InitTarget()
     {
         void Bind(ComboBox box,UnattendAdapter.Entry[] entries)
@@ -109,6 +128,10 @@ public partial class DeploymentPanel
         }
         foreach(var box in SetupPackages)box.IsChecked=d.RemoveProvisioned.Contains((string)box.Tag);
         PackageSearch.Clear();
+        MaxAgeInput.Text=d.PasswordAge?.ToString()??"";
+        FailureInput.Text=d.FailureLimit?.ToString()??"";
+        DurationInput.Text=d.LockMinutes?.ToString()??"";
+        WindowInput.Text=d.ResetMinutes?.ToString()??"";
         BackgroundColor.Text=d.Background;
         AccentColor.Text=d.Accent;
         AccentBorders.IsChecked=d.AccentBorders;
@@ -130,7 +153,7 @@ public partial class DeploymentPanel
         foreach(var box in Preferences) box.IsChecked=d.Choices.Contains((string)box.Tag);
         OptionFilter.Clear();
     }
-    Destination ReadTarget()=>new(){
+    Destination ReadTarget()=>Policy() with{
         Setup=(string)SetupLang.SelectedValue,Display=(string)DisplayLang.SelectedValue,
         Locale=(string)LocaleChoice.SelectedValue,Keyboard=(string)KeyboardChoice.SelectedValue,
         Zone=(string)ZoneChoice.SelectedValue,Gpu=Destination.Gpus[Math.Max(0,GpuChoice.SelectedIndex)],
@@ -174,6 +197,8 @@ public partial class DeploymentPanel
             d.Queue?"Fila autorizada no primeiro login":"Fila de primeiro login desligada · confira separadamente as remoções na instalação",
             string.Join(" · ",d.Choices.Select(x=>Destination.Options[x])),
             d.RemoveProvisioned.Length>0?"Remoção na instalação · "+string.Join(", ",d.RemoveProvisioned):"",
+            d.PasswordAge!=null?$"Senha · validade de {d.PasswordAge} dias":"",
+            d.FailureLimit!=null?$"Bloqueio · {d.FailureLimit} falhas em {d.ResetMinutes} min, duração de {d.LockMinutes} min":"",
             d.Background!=""?"Fundo · "+d.Background:"",
             d.Accent!=""?$"Realce · {d.Accent} · Iniciar {(d.AccentStart?"sim":"não")} · bordas {(d.AccentBorders?"sim":"não")}":"",
             p.Apps.Length>0?"Programas · "+string.Join(", ",p.Apps):"",
@@ -187,6 +212,9 @@ public partial class DeploymentPanel
     });
     static bool Approve(SetupPlan p)
     {
+        if((p.Target.FailureLimit!=null||p.Target.PasswordAge!=null)&&MessageBox.Show(
+            "As políticas locais podem bloquear o acesso à instalação de destino. Revise os limites antes de autorizar.\n\n"+
+            Describe(p)+"\n\nAutorizar a política no XML?","Nexus · contas",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return false;
         if(p.Target.RemoveProvisioned.Length!=0&&MessageBox.Show(
             "O XML removerá pacotes provisionados na instalação de destino. A remoção usa AllUsers e pode causar perda de dados em todos os perfis. Use apenas em VM descartável.\n\n"+
             string.Join(", ",UnattendEngine.Packages.Where(x=>p.Target.RemoveProvisioned.Contains(x.Id)).Select(x=>x.DisplayName))+
