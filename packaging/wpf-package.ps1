@@ -58,7 +58,8 @@ foreach ($name in @('Microsoft.NETCore.App','Microsoft.WindowsDesktop.App')) {
         Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $licenses "$name-$version-$($_.Name)")
     }
 }
-$required = @('Nexus.exe','Nexus.dll','Nexus.deps.json','Nexus.runtimeconfig.json','coreclr.dll','hostfxr.dll','hostpolicy.dll',
+if (Get-ChildItem $publish -Recurse -File | Where-Object { $_.Name -match 'rufus|\.efi$' }) {throw 'Componente de laboratório no pacote'}
+$required = @('UnattendGenerator.dll','Newtonsoft.Json.dll','licenses/Schneegans-MIT.txt','Nexus.exe','Nexus.dll','Nexus.deps.json','Nexus.runtimeconfig.json','coreclr.dll','hostfxr.dll','hostpolicy.dll',
               'PresentationFramework.dll','PresentationCore.dll','System.Management.dll','LibreHardwareMonitorLib.dll',
               'Microsoft.Diagnostics.Tracing.TraceEvent.dll','licenses/ResetExplode-MIT.txt','licenses/NuGet.csv','LEIA-ME.txt')
 foreach ($file in $required) {

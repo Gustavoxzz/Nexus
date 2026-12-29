@@ -3,6 +3,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
+    <DefineConstants Condition="'$(RufusLab)' == 'true'">$(DefineConstants);RUFUS_LAB</DefineConstants>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -20,6 +21,7 @@
   <!-- O logotipo WPF é vetorial. Drivers de terceiros não são embutidos até revisão de licença e autenticidade. -->
 
   <ItemGroup>
+    <ProjectReference Include="../../vendor/Schneegans/UnattendGenerator.csproj"/>
     <EmbeddedResource Include="FirstLogin.ps1" LogicalName="Nexus.FirstLogin" />
     <EmbeddedResource Include="Schneegans/*" LogicalName="Nexus.Unattend.%(Filename)%(Extension)" />
     <EmbeddedResource Include="BrandAssets/*.svg" LogicalName="Nexus.Logos.%(Filename)%(Extension)" />

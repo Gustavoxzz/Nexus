@@ -210,6 +210,7 @@
        <TextBlock Text="01   Imagem do sistema" FontWeight="SemiBold" FontSize="15"/>
        <TextBlock Style="{StaticResource Hint}" Text="Arraste a ISO oficial ou escolha um arquivo em disco fixo. O cálculo local não comprova autenticidade."/>
        <WrapPanel><Button Click="Analyze" Tag="iso" Content="Escolher ISO"/><Button Click="OfficialIso" Content="Microsoft · Windows 11"/></WrapPanel>
+       <Button Name="InspectNative" Visibility="Collapsed" Content="Laboratório Rufus · inspecionar ISO ou IMG" Click="NativeRead" ToolTip="Lê hashes e procura arquivos EFI, GRUB, ISOLINUX e BOOTMGR. Não grava mídia."/>
        <TextBlock Name="IsoStatus" TextWrapping="Wrap" Text="Nenhuma ISO selecionada."/>
        <TextBlock Text="SHA-256 oficial da ISO · 64 caracteres" Style="{StaticResource Hint}"/>
        <TextBox Name="Expected" Margin="0,8,0,0" MaxLength="64" Tag="SHA-256 publicado pela Microsoft" TextChanged="InvalidateText"/>
@@ -239,9 +240,9 @@
        <WrapPanel><Button Name="PlanButton" Content="Analisar plano" Click="PlanBoot"/><Button Name="AbortMedia" Content="Cancelar" Click="CancelMedia" IsEnabled="False"/></WrapPanel>
        <ProgressBar Name="TransferBar" Height="5" Maximum="100" Foreground="{DynamicResource Accent}"/>
        <TextBlock Name="TransferLabel" Style="{StaticResource Hint}"/>
-       <TextBlock Name="PlanText" Margin="0,8" TextWrapping="Wrap" Text="Para liberar a criação, selecione ISO, soma oficial e USB FAT32 vazio e confira o plano."/>
-       <TextBox Name="Challenge" Tag="Código de confirmação do plano" TextChanged="ConfirmChanged"/>
-       <WrapPanel><Button Name="WriteButton" Content="Criar pendrive bootável" IsEnabled="False" Click="WriteBoot" Style="{StaticResource PrimaryButton}" Margin="0,8"/></WrapPanel>
+       <TextBlock Name="PlanText" Margin="0,8" TextWrapping="Wrap" Text="Para analisar, selecione ISO, soma oficial e USB FAT32 vazio e confira o plano."/>
+       <TextBox Name="Challenge" Visibility="Collapsed" Tag="Código de confirmação do plano" TextChanged="ConfirmChanged"/>
+       <WrapPanel><Button Name="WriteButton" Content="Gravação bloqueada · em homologação" IsEnabled="False" Click="WriteBoot" Style="{StaticResource PrimaryButton}" Margin="0,8"/></WrapPanel>
        <Expander Foreground="{DynamicResource Fg}" Header="Histórico local · 100 entradas recentes" Expanded="LoadMediaHistory">
         <StackPanel>
          <TextBox Name="MediaHistory" IsReadOnly="True" Height="120" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>

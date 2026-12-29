@@ -41,7 +41,7 @@ public partial class DeploymentPanel
     void InvalidateText(object sender,TextChangedEventArgs e)=>ResetPlan();
     void ConfirmChanged(object sender,TextChangedEventArgs e)
     {
-        if(WriteButton!=null)WriteButton.IsEnabled=!Running&&consent!=null&&Challenge.Text==consent.Challenge;
+        if(WriteButton!=null)WriteButton.IsEnabled=false;
     }
     void TargetChanged(object sender,SelectionChangedEventArgs e)
     {
@@ -96,6 +96,32 @@ public partial class DeploymentPanel
     {
         e.Handled=true;
         if(!Running&&Dropped(e) is string path)await InspectSource(path);
+    }
+    async void NativeRead(object sender,RoutedEventArgs e)
+    {
+#if RUFUS_LAB
+        if(Running||refreshing)return;
+        var dialog=new Microsoft.Win32.OpenFileDialog {Filter="Imagens locais|*.iso;*.img"};
+        if(dialog.ShowDialog()!=true)return;
+        using var stop=new CancellationTokenSource();
+        mediaStop=stop;
+        LockMedia(true);
+        ResetPlan();
+        TransferBar.IsIndeterminate=true;
+        TransferLabel.Text="Rufus · lendo em modo isolado…";
+        try
+        {
+            var result=await RufusProbe.Inspect(dialog.FileName,stop.Token);
+            PlanText.Text=Path.GetFileName(dialog.FileName)+"\n"+string.Join("\n",new[]{"MD5","SHA-1","SHA-256","SHA-512"}.Zip(result.Digests,(k,v)=>k+"  "+v))+
+                "\nArquivos reconhecidos · "+string.Join(", ",result.Entries.Keys);
+            TransferLabel.Text="Inspeção concluída. Os hashes não comprovam autenticidade ou boot.";
+        }
+        catch(OperationCanceledException){TransferLabel.Text="Leitura cancelada ou tempo esgotado.";}
+        catch(Exception ex){TransferLabel.Text=ex.Message;}
+        finally{mediaStop=null;LockMedia(false);TransferBar.IsIndeterminate=false;}
+#else
+        await Task.CompletedTask;
+#endif
     }
     void OfficialIso(object sender,RoutedEventArgs e)=>Run(()=>Process.Start(
         new ProcessStartInfo("https://www.microsoft.com/software-download/windows11"){UseShellExecute=true}));
@@ -185,9 +211,7 @@ public partial class DeploymentPanel
             if(input.Epoch!=topology)throw new IOException("Dispositivos alterados.");
             if(!write)
             {
-                planned=input;
-                consent=new(preview.Plan);
-                PlanText.Text=preview.Details+"\n"+input.Usb.Describe()+"\nDigite para confirmar · "+consent.Challenge;
+                PlanText.Text=preview.Details+"\n"+input.Usb.Describe()+"\nSomente análise. Gravação bloqueada até homologação.";
                 TransferLabel.Text="Plano conferido. Nenhum arquivo gravado no USB.";
                 TransferBar.Value=0;
             }

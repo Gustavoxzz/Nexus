@@ -40,14 +40,15 @@ internal sealed record MediaPlan(UsbTarget Target,int SourceDisk,string Source,s
 }
 
 // Authority exists only in memory and is consumed even on mismatch.
-internal sealed class MediaConsent(MediaPlan plan)
+internal sealed class MediaConsent(MediaPlan plan,TimeProvider? clock=null)
 {
+    readonly long issued=(clock??TimeProvider.System).GetTimestamp();
     readonly string nonce=Convert.ToHexString(RandomNumberGenerator.GetBytes(3));
     int used;
     public string Challenge=>plan.Code+"-"+nonce;
     internal void Consume(MediaPlan now,string response)
     {
-        if(Interlocked.Exchange(ref used,1)!=0||now!=plan||response!=Challenge)throw new IOException("Confirmação inválida ou plano alterado. Reanalise.");
+        if(Interlocked.Exchange(ref used,1)!=0||(clock??TimeProvider.System).GetElapsedTime(issued)>=TimeSpan.FromMinutes(2)||now!=plan||response!=Challenge)throw new IOException("Confirmação inválida ou plano alterado. Reanalise.");
         now.Check();
     }
 }

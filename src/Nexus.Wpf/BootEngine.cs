@@ -62,6 +62,7 @@ internal sealed class BootEngine
     internal static async Task<BootPreview> Run(BootInput input,MediaConsent? consent,string response,Func<long> epoch,
         IProgress<Transfer> status,CancellationToken ct)
     {
+        if(consent!=null)throw new InvalidOperationException("Gravação física bloqueada até homologação.");
         if(Interlocked.Exchange(ref active,1)!=0)throw new IOException("Outro plano está em andamento.");
         try
         {
