@@ -1,10 +1,23 @@
-# Nexus 1.4.0 · incorporação interna dos projetos originais
+# Nexus 1.4.0 · projetos originais em laboratório · 29/12/2026
 
-Branch `feat/full-upstream-140`. Checkpoint `checkpoint/engines-readonly-140` em `915fad5`. O proprietário priorizou o projeto integral, independente da WPF e sem novo instalador. A stable v1.3.0 permanece intacta. O laboratório anterior de leitura da revisão de desenvolvimento permanece como histórico. Nesta branch, a base nativa é a última tag estável v4.16 e o gerador mantém o commit MIT anterior. Inicializar ambos com `git submodule update --init --recursive` e conferir `python engines/upstream/verify.py`. Primeiro CI [52549734131](https://github.com/Gustavoxzz/Nexus/actions/runs/52549734131) com 392 regressões aprovadas, dois motores compilados e 16 vetores de hash aprovados. A verificação de recursos confundiu um DBX vazio de origem com recurso ausente. Revalidar RCDATA, abertura, leitura de imagens e o consumidor direto da DLL no próximo run.
+**Retomar em `feat/full-upstream-140`** ou no checkpoint `checkpoint/full-upstream-140`. Base preservada em `checkpoint/engines-readonly-140` no SHA 915fad5. A branch histórica `feat/windows-deployment-140` ficou em d399385 e `checkpoint/pre-functional-140` em 9d8108c. Main e release estável v1.3.0 preservadas. O repositório foi encontrado público. Nenhum binário novo publicado.
 
-O segundo [CI](https://github.com/Gustavoxzz/Nexus/actions/runs/52550837574) confirmou as 73 variações de configuração, 60 remoções, exemplo original e 392 regressões. Corrigida a lista de recursos conforme o csproj original (35 embutidos, TaskbarLayout.xsd somente na árvore). Validar caixa dos caminhos Joliet e detecção de VHDX vazio.
+[Relatório técnico, operação e evidências](UPSTREAM_140.md) · [Rufus](RUFUS_PARITY_MATRIX.md) · [Schneegans](UNATTEND_PARITY_MATRIX.md) · [Revisão de licenças](UPSTREAM_LICENSES.md)
 
-No [CI 52551676515](https://github.com/Gustavoxzz/Nexus/actions/runs/52551676515), o Rufus passou com zero discos e um VHDX em branco, além das leituras ISO. A biblioteca aceitou JSON truncado para StartPins. Guardar esta limitação e validar externamente antes de conectar parâmetros livres. A consulta online do atualizador falhou por indisponibilidade do GitHub. Repetir a regressão integral sem alterar o atualizador.
+## Resultado reproduzível
+
+- 3adfb50 fixa os projetos originais em vendor. 74cde51 compila e verifica ambos sem empacotamento. f62abb8 adiciona o consumidor independente. 1ab1700 e 8688de0 verificam recursos, imagens, dispositivos virtuais, passes e modelos. 6a58d75, bc8ef66 e 5b380cf ampliam e isolam testes nativos e gerenciados. c6befb3 documenta limites e licenças.
+- [CI Windows aprovado](https://github.com/Gustavoxzz/Nexus/actions/runs/52553360807) em 5b380cf. 392 regressões aprovadas, 260 verificações diretas do gerador e quatro grupos nativos aprovados. Nenhum teste físico. Os 65 testes de integração repetidos no job gerenciado já fazem parte da suíte.
+- Rufus v4.16 em bed2c336, 840 arquivos, solução original completa, processo x64 operacional independente. Os testes exercitaram 39 de 220 linhas técnicas da matriz. Os recursos do executável, as chamadas de teste e os efeitos em um sistema de destino são medidos separadamente.
+- Schneegans em cd033fc, 78 arquivos. Geração offline pelas APIs originais em .NET 10. 73/73 campos com variação observada no XML, 28 modificadores, 10 catálogos, 35 recursos embutidos e exemplo idêntico. Não confundir com os 470 campos da interface web.
+- Sem alteração de código da WPF, de permissões, instalador ou exposição nova ao usuário. O leitor histórico de outra revisão permanece separado. Não reaplicar a migração nem substituir os projetos por motores próprios.
+
+## Próxima ação
+
+1. Inicializar `git submodule update --init --recursive` e executar `python engines/upstream/verify.py`. Conferir o SHA dos últimos testes antes de modificar as revisões. Só documentação mudou desde o CI aprovado.
+2. Para ampliar a comprovação prática, preparar laboratório dedicado com imagem de instalação autorizada e mídia virtual descartável. O fluxo nativo completo precisa de escolha e confirmação interativa. Não automatizar cliques, não remover proteções e não habilitar escrita física. Validar exportação, gravação, boot BIOS/UEFI, Secure Boot, WIM multipartes e instalação por edição até o primeiro login quando a infraestrutura permitir.
+3. Validar StartPins com parser JSON estrito antes de qualquer futura entrada livre. O leitor original aceita um objeto truncado. Rever dados sensíveis, compatibilidade, Windows SIM e testes offline e online. Não executar conteúdo de XML no anfitrião.
+4. Manter integração visual, comunicação entre motores e empacotamento fora desta etapa. Resolver a licença do conjunto e a proveniência dos recursos binários antes de distribuir. Não publicar nem substituir v1.3.0.
 
 ## Histórico do checkpoint anterior
 

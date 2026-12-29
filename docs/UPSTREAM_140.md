@@ -66,3 +66,32 @@ Em eventual integração, escolher um único produtor do XML para cada operaçã
 ## Atualização de origem
 
 Criar checkpoint do Nexus. Revisar o diff entre a revisão fixada e a próxima versão oficial, inclusive avisos, submódulos, documentação, recursos pré-compilados e dependências. No checkout do Nexus, fixar o submódulo no SHA escolhido em detached HEAD. Registrar a árvore com `git -C vendor/Rufus rev-parse HEAD^{tree}` e a contagem por `git ls-files` no submódulo. Repetir para o gerador. Atualizar gitlinks, lock.json, versão de assembly em vendor, asserções específicas de versão e recursos, testes e matrizes. Nunca usar atualização de branch flutuante no build. Comparar o exemplo original e revalidar todos os ensaios antes de promover. A CI usa tokens efêmeros com leitura, sem credenciais persistidas no checkout.
+
+## Evidência de execução em 29/12/2026
+
+[Windows CI 52553360807](https://github.com/Gustavoxzz/Nexus/actions/runs/52553360807) aprovado nos três jobs em [5b380cf](https://github.com/Gustavoxzz/Nexus/commit/5b380cfeaef876102184e6829ccb7f0389820bd9). As mudanças seguintes nesta entrega são documentais.
+
+| Etapa | Resultado conferido |
+|---|---|
+| [Rufus](https://github.com/Gustavoxzz/Nexus/actions/runs/52553360807/job/162601223880) | 12 projetos em x64, 16 bibliotecas Windows verificadas, 68 RCDATA com conteúdo idêntico por SHA-256 e 3 DBX de origem vazios. Duas inicializações do PE com quatro modos básicos e saída normal. Zero dispositivos e depois um VHDX vazio, Start desabilitado nos dois casos. Nenhuma escrita no VHDX pelo Rufus |
+| Laboratório nativo | Quatro grupos aprovados. 16 vetores TestHashes, 5 checagens ISO incluindo duas negativas, 7 verificações de imagem bruta ou compactada, 11 registros de boot escritos e reconhecidos em arquivo, escrita e releitura de arquivo, cancelamento e handle inválido. WIM de dados dividido em uma parte SWM legível pelo DISM. O ensaio não cobre múltiplas partes nem uma instalação |
+| [Schneegans](https://github.com/Gustavoxzz/Nexus/actions/runs/52553360807/job/162601223399) | 260 verificações diretas aprovadas, zero falhas. Exemplo upstream idêntico em bytes. Testes da saída em sete passes, 73 entradas principais, todas as 60 remoções e 13 edições, modos de conta, fases de script e variantes de WinPE. Uma limitação observada com StartPins, anotada separadamente |
+| [Regressão Nexus](https://github.com/Gustavoxzz/Nexus/actions/runs/52553360807/job/162601223761) | Release win-x64 com avisos tratados como erros. 342 WPF, 1 atualizador online, 45 núcleo e 4 UI legada. **392 aprovados, 0 falhas, 0 ignorados**. Os 65 casos de Engine140Tests repetidos no job da DLL já integram os 342 |
+| Outros ensaios Nexus | VHDX descartáveis GPT e MBR com FAT32, WIM sintético acima de 4 GiB, fila simulada sem instalação, análise de dependências NuGet e download verificado da v1.3.0. Esses testes do código anterior não contam como gravação do Rufus nem como instalação do Windows |
+
+### Identificação das saídas efêmeras
+
+SHA-256 do PE original do Rufus e da DLL no run citado, preservados para rastreio. As saídas não foram oferecidas para download.
+
+| Arquivo | SHA-256 |
+|---|---|
+| rufus.exe | `E708816AB47739E2FF337AB174DDD031B365F624E0EDF260EC6EBAEB248D760C` |
+| UnattendGenerator.dll | `4688C2859AEC42C59FA0887CD466A1BFAC02D728100554EA7DA047A218D4AE8C` |
+| Newtonsoft.Json.dll | `A28C251DFE36D881E9E2462E171441B8B0EC156FE3F452602C9149B1B9EFE05B` |
+
+### Divergências resolvidas no laboratório
+
+- Os [primeiros ensaios](https://github.com/Gustavoxzz/Nexus/actions/runs/52549734131) tratavam toda entrada RCDATA do script como recurso não vazio. O compilador omite arquivos vazios. A verificação passou a exigir exatamente os três DBX vazios conhecidos e os 68 conteúdos restantes.
+- A [segunda execução](https://github.com/Gustavoxzz/Nexus/actions/runs/52550837574) revelou a diferença entre 36 arquivos de recurso e 35 declarações no csproj, além da necessidade de respeitar maiúsculas e minúsculas de caminhos Joliet e Rock Ridge.
+- Na [terceira execução](https://github.com/Gustavoxzz/Nexus/actions/runs/52551676515), o teste online informou GitHub indisponível. O cliente foi mantido intacto e voltou a passar. O teste de JSON revelou a aceitação do documento truncado. Há teste negativo de token inválido e observação explícita do caso truncado, sem ocultar essa limitação.
+- O [teste nativo expandido](https://github.com/Gustavoxzz/Nexus/actions/runs/52552309742) falhou por violação de acesso na variante de teste. Dividimos os casos por processo e inicializamos localização e progresso para a rotina WIM. Os quatro grupos passaram. Não houve rastreador de pilha que permita atribuir a causa exata ao código original. O PE íntegro teve inicialização independente.
