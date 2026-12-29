@@ -1,3 +1,6 @@
 [submodule "vendor/Schneegans"]
 	path = vendor/Schneegans
 	url = https://github.com/cschneegans/unattend-generator.git
+[submodule "vendor/Rufus"]
+	path = vendor/Rufus
+	url = https://github.com/pbatard/rufus.git

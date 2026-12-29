@@ -1,3 +1,9 @@
+# Nexus 1.4.0 · incorporação interna dos projetos originais
+
+Branch `feat/full-upstream-140`. Checkpoint `checkpoint/engines-readonly-140` em `915fad5`. O proprietário priorizou o projeto integral, independente da WPF e sem novo instalador. A stable v1.3.0 permanece intacta. O laboratório anterior de leitura da revisão de desenvolvimento permanece como histórico. Nesta branch, a base nativa é a última tag estável v4.16 e o gerador mantém o commit MIT anterior. Inicializar ambos com `git submodule update --init --recursive` e conferir `python engines/upstream/verify.py`. A incorporação está em teste.
+
+## Histórico do checkpoint anterior
+
 # Nexus 1.4.0 · checkpoint de integração em 29/12/2026
 
 [Relatório, decisões, commits e passos de retomada](INTEGRATION_140.md) · [Rufus](RUFUS_PARITY.md) · [Schneegans](UNATTEND_PARITY.md)

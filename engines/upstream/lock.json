@@ -1,0 +1,16 @@
+{
+  "Rufus": {
+    "url": "https://github.com/pbatard/rufus.git",
+    "version": "v4.16",
+    "commit": "bed2c33669048a432c7135441d8cbcae72fd315f",
+    "tree": "ce709ec5fb0e37ba65d4a3e571a9bf7de06516d1",
+    "files": 840
+  },
+  "Schneegans": {
+    "url": "https://github.com/cschneegans/unattend-generator.git",
+    "version": null,
+    "commit": "cd033fc466bf3ba68c0799eda70796cbb4b7114d",
+    "tree": "4bb6f692b25bc95957509cfcf90a5195180e9511",
+    "files": 78
+  }
+}
