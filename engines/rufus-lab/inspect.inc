@@ -2,6 +2,7 @@
 // Linked into the original hash.c translation unit. There is no UI or device command.
 #include "drive.h"
 extern int NexusCompressed(const char* path);
+extern uint32_t NexusPlainIso(const char* path, const char* name, uint8_t** data);
 extern int NexusFamilies(HANDLE out);
 int NexusInspect(void)
 {
@@ -57,7 +58,9 @@ int NexusInspect(void)
         for(i=0;i<ARRAYSIZE(names);i++) {
             data=NULL;
             size=ReadISOFileToBuffer(path,names[i],&data);
+            if (!size) size=ReadISOFileToBuffer(path,names[i]+1,&data);
             if (!size) size=ReadISOFileToBuffer(path,upper[i],&data);
+            if (!size) size=NexusPlainIso(path,names[i],&data);
             if (size && data) {
                 if (!HashBuffer(HASH_SHA256,data,size,hash)) {free(data);return 7;}
                 p+=sprintf_s(result+p,sizeof(result)-p,"%s=",keys[i]);

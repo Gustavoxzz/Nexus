@@ -38,12 +38,12 @@ int NexusFamilies(HANDLE out) {
     BOOL is_windows_to_go_selected=FALSE;
     DWORD written;
     char table[256];
-    for(i=BT_NON_BOOTABLE;i<BT_MAX;i++) {
+    for(int mode=BT_NON_BOOTABLE;mode<BT_MAX;mode++) {
         BOOL allowed_partition_scheme[3]={TRUE,TRUE,FALSE};
         BOOL allowed_target_system[3]={TRUE,TRUE,FALSE};
-        if(i==BT_IMAGE) continue;
-        selection_default=i;
-        boot_type=i;
+        if(mode==BT_IMAGE) continue;
+        selection_default=mode;
+        boot_type=mode;
         memset(allowed_filesystem,0,sizeof(allowed_filesystem));
     """+fs+b"\n"+pt+b"""
         mask=0;
@@ -52,7 +52,7 @@ int NexusFamilies(HANDLE out) {
             if(allowed_partition_scheme[j]) mask|=1<<(9+j);
             if(allowed_target_system[j]) mask|=1<<(12+j);
         }
-        n+=sprintf_s(table+n,sizeof(table)-n,"%d=%d\\n",i,mask);
+        n+=sprintf_s(table+n,sizeof(table)-n,"%d=%d\\n",mode,mask);
     }
     return WriteFile(out,table,(DWORD)n,&written,NULL)&&written==(DWORD)n ? 0:10;
 }
@@ -69,5 +69,18 @@ int NexusCompressed(const char* path) {
             safe_stricmp(ext,file_assoc[index].ext)==0)
             return IsCompressedBootableImage(path);
     return -1;
+}
+""")
+
+# For a non-Joliet fallback use Rufus' own extension mask and restore it
+# immediately. Only constant file names from inspect.inc can reach this call.
+with open("src/iso.c","ab") as f:
+    f.write(b"""
+uint32_t NexusPlainIso(const char* path, const char* name, uint8_t** data) {
+    const iso_extension_mask_t saved=iso_extension_mask;
+    iso_extension_mask=ISO_EXTENSION_NONE;
+    uint32_t size=ReadISOFileToBuffer(path,name,data);
+    iso_extension_mask=saved;
+    return size;
 }
 """)
