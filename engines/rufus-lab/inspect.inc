@@ -4,6 +4,7 @@ int NexusInspect(void)
 {
     static const char hex[] = "0123456789abcdef";
     static const char* names[] = { "/efi/boot/bootx64.efi", "/boot/grub/grub.cfg", "/isolinux/isolinux.cfg", "/bootmgr" };
+    static const char* upper[] = { "/EFI/BOOT/BOOTX64.EFI", "/BOOT/GRUB/GRUB.CFG", "/ISOLINUX/ISOLINUX.CFG", "/BOOTMGR" };
     static const char* keys[] = { "efi", "grub", "isolinux", "bootmgr" };
     HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
     HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
@@ -35,6 +36,7 @@ int NexusInspect(void)
         for(i=0;i<4;i++) {
             data=NULL;
             size=ReadISOFileToBuffer(path,names[i],&data);
+            if (!size) size=ReadISOFileToBuffer(path,upper[i],&data);
             if (size && data) {
                 if (!HashBuffer(HASH_SHA256,data,size,hash)) {free(data);return 7;}
                 p+=sprintf_s(result+p,sizeof(result)-p,"%s=",keys[i]);

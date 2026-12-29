@@ -9,6 +9,7 @@ File.Copy(args[0],dd);
 var both=await Task.WhenAll(RufusProbe.Inspect(args[0],default),RufusProbe.Inspect(dd,default));
 if(both.Any(p=>!expected.SequenceEqual(p.Digests))||both[1].Entries.Count!=0)
     throw new Exception("Rufus versus .NET");
+Console.WriteLine(string.Join(", ",both[0].Entries));
 foreach(var (name,path) in new[]{("efi",args[1]),("grub",args[2])})
     if(both[0].Entries.GetValueOrDefault(name)!=Hex(SHA256.HashData(File.ReadAllBytes(path))))
         throw new Exception($"ISO entry {name} missing or corrupt");

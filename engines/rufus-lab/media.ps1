@@ -30,7 +30,7 @@ public static class FixtureStream {
 '@
 $builder=New-Object -ComObject IMAPI2FS.MsftFileSystemImage
 $builder.ChooseImageDefaultsForMediaType(12)
-$builder.FileSystemsToCreate=3
+$builder.FileSystemsToCreate=4
 $builder.Root.AddTree($stage.FullName,$false)
 $data=$builder.CreateResultImage()
 [FixtureStream]::Write($data.ImageStream,$data.TotalBlocks,$data.BlockSize,$iso)
