@@ -64,19 +64,34 @@ done:
     return result;
 }
 int WINAPI WinMain(HINSTANCE a,HINSTANCE b,LPSTR c,int d) {
-    int result = TestHashes();
-    if (result != 0) return result;
-    if (check_read("windows_to_go.iso", "/readme.txt", 74, "This is a NO")) return 101;
-    if (check_read("menu_c32_test.iso", "/ISOLINUX.CFG", 50, "DEFAULT menu")) return 102;
-    if (check_read("esp_test.iso", "/EFI/Boot/bootx64.efi", 23552, "MZ")) return 103;
-    if (check_read("casper_test.iso", "/absent.txt", 0, "")) return 104;
-    if (check_read("absent.iso", "/readme.txt", 0, "")) return 105;
+    if (strcmp(c, "vectors") == 0) {
+        int result = TestHashes();
+        if (result != 0) return result;
+        if (check_read("windows_to_go.iso", "/readme.txt", 74, "This is a NO")) return 101;
+        if (check_read("menu_c32_test.iso", "/ISOLINUX.CFG", 50, "DEFAULT menu")) return 102;
+        if (check_read("esp_test.iso", "/EFI/Boot/bootx64.efi", 23552, "MZ")) return 103;
+        if (check_read("casper_test.iso", "/absent.txt", 0, "")) return 104;
+        if (check_read("absent.iso", "/readme.txt", 0, "")) return 105;
+        return 0;
+}
     SelectedDrive.SectorSize = 512;
+    if (strcmp(c, "records") == 0) return write_check();
+    if (strcmp(c, "wim") == 0) {
+        // The upstream WIM progress callback formats localized strings.
+        hMainInstance = a;
+        init_localization();
+        if (!get_supported_locales("embedded.loc")) return 128;
+        loc_cmd* locale = get_locale_from_name("en-US", TRUE);
+        if (!locale || !get_loc_data_file("embedded.loc", locale)) return 129;
+        UpdateProgressWithInfoInit(NULL, TRUE);
+        if (IsBootableImage("fixture.wim") < 0 || !img_report.is_windows_img) return 126;
+        if (!WimSplitFile("fixture.wim", "part.swm")) return 127;
+        return 0;
+    }
+    if (strcmp(c, "images") != 0) return 130;
     if (IsBootableImage("empty.img") != 0) return 119;
     const char* images[] = {"test.img", "test.img.gz", "test.zip", "test.img.bz2", "test.img.xz", "test.img.lzma"};
     for (int i = 0; i < ARRAYSIZE(images); i++)
         if (IsBootableImage(images[i]) != 1) return 120 + i;
-    if (IsBootableImage("fixture.wim") < 0 || !img_report.is_windows_img) return 126;
-    if (!WimSplitFile("fixture.wim", "part.swm")) return 127;
-    return write_check();
+    return 0;
 }

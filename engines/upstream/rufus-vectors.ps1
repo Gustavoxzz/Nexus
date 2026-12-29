@@ -26,8 +26,17 @@ python "$PSScriptRoot/fixtures.py" $fixtures.FullName
 if ($LASTEXITCODE) {throw 'Compressed image fixtures'}
 & "$env:SystemRoot/System32/dism.exe" /Capture-Image "/ImageFile:$fixtures/fixture.wim" "/CaptureDir:$fixtures/plain" /Name:NexusFixture /Compress:none
 if ($LASTEXITCODE) {throw 'WIM data fixture'}
-$p=Start-Process "$src/x64/Release/rufus.exe" -WorkingDirectory $fixtures.FullName -PassThru -Wait
-if ($p.ExitCode -ne 0) {throw "TestHashes (1..16) or fixture (101..105 ISO, 106..118 file, 119..127 image) error $($p.ExitCode)"}
+Copy-Item "$src/res/loc/embedded.loc" $fixtures.FullName
+$failed=@()
+foreach ($case in 'vectors','records','images','wim') {
+    $p=Start-Process "$src/x64/Release/rufus.exe" -WorkingDirectory $fixtures.FullName -ArgumentList $case -PassThru -Wait
+    if ($p.ExitCode -ne 0) {
+        Write-Host "::error title=Native $case::Exit $($p.ExitCode)"
+        $failed+=$case
+    } else {Write-Host "PASS native $case"}
+    $p.Dispose()
+}
+if ($failed.Count) {throw "Native failures $failed"}
 & "$env:SystemRoot/System32/dism.exe" /Get-ImageInfo "/ImageFile:$fixtures/part.swm" /Index:1
 if ($LASTEXITCODE) {throw 'Rufus SWM output unreadable'}
 Write-Host 'PASS 11 boot records written and compared on file, 7 raw/compressed image checks and WIM to single SWM verified'
