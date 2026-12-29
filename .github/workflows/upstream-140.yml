@@ -1,0 +1,95 @@
+name: Nexus upstream 1.4.0
+on:
+  push:
+    branches: [feat/full-upstream-140]
+    paths: ['vendor/**', '.gitmodules', 'engines/upstream/**', '.github/workflows/upstream-140.yml', 'src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  rufus:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {submodules: recursive, persist-credentials: false}
+      - name: Compile full unmodified stable engine
+        run: ./engines/upstream/build.ps1 -Engine Rufus
+      - name: Check PE resources, startup, device list and safety
+        timeout-minutes: 3
+        run: ./engines/upstream/rufus-test.ps1
+      - name: Run original TestHashes in a separate test build
+        if: success() || failure()
+        timeout-minutes: 6
+        run: ./engines/upstream/rufus-vectors.ps1
+      - name: Recheck vendor integrity
+        if: always()
+        run: python engines/upstream/verify.py
+  schneegans:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {submodules: recursive, persist-credentials: false}
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {dotnet-version: '10.0.x'}
+      - name: Build complete original library
+        run: ./engines/upstream/build.ps1 -Engine Schneegans
+      - name: Verify managed consumers
+        run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --filter FullyQualifiedName~Engine140Tests
+  regression:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {submodules: recursive, persist-credentials: false}
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {dotnet-version: '10.0.x'}
+      - name: Build Nexus without packaging
+        run: dotnet build src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 -warnaserror
+      - name: Create disposable WIM with one text file
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne "github-hosted") { throw 'Hosted only' }
+          $dir = New-Item -ItemType Directory "$env:RUNNER_TEMP/fixture"
+          Set-Content "$dir/readme.txt" 'Nexus'
+          $wim = "$env:RUNNER_TEMP/fixture.wim"
+          dism.exe /Capture-Image "/ImageFile:$wim" "/CaptureDir:$dir" /Name:NexusFixture /Compress:none
+          if ($LASTEXITCODE) { throw 'WIM' }
+          "NEXUS_TEST_WIM=$wim" >> $env:GITHUB_ENV
+      - name: Wrap the WIM in a synthetic UDF data ISO using Windows IMAPI
+        shell: powershell
+        run: ./packaging/wpf-iso-test.ps1
+      - name: Parse target script without running it
+        shell: powershell
+        run: |
+          $errorsFound = $null
+          $source = (Get-Content src/Nexus.Wpf/FirstLogin.ps1 -Raw).Replace('__APPS__',"@('Valve.Steam')").Replace('__REMOVE__','@()').Replace('__NEXUS__','$false')
+          [void][System.Management.Automation.Language.Parser]::ParseInput($source,[ref]$null,[ref]$errorsFound)
+          if ($errorsFound) { throw $errorsFound[0] }
+      - name: Exercise queue twice with simulated offline network and blocked installers
+        shell: powershell
+        run: ./packaging/wpf-queue-test.ps1
+      - name: Capture uncompressed data WIM over 4 GiB
+        run: ./packaging/wpf-large-wim.ps1
+      - name: Test WPF services and safety guards
+        run: ./packaging/wpf-vhd-test.ps1
+      - name: Verify public latest and anonymous download
+        run: |
+          dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~PublicReleaseOnline"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $verified = Get-ChildItem "$env:RUNNER_TEMP/verified-update/*.exe"
+          if (@($verified).Count -ne 1) { throw 'Download não confirmado' }
+          Write-Host "Cliente Nexus online · $($verified.Name) · SHA256 $((Get-FileHash $verified.FullName).Hash)"
+      - name: Check package vulnerabilities
+        run: |
+          Get-Content "$env:RUNNER_TEMP/catalog-count.txt"
+          $json = dotnet list src/Nexus.Wpf/Nexus.Wpf.csproj package --vulnerable --include-transitive --format json --no-restore
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $json
+          $audit = $json | ConvertFrom-Json
+          if (!$audit.projects -or $audit.logs -or ($json -match '"vulnerabilities"')) { throw 'Falha na auditoria NuGet ou vulnerabilidade encontrada.' }
+      - name: Run existing core and legacy UI tests
+        run: |
+          dotnet test tests/Nexus.Tests/Nexus.Tests.csproj -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet test tests/Nexus.UiTests/Nexus.UiTests.csproj -c Release
