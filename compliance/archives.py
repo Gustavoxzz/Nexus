@@ -23,6 +23,12 @@ for line in Path('docs/compliance/releases.jsonl').read_text().splitlines():
             subprocess.run(['curl','--proto','=https','--retry','2','-fsSL','-o',f,'https://github.com/Gustavoxzz/Nexus/releases/download/'+path],check=True)
             with f.open('rb') as stream:
                 if 'sha256:'+hashlib.file_digest(stream,'sha256').hexdigest()!=a['digest']: raise ValueError(path)
+            if a['name']=='Nexus-win-x64.exe':
+                # Single-file apphost, not an Inno installer. No inference about compressed resources.
+                content=f.read_bytes()
+                out[path]=dict(apphost=True,incomplete=True,files=[a['name']],
+                    matchingModules=[n for n,b in reference.items() if b in content])
+                continue
             if path.endswith('.exe'):
                 r=subprocess.run([Path('reader/target/debug/examples/list').resolve(),f],cwd=d,capture_output=True,text=True,errors='replace',timeout=120,check=False)
                 files=r.stdout.splitlines()
@@ -39,5 +45,5 @@ for line in Path('docs/compliance/releases.jsonl').read_text().splitlines():
             out[path]=dict(files=files,sha256={n:digest(b) for n,b in slots.items()},matchingModules=matches,
                 mentions016=b'0.1.6' in slots.get(names[1],b''),serialResourceHints=[s for s in ('CH341SER.SYS','silabser.sys','ftdibus.sys','arduino.inf') if s.lower().encode() in slots.get(names[4],b'').lower()])
             print(path,len(files),len(matches))
-if len(out)!=17 or any(not row["files"] for row in out.values()): raise ValueError("Incomplete list")
+if len(out)!=19 or any(not row["files"] for row in out.values()): raise ValueError("Incomplete list")
 Path('archives.json').write_text(json.dumps(out,indent=1))
