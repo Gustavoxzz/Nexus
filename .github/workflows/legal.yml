@@ -24,6 +24,7 @@ jobs:
       - run: ./compliance/inspect.ps1
       - run: python compliance/collect.py
       - run: python compliance/test_gate.py
+      - run: python compliance/evidence.py
       - run: python compliance/gate.py --audit
       - name: Refuse unapproved distribution
         if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'

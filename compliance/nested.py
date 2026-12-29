@@ -15,7 +15,7 @@ def inspect(row):
     key='artifact/'+str(int(row['id']))
     baseline=history[key]
     if not (row['name'].endswith(('.exe','.zip')) or 'candidate' in row['name']):
-        return key,dict(status='metadata',entries=baseline['entries'])
+        return key,dict(status='metadata',entries=baseline.get('entries',1))
     with tempfile.TemporaryDirectory() as folder:
         d=Path(folder)
         url='https://api.github.com/repos/Gustavoxzz/Nexus/actions/artifacts/'+str(int(row['id']))+'/zip'
@@ -24,13 +24,16 @@ def inspect(row):
         if r.returncode:return key,dict(status='unavailable')
         with (d/'wrapper').open('rb') as f:
             if 'sha256:'+hashlib.file_digest(f,'sha256').hexdigest()!=baseline['digest']:raise ValueError(key)
-        with zipfile.ZipFile(d/'wrapper') as outer:
-            items=[i for i in outer.infolist() if i.filename.lower().endswith(('.exe','.zip'))]
-            if len(items)==1 and items[0].file_size<400*1024*1024:
+        # The v7 artifact API returns raw files for unwrapped uploads.
+        if row['name'].endswith(('.exe','.zip')):
+            (d/'wrapper').replace(d/'inner')
+        else:
+            with zipfile.ZipFile(d/'wrapper') as outer:
+                items=[i for i in outer.infolist() if i.filename.lower().endswith('.zip')]
+                if len(items)!=1 or items[0].file_size>=400*1024*1024:
+                    return key,dict(status='candidate needs review',entries=outer.namelist())
                 with outer.open(items[0]) as f, (d/'inner').open('wb') as g:
                     shutil.copyfileobj(f,g)
-            else:
-                (d/'wrapper').replace(d/'inner')
         if zipfile.is_zipfile(d/'inner'):
             with zipfile.ZipFile(d/'inner') as z:
                 files=z.namelist()
