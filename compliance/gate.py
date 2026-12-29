@@ -17,6 +17,9 @@ def check(folder, release):
     reference=read('docs/compliance/payload.json')
     if set(actual)!=set(reference):
         issues.append('Unexpected payload delta: '+str(sorted(set(actual)^set(reference))))
+    for name in sorted(set(reference) & set(actual) - {'Nexus.exe','Nexus.dll'}):
+        if reference[name]!=actual[name]:
+            issues.append('Unexpected dependency digest: '+name)
     if release:
         issues.extend(read('compliance/blockers.json').values())
         # Removing an issue from the register or adding an empty archive must never unlock a release.
