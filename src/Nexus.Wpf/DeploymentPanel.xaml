@@ -157,7 +157,7 @@
       <Border Style="{StaticResource Box}"><StackPanel>
        <Expander Header="Schneegans · instalação de novos perfis" Foreground="{DynamicResource Fg}" Margin="0,0,0,12">
         <StackPanel>
-         <TextBlock Style="{StaticResource Hint}" Text="Avançado · exclui pacotes provisionados durante a instalação. Pode afetar todos os perfis novos e exigir reinstalação. Confira a edição da imagem. Não repita a seleção no Debloat."/>
+         <TextBlock Style="{StaticResource Hint}" Text="Avançado · exclui pacotes provisionados durante a instalação. Afeta todos os usuários (AllUsers). Há risco de perda de dados. Pode exigir reinstalação. Confira a edição da imagem. Não repita a seleção no Debloat."/>
          <TextBox Name="PackageSearch" Tag="Pesquisar nome ou identificador" TextChanged="FindPackage"/>
          <StackPanel Name="RemoveDuringSetup" Margin="0,8,0,0"/>
         </StackPanel>
@@ -239,7 +239,7 @@
       </StackPanel></Border>
       <Border Style="{StaticResource Box}"><StackPanel>
        <TextBlock Text="03   UEFI x64   /   FAT32" FontWeight="SemiBold" FontSize="15"/>
-       <TextBlock Style="{StaticResource Hint}" Text="Mantém a única partição existente (GPT recomendado ou MBR). Não formata. Divide WIM grande com DISM usando espaço temporário. BIOS Legacy e UEFI:NTFS não homologados. Secure Boot depende do firmware, certificados e revogações."/>
+       <TextBlock Style="{StaticResource Hint}" Text="Avalia a partição FAT32 existente (GPT ou MBR) e a necessidade de dividir o WIM. Não formata nem grava. BIOS Legacy e UEFI:NTFS não homologados. Secure Boot depende do firmware, certificados e revogações."/>
       </StackPanel></Border>
       <Border Style="{StaticResource Box}"><StackPanel>
        <TextBlock Text="04   Personalização" FontWeight="SemiBold" FontSize="15"/>
@@ -252,7 +252,7 @@
       </StackPanel></Border>
       <Border Style="{StaticResource Box}"><StackPanel>
        <TextBlock Text="05   Planejamento e verificação" FontWeight="SemiBold" FontSize="15"/>
-       <TextBlock Style="{StaticResource Hint}" Text="Só use um pendrive descartável. Confira o destino e tenha backup. Não remova durante a cópia. O arquivo de resposta pode expor nomes e preferências. Uma interrupção deixa arquivos parciais."/>
+       <TextBlock Style="{StaticResource Hint}" Text="Apenas análise. O Windows pode montar a ISO temporariamente para leitura. O arquivo de resposta pode expor nomes e preferências."/>
        <WrapPanel><Button Name="PlanButton" Content="Analisar plano" Click="PlanBoot"/><Button Name="AbortMedia" Content="Cancelar" Click="CancelMedia" IsEnabled="False"/></WrapPanel>
        <ProgressBar Name="TransferBar" Height="5" Maximum="100" Foreground="{DynamicResource Accent}"/>
        <TextBlock Name="TransferLabel" Style="{StaticResource Hint}"/>

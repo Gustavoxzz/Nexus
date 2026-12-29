@@ -171,7 +171,7 @@ public partial class DeploymentPanel
             p.Brazil&&d.HomeLocation!=""?"Região inicial · "+UnattendAdapter.Locations.Single(x=>x.Id==d.HomeLocation).DisplayName:"",
             d.Gpu==""?"":"GPU · "+d.Gpu+" "+d.Model+" · revisão manual",
             d.Power==""?"":"Plano no destino · "+d.Power,
-            d.Queue?"Fila autorizada no primeiro login":"Fila desligada · apps, remoções, energia e Nexus manuais",
+            d.Queue?"Fila autorizada no primeiro login":"Fila de primeiro login desligada · confira separadamente as remoções na instalação",
             string.Join(" · ",d.Choices.Select(x=>Destination.Options[x])),
             d.RemoveProvisioned.Length>0?"Remoção na instalação · "+string.Join(", ",d.RemoveProvisioned):"",
             d.Background!=""?"Fundo · "+d.Background:"",
@@ -188,7 +188,7 @@ public partial class DeploymentPanel
     static bool Approve(SetupPlan p)
     {
         if(p.Target.RemoveProvisioned.Length!=0&&MessageBox.Show(
-            "O XML removerá pacotes provisionados na instalação de destino. Isso afeta novos perfis. Pode ser necessário reinstalar os aplicativos.\n\n"+
+            "O XML removerá pacotes provisionados na instalação de destino. A remoção usa AllUsers e pode causar perda de dados em todos os perfis. Use apenas em VM descartável.\n\n"+
             string.Join(", ",UnattendEngine.Packages.Where(x=>p.Target.RemoveProvisioned.Contains(x.Id)).Select(x=>x.DisplayName))+
             "\n\nAutorizar esta exportação?","Nexus · instalação",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return false;
         if(!p.Target.Queue)return true;

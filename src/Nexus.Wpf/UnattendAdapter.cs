@@ -11,7 +11,9 @@ internal static class UnattendAdapter
 {
     internal sealed record Entry(string Id,string DisplayName,string? LCID=null,string? Type=null);
     sealed record Component(string Id,string[] Passes);
-    static Stream Resource(string name)=>typeof(UnattendAdapter).Assembly.GetManifestResourceStream("Nexus.Unattend."+name)
+    static Stream Resource(string name)=>(name=="Optional.json"
+        ?typeof(UnattendAdapter).Assembly.GetManifestResourceStream("Nexus.Unattend."+name)
+        :typeof(Schneegans.Unattend.UnattendGenerator).Assembly.GetManifestResourceStream("Schneegans.Unattend.resource."+name))
         ?? throw new InvalidDataException("Recurso de implantação ausente.");
     static T Load<T>(string name)
     {

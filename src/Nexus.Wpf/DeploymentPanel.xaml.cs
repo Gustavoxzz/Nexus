@@ -343,6 +343,8 @@ public partial class DeploymentPanel:UserControl
         if(d.ShowDialog()!=true)return;
         var p=Plan();
         if(!Approve(p)) return;
+        if(MessageBox.Show("Este XML pode conter dados pessoais e scripts que executam com privilégios de sistema no destino. Use apenas em VM descartável e revise antes de compartilhar. Exportar?",
+            "Nexus · arquivo de resposta",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
         Provisioning.Export(d.FolderName,xml,p);
         MediaMode.SelectedIndex=1;
         Result.Text="Resposta exportada. Valide no Windows SIM. O Boot Creator permite apenas planejamento.";

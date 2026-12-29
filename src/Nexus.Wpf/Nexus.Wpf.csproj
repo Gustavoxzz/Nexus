@@ -23,7 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="../../vendor/Schneegans/UnattendGenerator.csproj"/>
     <EmbeddedResource Include="FirstLogin.ps1" LogicalName="Nexus.FirstLogin" />
-    <EmbeddedResource Include="Schneegans/*" LogicalName="Nexus.Unattend.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Schneegans/Optional.json" LogicalName="Nexus.Unattend.%(Filename)%(Extension)" />
     <EmbeddedResource Include="BrandAssets/*.svg" LogicalName="Nexus.Logos.%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="Nexus.Wpf.Tests" />
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
