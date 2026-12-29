@@ -41,7 +41,13 @@ jobs:
           mkdir -p reader/core/examples
           cp compliance/list.rs reader/core/examples/list.rs
           cd reader
-          cargo build --locked -p inno --example list
+          cargo build --locked -p inno --features inno/extract --example list
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: LibreHardwareMonitor/LibreHardwareMonitor
+          ref: 3d331e3370efb858411f19511373eff65a218701
+          path: lhm
+          persist-credentials: false
       - run: python3 compliance/archives.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: {name: archive-listings, path: archives.json, if-no-files-found: error}
