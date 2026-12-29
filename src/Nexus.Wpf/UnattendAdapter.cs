@@ -6,7 +6,7 @@ using System.Xml.Schema;
 
 namespace ResetExplode;
 
-// Data and schema only. No upstream scripts or polymorphic deserialization.
+// Independent schema check on the final document after applying Nexus settings.
 internal static class UnattendAdapter
 {
     internal sealed record Entry(string Id,string DisplayName,string? LCID=null,string? Type=null);
@@ -73,6 +73,30 @@ internal sealed record Destination
     internal static readonly string[] Plans=["","Economia de energia","Equilibrado","Alto desempenho","Ultimate Performance","Nexus Gaming"];
     internal static readonly string[] Stores=["Valve.Steam","Ubisoft.Connect","EpicGames.EpicGamesLauncher","ElectronicArts.EADesktop","Blizzard.BattleNet","GOG.Galaxy"];
     internal static readonly Dictionary<string,string> Options=new(){
+        ["ConfigureLocks"]="Teclado · definir estado inicial das três teclas (desmarcadas começam desligadas)",
+        ["CapsLock"]="Iniciar com Caps Lock ligado",
+        ["NumLock"]="Iniciar com Num Lock ligado",
+        ["ScrollLock"]="Iniciar com Scroll Lock ligado",
+        ["LocalAccount"]="OOBE · sugerir conta local interativa (depende da edição)",
+        ["SkipWifi"]="OOBE · ocultar configuração Wi-Fi (exige conta local, não dispensa internet)",
+        ["ExpressEnable"]="OOBE · aceitar ajustes expressos de privacidade",
+        ["DisableWidgets"]="Windows 11 · desativar widgets",
+        ["ClassicContextMenu"]="Windows 11 · menu de contexto clássico",
+        ["EmptyStartPins"]="Windows 11 · iniciar sem aplicativos fixados",
+        ["EmptyStartTiles"]="Windows 10 · iniciar sem blocos",
+        ["EmptyTaskbarIcons"]="Barra · não fixar aplicativos padrão",
+        ["SearchIcon"]="Barra · pesquisa só com ícone",
+        ["SearchLabel"]="Barra · pesquisa com rótulo",
+        ["DisableBingResults"]="Pesquisa · sem sugestões da web",
+        ["ShowProtected"]="Explorador · exibir arquivos de sistema protegidos (cuidado ao excluir)",
+        ["HideEdgeFre"]="Edge · ocultar boas-vindas",
+        ["DisableEdgeStartupBoost"]="Edge · desativar inicialização acelerada",
+        ["TurnOffSystemSounds"]="Som · silenciar eventos do sistema",
+        ["DisablePointerPrecision"]="Mouse · desativar precisão aprimorada",
+        ["DisableAppSuggestions"]="Aplicativos · desativar sugestões",
+        ["DisableFastStartup"]="Energia · desativar inicialização rápida",
+        ["DisableAutomaticRestartSignOn"]="Acesso · impedir entrada automática após reiniciar",
+        ["PreventDeviceApps"]="Dispositivos · evitar instalação automática de aplicativos associados",
         ["LaunchToThisPC"]="Abrir o Explorador em Este Computador",
         ["HideTaskViewButton"]="Ocultar botão Visão de Tarefas",
         ["HideInfoTip"]="Ocultar dicas de arquivos",

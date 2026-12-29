@@ -67,13 +67,6 @@ internal static class AnswerFile
         new XAttribute("name","Microsoft-Windows-"+name),new XAttribute("processorArchitecture","amd64"),
         new XAttribute("publicKeyToken","31bf3856ad364e35"),new XAttribute("language","neutral"),
         new XAttribute("versionScope","nonSxS"),children);
-    static XElement Locale(Destination d,bool pe)
-    {
-        var c=Component(pe?"International-Core-WinPE":"International-Core",
-            E("InputLocale",d.Input),E("SystemLocale",d.Locale),E("UILanguage",pe?d.Setup:d.Display),E("UserLocale",d.Locale));
-        if(pe)c.AddFirst(E("SetupUILanguage",E("UILanguage",d.Setup)));
-        return c;
-    }
     internal static string Generate(SetupPlan p,SetupImage? image=null,bool byName=false)
     {
         p.Check();
@@ -82,58 +75,48 @@ internal static class AnswerFile
             !image.Name.StartsWith("Windows "+image.Release.Split(' ')[0]+" ",StringComparison.OrdinalIgnoreCase)||
             p.Brazil&&!image.Languages.Split(',').Contains(p.Target.Display,StringComparer.OrdinalIgnoreCase)))
             throw new InvalidDataException("Imagem, arquitetura ou idioma incompatível. Confira os metadados.");
-        var root=E("unattend",new XAttribute(XNamespace.Xmlns+"wcm",W));
-        XElement Pass(string name)=>E("settings",new XAttribute("pass",name));
-        var pe=Pass("windowsPE"); var spec=Pass("specialize"); var oobe=Pass("oobeSystem");
-        var shell=Component("Shell-Setup");
-        if(p.Host!="") shell.Add(E("ComputerName",p.Host));
-        if(p.Organization!="") shell.Add(E("RegisteredOrganization",p.Organization));
+        var configuration=UnattendEngine.Configure(p,image);
+        var root=UnattendEngine.Generate(configuration);
+        XElement Get(string stage,string name)
+        {
+            var settings=root.Elements(U+"settings").Single(x=>(string?)x.Attribute("pass")==stage);
+            var element=settings.Elements(U+"component").SingleOrDefault(x=>(string?)x.Attribute("name")=="Microsoft-Windows-"+name);
+            if(element!=null)return element;
+            element=Component(name);
+            settings.Add(element);
+            return element;
+        }
+        if(p.Organization!="")Get("specialize","Shell-Setup").Add(E("RegisteredOrganization",p.Organization));
         if(p.Brazil)
         {
-            pe.Add(Locale(p.Target,true));
-            shell.Add(E("TimeZone",p.Target.Zone));
-            oobe.Add(Locale(p.Target,false));
+            var pe=Get("windowsPE","International-Core-WinPE");
+            var regional=Get("oobeSystem","International-Core");
+            pe.SetElementValue(U+"UILanguage",p.Target.Setup);
+            pe.AddFirst(E("SetupUILanguage",E("UILanguage",p.Target.Setup)));
+            foreach(string name in new[]{"InputLocale","SystemLocale","UserLocale"})
+                pe.SetElementValue(U+name,regional.Element(U+name)!.Value);
         }
         if(image!=null)
-            pe.Add(Component("Setup",E("ImageInstall",E("OSImage",E("InstallFrom",E("MetaData",
+            Get("windowsPE","Setup").Add(E("ImageInstall",E("OSImage",E("InstallFrom",E("MetaData",
                 new XAttribute(W+"action","add"),E("Key",byName?"/IMAGE/NAME":"/IMAGE/INDEX"),
-                E("Value",byName?image.Name:image.Index.ToString()))),E("WillShowUI","Always")))));
-        if(shell.HasElements) spec.Add(shell);
-        var machine=E("RunSynchronous");
-        void SystemSetting(string path)=>machine.Add(E("RunSynchronousCommand",new XAttribute(W+"action","add"),
-            E("Order",machine.Elements().Count()+1),E("Path",path)));
-        if(p.LongPaths) SystemSetting(@"%SystemRoot%\System32\reg.exe add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem /v LongPathsEnabled /t REG_DWORD /d 1 /f");
-        var login=Component("Shell-Setup");
-        if(p.Privacy) login.Add(E("OOBE",E("ProtectYourPC",3)));
-        var commands=E("FirstLogonCommands");
-        void Explorer(string field,int value)=>commands.Add(E("SynchronousCommand",new XAttribute(W+"action","add"),
-            E("Order",commands.Elements().Count()+1),E("CommandLine",$@"%SystemRoot%\System32\reg.exe add HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced /v {field} /t REG_DWORD /d {value} /f")));
-        if(p.Extensions) Explorer("HideFileExt",0);
-        if(p.Hidden) Explorer("Hidden",1);
+                E("Value",byName?image.Name:image.Index.ToString()))),E("WillShowUI","Always"))));
+        var login=Get("oobeSystem","Shell-Setup");
+        var commands=login.Element(U+"FirstLogonCommands")??E("FirstLogonCommands");
         void Set(string key,string field,string type,string value)=>commands.Add(E("SynchronousCommand",new XAttribute(W+"action","add"),
             E("Order",commands.Elements().Count()+1),E("CommandLine",$@"%SystemRoot%\System32\reg.exe add ""HKCU\{key}"" /v {field} /t {type} /d {value} /f")));
         const string colors=@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
-        VisualModifier.Apply(p.Target,(key,field,type,value)=>{
-            if(field=="DefaultValue")
-                SystemSetting($@"%SystemRoot%\System32\reg.exe add HKLM\{key} /v {field} /t REG_DWORD /d {value} /f");
-            else Set(key,field,type,value==""?"\"\"":value);
-        });
-        if(machine.HasElements)spec.Add(Component("Deployment",machine));
+        if(configuration.StickyKeysSettings is not Schneegans.Unattend.DefaultStickyKeysSettings)
+        {
+            int flags=10;
+            if(configuration.StickyKeysSettings is Schneegans.Unattend.CustomStickyKeysSettings custom)
+                foreach(var flag in custom.Flags)flags|=(int)flag;
+            Set(@"Control Panel\Accessibility\StickyKeys","Flags","REG_SZ",flags.ToString());
+        }
         foreach(string key in p.Target.Choices)
         {
             switch(key)
             {
-                case "LaunchToThisPC": Explorer("LaunchTo",1); break;
-                case "HideTaskViewButton": Explorer("ShowTaskViewButton",0); break;
-                case "HideInfoTip": Explorer("ShowInfoTip",0); break;
-                case "ThumbnailsOrIcon": Explorer("IconsOnly",1); break;
-                case "LeftTaskbar":
-                case "ShowEndTask":
-                    if(image==null||image.Build<22631) throw new InvalidDataException("Selecione uma imagem do Windows 11 23H2 ou posterior para esta opção da barra.");
-                    if(key=="LeftTaskbar") Explorer("TaskbarAl",0);
-                    else Set(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings","TaskbarEndTask","REG_DWORD","1");
-                    break;
-                case "TaskbarSearch": Set(@"Software\Microsoft\Windows\CurrentVersion\Search","SearchboxTaskbarMode","REG_DWORD","0"); break;
+                case "ThumbnailsOrIcon": Set(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced","IconsOnly","REG_DWORD","1"); break;
                 case "FontSmoothing": Set(@"Control Panel\Desktop","FontSmoothing","REG_SZ","2"); break;
                 case "SystemColorTheme": Set(colors,"SystemUsesLightTheme","REG_DWORD","0"); break;
                 case "AppsColorTheme": Set(colors,"AppsUseLightTheme","REG_DWORD","0"); break;
@@ -143,18 +126,22 @@ internal static class AnswerFile
                     Set(pref.Path,pref.ValueName,"REG_DWORD",pref.Change("<ausente>",true)); break;
             }
         }
-        if(p.Brazil&&p.Target.HomeLocation!="")
+        if(p.Brazil&&p.Target.HomeLocation!=""&&configuration.LanguageSettings is Schneegans.Unattend.UnattendedLanguageSettings language&&
+           language.GeoLocation.Id==language.LocaleAndKeyboard.Locale.GeoLocation?.Id)
             commands.Add(E("SynchronousCommand",new XAttribute(W+"action","add"),
                 E("Order",commands.Elements().Count()+1),E("CommandLine",
                     @"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Command Set-WinHomeLocation -GeoId "+p.Target.HomeLocation)));
         if(p.Target.Queue)
             commands.Add(E("SynchronousCommand",new XAttribute(W+"action","add"),
                 E("Order",commands.Elements().Count()+1),E("CommandLine",Provisioning.Command(p))));
-        if(commands.HasElements) login.Add(commands);
-        if(login.HasElements) oobe.Add(login);
-        foreach(var pass in new[]{pe,spec,oobe}) if(pass.HasElements) root.Add(pass);
-        if(!root.HasElements) throw new InvalidDataException("Escolha ao menos uma configuração.");
-        return root.ToString();
+        if(commands.HasElements&&commands.Parent==null) login.Add(commands);
+        root.Descendants(U+"component").Where(x=>!x.HasElements).Remove();
+        root.Elements(U+"settings").Where(x=>!x.HasElements).Remove();
+        if(!root.Elements(U+"settings").Any()) throw new InvalidDataException("Escolha ao menos uma configuração.");
+        UnattendAdapter.Validate(root);
+        var document=new XmlDocument{XmlResolver=null};
+        document.LoadXml(root.ToString(SaveOptions.DisableFormatting));
+        return Encoding.ASCII.GetString(Schneegans.Unattend.UnattendGenerator.Serialize(document));
     }
     internal static XElement Parse(string xml)
     {

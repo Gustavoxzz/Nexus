@@ -1,8 +1,8 @@
 // Adapted from Schneegans UnattendGenerator modifier/Optimizations.cs, cd033fc.
 // Copyright (c) 2024-2026 Christoph Schneegans. MIT, docs/licenses/Schneegans-MIT.txt.
-// The target is a fixed set of registry commands, never imported PowerShell.
+// UI schema only. The original engine applies the selected values.
 using System.IO;
-using System.Text.Json;
+
 namespace ResetExplode;
 
 internal sealed record VisualGroup(string Id,string Title,string[] Modes,Dictionary<string,string> Fields);
@@ -81,56 +81,4 @@ internal static class VisualModifier
         }
         if(known!=settings.Count)throw new InvalidDataException("Opção desconhecida.");
     }
-    sealed record Icon(string Id,string Guid);
-    sealed record Folder(string DisplayName,byte[] Bytes);
-    static T[] Read<T>(string name)
-    {
-        using var stream=typeof(VisualModifier).Assembly.GetManifestResourceStream("Nexus.Unattend."+name+".json")!;
-        return JsonSerializer.Deserialize<T[]>(stream)!;
-    }
-    internal static void Apply(Destination d,Action<string,string,string,string> set)
-    {
-        var s=d.Visual;
-        Check(s);
-        const string explorer=@"Software\Microsoft\Windows\CurrentVersion\Explorer";
-        string mode=s.GetValueOrDefault("EffectsMode","Default");
-        if(mode!="Default")
-        {
-            if(d.Choices.Intersect(new[]{"ThumbnailsOrIcon","FontSmoothing"}).Any())
-                throw new InvalidDataException("Desmarque as opções isoladas de fontes e miniaturas antes de aplicar efeitos.");
-            foreach(string effect in Groups[0].Fields.Keys)
-            {
-                bool enabled=mode=="Appearance"||mode=="Custom"&&s.ContainsKey(effect);
-                set(explorer+@"\VisualEffects\"+effect,"DefaultValue","REG_DWORD",enabled?"1":"0");
-            }
-            set(explorer+@"\VisualEffects","VisualFXSetting","REG_DWORD",mode=="Appearance"?"1":mode=="Performance"?"2":"3");
-        }
-        if(s.GetValueOrDefault("DesktopIconsMode")=="Custom")
-            foreach(string key in new string[]{"ClassicStartMenu","NewStartPanel"})
-                foreach(var icon in Read<Icon>("DesktopIcon"))
-                    set(explorer+@"\HideDesktopIcons\"+key,icon.Guid,"REG_DWORD",s.ContainsKey("Icon"+icon.Id)?"0":"1");
-        if(s.GetValueOrDefault("StartFoldersMode")=="Custom")
-        {
-            var places=Read<Folder>("StartFolder").OrderBy(x=>x.DisplayName,StringComparer.Ordinal)
-                .Where(x=>s.ContainsKey("StartFolder"+x.DisplayName.Replace(" ",""))).SelectMany(x=>x.Bytes).ToArray();
-            set(@"Software\Microsoft\Windows\CurrentVersion\Start","VisiblePlaces","REG_BINARY",Convert.ToHexString(places));
-        }
-        if(s.GetValueOrDefault("StickyKeysMode","Default")!="Default")
-        {
-            int result=0x00000002|0x00000008;
-            foreach(StickyKeys flag in Enum.GetValues<StickyKeys>())
-                if(s.ContainsKey("StickyKeys"+flag))result|=(int)flag;
-            set(@"Control Panel\Accessibility\StickyKeys","Flags","REG_SZ",result.ToString());
-        }
-    }
-public enum StickyKeys
-{
-  HotKeyActive = 0x00000004,
-  Indicator = 0x00000020,
-  TriState = 0x00000080,
-  TwoKeysOff = 0x00000100,
-  AudibleFeedback = 0x00000040,
-  HotKeySound = 0x00000010,
-}
-
 }

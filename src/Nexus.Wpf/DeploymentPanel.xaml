@@ -110,22 +110,22 @@
         </StackPanel>
        </Expander>
        <CheckBox Name="Privacy" Content="Recusar ajustes expressos" Margin="0,10,0,0"/>
-       <TextBlock Style="{StaticResource Hint}" Text="Disco, contas e rede continuam interativos."/>
+       <TextBlock Style="{StaticResource Hint}" Text="O disco continua interativo. A conta local e a rede dependem da edição e do OOBE."/>
       </StackPanel></Border>
       <Border Style="{StaticResource Box}"><StackPanel>
        <TextBlock Text="Personalização" FontWeight="SemiBold" FontSize="15"/>
        <CheckBox Name="Extensions" Content="Exibir extensões de arquivos" Margin="0,12,0,0"/>
        <CheckBox Name="Hidden" Content="Mostrar arquivos ocultos" Margin="0,12,0,0"/>
        <CheckBox Name="LongPaths" Content="Habilitar caminhos longos" Margin="0,12,0,0"/>
-       <Expander Header="Explorer, aparência e Game Boost" Foreground="{DynamicResource Fg}" Margin="0,12">
+       <Expander Header="Schneegans · OOBE, sistema e aparência" Foreground="{DynamicResource Fg}" Margin="0,12">
         <StackPanel>
          <TextBox Name="OptionFilter" TextChanged="FilterOptions" Tag="Pesquisar opções"/>
          <StackPanel Name="Tweaks"/>
-         <TextBlock Style="{StaticResource Hint}" Text="Preferências do primeiro usuário. Podem exigir novo login. Desfaça nas configurações do Windows. O driver e o jogo podem ignorar o Modo de Jogo."/>
+         <TextBlock Style="{StaticResource Hint}" Text="Opções do sistema e de novos perfis. Podem exigir novo login. Desfaça nas configurações do Windows. O driver e o jogo podem ignorar o Modo de Jogo."/>
         </StackPanel>
        </Expander>
        <StackPanel Name="VisualSections"/>
-       <TextBlock Style="{StaticResource Hint}" Text="Revise os comandos reg.exe no XML. Alterações no primeiro perfil podem exigir administrador. Caminhos longos dependem do aplicativo."/>
+       <TextBlock Style="{StaticResource Hint}" Text="Revise os scripts e os dados pessoais no XML. Algumas opções executam como sistema no destino. A política local pode impedir scripts. Não inclua senhas ou chaves."/>
       </StackPanel></Border>
      </StackPanel>
      <StackPanel>

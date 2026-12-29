@@ -1,0 +1,106 @@
+using System.Collections.Immutable;
+using System.IO;
+using System.Xml.Linq;
+using S=Schneegans.Unattend;
+
+namespace ResetExplode;
+
+internal static class UnattendEngine
+{
+    internal const string Revision="cd033fc466bf3ba68c0799eda70796cbb4b7114d";
+    static readonly Lazy<S.UnattendGenerator> Library=new(()=>new());
+    internal static S.Configuration Configure(SetupPlan p,SetupImage? image)
+    {
+        p.Check();
+        var g=Library.Value;
+        var d=p.Target;
+        bool Is(string id)=>d.Choices.Contains(id);
+        bool Field(string id)=>d.Visual.ContainsKey(id);
+        string Mode(string id)=>d.Visual.GetValueOrDefault(id,"Default");
+        if((Is("ShowEndTask")||Is("LeftTaskbar")||Is("ClassicContextMenu")||Is("DisableWidgets")||Is("EmptyStartPins"))&&
+           (image==null||image.Build<22631))
+            throw new InvalidDataException("Selecione uma imagem do Windows 11 23H2 ou posterior para esta opção.");
+        if(Is("EmptyStartTiles")&&image?.Build is not (19044 or 19045))
+            throw new InvalidDataException("A limpeza dos blocos exige uma imagem compatível do Windows 10.");
+        if(Mode("EffectsMode")!="Default"&&(Is("ThumbnailsOrIcon")||Is("FontSmoothing")))
+            throw new InvalidDataException("Desmarque as opções isoladas de fontes e miniaturas antes de aplicar efeitos.");
+        if(new[]{"TaskbarSearch","SearchIcon","SearchLabel"}.Count(Is)>1)
+            throw new InvalidDataException("Escolha um único estilo de pesquisa da barra.");
+        if(Is("ExpressEnable")&&p.Privacy)throw new InvalidDataException("Escolha apenas uma política de privacidade.");
+        if(Is("ShowProtected")&&!p.Hidden)throw new InvalidDataException("Ative também a exibição de arquivos ocultos.");
+        if(Is("SkipWifi")&&!Is("LocalAccount"))throw new InvalidDataException("Revise o uso de Wi-Fi com uma conta online.");
+        if(!Is("ConfigureLocks")&&(Is("NumLock")||Is("CapsLock")||Is("ScrollLock")))
+            throw new InvalidDataException("Ative a configuração do estado inicial do teclado.");
+        S.LockKeySetting Key(string name)=>new(Is(name)?S.LockKeyInitial.On:S.LockKeyInitial.Off,S.LockKeyBehavior.Toggle);
+        S.LocaleAndKeyboard Pair(string locale,string keyboard)=>new(g.UserLocales[locale],g.KeyboardIdentifiers[keyboard]);
+        var c=S.Configuration.Default with {
+            PESettings=new S.DefaultPESettings(new S.InteractiveEditionSettings(),false,false),
+            // No secrets, implicit cleanup, unattended login or external scripts in this profile.
+            KeepSensitiveFiles=true,
+            BypassNetworkCheck=false,
+            ExpressSettings=p.Privacy?S.ExpressSettingsMode.DisableAll:Is("ExpressEnable")?S.ExpressSettingsMode.EnableAll:S.ExpressSettingsMode.Interactive,
+            AccountSettings=Is("LocalAccount")?new S.InteractiveLocalAccountSettings():new S.InteractiveMicrosoftAccountSettings(),
+            WifiSettings=Is("SkipWifi")?new S.SkipWifiSettings():new S.InteractiveWifiSettings(),
+            EnableLongPaths=p.LongPaths,ShowFileExtensions=p.Extensions,
+            HideFiles=Is("ShowProtected")?S.HideModes.None:p.Hidden?S.HideModes.HiddenSystem:S.HideModes.Hidden,
+            LaunchToThisPC=Is("LaunchToThisPC"),HideTaskViewButton=Is("HideTaskViewButton"),
+            LeftTaskbar=Is("LeftTaskbar"),ShowEndTask=Is("ShowEndTask"),HideInfoTip=Is("HideInfoTip"),
+            TaskbarSearch=Is("TaskbarSearch")?S.TaskbarSearchMode.Hide:Is("SearchIcon")?S.TaskbarSearchMode.Icon:
+                Is("SearchLabel")?S.TaskbarSearchMode.Label:S.TaskbarSearchMode.Box,
+            ClassicContextMenu=Is("ClassicContextMenu"),DisableWidgets=Is("DisableWidgets"),
+            DisableBingResults=Is("DisableBingResults"),HideEdgeFre=Is("HideEdgeFre"),
+            DisableEdgeStartupBoost=Is("DisableEdgeStartupBoost"),TurnOffSystemSounds=Is("TurnOffSystemSounds"),
+            DisablePointerPrecision=Is("DisablePointerPrecision"),DisableAppSuggestions=Is("DisableAppSuggestions"),
+            DisableFastStartup=Is("DisableFastStartup"),DisableAutomaticRestartSignOn=Is("DisableAutomaticRestartSignOn"),
+            PreventDeviceApps=Is("PreventDeviceApps"),
+            StartPinsSettings=Is("EmptyStartPins")?new S.EmptyStartPinsSettings():new S.DefaultStartPinsSettings(),
+            StartTilesSettings=Is("EmptyStartTiles")?new S.EmptyStartTilesSettings():new S.DefaultStartTilesSettings(),
+            TaskbarIcons=Is("EmptyTaskbarIcons")?new S.EmptyTaskbarIcons():new S.DefaultTaskbarIcons(),
+            Effects=Mode("EffectsMode") switch {
+                "Custom"=>new S.CustomEffects(Enum.GetValues<S.Effect>().ToImmutableDictionary(x=>x,x=>Field(x.ToString()))),
+                "Appearance"=>new S.BestAppearanceEffects(),"Performance"=>new S.BestPerformanceEffects(),_=>new S.DefaultEffects()},
+            DesktopIcons=Mode("DesktopIconsMode")=="Custom"
+                ?new S.CustomDesktopIconSettings(g.DesktopIcons.Values.ToDictionary(x=>x,x=>Field("Icon"+x.Id))):new S.DefaultDesktopIconSettings(),
+            StartFolderSettings=Mode("StartFoldersMode")=="Custom"
+                ?new S.CustomStartFolderSettings(g.StartFolders.Values.ToDictionary(x=>x,x=>Field("StartFolder"+x.Id))):new S.DefaultStartFolderSettings(),
+            StickyKeysSettings=Mode("StickyKeysMode") switch {
+                "Custom"=>new S.CustomStickyKeysSettings(Enum.GetValues<S.StickyKeys>().Where(x=>Field("StickyKeys"+x)).ToHashSet()),
+                "Disabled"=>new S.DisabledStickyKeysSettings(),_=>new S.DefaultStickyKeysSettings()},
+            LockKeySettings=Is("ConfigureLocks")
+                ?new S.ConfigureLockKeySettings(Key("CapsLock"),Key("NumLock"),Key("ScrollLock")):new S.SkipLockKeySettings()
+        };
+        if(p.Host!="")c=c with{ComputerNameSettings=new S.CustomComputerNameSettings(p.Host)};
+        if(!p.Brazil)return c;
+        var first=Pair(d.Locale,d.Keyboard);
+        var geo=d.HomeLocation!=""?g.GeoLocations[d.HomeLocation]:first.Locale.GeoLocation
+            ??throw new InvalidDataException("Selecione explicitamente o país para esta localidade.");
+        return c with{
+            LanguageSettings=new S.UnattendedLanguageSettings(g.ImageLanguages[d.Display],first,
+                d.UseKeyboard2?Pair(d.Locale2,d.Keyboard2):null,d.UseKeyboard3?Pair(d.Locale3,d.Keyboard3):null,geo),
+            TimeZoneSettings=g.CreateExplicitTimeZoneSettings(d.Zone)
+        };
+    }
+
+    internal static XElement Generate(S.Configuration configuration)
+    {
+        var root=AnswerFile.Parse(Library.Value.GenerateXml(configuration).OuterXml);
+        XNamespace u=root.Name.Namespace;
+        XNamespace s="https://schneegans.de/windows/unattend-generator/";
+        if(root.Descendants(s+"Hash").SingleOrDefault()?.Value!=Revision)
+            throw new InvalidDataException("Versão divergente do motor de resposta.");
+        // Keep acceptance and edition interactive. Only the vendor's generated text
+        // is filtered, before any user data or optional Nexus provisioning is added.
+        foreach(var name in new[]{"UserData","HideEULAPage","UseConfigurationSet"})
+            root.Descendants(u+name).Remove();
+        foreach(var text in root.DescendantNodes().OfType<XText>().ToArray())
+        {
+            text.Value=text.Value.Replace("-ExecutionPolicy \"Unrestricted\" ","")
+                .Replace("-ExecutionPolicy \\\"Unrestricted\\\" ","");
+            if(text.Value.Contains("-ExecutionPolicy",StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("O comando exige mudança de política. Exportação bloqueada.");
+        }
+        if(root.Descendants().Any(x=>x.Name.LocalName is "Password" or "AutoLogon" or "ProductKey" or "DiskConfiguration"))
+            throw new InvalidDataException("O perfil contém opções não autorizadas.");
+        return root;
+    }
+}

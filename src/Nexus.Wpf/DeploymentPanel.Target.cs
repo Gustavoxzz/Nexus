@@ -65,7 +65,28 @@ public partial class DeploymentPanel
         PowerChoice.ItemsSource=Destination.Plans.Select(x=>x==""?"Manter plano atual":x).ToArray();
         foreach(var pair in Destination.Options.Where(x=>x.Key!="Nexus"))
             Tweaks.Children.Add(new CheckBox{Tag=pair.Key,Content=new TextBlock{Text=pair.Value,MaxWidth=240,TextWrapping=TextWrapping.Wrap},Margin=new Thickness(0,8,0,0)});
-        BuildVisual(); SetTarget(new());
+        void Dependencies()
+        {
+            bool Enabled(string id)=>Preferences.Any(b=>(string)b.Tag==id&&b.IsChecked==true);
+            foreach(var box in Preferences)
+            {
+                var id=(string)box.Tag;
+                box.IsEnabled=box.IsChecked==true||id switch{
+                    "CapsLock" or "NumLock" or "ScrollLock"=>Enabled("ConfigureLocks"),
+                    "SkipWifi"=>Enabled("LocalAccount"),
+                    "ShowProtected"=>Hidden.IsChecked==true,
+                    "ExpressEnable"=>Privacy.IsChecked!=true,
+                    "TaskbarSearch" or "SearchIcon" or "SearchLabel"=>!Enabled("SearchIcon")&&!Enabled("SearchLabel")&&!Enabled("TaskbarSearch"),
+                    _=>true};
+                box.ToolTip=Destination.Options[id];
+            }
+        }
+        foreach(var box in Preferences.Append(Hidden).Append(Privacy))
+        {
+            box.Checked+=(_,_)=>Dependencies();
+            box.Unchecked+=(_,_)=>Dependencies();
+        }
+        BuildVisual(); SetTarget(new()); Dependencies();
     }
     void SetTarget(Destination d)
     {
