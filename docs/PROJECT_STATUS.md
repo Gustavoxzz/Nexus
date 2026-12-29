@@ -4,6 +4,8 @@ Branch `feat/full-upstream-140`. Checkpoint `checkpoint/engines-readonly-140` em
 
 O segundo [CI](https://github.com/Gustavoxzz/Nexus/actions/runs/52550837574) confirmou as 73 variações de configuração, 60 remoções, exemplo original e 392 regressões. Corrigida a lista de recursos conforme o csproj original (35 embutidos, TaskbarLayout.xsd somente na árvore). Validar caixa dos caminhos Joliet e detecção de VHDX vazio.
 
+No [CI 52551676515](https://github.com/Gustavoxzz/Nexus/actions/runs/52551676515), o Rufus passou com zero discos e um VHDX em branco, além das leituras ISO. A biblioteca aceitou JSON truncado para StartPins. Guardar esta limitação e validar externamente antes de conectar parâmetros livres. A consulta online do atualizador falhou por indisponibilidade do GitHub. Repetir a regressão integral sem alterar o atualizador.
+
 ## Histórico do checkpoint anterior
 
 # Nexus 1.4.0 · checkpoint de integração em 29/12/2026

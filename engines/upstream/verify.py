@@ -21,7 +21,7 @@ def verify():
         files = git(directory, 'ls-files').splitlines()
         if (commit != pin['commit'] or tree != pin['tree'] or len(files) != pin['files']
                 or url != pin['url'] or git(root, 'ls-files', '-s', rel).split()[:2] != ['160000', commit]
-                or git(directory, 'status', '--porcelain', '--untracked-files=no')
+                or git(directory, 'status', '--porcelain', '--untracked-files=all')
                 or git(directory, 'submodule', 'status', '--recursive')
                 or any(not (directory / item).is_file() for item in files)):
             raise RuntimeError(f'Invalid or modified upstream: {name}')

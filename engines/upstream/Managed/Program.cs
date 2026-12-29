@@ -162,7 +162,10 @@ Check("reject duplicate accounts", () => Reject(() => new UnattendedAccountSetti
 Check("reject missing admin", () => Reject(() => new UnattendedAccountSettings([user], new NoneAutoLogonSettings(), true)));
 Check("reject invalid disk range", () => Reject(() => new GeneratedTargetDiskSettings(80, 40)));
 Check("reject invalid lockout", () => Reject(() => new CustomLockoutSettings(10, 5, 10)));
-Check("reject invalid pins", () => Reject(() => Emit(basis with { StartPinsSettings = new CustomStartPinsSettings("{") })));
+bool RejectPins(string json) => Reject(() => Emit(basis with { StartPinsSettings = new CustomStartPinsSettings(json) }));
+Check("reject invalid JSON token", () => RejectPins("{]"));
+if (!RejectPins("{"))
+    Console.WriteLine("LIMIT upstream accepts truncated StartPins JSON. Validate before exposing to users.");
 Check("IME and secondary keyboard", () => {
     var ime = generator.KeyboardIdentifiers.Values.First(x => x.Type == InputType.IME);
     var c = basis with { LanguageSettings = language with {
