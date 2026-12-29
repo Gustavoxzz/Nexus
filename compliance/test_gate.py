@@ -26,6 +26,21 @@ class GateTests(unittest.TestCase):
         file.write_text(json.dumps(data))
         self.assertTrue(check(self.path,False))
 
+    def test_replaced_dependency(self):
+        file=self.path/'payload.json'
+        data=json.loads(file.read_text())
+        data['LibreHardwareMonitorLib.dll']='0'*64
+        file.write_text(json.dumps(data))
+        self.assertIn('Unexpected dependency digest: LibreHardwareMonitorLib.dll', check(self.path,False))
+
+    def test_tampered_notice(self):
+        from unittest.mock import patch
+        original=Path.read_bytes
+        def tamper(path):
+            return b'changed' if path.name=='ResetExplode-MIT.txt' else original(path)
+        with patch.object(Path,'read_bytes',tamper):
+            self.assertIn('Notice mismatch: docs/licenses/ResetExplode-MIT.txt',check(self.path,False))
+
     def test_unknown_packages(self):
         (self.path/'nuget.json').write_text('{}')
         self.assertTrue(check(self.path,False))
