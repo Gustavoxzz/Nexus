@@ -1,5 +1,7 @@
 # Boot Creator · decisões e procedência
 
+**Atualização de 29/12/2026.** A [integração de laboratório](INTEGRATION_140.md) adotou processo nativo independente de leitura e regras. As alternativas e decisões de 28/12 ficam como histórico. Consulte o [inventário atual](RUFUS_PARITY.md).
+
 ## Auditoria de 28/12/2026
 
 Base pública Gustavoxzz/Nexus, branch `feat/windows-deployment-140` em `2435b73`. Nenhuma licença global do Nexus identificada na raiz. Os avisos MIT da base WPF e os das dependências continuam em vigor. Publicar código no GitHub não resolve licenciamento de obras combinadas.

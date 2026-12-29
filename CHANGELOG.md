@@ -2,6 +2,9 @@
 
 ## 1.4.0 — Em desenvolvimento, sem release
 
+- [Integração dos motores](docs/INTEGRATION_140.md). Projeto MIT original do Schneegans fixado como submódulo, geração e serialização offline, opções de OOBE, personalização, cores, teclado, políticas locais e 29 remoções opcionais durante a instalação. O usuário precisa confirmar ações sensíveis.
+- Laboratório isolado do Rufus com execução sem janela, hashes, inspeção de imagem, regras de boot e verificação de respostas preexistentes. Compilação separada do UEFI:NTFS. Sem distribuição desses componentes. A trava de gravação física substitui o fluxo experimental de cópia descrito nos registros anteriores.
+
 - Rodada funcional com modificadores de visual, teclados e IME, país, fila por pacote, VC++ x86 opcional e progresso por etapa. Validação de SWM e FAT32 em laboratório. [Resultados](docs/FUNCTIONAL_140.md).
 
 - [Windows Deployment](docs/DEPLOYMENT.md) com dois perfis editáveis, migração de projetos, recursos MIT de regionalização e esquema, validação de imagem e configuração de primeiro login opcional.

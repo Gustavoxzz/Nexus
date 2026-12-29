@@ -18,9 +18,9 @@
 
 ## 1.4.0 em laboratório
 
-[Segunda compilação experimental e limites de validação](docs/FUNCTIONAL_140.md)
+[Integração e instalador de teste](docs/INTEGRATION_140.md) · [Matriz Schneegans](docs/UNATTEND_PARITY.md) · [Matriz Rufus](docs/RUFUS_PARITY.md)
 
-[Windows Deployment](docs/DEPLOYMENT.md) e [Boot Creator](docs/BOOT_CREATOR.md) estão em desenvolvimento na branch `feat/windows-deployment-140`. O instalador de teste não tem assinatura digital. Consulte o [estado e os artefatos](docs/PROJECT_STATUS.md), a [paridade](docs/UNATTEND_PARITY.md) e a [matriz de validação](docs/TEST_MATRIX.md). Não há boot homologado. A versão estável continua sendo 1.3.0.
+Em `feat/full-integration-140`, [Windows Deployment](docs/DEPLOYMENT.md) usa o gerador original offline. Antes de compilar, inicialize o submódulo com `git submodule update --init vendor/Schneegans`. O [Boot Creator](docs/BOOT_CREATOR.md) distribuído só permite planejamento. O leitor Rufus existe no laboratório de CI, separado do instalador. Não há boot ou instalação do Windows homologados. O instalador experimental não tem assinatura digital. A versão estável permanece 1.3.0.
 
 ## Visão geral
 

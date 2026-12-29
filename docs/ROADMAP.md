@@ -59,6 +59,8 @@ Antes de ampliar o escopo, validar os fluxos de recuperação em Windows cliente
 
 ## 1.4.0 e próximo marco do Boot Creator
 
+[Prioridade atual](INTEGRATION_140.md) · concluir as duas matrizes, validar em SIM e VM isolada, auditar a distribuição GPL e homologar o canal de gravação antes de qualquer liberação em mídia real. Manter os planos posteriores em espera.
+
 O desenvolvimento conjunto permanece na 1.4.0 até a decisão de versionamento do proprietário. O [inventário de paridade](UNATTEND_PARITY.md) orienta a expansão. Priorizar validação do XML, compatibilidade por edição, fila pós-instalação e laboratório de boot. Para a etapa proposta 1.5.0, só considerar worker e particionamento com projeto de segurança e testes isolados aprovados. [Critérios e retomada](PROJECT_STATUS.md). Sem publicação intermediária obrigatória.
 
 ## 2.0 — Planejamento, sem implementação nesta etapa

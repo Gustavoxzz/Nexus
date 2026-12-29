@@ -1,5 +1,7 @@
 # Segurança dos destinos de mídia
 
+**Trava da integração.** Em `feat/full-integration-140`, a tela não emite códigos e `BootEngine.Run` recusa qualquer tentativa com autorização, mesmo que válida. O modelo de consentimento consome inclusive falhas e expira por relógio monotônico em 120 segundos. O protocolo Rufus não aceita comandos de escrita. Os mecanismos abaixo descrevem também a implementação de cópia anterior e os testes isolados. Eles não liberam uso físico.
+
 O Boot Creator deste desenvolvimento só cria arquivos novos. Não há rota de apagar, limpar atributos, formatar, mudar partições, alterar o setor de boot ou elevar privilégios. Nunca autorize testes com dados importantes. Os scripts de VHDX do laboratório não fazem parte do aplicativo.
 
 | Risco | Defesa implementada | Limite e próxima verificação |

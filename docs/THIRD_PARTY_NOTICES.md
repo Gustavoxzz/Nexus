@@ -25,16 +25,12 @@ Os [21 vetores identificados por ID](LOGOS.md) incluem Font Awesome Free 6.7.2, 
 
 ## Windows Deployment em desenvolvimento
 
-[UnattendGenerator](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d) · Copyright (c) 2024-2026 Christoph Schneegans. [MIT integral](licenses/Schneegans-MIT.txt), também incluída na distribuição. Recursos incorporados em `src/Nexus.Wpf/Schneegans` da revisão indicada.
+[UnattendGenerator](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d) · Copyright (c) 2024-2026 Christoph Schneegans. [MIT integral](licenses/Schneegans-MIT.txt) incluída na distribuição. Projeto original em vendor/Schneegans, incluindo modificadores, recursos e scripts. Newtonsoft.Json 13.0.4, MIT, James Newton-King, incluído no inventário NuGet do instalador. O submódulo não inclui a aplicação web, cuja licença não foi presumida. Optional.json é o subconjunto adaptado para Debloat. A interface, as escolhas de segurança, a fila e os complementos de XML são do Nexus.
 
-- Originais · autounattend.xsd, Component.json, TimeOffset.json, KeyboardIdentifier.json, UserLocale.json e ImageLanguage.json.
-- Adaptado · Optional.json seleciona identificadores de Bloatware.json aceitos pelo Debloat local. A matriz de paridade registra nomes e opções do formulário para comparação.
-- Independentes · adaptador C#, fila PowerShell, integração WPF, regras de disco, planejamento e cópia. Nenhum script da referência é executado.
+[Rufus](https://github.com/pbatard/rufus/tree/2d3f2ddb06b140c6002cd899bbd63ebe9a1c4cfe) · Pete Batard e demais titulares indicados em cada fonte. [GPL v3](RUFUS_GPL-3.0.txt) ou posterior conforme cabeçalhos. As adaptações nativas em engines/rufus-lab foram introduzidas em 29/12/2026 e se destinam ao laboratório. A compilação aplica o patch ao checkout íntegro e conserva avisos, incluindo os titulares de hash.c, ms-sys, libcdio, bled e demais componentes. Não há oferta de binário Rufus no instalador nem nos artefatos.
 
-Rufus e UEFI:NTFS foram consultados para [análise técnica e de licenciamento](BOOT_CREATOR_ARCHITECTURE.md). Nenhum componente dos dois é distribuído com o Nexus. A licença da mídia Windows, dos aplicativos e dos drivers continua a cargo de cada fornecedor.
+[UEFI:NTFS](https://github.com/pbatard/uefi-ntfs/tree/3d4316490dda4f5900415c1f1b3ad732ed0dba16) · Copyright © 2014–2025 Pete Batard, com partes de rEFInd © 2012–2016 Roderick W. Smith. GPL v2 ou posterior segundo boot.c. O loader e gnu-efi foram compilados no laboratório. Drivers EFI e binários assinados têm procedência e termos próprios. Nenhum deles é distribuído.
 
-### Continuidade funcional da 1.4.0
-
-A mesma revisão MIT do Schneegans fornece também DesktopIcon.json, StartFolder.json e GeoId.json. VisualModifier.cs adapta as regras de Optimizations.cs para opções de efeitos, ícones, VisiblePlaces e StickyKeys. UnattendAdapter.cs adapta a lógica de LocaleAndKeyboard de Locales.cs, inclusive IME e LCID 1000. A emissão de comandos fixos via XML e a interface são locais. O fluxo GenerateXml completo não foi integrado. Ele combina modificadores de disco, segurança e scripts e adota BypassRequirementsCheck ativo na configuração padrão. A integração seletiva mantém os limites do exportador local e evita adicionar Newtonsoft.Json.
+A revisão de fontes e dependências nativas permanece parcial. Um processo separado não elimina obrigações da GPL. Antes de distribuir, determinar a licença do conjunto, atender à oferta de fonte correspondente com patches e ferramentas de compilação e conferir cada recurso redistribuído. Ver [relatório](INTEGRATION_140.md).
 
 A árvore não define licença geral para o código próprio. Decisão reservada ao proprietário. Alternativas incluem licença proprietária explícita, MIT para código próprio ou GPLv3 se houver intenção de distribuir derivados GPL com fonte correspondente e revisão de todas as dependências. A visibilidade pública não concede por si só uma licença geral. Não houve incorporação de Rufus, drivers ou binários UEFI:NTFS.

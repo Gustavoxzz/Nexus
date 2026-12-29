@@ -1,0 +1,173 @@
+# Paridade Rufus · 1.4.0 experimental
+
+[Origem fixada](https://github.com/pbatard/rufus/tree/2d3f2ddb06b140c6002cd899bbd63ebe9a1c4cfe/src) e [UEFI:NTFS](https://github.com/pbatard/uefi-ntfs/tree/3d4316490dda4f5900415c1f1b3ad732ed0dba16). Revisão por subsistema e etapas distintas de uma mesma operação. Consultar uma regra, formatar e validar boot são entregas distintas. Inventário de trabalho aberto. A lista não certifica cobertura de todas as combinações, opções ocultas ou builds.
+
+- Implementação completa no recorte de laboratório · **5/161 (3.11%)**. 83 parciais, 22 não iniciadas, 51 bloqueadas. Nenhuma retirada do denominador. O instalador contém zero funções nativas do Rufus.
+- Validação final de mídia e distribuição · **0/161 (0%)**. Paridade final total e aplicável comprovada 0%. O denominador é provisório. Não atribuir esse percentual de implementação ao universo inteiro do Rufus.
+- I indica implementada no laboratório aguardando homologação. P indica parcial. A indica não iniciada. X indica bloqueada. A falta de teste mantém uma função pendente. Dependência transversal de Windows x64.
+- Código em [src/Nexus.Wpf](../src/Nexus.Wpf). R identifica RufusProbe, DeploymentPanel.Boot e [adaptação nativa](../engines/rufus-lab). B identifica BootEngine, BootStorage, BootSafety, MediaFiles, SetupMedia e DeploymentPanel.Boot. S identifica UnattendEngine. Traço indica ausência de implementação correspondente.
+- [Evidências e resultados](INTEGRATION_140.md). L identifica o contrato em engines/rufus-lab/Program.cs, B identifica BootCreatorTests e ensaios em VHDX, E identifica Engine140Tests. A associação é por subsistema. Cada linha sem ensaio individual completo ainda precisa de homologação. Traço indica ausência de teste específico.
+
+| ID | Categoria | Operação | Origem | Nexus | Testes | Estado | Dependências, evidência e limites |
+|---|---|---|---|---|---|---|---|
+| R001 | Dispositivo | Inventário USB | dev.c, drive.c | B | B | P | WMI/Storage do Nexus. A enumeração nativa ainda depende da janela. |
+| R002 | Dispositivo | Atualização por topologia | dev.c, drive.c | B | B | P | WMI/Storage do Nexus. A enumeração nativa ainda depende da janela. |
+| R003 | Dispositivo | Identidade e número de série | dev.c, drive.c | B | B | P | WMI/Storage do Nexus. A enumeração nativa ainda depende da janela. |
+| R004 | Dispositivo | Fabricante e modelo | dev.c, drive.c | B | B | P | WMI/Storage do Nexus. A enumeração nativa ainda depende da janela. |
+| R005 | Dispositivo | Capacidade e espaço | dev.c, drive.c | B | B | P | WMI/Storage do Nexus. A enumeração nativa ainda depende da janela. |
+| R006 | Dispositivo | Barramento e tipo | dev.c, drive.c | B | B | P | WMI/Storage do Nexus. A enumeração nativa ainda depende da janela. |
+| R007 | Dispositivo | Unidades removíveis | dev.c, drive.c | B | B | P | WMI/Storage do Nexus. A enumeração nativa ainda depende da janela. |
+| R008 | Dispositivo | Partições e volumes | dev.c, drive.c | B | B | P | WMI/Storage do Nexus. A enumeração nativa ainda depende da janela. |
+| R009 | Dispositivo | Listagem avançada de HDD USB | dev.c, smart.c | — | — | A | Requer identificar o dispositivo sem expandir a lista de destinos graváveis. |
+| R010 | Dispositivo | Discos virtuais | dev.c, smart.c | — | — | A | Requer identificar o dispositivo sem expandir a lista de destinos graváveis. |
+| R011 | Dispositivo | Leitores de cartão | dev.c, smart.c | — | — | A | Requer identificar o dispositivo sem expandir a lista de destinos graváveis. |
+| R012 | Dispositivo | SMART de mídia | dev.c, smart.c | — | — | A | Requer identificar o dispositivo sem expandir a lista de destinos graváveis. |
+| R013 | Proteções | Disco do sistema e crítico | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
+| R014 | Proteções | Partição de boot, paginação e dump | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
+| R015 | Proteções | Origem diferente do destino | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
+| R016 | Proteções | Revalidação da identidade | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
+| R017 | Proteções | Mudança de topologia | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
+| R018 | Proteções | Serialização de operações | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
+| R019 | Proteções | Colisão de arquivos | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
+| R020 | Proteções | Desconexão e cancelamento | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
+| R021 | Proteções | Desmontagem e bloqueio exclusivo | drive.c, format.c | B | B | X | Escrita desabilitada no serviço e na tela. Sem teste de autorização privilegiada em mídia. |
+| R022 | Proteções | Confirmação destrutiva final | drive.c, format.c | B | B | X | Escrita desabilitada no serviço e na tela. Sem teste de autorização privilegiada em mídia. |
+| R023 | Proteções | Revalidação imediatamente antes da escrita | drive.c, format.c | B | B | X | Escrita desabilitada no serviço e na tela. Sem teste de autorização privilegiada em mídia. |
+| R024 | Proteções | Exclusão de partições | drive.c, format.c | B | B | X | Escrita desabilitada no serviço e na tela. Sem teste de autorização privilegiada em mídia. |
+| R025 | Proteções | Escrita direta em unidade física | drive.c, format.c | B | B | X | Escrita desabilitada no serviço e na tela. Sem teste de autorização privilegiada em mídia. |
+| R026 | Leitura | MD5 | hash.c / HashFile | R | L | I | Arquivo local fixo sem links. MD5 e SHA-1 apenas para comparação legada. Ainda sem distribuição. |
+| R027 | Leitura | SHA-1 | hash.c / HashFile | R | L | I | Arquivo local fixo sem links. MD5 e SHA-1 apenas para comparação legada. Ainda sem distribuição. |
+| R028 | Leitura | SHA-256 | hash.c / HashFile | R | L | I | Arquivo local fixo sem links. MD5 e SHA-1 apenas para comparação legada. Ainda sem distribuição. |
+| R029 | Leitura | SHA-512 | hash.c / HashFile | R | L | I | Arquivo local fixo sem links. MD5 e SHA-1 apenas para comparação legada. Ainda sem distribuição. |
+| R030 | Leitura | UDF | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
+| R031 | Leitura | ISO9660 e Joliet | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
+| R032 | Leitura | EFI BOOTX64 | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
+| R033 | Leitura | GRUB | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
+| R034 | Leitura | ISOLINUX | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
+| R035 | Leitura | BOOTMGR | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
+| R036 | Leitura | Presença de resposta na raiz | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
+| R037 | Leitura | Detecção de assinatura de setor de boot em IMG | drive.c / AnalyzeMBR | R | L | I | Marcador em IMG local de setor 512. Não assegura boot. |
+| R038 | Leitura | GZip | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
+| R039 | Leitura | ZIP | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
+| R040 | Leitura | LZW .Z | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
+| R041 | Leitura | LZMA | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
+| R042 | Leitura | BZip2 | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
+| R043 | Leitura | XZ | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
+| R044 | Leitura | Zstandard | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
+| R045 | Leitura | VTSI | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
+| R046 | Leitura | Entrada FFU | vhd.c | — | — | A | Fluxos de montagem ausentes no protocolo. |
+| R047 | Leitura | Entrada VHD | vhd.c | — | — | A | Fluxos de montagem ausentes no protocolo. |
+| R048 | Leitura | Entrada VHDX | vhd.c | — | — | A | Fluxos de montagem ausentes no protocolo. |
+| R049 | Leitura | Identificação de imagens Windows | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
+| R050 | Leitura | Edições e versão | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
+| R051 | Leitura | Arquitetura | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
+| R052 | Leitura | Idiomas | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
+| R053 | Leitura | Detecção WIM, ESD, SWM | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
+| R054 | Leitura | Limite FAT32 de 4 GiB | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
+| R055 | Leitura | Divisão WIM | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
+| R056 | Leitura | Cálculo de espaço | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
+| R057 | Leitura | Rock Ridge | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
+| R058 | Leitura | Symlinks na ISO | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
+| R059 | Leitura | Detecção de híbridos | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
+| R060 | Leitura | El Torito e imagens EFI internas | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
+| R061 | Leitura | Identificação de versões Syslinux | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
+| R062 | Leitura | Identificação de versões GRUB | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
+| R063 | Leitura | Manifesto MD5 interno | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
+| R064 | Compatibilidade | MBR | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R065 | Compatibilidade | GPT | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R066 | Compatibilidade | SFD | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R067 | Compatibilidade | UEFI | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R068 | Compatibilidade | Legacy BIOS | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R069 | Compatibilidade | Dual | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R070 | Compatibilidade | FAT16 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R071 | Compatibilidade | FAT32 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R072 | Compatibilidade | NTFS | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R073 | Compatibilidade | UDF | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R074 | Compatibilidade | exFAT | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R075 | Compatibilidade | ReFS | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R076 | Compatibilidade | ext2 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R077 | Compatibilidade | ext3 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R078 | Compatibilidade | ext4 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R079 | Formatação | Criar MBR | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R080 | Formatação | Criar GPT | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R081 | Formatação | Alinhamento | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R082 | Formatação | Criar SFD | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R083 | Formatação | Partição extra de compatibilidade BIOS | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R084 | Formatação | Tamanho de cluster | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R085 | Formatação | Rótulo | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R086 | Formatação | Ícone e rótulo estendidos | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R087 | Formatação | Rápida | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R088 | Formatação | Completa | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R089 | Formatação | FAT16 | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R090 | Formatação | FAT32 | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R091 | Formatação | FAT32 grande | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R092 | Formatação | NTFS | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R093 | Formatação | UDF | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R094 | Formatação | exFAT | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R095 | Formatação | ReFS | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R096 | Formatação | ext2 | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R097 | Formatação | ext3 | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R098 | Formatação | ext4 conforme build | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R099 | Formatação | Compressão NTFS | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R100 | Modalidade | Sem boot | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
+| R101 | Modalidade | FreeDOS | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
+| R102 | Modalidade | MS-DOS | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
+| R103 | Modalidade | Syslinux 4 | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
+| R104 | Modalidade | Syslinux 6 | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
+| R105 | Modalidade | ReactOS | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
+| R106 | Modalidade | GRUB4DOS | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
+| R107 | Modalidade | GRUB 2 | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
+| R108 | Modalidade | UEFI:NTFS | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
+| R109 | Mídia | Windows 10 | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
+| R110 | Mídia | Windows 11 | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
+| R111 | Mídia | Modo ISO com XML | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
+| R112 | Mídia | Modo ISO sem XML | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
+| R113 | Mídia | Verificação por releitura | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
+| R114 | Mídia | Windows Server | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
+| R115 | Mídia | Linux ISO | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
+| R116 | Mídia | Persistência Linux | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
+| R117 | Mídia | Modo DD | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
+| R118 | Mídia | Windows To Go | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
+| R119 | Mídia | Superfloppy | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
+| R120 | Mídia | Mídia compactada | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
+| R121 | Mídia | Recuperação após falha de escrita | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
+| R122 | UEFI | Carregador UEFI:NTFS x64 | boot.c (UEFI:NTFS), pki.c, db.h | R | L | P | Compilação do loader e hash do arquivo EFI. Não inicializado nem assinado neste ensaio. |
+| R123 | UEFI | Driver de sistema de arquivos EFI | pki.c, db.h, wue.c | — | — | X | Validar licenças, assinaturas, revogações e firmware antes de distribuição. |
+| R124 | UEFI | Secure Boot | pki.c, db.h, wue.c | — | — | X | Validar licenças, assinaturas, revogações e firmware antes de distribuição. |
+| R125 | UEFI | DBX e revogações | pki.c, db.h, wue.c | — | — | X | Validar licenças, assinaturas, revogações e firmware antes de distribuição. |
+| R126 | UEFI | Bootloaders Microsoft 2023 | pki.c, db.h, wue.c | — | — | X | Validar licenças, assinaturas, revogações e firmware antes de distribuição. |
+| R127 | UEFI | Política SKU SiPolicy | pki.c, db.h, wue.c | — | — | X | Validar licenças, assinaturas, revogações e firmware antes de distribuição. |
+| R128 | Experiência Windows | Conta local interativa | wue.c / UNATTEND_* | S | E | P | Fonte de verdade no Schneegans. Sem segunda resposta gerada pelo Rufus. |
+| R129 | Experiência Windows | Idioma e região | wue.c / UNATTEND_* | S | E | P | Fonte de verdade no Schneegans. Sem segunda resposta gerada pelo Rufus. |
+| R130 | Experiência Windows | Privacidade OOBE | wue.c / UNATTEND_* | S | E | P | Fonte de verdade no Schneegans. Sem segunda resposta gerada pelo Rufus. |
+| R131 | Experiência Windows | Ajustes de conveniência | wue.c / UNATTEND_* | S | E | P | Fonte de verdade no Schneegans. Sem segunda resposta gerada pelo Rufus. |
+| R132 | Experiência Windows | Requisito TPM | wue.c / UNATTEND_* | — | — | X | Não habilitado. Requer análise de suporte, segurança e impactos no destino. |
+| R133 | Experiência Windows | Requisito Secure Boot | wue.c / UNATTEND_* | — | — | X | Não habilitado. Requer análise de suporte, segurança e impactos no destino. |
+| R134 | Experiência Windows | Requisito RAM | wue.c / UNATTEND_* | — | — | X | Não habilitado. Requer análise de suporte, segurança e impactos no destino. |
+| R135 | Experiência Windows | Conta sem rede | wue.c / UNATTEND_* | — | — | X | Não habilitado. Requer análise de suporte, segurança e impactos no destino. |
+| R136 | Experiência Windows | Criar usuário | wue.c / UNATTEND_* | — | — | X | Não habilitado. Requer análise de suporte, segurança e impactos no destino. |
+| R137 | Experiência Windows | Desligar criptografia automática | wue.c / UNATTEND_* | — | — | X | Não habilitado. Requer análise de suporte, segurança e impactos no destino. |
+| R138 | Experiência Windows | Unidades internas offline | wue.c / UNATTEND_* | — | — | X | Não habilitado. Requer análise de suporte, segurança e impactos no destino. |
+| R139 | Experiência Windows | Forçar S Mode | wue.c / UNATTEND_* | — | — | X | Não habilitado. Requer análise de suporte, segurança e impactos no destino. |
+| R140 | Experiência Windows | Instalação silenciosa | wue.c / UNATTEND_* | — | — | X | Não habilitado. Requer análise de suporte, segurança e impactos no destino. |
+| R141 | Diagnóstico | Blocos defeituosos | badblocks.c, drive.c | — | — | X | Os testes de escrita podem destruir dados. Sem autorização para mídia física. |
+| R142 | Diagnóstico | Capacidade falsificada | badblocks.c, drive.c | — | — | X | Os testes de escrita podem destruir dados. Sem autorização para mídia física. |
+| R143 | Diagnóstico | Número de passagens e padrões | badblocks.c, drive.c | — | — | X | Os testes de escrita podem destruir dados. Sem autorização para mídia física. |
+| R144 | Aquisição | Download oficial Windows | net.c, pki.c | B | — | P | Apenas acesso à página oficial. Integração de download independente e licenças pendentes. |
+| R145 | Aquisição | Fido e seleção de edição | net.c, pki.c | — | — | A | Cadeia de aquisição, certificados e termos pendentes. |
+| R146 | Aquisição | Download de recursos de boot | net.c, pki.c | — | — | A | Cadeia de aquisição, certificados e termos pendentes. |
+| R147 | Aquisição | Validação da assinatura de downloads | net.c, pki.c | — | — | A | Cadeia de aquisição, certificados e termos pendentes. |
+| R148 | Exportação | Salvar disco óptico como ISO | iso.c, vhd.c | — | — | A | Exige leitura exclusiva e proteção de dados sensíveis. |
+| R149 | Exportação | Exportar imagem de dispositivo | iso.c, vhd.c | — | — | A | Exige leitura exclusiva e proteção de dados sensíveis. |
+| R150 | Exportação | Exportar VHD | iso.c, vhd.c | — | — | A | Exige leitura exclusiva e proteção de dados sensíveis. |
+| R151 | Exportação | Exportar VHDX | iso.c, vhd.c | — | — | A | Exige leitura exclusiva e proteção de dados sensíveis. |
+| R152 | Exportação | Salvar imagem comprimida | iso.c, vhd.c | — | — | A | Exige leitura exclusiva e proteção de dados sensíveis. |
+| R153 | Operação | Progresso medido | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
+| R154 | Operação | Taxa de transferência | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
+| R155 | Operação | Tempo estimado | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
+| R156 | Operação | Registro de auditoria | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
+| R157 | Operação | Tratamento de erro | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
+| R158 | Operação | Cancelamento | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
+| R159 | Ambiente | Tema e idioma | localization.c, darkmode.c, rufus.c | B | — | P | WPF pt-BR e temas do Nexus. Sem replicar a janela Win32. |
+| R160 | Ambiente | Navegação por teclado | localization.c, darkmode.c, rufus.c | B | — | P | WPF pt-BR e temas do Nexus. Sem replicar a janela Win32. |
+| R161 | Ambiente | Configurações da tarefa | localization.c, darkmode.c, rufus.c | B | — | P | WPF pt-BR e temas do Nexus. Sem replicar a janela Win32. |

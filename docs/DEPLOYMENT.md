@@ -6,12 +6,12 @@ Criado e desenvolvido por Gustavo Stelzer. A versão estável permanece 1.3.0. N
 
 1. **Visão geral.** Nexus Gaming sugere Steam, Discord, Visual C++ x64, extensões e Modo de Jogo. Personalizado inicia sem apps, remoções ou otimizações extras. Os dois permitem edição. Projetos antigos compatíveis preservam as seleções e migram os quatro perfis descontinuados para Personalizado. JSON não guarda o caminho da ISO nem permissões de escrita. Se um item não estiver no catálogo permitido, a importação é recusada.
 2. **Imagem.** Use mídia oficial confiável, WIM, ESD, SWM ou pasta. O DISM pode exigir privilégios. Confira build, revisão, arquitetura, edição, índice e idiomas. Um arquivo SWM isolado pode ser insuficiente. A análise de um índice não homologa o boot.
-3. **Instalação.** Confira identificação do PC, organização, região, teclado, fuso, opções do Explorer, visual e Game Boost. Disco, licença, contas e rede continuam interativos. O primeiro login pode alterar HKCU. A preferência de caminhos longos usa HKLM em specialize. Não se prometem ganhos de FPS.
+3. **Instalação.** Confira identificação do PC, organização, região, teclado, fuso, opções do Explorer, visual e Game Boost. Disco e licença continuam interativos. Revise OOBE, rede e políticas locais. O primeiro login pode alterar HKCU. A preferência de caminhos longos usa HKLM em specialize. Não se prometem ganhos de FPS.
 4. **Aplicativos.** Escolha lojas, runtimes, catálogo do Software Center e pacotes opcionais. A fila é opcional e começa desligada. O plano de energia pode elevar consumo e temperatura. O fabricante da GPU é conferido no destino, sem instalar driver.
 5. **Editor XML.** Confira as escolhas e leia a fila antes de gerar. Há numeração, prévia de sintaxe, pesquisa, formatação e comparação. CMD, REG e PS1 importados são temporários e só para revisão. Não use credenciais. Importar XML não reconstrói o formulário.
 6. **Validação.** O XML precisa corresponder ao projeto. DTD, resolução externa e instruções de processamento são bloqueadas. A verificação inclui o XSD da referência e os passes dos componentes. Ainda é necessário usar Windows SIM com a imagem exata.
 7. **Revisão e exportação.** Escolha uma pasta vazia, sem redirecionamentos. Confira a estrutura inteira. Se falhar, descarte a saída parcial após inspeção. A presença de autounattend.xml na raiz pode automatizar o Setup. Os relatórios também contêm dados do projeto. Listas JSON continuam importáveis separadamente pelo Nexus.
-8. **[Boot Creator](BOOT_CREATOR.md).** Reutiliza a ISO e o XML do projeto ou copia mídia padrão. Não inicia formatação.
+8. **[Boot Creator](BOOT_CREATOR.md).** Planeja com ou sem XML. Gravação física e formatação permanecem bloqueadas.
 
 ## Primeiro login no destino
 
@@ -27,7 +27,13 @@ Confira `Nexus-Deployment-*.log` em Windows/Logs ou no LocalAppData do usuário 
 
 ## Integração Schneegans
 
-[Referência MIT](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d). O projeto de origem oferece alvo .NET 10, Newtonsoft.Json 13.0.4, modelos, validação e modificadores XML em GenerateXml. A ativação integral exigiria auditar rotas de bypass, scripts livres e rotinas de disco. O Nexus reutiliza diretamente esquema e catálogos, com adaptador local e geração restrita por System.Xml.Linq. [Recursos e licença](THIRD_PARTY_NOTICES.md) · [Paridade](UNATTEND_PARITY.md) · [Compatibilidade](WINDOWS_COMPATIBILITY.md) · [Evidências](TEST_MATRIX.md).
+A [biblioteca original MIT](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d) é compilada para .NET 10. O adaptador usa modelos tipados, recursos embarcados, modificadores, validação e serialização da biblioteca sem consultar o site. Consulte [versões, ajustes e riscos](INTEGRATION_140.md).
+
+Em **Instalação**, use as opções pesquisáveis para OOBE, aplicativos do sistema e Explorador. A tela controla dependências de teclado, barra, conta e privacidade. As políticas locais avançadas começam vazias. Definir limites incorretos pode bloquear o acesso ao destino. Os controles de cores aceitam #RRGGBB. O tema completo exige cor de realce. Os valores isolados antigos continuam disponíveis.
+
+Em **Aplicativos**, a lista Schneegans é separada do Debloat e da fila. Atua em specialize no destino. A remoção de provisionamento usa AllUsers, pode afetar dados e exige imagem compatível, revisão e autorização na exportação. Não execute em uma instalação com dados reais. A política de execução pode bloquear os scripts. Confira a imagem, confirme os pacotes e revise o XML em VM descartável.
+
+Importação externa continua limitada à inspeção e comparação com o projeto. O editor bloqueia DTD, processamento externo e campos de credenciais conhecidos. Não cole segredos em texto livre. O XML pode identificar a máquina e a organização e conter scripts administrativos. A seleção da resposta não aceita sobreposição na mídia.
 
 ## Atualização funcional · segundo instalador experimental
 
@@ -35,7 +41,7 @@ Em Instalação, ative a regionalização para configurar até três layouts e u
 
 As quatro seções de personalização começam em **Manter padrão**. Em **Personalizado**, marque todos os itens que deseja habilitar. Desmarcar equivale a desligar ou ocultar naquele grupo. Os efeitos usam os valores de sistema no specialize e a seleção de perfil no primeiro login. Não marque simultaneamente os controles isolados de miniaturas ou fontes. Ícones e pastas usam os catálogos e formatos da referência. O modo de teclas de aderência atinge só o primeiro usuário. Reveja impactos de acessibilidade. Menu Iniciar e Explorer podem exigir novo login ou ignorar preferências por política da edição.
 
-Para jogos de 32 bits no Windows x64, escolha o redistribuível Visual C++ x86 em Explorer, aparência e Game Boost. O redistribuível x64 continua no catálogo. Confira as seleções após usar os botões de lote. A fila requer confirmação e pode instalar muitos programas se todos forem marcados.
+Para jogos de 32 bits no Windows x64, escolha o redistribuível Visual C++ x86 em Schneegans · OOBE, sistema e aparência. O redistribuível x64 continua no catálogo. Confira as seleções após usar os botões de lote. A fila requer confirmação e pode instalar muitos programas se todos forem marcados.
 
 A fila grava também `Nexus-Queue-<SHA do script>.json` ao lado do log. Um relatório é atualizado a cada tentativa. Sem interface de rede disponível, os itens recebem o estado offline. Com rede local e internet indisponível, a consulta pode expirar. Só o retorno WinGet de pacote ausente autoriza tentar instalar. Uma verificação inconclusiva não dispara reinstalação. A retomada é manual e reconsulta o catálogo, sem consumir comandos do relatório. Não há agente agendado. Revise as ações antes de repetir a execução no destino, pois energia e Appx também são reavaliados.
 
