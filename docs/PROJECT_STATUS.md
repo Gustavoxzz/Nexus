@@ -1,3 +1,23 @@
+# Nexus 1.4.0 · checkpoint de integração em 29/12/2026
+
+[Relatório, decisões, commits e passos de retomada](INTEGRATION_140.md) · [Rufus](RUFUS_PARITY.md) · [Schneegans](UNATTEND_PARITY.md)
+
+Branch `feat/full-integration-140`. Base `d399385` preservada em `checkpoint/pre-full-integration-140`. Manter 1.3.0 estável. Sem gravação física. Sem distribuição dos componentes GPL. Inicializar vendor/Schneegans antes de restaurar as dependências.
+
+[Nexus-Setup-1.4.0-x64.exe](https://github.com/Gustavoxzz/Nexus/actions/runs/52501855829/artifacts/18137265997) · [SHA-256](https://github.com/Gustavoxzz/Nexus/actions/runs/52501855829/artifacts/18137017031) · [Capturas WPF](https://github.com/Gustavoxzz/Nexus/actions/runs/52501855829/artifacts/18137745130) · [Actions Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/52501855829)
+
+Revisão do instalador [e75f0a2](https://github.com/Gustavoxzz/Nexus/commit/e75f0a2), 61049880 bytes. SHA-256 do EXE conferido no log de preparação, no arquivo de soma e no digest do artefato.
+
+`371d2ae97c60b9b4c844fe8fa5f2894ffc6d56b768755658146f64e4533be7d6`
+
+1. Retomar do checkpoint `checkpoint/engines-readonly-140` na branch de integração. Conferir os dois runs acima e executar `git submodule update --init vendor/Schneegans`. Não repetir a importação. Manter o bloqueio físico em ambas as camadas.
+2. Antes de ampliar operações privilegiadas, fechar a revisão de licenças e definir com o proprietário as condições de distribuição GPL e oferta de fonte. Revisar também a origem do binário em tempo de execução, isolamento do leitor, limites de recursos, fuzz de imagens sintéticas e cancelamento no meio de uma leitura. A prova atual inicia o cliente compartilhado por um programa de contrato. Ainda falta testar a WPF com o worker instalado em laboratório.
+3. Continuar pelo relatório de imagem completo do Rufus em modo de leitura e a decisão de layout por capacidade, tipo, arquivos grandes e alvo. A consulta atual só cobre famílias. Em seguida, projetar o canal privilegiado com autorização vinculada ao dispositivo, testar o gravador original exclusivamente em ambiente isolado autorizado e verificar falhas de energia, reconexão, retirada e retomada. Não liberar escrita em dispositivos reais.
+4. Na matriz XML, priorizar importação fiel, edição, contas com gestão segura de segredos, rede, scripts, componentes e conflitos. Preservar validações e revisar possíveis efeitos de política no destino. Os campos bloqueados precisam de decisão técnica individual. Não habilitar alterações que reduzam a segurança por padrão.
+5. Sem Windows SIM, catálogo da imagem, ISO oficial 25H2 pt-BR autorizada e VM de instalação fornecidos, não houve validação de Setup até o primeiro login. Seguir [Deployment](DEPLOYMENT.md) e [matriz de ensaios](TEST_MATRIX.md) em laboratório com snapshots. Ainda faltam UEFI+FAT32 e NTFS, UEFI:NTFS, BIOS/MBR, Secure Boot, Windows e Linux reais, DD, Windows To Go, persistência, rede online/offline e mídias com e sem resposta. Teste em dispositivo físico depende de autorização específica posterior.
+
+## Registros anteriores
+
 # Retomada · segunda compilação experimental 1.4.0 · 28/12/2026
 
 [Relatório e instalador](FUNCTIONAL_140.md) · [CI](https://github.com/Gustavoxzz/Nexus/actions/runs/52369975493) · revisão compilada `597e518` em `feat/windows-deployment-140`. Checkpoint inicial `checkpoint/pre-functional-140`. 327 testes aprovados, zero falhas ou ignorados. A publicação permanece bloqueada. Última estável v1.3.0.
