@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 22
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, submodules: true}
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: pbatard/rufus
@@ -56,6 +56,9 @@ jobs:
           if ($LASTEXITCODE) {throw 'RufusLab'}
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
         with: {dotnet-version: '10.0.x'}
+      - name: Generate offline XML via Nexus with original Schneegans
+        env: {NEXUS_LAB_EXPORT: fixture}
+        run: dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release -p:RufusLab=true --filter FullyQualifiedName~Engine140Tests.AnswerForNativeMedia
       - name: Prepare synthetic ISO with compiled EFI file
         shell: powershell
         run: ./engines/rufus-lab/media.ps1
@@ -65,7 +68,7 @@ jobs:
           dotnet build engines/rufus-lab/Probe.csproj -c Release -o "$env:RUNNER_TEMP/probe" -warnaserror
           if ($LASTEXITCODE) {throw 'Bridge'}
           Copy-Item upstream/rufus/x64/Release/rufus.exe "$env:RUNNER_TEMP/probe/Nexus.RufusLab.exe"
-          dotnet "$env:RUNNER_TEMP/probe/Probe.dll" "$env:NEXUS_TEST_ISO" "$env:NEXUS_PAYLOAD/efi/boot/bootx64.efi" "$env:NEXUS_PAYLOAD/boot/grub/grub.cfg"
+          dotnet "$env:RUNNER_TEMP/probe/Probe.dll" "$env:NEXUS_TEST_ISO" "$env:NEXUS_PAYLOAD/efi/boot/bootx64.efi" "$env:NEXUS_PAYLOAD/boot/grub/grub.cfg" "$env:NEXUS_PAYLOAD/autounattend.xml"
   schneegans:
     runs-on: windows-2022
     steps:

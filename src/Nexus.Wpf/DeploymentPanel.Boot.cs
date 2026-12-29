@@ -113,7 +113,9 @@ public partial class DeploymentPanel
         {
             var result=await RufusProbe.Inspect(dialog.FileName,stop.Token);
             PlanText.Text=Path.GetFileName(dialog.FileName)+"\n"+string.Join("\n",new[]{"MD5","SHA-1","SHA-256","SHA-512"}.Zip(result.Digests,(k,v)=>k+"  "+v))+
-                "\nArquivos reconhecidos · "+string.Join(", ",result.Entries.Keys);
+                "\nArquivos reconhecidos · "+string.Join(", ",result.Entries.Keys)+
+                (result.Marker is bool m?"\nMarcador de boot de 512 bytes · "+(m?"presente":"ausente"):"")+
+                (result.Entries.ContainsKey("answer")?"\nResposta já presente. Integração bloqueada para evitar conflito.":"");
             TransferLabel.Text="Inspeção concluída. Os hashes não comprovam autenticidade ou boot.";
         }
         catch(OperationCanceledException){TransferLabel.Text="Leitura cancelada ou tempo esgotado.";}

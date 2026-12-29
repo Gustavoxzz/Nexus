@@ -7,12 +7,26 @@ string[] expected=[Hex(MD5.HashData(data)),Hex(SHA1.HashData(data)),Hex(SHA256.H
 var dd=Path.ChangeExtension(args[0],"img");
 File.Copy(args[0],dd);
 var both=await Task.WhenAll(RufusProbe.Inspect(args[0],default),RufusProbe.Inspect(dd,default));
-if(both.Any(p=>!expected.SequenceEqual(p.Digests))||both[1].Entries.Count!=0)
+if(both.Any(p=>!expected.SequenceEqual(p.Digests))||both[1].Entries.Count!=0||both[1].Marker!=false)
     throw new Exception("Rufus versus .NET");
 Console.WriteLine(string.Join(", ",both[0].Entries));
-foreach(var (name,path) in new[]{("efi",args[1]),("grub",args[2])})
+foreach(var (name,path) in new[]{("efi",args[1]),("grub",args[2]),("answer",args[3])})
     if(both[0].Entries.GetValueOrDefault(name)!=Hex(SHA256.HashData(File.ReadAllBytes(path))))
         throw new Exception($"ISO entry {name} missing or corrupt");
+var boot=new byte[4096];
+boot[510]=0x55; boot[511]=0xaa;
+File.WriteAllBytes(dd,boot);
+if((await RufusProbe.Inspect(dd,default)).Marker!=true)throw new Exception("Missing MBR marker");
+foreach(var answer in new string?[]{null,"project"})
+{
+    try{both[0].CheckPlan(expected[2],answer);throw new Exception("Conflict");}
+    catch(InvalidDataException){}
+}
+var clean=both[0] with{Entries=new(both[0].Entries)};
+clean.Entries.Remove("answer");
+clean.CheckPlan(expected[2],"project");
+try{clean.CheckPlan(expected[1],null);throw new Exception("Digest mismatch");}
+catch(InvalidDataException){}
 foreach(var invalid in new[]{"",string.Join("\n",expected)+"\nwrite=1\n",string.Join("\n",expected)+"\nefi="+expected[2]+"\nefi="+expected[2]+"\n"})
 {
     try {RufusProbe.Parse(invalid,true);throw new Exception("Contract");}
@@ -20,4 +34,4 @@ foreach(var invalid in new[]{"",string.Join("\n",expected)+"\nwrite=1\n",string.
 }
 try{await RufusProbe.Inspect(dd,new CancellationToken(true));throw new Exception("Cancel");}
 catch(OperationCanceledException){}
-Console.WriteLine($"PASS ISO + IMG concurrent, MD5/SHA1/SHA256/SHA512, UEFI:NTFS + GRUB extraction, protocol and cancellation. ISO SHA256 {expected[2]}");
+Console.WriteLine($"PASS ISO + IMG concurrent, MD5/SHA1/SHA256/SHA512, UEFI:NTFS + GRUB + Schneegans XML extraction, MBR marker, XML conflicts, protocol and cancellation. ISO SHA256 {expected[2]}");

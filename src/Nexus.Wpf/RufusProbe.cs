@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace ResetExplode;
 
-internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> Entries)
+internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> Entries,bool? Marker)
 {
     internal static async Task<RufusProbe> Inspect(string file,CancellationToken cancel)
     {
@@ -45,18 +45,31 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
     {
         string[] lines=reply.Split('\n');
         int[] widths=[32,40,64,128];
-        if(lines.Length<5||lines.Length>(iso?9:5)||lines[^1]!=""||
+        if(lines.Length<5||lines.Length>(iso?10:6)||lines[^1]!=""||
            widths.Where((size,i)=>lines[i].Length!=size||!Regex.IsMatch(lines[i],"^[a-f0-9]+$")).Any())
             throw new InvalidDataException("Hashes inválidos.");
         Dictionary<string,string> entries=[];
+        if(!iso)
+        {
+            if(lines.Length!=6||lines[4] is not ("marker=1" or "marker=0"))throw new InvalidDataException("Marcador inválido.");
+            return new(lines[..4],entries,lines[4]=="marker=1");
+        }
         foreach(var line in lines[4..^1])
         {
             var fields=line.Split('=');
-            if(fields.Length!=2||fields[0] is not ("efi" or "grub" or "isolinux" or "bootmgr")||
+            if(fields.Length!=2||fields[0] is not ("efi" or "grub" or "isolinux" or "bootmgr" or "answer")||
                !Regex.IsMatch(fields[1],"^[a-f0-9]{64}$")||!entries.TryAdd(fields[0],fields[1]))
                 throw new InvalidDataException("Índice de imagem inválido.");
         }
-        return new(lines[..4],entries);
+        return new(lines[..4],entries,null);
+    }
+    internal void CheckPlan(string expected,string? answer)
+    {
+        if(Marker!=null||!string.Equals(Digests[2],expected,StringComparison.OrdinalIgnoreCase)||!Entries.ContainsKey("efi"))
+            throw new InvalidDataException("Leitura divergente da ISO ou EFI x64 ausente.");
+        if(Entries.ContainsKey("answer"))
+            throw new InvalidDataException(answer==null?"A ISO já contém uma resposta. Use uma origem limpa.":"O XML do projeto não pode sobrescrever a resposta da ISO.");
+
     }
 }
 #endif

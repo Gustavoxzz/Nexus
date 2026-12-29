@@ -1,11 +1,12 @@
 // Laboratory adaptation to Rufus 2d3f2dd. SPDX-License-Identifier: GPL-3.0-or-later
 // Linked into the original hash.c translation unit. There is no UI or device command.
+#include "drive.h"
 int NexusInspect(void)
 {
     static const char hex[] = "0123456789abcdef";
-    static const char* names[] = { "/efi/boot/bootx64.efi", "/boot/grub/grub.cfg", "/isolinux/isolinux.cfg", "/bootmgr" };
-    static const char* upper[] = { "/EFI/BOOT/BOOTX64.EFI", "/BOOT/GRUB/GRUB.CFG", "/ISOLINUX/ISOLINUX.CFG", "/BOOTMGR" };
-    static const char* keys[] = { "efi", "grub", "isolinux", "bootmgr" };
+    static const char* names[] = { "/efi/boot/bootx64.efi", "/boot/grub/grub.cfg", "/isolinux/isolinux.cfg", "/bootmgr", "/autounattend.xml" };
+    static const char* upper[] = { "/EFI/BOOT/BOOTX64.EFI", "/BOOT/GRUB/GRUB.CFG", "/ISOLINUX/ISOLINUX.CFG", "/BOOTMGR", "/AUTOUNATTEND.XML" };
+    static const char* keys[] = { "efi", "grub", "isolinux", "bootmgr", "answer" };
     HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
     HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
     char op[2], path[4096], result[1024];
@@ -32,8 +33,14 @@ int NexusInspect(void)
         }
         result[p++]='\n';
     }
-    if (op[0]=='I') {
-        for(i=0;i<4;i++) {
+    if (op[0]=='D') {
+        HANDLE file=CreateFileW(wide, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if(file==INVALID_HANDLE_VALUE) return 9;
+        SelectedDrive.SectorSize=512;
+        p+=sprintf_s(result+p,sizeof(result)-p,"marker=%d\n",AnalyzeMBR(file,"IMG",TRUE)?1:0);
+        CloseHandle(file);
+    } else {
+        for(i=0;i<ARRAYSIZE(names);i++) {
             data=NULL;
             size=ReadISOFileToBuffer(path,names[i],&data);
             if (!size) size=ReadISOFileToBuffer(path,upper[i],&data);

@@ -11,6 +11,17 @@ public class Engine140Tests
     static SetupPlan Plan(params string[] options)=>SetupPlan.Preset("Personalizado") with{Target=new(){Choices=options}};
 
     [Fact]
+    public void AnswerForNativeMedia()
+    {
+        var plan=Plan("LocalAccount","DisablePointerPrecision") with{Host="NEXUS-TEST"};
+        string answer=AnswerFile.Generate(plan);
+        AnswerFile.Validate(answer,AnswerFile.Generate(plan));
+        Assert.Contains(UnattendEngine.Revision,answer);
+        if(Environment.GetEnvironmentVariable("NEXUS_LAB_EXPORT")=="fixture"&&Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT")=="github-hosted")
+            AnswerFile.Save(Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP")!,"nexus-lab-answer.xml"),answer);
+    }
+
+    [Fact]
     public void CompareWithIndependentGenerator()
     {
         var plan=Plan("LocalAccount","DisableWidgets","HideInfoTip","NumLock","ConfigureLocks") with{

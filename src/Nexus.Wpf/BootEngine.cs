@@ -75,6 +75,11 @@ internal sealed class BootEngine
             string digest=await MediaFiles.Hash(locked,status,ct);
             if(!digest.Equals(input.Expected,StringComparison.OrdinalIgnoreCase))
                 throw new IOException($"SHA-256 calculado · {digest}\nInforme a soma oficial correspondente à ISO. O hash sozinho não comprova origem.");
+#if RUFUS_LAB
+            status.Report(new("Rufus · conferindo EFI, XML preexistente e hashes",0,0,0));
+            var read=await RufusProbe.Inspect(input.Iso,ct);
+            read.CheckPlan(digest,input.Xml);
+#endif
             status.Report(new("Analisando índices e estrutura EFI",0,0,0));
             var images=await SetupMedia.Scan(input.Iso);
             if(images.Length==0||images.Any(x=>x.Architecture is not ("amd64" or "x64" or "9") || x.Release=="desconhecido" ||
