@@ -1,5 +1,7 @@
 """In-place patch for the disposable checkout only. Refuse a different upstream."""
 import pathlib,subprocess
+if not __debug__:
+    raise RuntimeError('Integrity checks must be enabled')
 def patch(name,before,after,count=1):
  p=pathlib.Path(name)
  raw=p.read_bytes()
@@ -53,5 +55,19 @@ int NexusFamilies(HANDLE out) {
         n+=sprintf_s(table+n,sizeof(table)-n,"%d=%d\\n",i,mask);
     }
     return WriteFile(out,table,(DWORD)n,&written,NULL)&&written==(DWORD)n ? 0:10;
+}
+""")
+
+# Call the upstream bounded header decoder, never the VHD/FFU branches.
+with open("src/vhd.c","ab") as f:
+    f.write(b"""
+int NexusCompressed(const char* path) {
+    const char* ext=strrchr(path,'.');
+    if(ext==NULL) return -1;
+    for(int index=0;index<ARRAYSIZE(file_assoc);index++)
+        if(file_assoc[index].type<BLED_COMPRESSION_MAX&&
+            safe_stricmp(ext,file_assoc[index].ext)==0)
+            return IsCompressedBootableImage(path);
+    return -1;
 }
 """)

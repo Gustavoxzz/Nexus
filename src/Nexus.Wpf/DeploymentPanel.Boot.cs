@@ -126,7 +126,7 @@ public partial class DeploymentPanel
     {
 #if RUFUS_LAB
         if(Running||refreshing)return;
-        var dialog=new Microsoft.Win32.OpenFileDialog {Filter="Imagens locais|*.iso;*.img"};
+        var dialog=new Microsoft.Win32.OpenFileDialog {Filter="Imagens locais|*.iso;*.img;*.gz;*.zip;*.xz;*.bz2;*.lzma;*.zst;*.Z;*.vtsi"};
         if(dialog.ShowDialog()!=true)return;
         using var stop=new CancellationTokenSource();
         mediaStop=stop;
@@ -139,7 +139,7 @@ public partial class DeploymentPanel
             var result=await RufusProbe.Inspect(dialog.FileName,stop.Token);
             PlanText.Text=Path.GetFileName(dialog.FileName)+"\n"+string.Join("\n",new[]{"MD5","SHA-1","SHA-256","SHA-512"}.Zip(result.Digests,(k,v)=>k+"  "+v))+
                 "\nArquivos reconhecidos · "+string.Join(", ",result.Entries.Keys)+
-                (result.Marker is bool m?"\nMarcador de boot de 512 bytes · "+(m?"presente":"ausente"):"")+
+                (result.Marker is bool m?"\nMarcador no setor de 512 bytes · "+(m?"presente":"ausente"):"")+
                 (result.Entries.ContainsKey("answer")?"\nResposta já presente. Integração bloqueada para evitar conflito.":"");
             TransferLabel.Text="Inspeção concluída. Os hashes não comprovam autenticidade ou boot.";
         }

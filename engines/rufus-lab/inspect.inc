@@ -1,6 +1,7 @@
 // Laboratory adaptation to Rufus 2d3f2dd. SPDX-License-Identifier: GPL-3.0-or-later
 // Linked into the original hash.c translation unit. There is no UI or device command.
 #include "drive.h"
+extern int NexusCompressed(const char* path);
 extern int NexusFamilies(HANDLE out);
 int NexusInspect(void)
 {
@@ -19,12 +20,18 @@ int NexusInspect(void)
     if (GetFileType(in) != FILE_TYPE_PIPE || GetFileType(out) != FILE_TYPE_PIPE ||
         !ReadFile(in, op, 2, &got, NULL) || got != 1) return 2;
     if (op[0]=='R') return NexusFamilies(out);
-    if (op[0]!='I' && op[0]!='D') return 2;
+    if (op[0]!='I' && op[0]!='D' && op[0]!='C') return 2;
     got = GetEnvironmentVariableW(L"NEXUS_LOCAL_IMAGE", wide, ARRAYSIZE(wide));
     root[0] = got > 0 && got < ARRAYSIZE(wide) ? wide[0] : 0;
     if (got < 7 || got >= ARRAYSIZE(wide) || wide[1] != L':' || wide[2] != L'\\' ||
         wcschr(wide+2, L':') != NULL || GetDriveTypeW(root) != DRIVE_FIXED ||
-        _wcsicmp(wide+got-4, op[0]=='I' ? L".iso" : L".img") != 0) return 3;
+        (op[0]!='C' && _wcsicmp(wide+got-4, op[0]=='I' ? L".iso" : L".img") != 0)) return 3;
+    if (op[0]=='C') {
+        const wchar_t* ext=wcsrchr(wide,L'.');
+        if (!ext || (_wcsicmp(ext,L".gz") && _wcsicmp(ext,L".bz2") && _wcsicmp(ext,L".zip") &&
+            _wcsicmp(ext,L".xz") && _wcsicmp(ext,L".lzma") && _wcsicmp(ext,L".zst") &&
+            _wcsicmp(ext,L".Z") && _wcsicmp(ext,L".vtsi"))) return 3;
+    }
     attr = GetFileAttributesW(wide);
     if ((attr & (FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT|FILE_ATTRIBUTE_DEVICE)) != 0) return 4;
     if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide, -1, path, sizeof(path), NULL, NULL)) return 5;
@@ -36,7 +43,11 @@ int NexusInspect(void)
         }
         result[p++]='\n';
     }
-    if (op[0]=='D') {
+    if (op[0]=='C') {
+        int marker=NexusCompressed(path);
+        if(marker!=1)return 11;
+        p+=sprintf_s(result+p,sizeof(result)-p,"marker=1\n");
+    } else if (op[0]=='D') {
         HANDLE file=CreateFileW(wide, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
         if(file==INVALID_HANDLE_VALUE) return 9;
         SelectedDrive.SectorSize=512;

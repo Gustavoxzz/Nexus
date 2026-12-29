@@ -41,3 +41,11 @@ if(rules.Length!=9||rules[1].Formats!="FAT16, FAT32"||rules[2].Schemes!="MBR"||
     rules[8].Formats!="NTFS, exFAT"||rules[8].Firmware!="UEFI"||!rules[7].Formats.Contains("ext3"))
     throw new Exception("Unexpected upstream boot rules");
 foreach(var rule in rules)Console.WriteLine(rule);
+
+var gzip=dd+".gz";
+using(var compressed=new System.IO.Compression.GZipStream(File.Create(gzip),System.IO.Compression.CompressionMode.Compress))
+    compressed.Write(boot);
+if((await RufusProbe.Inspect(gzip,default)).Marker!=true)throw new Exception("Missing compressed boot marker");
+try{await RufusProbe.Inspect(dd+".vhdx",default);throw new Exception("Virtual disk accepted");}
+catch(InvalidDataException){}
+Console.WriteLine("PASS compressed GZip marker, VHDX rejection");

@@ -226,7 +226,7 @@
        <TextBlock Text="01   Imagem do sistema" FontWeight="SemiBold" FontSize="15"/>
        <TextBlock Style="{StaticResource Hint}" Text="Arraste a ISO oficial ou escolha um arquivo em disco fixo. O cálculo local não comprova autenticidade."/>
        <WrapPanel><Button Click="Analyze" Tag="iso" Content="Escolher ISO"/><Button Click="OfficialIso" Content="Microsoft · Windows 11"/></WrapPanel>
-       <Button Name="InspectNative" Visibility="Collapsed" Content="Laboratório Rufus · inspecionar ISO ou IMG" Click="NativeRead" ToolTip="Lê hashes e procura arquivos EFI, GRUB, ISOLINUX e BOOTMGR. Não grava mídia."/>
+       <Button Name="InspectNative" Visibility="Collapsed" Content="Laboratório Rufus · inspecionar imagem" Click="NativeRead" ToolTip="Lê hashes e procura arquivos EFI, GRUB, ISOLINUX e BOOTMGR. Não grava mídia."/>
        <Expander Header="Regras de boot do Rufus" Visibility="{Binding Visibility,ElementName=InspectNative}" Foreground="{DynamicResource Fg}" Expanded="LoadFamilies">
         <StackPanel>
          <TextBlock Style="{StaticResource Hint}" Text="Restrições por modalidade. A imagem, o tamanho do disco e o Windows podem impor outros limites. Consulta sem formatação."/>

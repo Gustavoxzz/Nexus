@@ -13,7 +13,9 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         var path=Path.GetFullPath(file);
         var kind=Path.GetExtension(path).ToLowerInvariant() switch
         {
-            ".iso"=>'I', ".img"=>'D', _=>throw new InvalidDataException("Use ISO ou IMG local.")
+            ".iso"=>'I', ".img"=>'D',
+            ".gz" or ".bz2" or ".zip" or ".xz" or ".lzma" or ".zst" or ".z" or ".vtsi"=>'C',
+            _=>throw new InvalidDataException("Extensão de imagem não suportada.")
         };
         if(!Regex.IsMatch(path,@"^[A-Za-z]:\\[^:]+$")||new DriveInfo(path[..3]).DriveType!=DriveType.Fixed)
             throw new InvalidDataException("Selecione uma imagem em disco local.");
@@ -42,6 +44,7 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             int n=await child.StandardOutput.BaseStream.ReadAtLeastAsync(bytes,bytes.Length,false,limit.Token);
             if(n==bytes.Length)throw new InvalidDataException("Resposta muito longa.");
             await child.WaitForExitAsync(limit.Token);
+            if(child.ExitCode==11)throw new InvalidDataException("Não foi possível confirmar o marcador na imagem compactada.");
             if(child.ExitCode!=0)throw new IOException($"Leitura Rufus falhou (código {child.ExitCode}).");
             return System.Text.Encoding.ASCII.GetString(bytes,0,n);
         }
