@@ -1,0 +1,60 @@
+name: Pinned upstream engines
+on:
+  push:
+    branches: [feat/full-integration-140]
+    paths: ['.github/workflows/native-engines.yml','engines/**']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {persist-credentials: false}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: pbatard/rufus
+          ref: 2d3f2ddb06b140c6002cd899bbd63ebe9a1c4cfe
+          path: upstream/rufus
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: pbatard/uefi-ntfs
+          ref: 3d4316490dda4f5900415c1f1b3ad732ed0dba16
+          path: upstream/uefi
+          submodules: recursive
+          persist-credentials: false
+      - name: Locate MSVC
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) {throw 'MSVC unavailable'}
+          "$vs\MSBuild\Current\Bin\amd64" >> $env:GITHUB_PATH
+          if (Test-Path "$vs\MSBuild\Microsoft\VC\v180\Platforms\x64\PlatformToolsets\v145") { 'TOOLS=v145' >> $env:GITHUB_ENV } else { 'TOOLS=v143' >> $env:GITHUB_ENV }
+      - name: Build untouched Rufus x64
+        working-directory: upstream/rufus
+        run: |
+          git rev-parse HEAD
+          msbuild rufus.sln /m:2 /v:minimal /p:Platform=x64 /p:Configuration=Release /p:PlatformToolset=$env:TOOLS
+          if ($LASTEXITCODE) {throw 'Rufus'}
+          Get-FileHash x64/Release/rufus.exe
+      - name: Build untouched UEFI NTFS x64
+        if: success() || failure()
+        working-directory: upstream/uefi
+        run: |
+          git rev-parse HEAD
+          git submodule status
+          msbuild uefi-ntfs.sln /m:2 /v:minimal /p:Platform=x64 /p:Configuration=Release /p:PlatformToolset=$env:TOOLS
+          if ($LASTEXITCODE) {throw 'UEFI'}
+          Get-FileHash x64/Release/*.efi
+  schneegans:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: cschneegans/unattend-generator
+          ref: cd033fc466bf3ba68c0799eda70796cbb4b7114d
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {dotnet-version: '10.0.x'}
+      - run: dotnet build UnattendGenerator.csproj -c Release -p:TargetFrameworks=net10.0
