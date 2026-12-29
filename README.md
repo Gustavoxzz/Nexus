@@ -18,9 +18,9 @@
 
 ## 1.4.0 em laboratório
 
-[Integração e instalador de teste](docs/INTEGRATION_140.md) · [Matriz Schneegans](docs/UNATTEND_PARITY.md) · [Matriz Rufus](docs/RUFUS_PARITY.md)
+A branch `feat/full-upstream-140` incorpora [Rufus v4.16 e Schneegans](docs/UPSTREAM_140.md) como componentes independentes para Windows x64. Use `git submodule update --init --recursive` para obter as revisões fixadas. A interface permanece igual à do [checkpoint anterior](docs/INTEGRATION_140.md). O laboratório não adiciona instalador, release ou autorização de escrita física. A estável continua na versão 1.3.0.
 
-Em `feat/full-integration-140`, [Windows Deployment](docs/DEPLOYMENT.md) usa o gerador original offline. Antes de compilar, inicialize o submódulo com `git submodule update --init vendor/Schneegans`. O [Boot Creator](docs/BOOT_CREATOR.md) distribuído só permite planejamento. O leitor Rufus existe no laboratório de CI, separado do instalador. Não há boot ou instalação do Windows homologados. O instalador experimental não tem assinatura digital. A versão estável permanece 1.3.0.
+[Disponibilidade do Rufus](docs/RUFUS_PARITY_MATRIX.md) · [Geração pelo Schneegans](docs/UNATTEND_PARITY_MATRIX.md) · [Licenças](docs/UPSTREAM_LICENSES.md) · [Ponto de retomada](docs/PROJECT_STATUS.md)
 
 ## Visão geral
 

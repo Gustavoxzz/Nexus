@@ -23,7 +23,11 @@ Nomes e identificadores foram conferidos no índice da fonte comunitária WinGet
 
 Os [21 vetores identificados por ID](LOGOS.md) incluem Font Awesome Free 6.7.2, © 2024 Fonticons, Inc. sob CC BY 4.0, e quatro ícones do Simple Icons 16.41.0 com licenças individuais. [Atribuições, fontes e licenças](licenses/Nexus-Icons.txt) acompanham o instalador. A exibição altera escala e cor. As marcas identificam os produtos de seus titulares. Não existe indicação de patrocínio ou parceria. Nenhum executável desses aplicativos acompanha a distribuição.
 
-## Windows Deployment em desenvolvimento
+## Incorporação integral em laboratório
+
+A revisão atual mantém o Rufus v4.16 e o UnattendGenerator como [projetos independentes](UPSTREAM_140.md). Consulte a [auditoria dos componentes, licenças e restrições de distribuição](UPSTREAM_LICENSES.md). A referência a outro commit nativo abaixo pertence ao ensaio de leitura anterior.
+
+## Windows Deployment no checkpoint anterior
 
 [UnattendGenerator](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d) · Copyright (c) 2024-2026 Christoph Schneegans. [MIT integral](licenses/Schneegans-MIT.txt) incluída na distribuição. Projeto original em vendor/Schneegans, incluindo modificadores, recursos e scripts. Newtonsoft.Json 13.0.4, MIT, James Newton-King, incluído no inventário NuGet do instalador. O submódulo não inclui a aplicação web, cuja licença não foi presumida. Optional.json é o subconjunto adaptado para Debloat. A interface, as escolhas de segurança, a fila e os complementos de XML são do Nexus.
 
