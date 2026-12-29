@@ -1,0 +1,950 @@
+{
+ "artifact/18137745130": {
+  "status": "metadata",
+  "entries": 18
+ },
+ "artifact/18137265997": {
+  "status": "inspected",
+  "entries": 567,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18137017031": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18136627156": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18136407797": {
+  "status": "inspected",
+  "entries": 567,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18135793243": {
+  "status": "metadata",
+  "entries": 18
+ },
+ "artifact/18082670398": {
+  "status": "metadata",
+  "entries": 18
+ },
+ "artifact/18082235350": {
+  "status": "inspected",
+  "entries": 562,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18082185436": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18081571806": {
+  "status": "inspected",
+  "entries": 562,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18081065474": {
+  "status": "metadata",
+  "entries": 18
+ },
+ "artifact/18080485712": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18080153728": {
+  "status": "metadata",
+  "entries": 18
+ },
+ "artifact/18080140994": {
+  "status": "inspected",
+  "entries": 562,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18080076177": {
+  "status": "metadata",
+  "entries": 18
+ },
+ "artifact/18079960303": {
+  "status": "metadata",
+  "entries": 16
+ },
+ "artifact/18079549627": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18079542415": {
+  "status": "inspected",
+  "entries": 562,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18079225951": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18078662695": {
+  "status": "inspected",
+  "entries": 562,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18078643835": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18053405450": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18052851062": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18052210681": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18051776843": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18051491917": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18051333674": {
+  "status": "metadata",
+  "entries": 16
+ },
+ "artifact/18051273120": {
+  "status": "metadata",
+  "entries": 9
+ },
+ "artifact/18050798023": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18049424913": {
+  "status": "metadata",
+  "entries": 9
+ },
+ "artifact/18048480467": {
+  "status": "metadata",
+  "entries": 7
+ },
+ "artifact/18048151411": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18048106193": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18048080827": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18046887896": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18046356816": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18046283707": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/18045834522": {
+  "status": "metadata",
+  "entries": 7
+ },
+ "artifact/18045104254": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/18045034401": {
+  "status": "metadata",
+  "entries": 7
+ },
+ "artifact/17777391124": {
+  "status": "inspected",
+  "entries": 564,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17777326047": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17777000488": {
+  "status": "inspected",
+  "entries": 564,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17776962441": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17776532602": {
+  "status": "inspected",
+  "entries": 564,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17776055916": {
+  "status": "inspected",
+  "entries": 564,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17775997408": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17775947313": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17775748035": {
+  "status": "inspected",
+  "entries": 564,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17775183782": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17720070829": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17719836935": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17719497589": {
+  "status": "inspected",
+  "entries": 564,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17718566759": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17718423782": {
+  "status": "inspected",
+  "entries": 564,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17718022749": {
+  "status": "inspected",
+  "entries": 564,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17683277086": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17683056614": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17683056608": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17683022795": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17681771437": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17681292551": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17679366081": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17678763190": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17678492582": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17678426783": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17678166258": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17677756261": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17677208905": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17676937350": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17676892206": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17676697683": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17657988738": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17657988734": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17657862718": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17657537844": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17657169139": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17657043885": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17652635411": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17652415905": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17652346095": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17652250715": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17649891591": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17649418653": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17649268985": {
+  "status": "inspected",
+  "entries": 563,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17649009460": {
+  "status": "metadata",
+  "entries": 1
+ },
+ "artifact/17619364115": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17605164419": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17605009723": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17604172562": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17603124779": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17601487435": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17598749429": {
+  "status": "inspected",
+  "entries": 561,
+  "sha256": {
+   "LibreHardwareMonitorLib.dll": "984b539048880d37257a5edeab36378152c54943069f400d68a34565292d35da",
+   "LibreHardwareMonitor-PawnIO-COPYING.txt": "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
+   "LibreHardwareMonitor-PawnIO-README.txt": "5139b89b022cef0e3908756823c93f3a0ea14edc4c3ce2551bf3e399e9dc253e",
+   "ResetExplode-MIT.txt": "b5117fc332b41c3b488faa1430b5250b103f33ee2916adeb4e7fc6599c517c47"
+  },
+  "matched": [
+   "LibreHardwareMonitor-PawnIO-COPYING.txt",
+   "LibreHardwareMonitor-PawnIO-README.txt",
+   "LibreHardwareMonitorLib.dll",
+   "ResetExplode-MIT.txt"
+  ],
+  "driverFiles": []
+ },
+ "artifact/17576437579": {
+  "status": "unavailable"
+ },
+ "artifact/17568635334": {
+  "status": "unavailable"
+ },
+ "artifact/17568235130": {
+  "status": "unavailable"
+ },
+ "artifact/17566791063": {
+  "status": "metadata",
+  "entries": 6
+ },
+ "artifact/17563999465": {
+  "status": "metadata",
+  "entries": 6
+ }
+}

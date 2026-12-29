@@ -42,3 +42,13 @@ Um workflow com falha não apaga tags e não impede uma pessoa autorizada de pub
 O runner conferiu o conteúdo instalado contra o diretório preparado, incluindo 146 arquivos de avisos e metadados na instalação e no upgrade. Executou o download público da 1.3.0 pelo cliente, testou separadamente a atualização local 1.3.0 para 1.4.0, reabertura e preservação. Não houve oferta de atualização online 1.4.0. SHA-256 do EXE temporário 0148133446f4bd65b084fa619befb9f19a5588abec0819b7bedbd94e1c99b1cd. O runner descartou esse arquivo. Não foi atestada assinatura digital.
 
 Dos 67 C#/XAML originais de ResetExplode, 63 permanecem pelos mesmos caminhos relativos. BottleneckAnalyzer, GameCatalog, GameRow e HowManyFpsClient saíram anteriormente em bfe144b. Nenhum foi removido nesta auditoria. A inspeção de procedência não autoriza restaurá-los.
+
+## Segunda leitura dos 98 artefatos
+
+[Job de inspeção interna](https://github.com/Gustavoxzz/Nexus/actions/runs/52627920093) · [resultados por ID](compliance/nested.json). Dos 98 objetos do primeiro levantamento, 36 EXEs e sete ZIPs permitiram comparação interna. Em todos os 43 os quatro hashes de LibreHardwareMonitorLib.dll, aviso PawnIO antigo, texto LGPL e ResetExplode MIT coincidiram com os das releases. Nenhuma entrada avulsa SYS, INF ou CAT nessas tabelas. Os 52 demais itens sem pacote de aplicativo foram classificados pelos metadados e pelo digest anterior (36 somas, 13 prévias WPF, uma prévia legada e dois conjuntos de locks).
+
+Os IDs 17576437579, 17568635334 e 17568235130 voltaram HTTP 404 na segunda consulta. O primeiro registro confirma o hash externo e a entrada Nexus-licenses.zip em cada arquivo. As árvores 97d3250, 1a04abb e 4f4b088 contêm os três textos de licença relevantes. Não se infere o conteúdo exato empacotado dessas árvores. Solicitar a um administrador cópias preservadas desses candidatos e validar os SHA-256 de history.json antes de inspecionar as cinco entradas de cada um.
+
+## Evidências reproduzíveis
+
+Rodar `python compliance/evidence.py` e `python compliance/test_gate.py`. Executar `python compliance/gate.py --audit` após a coleta Windows. O modo de distribuição deve sempre falhar neste checkpoint. Não reutilizar o relatório de uma revisão para aprovar outra. O CSV cobre 2.359 entradas em 11 árvores no instantâneo 7a2b9cd. O scanner local de credenciais não substitui uma auditoria completa de todo o histórico. O projeto continua pendente de avaliação jurídica sobre os pontos não resolvidos.

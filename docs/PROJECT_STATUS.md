@@ -10,6 +10,8 @@ Em 29/12/2026 a main pública permanecia em 6996e4c com a distribuição suspens
 - Prosseguir pela conferência dos fontes, compilação e substituição dos módulos PawnIO e DLLs MPL, avisos do runtime, permissões de arte, código pré-compilado, complementos de fontes das versões antigas e proteção administrativa das tags. As ferramentas em _pawn precisam de revisão. Não contornar a assinatura do driver.
 - Próxima frente de integração em laboratório após P0. Validar dependências do formulário e implementar novas famílias pelo adaptador, testar a normalização das entradas JSON, conferir caminhos alternativos na mídia e validar o motor nativo em disco virtual descartável com proteção de identidade. Não executar instalações no anfitrião. Homologar em VM e depois em hardware autorizado.
 
+[Inspeção histórica aprofundada](https://github.com/Gustavoxzz/Nexus/actions/runs/52627920093) em 305b77d. Quarenta e três pacotes com hashes internos confirmados e três candidatos indisponíveis. Preservar os registros em docs/compliance. As seis verificações do gate incluem substituição de DLL com mesmo nome e adulteração de aviso. Ver [CI do inventário](https://github.com/Gustavoxzz/Nexus/actions/runs/52628548960).
+
 ## Checkpoint anterior
 
 # Nexus 1.4.0 · projetos originais em laboratório · 29/12/2026
