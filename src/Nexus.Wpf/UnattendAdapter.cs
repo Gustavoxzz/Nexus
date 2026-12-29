@@ -92,6 +92,11 @@ internal sealed record Destination
     internal static readonly string[] Plans=["","Economia de energia","Equilibrado","Alto desempenho","Ultimate Performance","Nexus Gaming"];
     internal static readonly string[] Stores=["Valve.Steam","Ubisoft.Connect","EpicGames.EpicGamesLauncher","ElectronicArts.EADesktop","Blizzard.BattleNet","GOG.Galaxy"];
     internal static readonly Dictionary<string,string> Options=new(){
+        ["UseNarrator"]="Ativar o Narrador durante a instalação e no primeiro acesso",
+        ["DeleteEdgeDesktopIcon"]="Remover o atalho do Edge da área de trabalho",
+        ["PreventAutomaticReboot"]="Evitar reinício automático por atualizações com usuário conectado",
+        ["AuditProcesses"]="Auditar criação de processos sem registrar linhas de comando",
+        ["HardenSystemDriveAcl"]="Restringir a criação de pastas na raiz do sistema · pode afetar aplicativos",
         ["ConfigureLocks"]="Teclado · definir estado inicial das três teclas (desmarcadas começam desligadas)",
         ["CapsLock"]="Iniciar com Caps Lock ligado",
         ["NumLock"]="Iniciar com Num Lock ligado",

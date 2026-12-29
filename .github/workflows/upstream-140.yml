@@ -1,7 +1,7 @@
 name: Nexus upstream 1.4.0
 on:
   push:
-    branches: [feat/full-upstream-140]
+    branches: [feat/full-upstream-140, compliance/gplv3-p0]
     paths: ['vendor/**', '.gitmodules', 'engines/upstream/**', '.github/workflows/upstream-140.yml', 'src/Nexus.Wpf/**', 'tests/Nexus.Wpf.Tests/**']
   workflow_dispatch:
 permissions: {contents: read}

@@ -7,7 +7,7 @@ def patch(name,before,after,count=1):
  raw=p.read_bytes()
  assert raw.count(before)==count, name
  p.write_bytes(raw.replace(before,after))
-assert subprocess.check_output(['git','rev-parse','HEAD']).strip()==b'2d3f2ddb06b140c6002cd899bbd63ebe9a1c4cfe'
+assert subprocess.check_output(['git','rev-parse','HEAD']).strip()==b'bed2c33669048a432c7135441d8cbcae72fd315f'
 assert not subprocess.check_output(['git','status','--porcelain','--untracked-files=no'])
 patch('src/rufus.c',b'int WINAPI WinMain(',b'int WINAPI OriginalGuiEntry(',2)
 with open('src/rufus.c','ab') as f:

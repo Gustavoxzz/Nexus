@@ -73,6 +73,11 @@ public class Engine140Tests
     [InlineData("DisableFastStartup")]
     [InlineData("DisableAutomaticRestartSignOn")]
     [InlineData("PreventDeviceApps")]
+    [InlineData("UseNarrator")]
+    [InlineData("DeleteEdgeDesktopIcon")]
+    [InlineData("PreventAutomaticReboot")]
+    [InlineData("AuditProcesses")]
+    [InlineData("HardenSystemDriveAcl")]
     public void OriginalOptionChangesDocument(string option,string? dependency=null)
     {
         var image=option=="EmptyStartTiles"?Modern with{Name="Windows 10 Pro",Version="10.0.19045.1"}:Modern;

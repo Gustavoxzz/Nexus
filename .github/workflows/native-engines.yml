@@ -1,7 +1,7 @@
 name: Pinned upstream engines
 on:
   push:
-    branches: [feat/full-integration-140]
+    branches: [feat/full-integration-140, compliance/gplv3-p0]
     paths: ['.github/workflows/native-engines.yml','engines/**','src/Nexus.Wpf/RufusProbe.cs']
   workflow_dispatch:
 permissions: {contents: read}
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: pbatard/rufus
-          ref: 2d3f2ddb06b140c6002cd899bbd63ebe9a1c4cfe
+          ref: bed2c33669048a432c7135441d8cbcae72fd315f
           path: upstream/rufus
           persist-credentials: false
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803

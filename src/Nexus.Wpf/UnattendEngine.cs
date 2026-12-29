@@ -53,6 +53,9 @@ internal static class UnattendEngine
         if(d.AccentStart&&!Is("SystemColorTheme"))
             throw new InvalidDataException("A cor no menu Iniciar requer tema de sistema escuro.");
         var c=S.Configuration.Default with {
+            UseNarrator=Is("UseNarrator"),DeleteEdgeDesktopIcon=Is("DeleteEdgeDesktopIcon"),
+            PreventAutomaticReboot=Is("PreventAutomaticReboot"),HardenSystemDriveAcl=Is("HardenSystemDriveAcl"),
+            ProcessAuditSettings=Is("AuditProcesses")?new S.EnabledProcessAuditSettings(false):new S.DisabledProcessAuditSettings(),
             PasswordExpirationSettings=d.PasswordAge==null?new S.DefaultPasswordExpirationSettings():new S.CustomPasswordExpirationSettings(d.PasswordAge),
             LockoutSettings=d.FailureLimit==null?new S.DefaultLockoutSettings():new S.CustomLockoutSettings(d.FailureLimit,d.LockMinutes,d.ResetMinutes),
             Bloatwares=packages,
