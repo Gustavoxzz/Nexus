@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, submodules: true}
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
         with: {dotnet-version: '10.0.x'}
       - run: python compliance/rebuild.py ${{ matrix.component }}
@@ -25,3 +25,18 @@ jobs:
             Copy-Item "$env:RUNNER_TEMP/nexus-sources/out/$key/$key.dll" artifacts/wpf-win-x64
           }
           ./compliance/inspect.ps1
+      - name: Link the managed test process to the rebuilt libraries in a temporary directory
+        if: matrix.component == 'libraries'
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'relink-tests'
+          dotnet build tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release -o $dir -warnaserror
+          if ($LASTEXITCODE) { throw 'Test host compilation' }
+          foreach ($key in 'BlackSharp.Core','DiskInfoToolkit','RAMSPDToolkit-NDD','LibreHardwareMonitorLib') {
+            $source = "artifacts/wpf-win-x64/$key.dll"
+            $target = Join-Path $dir "$key.dll"
+            if (!(Test-Path $target)) { throw "Original DLL absent $key" }
+            Copy-Item -LiteralPath $source -Destination $target -Force
+            if ((Get-FileHash $source).Hash -ne (Get-FileHash $target).Hash) { throw "Replacement failed $key" }
+          }
+          dotnet vstest "$dir/Nexus.Wpf.Tests.dll" "/TestCaseFilter:FullyQualifiedName~StressPolicyTests"
+          if ($LASTEXITCODE) { throw 'Offline policy tests with rebuilt dependencies' }
