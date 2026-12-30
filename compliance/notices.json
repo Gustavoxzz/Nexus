@@ -22,5 +22,6 @@
  "docs/licenses/CrystalDiskInfo-MIT.txt": "88bfe8bcf6132ccd09e4a99e96df3d981346e9161def35577c28aa9aa4bbb1f9",
  "docs/compliance/origins.json": "9da15574e2d300e922b90436eb246187ba67b6b3dfe3104fbcb37b3007146e28",
  "docs/compliance/uefi.json": "ecdfb33de8b0e7b2c4500bc3060e0ca06f70a4c835e0659756b63233219a30fd",
- "docs/compliance/sbom.cdx.json": "46aed1d8b8d6cdfdd5fc35956b1764d53bf575bea62cbdb119908938a088c797"
+ "docs/compliance/sbom.cdx.json": "46aed1d8b8d6cdfdd5fc35956b1764d53bf575bea62cbdb119908938a088c797",
+ "docs/licenses/Hardware-IDs.txt": "0fee3e9060fee070d5c7d92d2b031c4cc34cdfd6f92bc7dac4b8481f8441748a"
 }
