@@ -2,6 +2,14 @@
 
 Criado e desenvolvido por Gustavo Stelzer. A versão estável permanece 1.3.0. Não há instalação de Windows homologada. Reserve as exportações para laboratório.
 
+## Sessão avançada de teste
+
+O WinPE gerado usa o modificador Disk do Schneegans. Escolha uma imagem de cliente x64 conhecida, confirme a execução restrita à VM com `APLICAR NA VM` e revise o XML antes de exportar. O índice vem do DISM. O nome precisa ser seguro para CMD e a edição precisa corresponder à lista do motor. Escolher edição e nome ao mesmo tempo é inválido. O modo PE rejeita blocos suplementares de windowsPE e não adiciona um segundo ImageInstall. A checagem de integridade permanece ligada.
+
+Na VM descartável, sem passagem de dispositivos físicos ou pastas do anfitrião, prepare manualmente as partições do disco virtual isolado quando o script solicitar. Confira S: para o sistema e W: para o Windows antes de continuar. O script usa DISM e BCDBoot e pode substituir dados nessas unidades. Pare em caso de dúvida sobre qualquer destino. Teste separadamente paginação automática e personalizada, Compact OS e pausa antes de reiniciar. Não use esse XML em um computador físico. A transferência do modo PE pelo Boot Creator está bloqueada.
+
+A limpeza opcional do gerador inclui os arquivos unattend.xml e unattend-original.xml da pasta Panther e Wifi.xml de Setup/Scripts. Ela depende do primeiro login administrativo com contas interativas. A automação de contas sem login automático é incompatível e o Nexus rejeita a combinação. Não há garantia de remoção. Revise as cópias na VM e proteja manualmente a mídia original e a exportação. Use apenas credenciais descartáveis, nunca anexe XML, tokens ou conteúdo de scripts privados aos relatórios.
+
 ## As oito etapas
 
 1. **Visão geral.** Nexus Gaming sugere Steam, Discord, Visual C++ x64, extensões e Modo de Jogo. Personalizado inicia sem apps, remoções ou otimizações extras. Os dois permitem edição. Projetos antigos compatíveis preservam as seleções e migram os quatro perfis descontinuados para Personalizado. JSON não guarda o caminho da ISO nem permissões de escrita. Se um item não estiver no catálogo permitido, a importação é recusada.

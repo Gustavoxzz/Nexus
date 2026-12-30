@@ -2,14 +2,16 @@
 
 [Formulário](https://schneegans.de/windows/unattend-generator/) conferido em 29/12/2026, SHA-256 do HTML `29e71e0f328bb492ce52c5f9a18053498be4ec30333a43cf10688155cfa22c78`. O parser identificou 539 elementos input, select ou textarea e os mesmos **470 nomes** da revisão d399385. Mantidos os índices repetidos de usuários, scripts e componentes. Nove elementos sem nome, incluindo controles auxiliares de seleção, não entram na série histórica. O inventário do site não é uma especificação exaustiva do motor. [Listas da coleta anterior](UNATTEND_VALUES.json).
 
-**Implementação da geração por campo** · 361/470 (76.81%). 41 parciais, 41 não iniciados e 27 bloqueados. Base em 3196418 com 137/470. As 34 exclusões anteriores foram reavaliadas e continuam no denominador. Anteriormente 54 integrais, 38 parciais, 344 pendentes e 34 excluídos. Não há campos declarados não aplicáveis.
+**Implementação da geração por campo** · 368/470 (78,30%). 43 parciais, 34 não iniciados e 25 bloqueados. Base em e8d3325 com 361/470. As 34 exclusões anteriores foram reavaliadas e continuam no denominador. Não há campos declarados não aplicáveis.
 
 **Validação de efeito em Windows instalado** · 0/470. Paridade integral comprovada 0%, aplicável 0%. A porcentagem de geração mede cobertura de implementação, sem crédito para resultados parciais. XML indica alcance de teste estrutural ou da família de opções, sujeito ao [resultado do CI](INTEGRATION_140.md), sem alegar teste de todas as combinações. O efeito depende de SKU, build, privilégios, políticas de scripts e OOBE.
+
+[WinPE e cópias sensíveis](DEPLOYMENT.md) · [Teste de catálogo](../tests/Nexus.Wpf.Tests/DeploymentSessionTests.cs) · [Reconstrução](https://github.com/Gustavoxzz/Nexus/actions/runs/52775393891). Os 84 componentes de Component.json produzem 147 pares com sete passes. O teste compara a localização dos elementos com o gerador original nos pares disponíveis e exige recusa nos pares reservados ou já ocupados. O marcador de teste só verifica transporte e arquitetura. Mantêm-se parciais as 30 entradas de componentes e conteúdo da interface.
 
 ## Como ler
 
 - **D** no Nexus indica [sessão WPF](../src/Nexus.Wpf/DeploymentPanel.Session.cs) e [adaptação à configuração original](../src/Nexus.Wpf/DeploymentSession.cs). A suíte D é [DeploymentSessionTests](../tests/Nexus.Wpf.Tests/DeploymentSessionTests.cs). Inclui geração com 60 scripts, 15 contas, 15 componentes e perfis WLAN. Os índices repetidos mantêm a contagem histórica. Os testes por família não correspondem a 470 testes individuais. Nenhum comando do XML foi executado. A sessão não é gravada no projeto JSON.
-- [Validação Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/52686294891). As marcações de geração descrevem alcance do código e não atribuem validação visual ou em máquina virtual.
+- [Validação Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/52775170434). As marcações de geração descrevem alcance do código e não atribuem validação visual ou em máquina virtual.
 
 - Origem relativa a [modifier/*.cs](https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d/modifier). O nome identifica o grupo de configuração mais próximo, não uma correspondência individual para os controles exclusivos do site. Remoções usam também resource/Bloatware.json. As opções e valores iniciais são do formulário, sem adoção automática pelo Nexus.
 - **E** em Nexus identifica [UnattendEngine.cs](../src/Nexus.Wpf/UnattendEngine.cs), [Deployment.cs](../src/Nexus.Wpf/Deployment.cs), UnattendAdapter.cs e DeploymentPanel.Target.cs. **W** indica DeploymentPanel.xaml.cs. **Q** indica Provisioning.cs e FirstLogin.ps1. Traço indica ausência de conexão confirmada.
@@ -32,7 +34,7 @@
 | Choose language preferences and keyboard layouts | Locale3 | [Locale2 · 248](UNATTEND_VALUES.json) | es-ES | Locales | E | I | Catálogos, até três pares, IME e LCID. País explícito se não houver região inferível. | F | XML / VM pendente |
 | Choose language preferences and keyboard layouts | Keyboard3 | [Keyboard · 243](UNATTEND_VALUES.json) | 00140c00 | Locales | E | I | Catálogos, até três pares, IME e LCID. País explícito se não houver região inferível. | F | XML / VM pendente |
 | Region and language settings | GeoLocation | [GeoLocation · 267](UNATTEND_VALUES.json) | 3 | Locales | E | I | Catálogos, até três pares, IME e LCID. País explícito se não houver região inferível. | F | XML / VM pendente |
-| Windows PE stage | PEMode | Default, Generated, Script | Default | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
+| Windows PE stage | PEMode | Default, Generated, Script | Default | Disk | D | P | Padrão ou gerado pelo motor para VM. Script PE livre bloqueado. | D | XML / VM pendente |
 | Windows edition to install | WindowsEditionMode | Interactive, Generic, Custom, Firmware | Interactive | ProductKey | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
 | Windows edition to install | WindowsEdition | education, education_n, enterprise, enterprise_n, home, home_n, home_single, pro, pro_education, pro_education_n, pro_workstations, pro_n, pro_workstations_n | pro | ProductKey | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
 | Windows edition to install | ProductKey | text maxlength=29 | reservado | ProductKey | — | X | Bloqueio revisto. Chave legítima possível. Pendente entrada efêmera, consentimento e prevenção de exposição em XML, logs e mídia. | — | pendente |
@@ -41,14 +43,14 @@
 | Windows PE stage | Disable8Dot3Names | sim / não | desmarcado | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
 | Windows PE stage | DisableDefender | sim / não | desmarcado | Disk | — | X | Bloqueio revisto. Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — | pendente |
 | Windows PE stage | PauseBeforeFormatting | sim / não | desmarcado | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Windows PE stage | PauseBeforeReboot | sim / não | desmarcado | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Windows PE stage | CompactOs | sim / não | desmarcado | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
+| Windows PE stage | PauseBeforeReboot | sim / não | desmarcado | Disk | D | I | Pausa anterior à reinicialização no script PE original. | D | XML / VM pendente |
+| Windows PE stage | CompactOs | sim / não | desmarcado | Disk | D | I | Aplicação com /Compact no script PE original. | D | XML / VM pendente |
 | Windows PE stage | SkipIntegrityCheck | sim / não | desmarcado | Disk | — | X | Bloqueio revisto. Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — | pendente |
-| Windows image to install | InstallFromMode | Edition, Name, Index, Interactive | Edition | Disk | E | P | Metadados de imagem conferidos por DISM. Sem script de instalação automática. | R | XML / VM pendente |
-| Windows image to install | InstallFromEdition | education, education_n, enterprise, enterprise_n, home, home_n, home_single, pro, pro_education, pro_education_n, pro_workstations, pro_n, pro_workstations_n | pro | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Windows image to install | InstallFromName | text | Windows 11 Pro | Disk | E | P | Metadados de imagem conferidos por DISM. Sem script de instalação automática. | R | XML / VM pendente |
-| Windows image to install | InstallFromIndex | number min=1 | 1 | Disk | E | P | Metadados de imagem conferidos por DISM. Sem script de instalação automática. | R | XML / VM pendente |
-| Partitioning and formatting | PartitionMode | Unattended, Custom, Interactive | Unattended | Disk | — | X | Bloqueio revisto. Requer política de segurança, autorização ou isolamento ainda não homologado. | — | pendente |
+| Windows image to install | InstallFromMode | Edition, Name, Index, Interactive | Edition | Disk | D | P | Seleção por índice, nome ou edição. Sem escolha por prompt do CMD. | D | XML / VM pendente |
+| Windows image to install | InstallFromEdition | education, education_n, enterprise, enterprise_n, home, home_n, home_single, pro, pro_education, pro_education_n, pro_workstations, pro_n, pro_workstations_n | pro | Disk | D | I | Resolução pelo catálogo original para nome de edição correspondente em imagem de cliente. | D | XML / VM pendente |
+| Windows image to install | InstallFromName | text | Windows 11 Pro | Disk | D | P | Somente nome da imagem selecionada sem metacaracteres de CMD. | D | XML / VM pendente |
+| Windows image to install | InstallFromIndex | number min=1 | 1 | Disk | D | I | Índice positivo da imagem selecionada e validada. | D | XML / VM pendente |
+| Partitioning and formatting | PartitionMode | Unattended, Custom, Interactive | Unattended | Disk | D | P | Interactive com preparação manual de S: e W: na VM. Sem limpeza automática. | D | XML / VM pendente |
 | Select target disk | TargetDiskMode | Generated, Script, Interactive | Generated | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
 | Select target disk | TargetDiskNoPartitions | sim / não | true | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
 | Select target disk | TargetDiskInterfaceType | sim / não | true | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
@@ -64,16 +66,16 @@
 | Choose how to install Windows RE | RecoveryMode | Partition, None | Partition | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
 | Choose how to install Windows RE | RecoverySize | number min=300 | 1000 | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
 | Partitioning and formatting | DiskpartScript | textarea | vazio | Disk | — | X | Bloqueio revisto. Requer política de segurança, autorização ou isolamento ainda não homologado. | — | pendente |
-| Paging file | PagingFileMode | Automatic, Custom, None | Automatic | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Paging file | InitPagingFileSize | number min=0 | 2000 | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Paging file | MaxPagingFileSize | number min=0 | 4000 | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
+| Paging file | PagingFileMode | Automatic, Custom, None | Automatic | Disk | D | P | Automático ou personalizado. Desativação indisponível. | D | XML / VM pendente |
+| Paging file | InitPagingFileSize | number min=0 | 2000 | Disk | D | I | WinPE personalizado exige par válido de 16 a 65536 MiB. | D | XML / VM pendente |
+| Paging file | MaxPagingFileSize | number min=0 | 4000 | Disk | D | I | WinPE personalizado exige máximo maior ou igual ao valor inicial e até 65536 MiB. | D | XML / VM pendente |
 | Windows PE stage | PEScript | textarea | vazio | Disk | — | X | Bloqueio revisto. Requer política de segurança, autorização ou isolamento ainda não homologado. | — | pendente |
 | Activation | UseActivationKey | sim / não | desmarcado | ProductKey | — | X | Bloqueio revisto. Chave legítima possível. Pendente entrada efêmera, consentimento e prevenção de exposição em XML, logs e mídia. | — | pendente |
 | Activation | ActivationKey | text maxlength=29 | vazio | ProductKey | — | X | Bloqueio revisto. Chave legítima possível. Pendente entrada efêmera, consentimento e prevenção de exposição em XML, logs e mídia. | — | pendente |
 | Processor architectures | ProcessorArchitecture | x86, amd64, arm64 | amd64 | ProcessorArchitecture | E | P | Somente amd64. Outros alvos incompatíveis com esta compilação. | R | XML / VM pendente |
 | Setup settings | BypassNetworkCheck | sim / não | desmarcado | Bypass | — | X | Bloqueio revisto. Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — | pendente |
 | Setup settings | HidePowerShellWindows | sim / não | desmarcado | Optimizations | — | A | Sem mapeamento confirmado. Revisar dependências no módulo de origem e testar na imagem de destino. | — | pendente |
-| Setup settings | KeepSensitiveFiles | sim / não | desmarcado | Delete | — | X | Bloqueio revisto. Persistência sensível ou política de execução. Não mudar política ou manter segredos após o Setup. | — | pendente |
+| Setup settings | KeepSensitiveFiles | sim / não | desmarcado | Delete | D | I | Retenção padrão no Nexus. Limpeza opcional por DeleteModifier com contas interativas. Exige primeiro login administrativo. Mídia original preservada. | D | XML / VM pendente |
 | Setup settings | UseNarrator | sim / não | desmarcado | Accessibility | E | I | OriginalOptionChangesDocument. Opção explícita no XML. Sem captura de linha de comando na auditoria. | E | XML / VM pendente |
 | Computer name | ComputerNameMode | Random, Custom, Prompt, Script | Random | ComputerName | D | I | Alternativas exclusivas de sessão. Scripts personalizados confiados pelo operador. Fuso explícito com regionalização ou padrão do Windows. | D | XML / VM pendente |
 | Computer name | ComputerName | text minlength=1 maxlength=15 | vazio | ComputerName | E | P | Interativo ou nome ASCII de até 15 caracteres, sem script ou domínio. Evitar colisões na rede. | R | XML / VM pendente |

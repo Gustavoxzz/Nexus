@@ -20,9 +20,9 @@
 
 ## 1.4.0 em laboratório
 
-A branch `feat/full-upstream-140` incorpora [Rufus v4.16 e Schneegans](docs/UPSTREAM_140.md) como componentes independentes para Windows x64. Use `git submodule update --init --recursive` para obter as revisões fixadas. A interface permanece igual à do [checkpoint anterior](docs/INTEGRATION_140.md). O laboratório não adiciona instalador, release ou autorização de escrita física. A estável continua na versão 1.3.0.
+O desenvolvimento continua na branch [compliance/gplv3-p0](https://github.com/Gustavoxzz/Nexus/tree/compliance/gplv3-p0), com cópia de segurança em `checkpoint/legal-140`. O WPF gera respostas offline com o Schneegans original. O Rufus 4.16 é compilado e exercitado em laboratório isolado. O instalador interno não inclui o executável nativo. Use `git submodule update --init --recursive` para obter as revisões fixadas. A versão 1.3.0 permanece como Latest. A redistribuição da 1.4.0 e a escrita física continuam bloqueadas.
 
-[Disponibilidade do Rufus](docs/RUFUS_PARITY_MATRIX.md) · [Geração pelo Schneegans](docs/UNATTEND_PARITY_MATRIX.md) · [Licenças](docs/UPSTREAM_LICENSES.md) · [Ponto de retomada](docs/PROJECT_STATUS.md)
+[Escopo do Rufus](docs/RUFUS_PARITY.md) · [Geração pelo Schneegans](docs/UNATTEND_PARITY.md) · [Licenças](docs/COMPLIANCE-AUDIT.md) · [Ponto de retomada](docs/PROJECT_STATUS.md)
 
 ## Visão geral
 

@@ -2,6 +2,10 @@
 
 ## 1.4.0 — Em desenvolvimento, sem release
 
+- A sessão de implantação permite gerar WinPE para VM com particionamento manual, escolher a imagem por índice, nome ou edição, configurar paginação, Compact OS e pausa. A limpeza opcional de cópias de respostas usa o modificador original no primeiro login administrativo com contas interativas. O XML complementar rejeita novas tentativas de substituir campos protegidos.
+- O laboratório de mídia usa o Rufus para extrair a ISO sintética em volumes descartáveis e dividir um WIM maior que 4 GiB. A releitura verifica os conteúdos e a preservação do XML.
+- A auditoria diferencia os hashes de fontes, pacotes, recursos comprimidos e arquivos instalados. Inclui termos PCI, inventário dos ícones e verificação do Inno Setup portátil. O pacote de fontes permanece interno.
+
 - [Integração dos motores](docs/INTEGRATION_140.md). Projeto MIT original do Schneegans fixado como submódulo, geração e serialização offline, opções de OOBE, personalização, cores, teclado, políticas locais e 29 remoções opcionais durante a instalação. O usuário precisa confirmar ações sensíveis.
 - Laboratório isolado do Rufus com execução sem janela, hashes, inspeção de imagem, regras de boot e verificação de respostas preexistentes. Compilação separada do UEFI:NTFS. Sem distribuição desses componentes. A trava de gravação física substitui o fluxo experimental de cópia descrito nos registros anteriores.
 

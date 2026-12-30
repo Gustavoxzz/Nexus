@@ -11,6 +11,9 @@
 | Autorização | Trocas de origem e configuração, repetição, uso concorrente do mesmo código | Valida política em memória |
 | Arquivos | Caminhos, limites FAT32, cancelamento, truncamento, desconexão, não sobrescrever e reler | Dados temporários, falhas injetadas. Validação de imagem oficial pelo Setup pendente |
 | Inventário e VHDX | Get-Disk e Storage do runner. VHDX novo de 256 MiB. GPT e FAT32 gerados só pelo teste. Gravação e leitura de XML e arquivo de exemplo | Não usa credencial de USB nem libera volumes virtuais no produto |
+| Sessão avançada | Exportação PE comparada ao PEScriptCopy original, três seletores de imagem, limites de paginação, conflitos e limpeza opcional | Comparação de XML, sem executar comandos do convidado |
+| Extração nativa | ExtractISO nos dois passes em imagem controlada, com GPT/FAT32 e MBR/NTFS preparados pelo Windows. Teste com e sem resposta e recusa de reuso | Não comprova formatação pelo Rufus nem início do Setup |
+| WIM grande | WimSplitFile em 4.362.087.026 bytes. DISM recompôs cinco arquivos em diretório novo com SHA-256 conferido | Dados sintéticos sem sistema operacional |
 | ISO UDF | IMAPI cria ISO sintética com WIM capturado de arquivo texto. Consulta DISM, valida hash antes e depois, verifica desmontagem e rejeita ausência de EFI | Não inclui instalador do Windows. Não testa uma ISO válida para boot |
 | WPF | Seleção dos dois perfis, oito etapas, entrada independente, botão de gravação bloqueado, temas, janela compacta e capturas | Runner a 96 DPI. Conferir 120, 144 e 192 DPI e troca de monitor |
 | Distribuição | Build Release, auditoria NuGet, publicador self-contained, instalador, atualização da 1.3.0 no runner, atalhos, reabertura, desinstalação e consulta anônima da release pública | Não substitui teste do atualizador após publicar nova release |
