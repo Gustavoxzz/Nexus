@@ -1,4 +1,25 @@
 # Nexus 1.4.0 • conformidade e integração
+## Retomada a partir de e8d3325 · 30/12/2026
+
+Usar a ponta de `compliance/gplv3-p0` ou o espelho `checkpoint/legal-140`. Última referência desta rodada para os binários WPF em e637c05, fontes em 5a91f31 e ensaios nativos em a3f9d67. Consultar também os commits posteriores com as matrizes e este documento. **Distribuição bloqueada.** v1.3.0 permanece Latest. Sem tag 1.4.0, certificado ou operação em hardware.
+
+| Escopo | Evidência | Limite |
+|---|---|---|
+| [CI de conformidade](https://github.com/Gustavoxzz/Nexus/actions/runs/52775603427) | 7 testes da trava, 425 arquivos externos e 111 arquivos de pacotes com dois runtimes, 21 SVG, 15 EFI e bases PCI/USB | Auditoria interna. O teste em 89bf61e recusou a troca do aviso de build. O hash revisto em 8a38803 corrigiu a divergência. [Sete bloqueios](../compliance/blockers.json) abertos |
+| [Regressão](https://github.com/Gustavoxzz/Nexus/actions/runs/52775170434) | 397 WPF, 1 online, 45 core e 4 legados, total 447 com zero falhas e zero ignorados. Mais 260 verificações diretas do Schneegans | Os 101 testes de Engine140Tests já constam nos 397. Não somar repetições de outras execuções |
+| [Reconstrução interna](https://github.com/Gustavoxzz/Nexus/actions/runs/52775393891) | 1.336 arquivos e 29 exclusões. 4 DLLs MPL recompiladas da cópia extraída, 12 módulos com AMX correspondente, 10 testes após substituição de DLLs e 19 da cópia extraída | [Detalhes](COMPLIANCE-AUDIT.md). Compilação requer insumos externos e módulos assinados. Não comprova substituição de módulos com driver em execução |
+| [Rufus e Schneegans](https://github.com/Gustavoxzz/Nexus/actions/runs/52775170398) | Leitura do marcador DD em ISO, proteção dos cinco caminhos de XML, extração nos volumes virtuais e divisão nativa de WIM acima de 4 GiB, cinco hashes após aplicação DISM | O Windows preparou os volumes de dados. Sem boot. O binário nativo não acompanha o Nexus instalado |
+| [Rufus em a3f9d67](https://github.com/Gustavoxzz/Nexus/actions/runs/52775603429) | O adaptador de ensaio lê marcador e capacidade em GPT/VHDX, MBR/VHDX e MBR/VHD, com desmontagem e SHA-256 preservado. WIM recomposto e cinco hashes conferidos | 5/161 integrais de laboratório, 102 parciais, 13 não iniciadas, 41 bloqueadas. Importação de VHD/VHDX pela interface permanece bloqueada |
+| [Instalação e atualização interna](https://github.com/Gustavoxzz/Nexus/actions/runs/52775170516) | Inno Setup 6.7.1 x64, Release self-contained. Instalação nova, atualização da 1.3.0, preservação e desinstalação. 431 arquivos e 150 avisos/metadados nas duas conferências | EXE temporário sem assinatura de 61.149.215 bytes. SHA-256 `8ab2628da77b8d95410e7d305658ea3359636df59327c31204b9284d0aba23b7`. Não há instalador 1.4.0 distribuído |
+
+### Trabalho restante em ordem
+
+1. Conferir [auditoria](COMPLIANCE-AUDIT.md) e [origens](UPSTREAM_LICENSES.md). Manter a licença principal em espera até validar titularidade e compatibilidade, assinaturas de módulos LGPL, usb.ids, termos transitivos, bootloaders e entrega de fontes. Preservar as 13 erratas, 98 registros de artefatos e 130 hashes verificados. Buscar cópia dos três candidatos indisponíveis apenas se houver uma nova fonte verificável. Bloquear qualquer tentativa de liberar por tag. A regra administrativa depende do proprietário.
+2. [Schneegans](UNATTEND_PARITY.md) em cd033fc. Geração de 368/470 campos, 43 parciais, 34 não iniciados e 25 bloqueados. Confirmar XML no Windows SIM com a imagem correta. O modificador Components substitui o conteúdo do par, portanto manter a recusa de pares ocupados. Não executar XML com credenciais reais. Confirmar a limpeza opcional depois do primeiro login administrativo. Exercitar o WinPE interativo somente em VM.
+3. [Rufus](RUFUS_PARITY.md) em bed2c33. Preservar a fronteira entre leitor de laboratório e produto. Avançar a partir de ExtractISO, WimSplitFile e IsBootableImage. O próximo passo é ligar o fluxo nativo à criação de um volume virtual controlado com validação da identidade, autorização de uso único, progresso e cancelamento antes de estudar o caminho privilegiado. Os comandos de ensaio não devem ser disponibilizados como API de produção.
+4. [Homologação](TEST_MATRIX.md). Sem ISO oficial autorizada ou hipervisor aninhado comprovado. O runner ddded57 indicou VMMonitorModeExtensions e SecondLevelAddressTranslationExtensions falsos. O ambiente isolado não expôs /dev/kvm. Preparar ambiente autorizado com ISO oficial, VM UEFI/GPT com Secure Boot, VM BIOS/MBR quando aplicável, imagens originais e com XML, pt-BR/ABNT2, testes com e sem rede. Conferir chegada à área de trabalho e logs sem dados pessoais. Homologação física depende de autorização específica.
+5. Retestar o candidato completo após os desbloqueios. Conferir documentação e fontes correspondentes ao mesmo commit antes de publicar. O cliente consultou a release pública 1.3.0 sem token. A atualização local por instalador em runner e uma atualização pública para 1.4.0 são ensaios distintos.
+
 ## Retomada de e8d3325 • 30/12/2026
 
 Branches `compliance/gplv3-p0` e `checkpoint/legal-140`. Publicação suspensa. Latest v1.3.0.

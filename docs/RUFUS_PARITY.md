@@ -6,7 +6,9 @@
 
 [Teste nativo 4.16](https://github.com/Gustavoxzz/Nexus/actions/runs/52627075695) em laboratório com verificação independente de conflitos de autounattend.xml e unattend.xml na raiz e em sources. Sem emissão de mídia. A matriz abaixo mede o adaptador. A [matriz de 220 capacidades](RUFUS_PARITY_MATRIX.md) mede o original.
 
-- Implementação completa no recorte de laboratório · **5/161 (3.11%)**. 99 parciais, 16 não iniciadas, 41 bloqueadas. Antes em 3196418 eram 83 parciais. Nenhuma retirada do denominador. O instalador contém zero funções nativas do Rufus.
+**VHD** marca o [ensaio de mídia em ambiente descartável](https://github.com/Gustavoxzz/Nexus/actions/runs/52775603429) em [extraction-test.ps1](../engines/rufus-lab/extraction-test.ps1). Windows preparou os volumes GPT/FAT32 e MBR/NTFS. O Rufus executou a análise e a extração. A inclusão e comparação do XML foram feitas pelo teste. A entrada T só aceita a ISO sintética fixada por hash. O comando W só divide o arquivo de teste e recusa diretório de saída preexistente. Esses caminhos não são compilados no produto. [Análise ISO e marcador DD](https://github.com/Gustavoxzz/Nexus/actions/runs/52775170398).
+
+- Implementação completa no recorte de laboratório · **5/161 (3,11%)**. 102 parciais, 13 não iniciadas, 41 bloqueadas. Em e8d3325 eram 99 parciais. Nenhuma retirada do denominador. O instalador contém zero funções nativas do Rufus.
 - Validação final de mídia e distribuição · **0/161 (0%)**. Paridade final total e aplicável comprovada 0%. O denominador é provisório. Não atribuir esse percentual de implementação ao universo inteiro do Rufus.
 - I indica implementada no laboratório aguardando homologação. P indica parcial. A indica não iniciada. X indica bloqueada. A falta de teste mantém uma função pendente. Dependência transversal de Windows x64.
 - Código em [src/Nexus.Wpf](../src/Nexus.Wpf). R identifica RufusProbe, DeploymentPanel.Boot e [adaptação nativa](../engines/rufus-lab). B identifica BootEngine, BootStorage, BootSafety, MediaFiles, SetupMedia e DeploymentPanel.Boot. S identifica UnattendEngine. Traço indica ausência de implementação correspondente.
@@ -60,19 +62,19 @@
 | R044 | Leitura | Zstandard | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
 | R045 | Leitura | VTSI | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
 | R046 | Leitura | Entrada FFU | vhd.c | — | — | A | Fluxos de montagem ausentes no protocolo. |
-| R047 | Leitura | Entrada VHD | vhd.c | — | — | A | Fluxos de montagem ausentes no protocolo. |
-| R048 | Leitura | Entrada VHDX | vhd.c | — | — | A | Fluxos de montagem ausentes no protocolo. |
+| R047 | Leitura | Entrada VHD | vhd.c / IsBootableImage | R | VHD | P | VHD gerado no runner. Montagem nativa somente leitura, marcador, capacidade, desmontagem e hash. Sem entrada livre pela interface. |
+| R048 | Leitura | Entrada VHDX | vhd.c / IsBootableImage | R | VHD | P | VHDX gerado no runner. Montagem nativa somente leitura, marcador, capacidade, desmontagem e hash. Sem entrada livre pela interface. |
 | R049 | Leitura | Identificação de imagens Windows | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
 | R050 | Leitura | Edições e versão | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
 | R051 | Leitura | Arquitetura | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
 | R052 | Leitura | Idiomas | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
 | R053 | Leitura | Detecção WIM, ESD, SWM | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
-| R054 | Leitura | Limite FAT32 de 4 GiB | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
-| R055 | Leitura | Divisão WIM | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
+| R054 | Leitura | Limite FAT32 de 4 GiB | vhd.c / WimSplitFile | B + R | VHD | P | Peças SWM menores que 4 GiB e conferência independente. Falta FAT32 em instalação real. |
+| R055 | Leitura | Divisão WIM | vhd.c / WimSplitFile | B + R | VHD | P | WIM sintético dividido pelo Rufus via wimlib. DISM aplicou as partes e conferiu cinco arquivos. Sem seleção nativa na interface de produção. |
 | R056 | Leitura | Cálculo de espaço | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
 | R057 | Leitura | Rock Ridge | iso.c / ExtractISO scan | R | L | P | Indício de links Rock Ridge. Sem prova com mídia Rock Ridge. |
 | R058 | Leitura | Symlinks na ISO | iso.c / ExtractISO scan | R | L | P | Links UDF ou Rock Ridge bloqueiam o plano. Teste de contrato com flags. |
-| R059 | Leitura | Detecção de híbridos | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
+| R059 | Leitura | Detecção de híbridos | rufus.c, vhd.c / IsBootableImage | R | L | P | Após a leitura ISO o motor verifica o marcador DD. O relatório WPF do laboratório indica uma possível híbrida. Sem confirmação de inicialização ou gravação DD. |
 | R060 | Leitura | El Torito e imagens EFI internas | iso.c / ExtractISO scan | R | L | P | Máscara EFI do motor. Não homologa boot nem extração El Torito. |
 | R061 | Leitura | Identificação de versões Syslinux | iso.c / ExtractISO scan | R | L | P | Versão numérica do motor, inclusive eventual fallback. Sem fixture específica. |
 | R062 | Leitura | Identificação de versões GRUB | iso.c / ExtractISO scan | R | L | P | Relata se a versão foi reconhecida. Não expõe a string original. |
@@ -124,9 +126,9 @@
 | R108 | Modalidade | UEFI:NTFS | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
 | R109 | Mídia | Windows 10 | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
 | R110 | Mídia | Windows 11 | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
-| R111 | Mídia | Modo ISO com XML | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
-| R112 | Mídia | Modo ISO sem XML | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
-| R113 | Mídia | Verificação por releitura | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
+| R111 | Mídia | Modo ISO com XML | iso.c / ExtractISO | B + R | VHD | P | Extração nativa e inclusão sem sobrescrita de resposta gerada pelo Nexus com Schneegans. Offline em VHDX, sem boot. |
+| R112 | Mídia | Modo ISO sem XML | iso.c / ExtractISO | B + R | VHD | P | Extração em pasta vazia, sem arquivo de resposta. Segunda tentativa recusada. Sem boot. |
+| R113 | Mídia | Verificação por releitura | iso.c / ExtractISO | B + R | VHD | P | SHA-256 de EFI, GRUB e resposta comparado depois da extração. Falta conferir todos os arquivos de mídia real. |
 | R114 | Mídia | Windows Server | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R115 | Mídia | Linux ISO | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R116 | Mídia | Persistência Linux | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
