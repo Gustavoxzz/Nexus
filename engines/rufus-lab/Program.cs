@@ -22,17 +22,29 @@ foreach(var answer in new string?[]{null,"project"})
     try{both[0].CheckPlan(expected[2],answer);throw new Exception("Conflict");}
     catch(InvalidDataException){}
 }
-var clean=both[0] with{Entries=new(both[0].Entries)};
+var report=both[0].Report??throw new Exception("No Rufus report");
+Console.WriteLine(report);
+if(!report.Panther||report.Manifest!=1||report.Projected<=0||report.Links!=0)throw new Exception("Scan mismatch");
+var panther=both[0] with{Entries=new(){["efi"]=both[0].Entries["efi"]}};
+try{panther.CheckPlan(expected[2],"project");throw new Exception("Panther conflict");}
+catch(InvalidDataException){}
+var clean=both[0] with{Entries=new(both[0].Entries),Report=report with{Panther=false}};
 foreach(var key in new[]{"answer","unattend","sources_unattend","sources_auto"})
 {
     if(!clean.Entries.Remove(key,out var hash)||hash!=both[0].Entries["answer"])
         throw new Exception($"Missing XML at {key}");
-    var single=both[0] with{Entries=new(){["efi"]=both[0].Entries["efi"],[key]=hash}};
+    var single=clean with{Entries=new(){["efi"]=both[0].Entries["efi"],[key]=hash}};
     try{single.CheckPlan(expected[2],"project");throw new Exception($"Conflict accepted at {key}");}
     catch(InvalidDataException){}
 }
-Console.WriteLine("PASS four XML conflict paths independently via Rufus");
+Console.WriteLine("PASS native ISO scan, MD5 manifest and five XML conflict paths independently via Rufus");
 clean.CheckPlan(expected[2],"project");
+foreach(var kind in new[]{1,2})
+{
+    var linked=clean with{Report=report with{Links=kind,Panther=false}};
+    try{linked.CheckPlan(expected[2],null);throw new Exception("Links accepted");}
+    catch(InvalidDataException){}
+}
 try{clean.CheckPlan(expected[1],null);throw new Exception("Digest mismatch");}
 catch(InvalidDataException){}
 foreach(var invalid in new[]{"",string.Join("\n",expected)+"\nwrite=1\n",string.Join("\n",expected)+"\nefi="+expected[2]+"\nefi="+expected[2]+"\n"})
@@ -69,7 +81,7 @@ foreach(int sector in new[]{512,4096})
     foreach(long mb in new[]{16,128,512,4096,65536})
     {
         var choices=(await RufusProbe.Clusters(mb<<20,sector,default)).ToDictionary(x=>x.Format);
-        if(choices.ContainsKey("FAT16")!=(mb<4096)||choices.ContainsKey("FAT32")!=(mb>=32)||
+        if(choices.ContainsKey("FAT16")!=(mb<4096)||choices.ContainsKey("FAT32")!=(sector==512?mb>=128:mb>=512)||
            choices.ContainsKey("ReFS")||choices["NTFS"].Default!=4096||choices["UDF"].Default!=1||
            choices["exFAT"].Default!=(mb<256?4096:mb<32768?32768:131072)||
            (mb==65536&&choices["FAT32"].Default!=32768))

@@ -169,6 +169,7 @@ public partial class DeploymentPanel
             var result=await RufusProbe.Inspect(dialog.FileName,stop.Token);
             PlanText.Text=Path.GetFileName(dialog.FileName)+"\n"+string.Join("\n",new[]{"MD5","SHA-1","SHA-256","SHA-512"}.Zip(result.Digests,(k,v)=>k+"  "+v))+
                 "\nArquivos reconhecidos · "+string.Join(", ",result.Entries.Keys)+
+                (result.Report==null?"":"\n"+result.Report)+
                 (result.Marker is bool m?"\nMarcador no setor de 512 bytes · "+(m?"presente":"ausente"):"")+
                 (result.HasAnswer?"\nResposta já presente. Integração bloqueada para evitar conflito.":"");
             TransferLabel.Text="Inspeção concluída. Os hashes não comprovam autenticidade ou boot.";

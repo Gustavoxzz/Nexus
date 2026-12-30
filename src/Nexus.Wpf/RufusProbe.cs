@@ -49,17 +49,52 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             int n=await child.StandardOutput.BaseStream.ReadAtLeastAsync(bytes,bytes.Length,false,limit.Token);
             if(n==bytes.Length)throw new InvalidDataException("Resposta muito longa.");
             await child.WaitForExitAsync(limit.Token);
+            if(child.ExitCode==12)throw new InvalidDataException("O Rufus não concluiu a varredura da ISO.");
             if(child.ExitCode==11)throw new InvalidDataException("Não foi possível confirmar o marcador na imagem compactada.");
             if(child.ExitCode!=0)throw new IOException($"Leitura Rufus falhou (código {child.ExitCode}).");
             return System.Text.Encoding.ASCII.GetString(bytes,0,n);
         }
         finally { if(!child.HasExited)child.Kill(); }
     }
-    internal bool HasAnswer=>Entries.Keys.Any(k=>k is "answer" or "unattend" or "sources_unattend" or "sources_auto");
+    internal sealed record Scan(long Projected,int Efi,int Links,int Manifest,int Large,bool Panther,
+        int Syslinux,bool GrubVersion,bool Bootmgr,int WindowsImages,bool Ntfs,bool Casper,bool LongNames)
+    {
+        internal static Scan Decode(string line)
+        {
+            var f=line.Split('=',',');
+            int[] limits=[65535,2,2,255,1,65535,1,1,255,1,1,1];
+            int[] v=new int[limits.Length];
+            if(f.Length!=14||f[0]!="scan"||!long.TryParse(f[1],out var size)||size<0)
+                throw new InvalidDataException("Relatório de ISO incompleto.");
+            for(int i=0;i<v.Length;i++)
+                if(!int.TryParse(f[i+2],out v[i])||v[i]<0||v[i]>limits[i])
+                    throw new InvalidDataException("Metadados da ISO inválidos.");
+            return new(size,v[0],v[1],v[2],v[3],v[4]!=0,v[5],v[6]!=0,v[7]!=0,v[8],v[9]!=0,v[10]!=0,v[11]!=0);
+        }
+        public override string ToString()
+        {
+            var details=new List<string>{$"Projeção Rufus · {Projected:N0} bytes"};
+            if(Efi!=0)details.Add("EFI detectado");
+            if(Bootmgr)details.Add("Bootmgr");
+            if(WindowsImages>0)details.Add($"contêineres Windows · {WindowsImages}");
+            if(Large!=0)details.Add("arquivo ≥ 4 GiB");
+            if(Ntfs)details.Add("requer NTFS");
+            if(Links!=0)details.Add(Links==1?"links Rock Ridge":"links UDF");
+            if(Manifest!=0)details.Add(Manifest==1?"md5sum.txt":"MD5SUMS");
+            if(Syslinux!=0)details.Add($"Syslinux {Syslinux>>8}.{Syslinux&255:D2}");
+            if(GrubVersion)details.Add("versão GRUB detectada");
+            if(Casper)details.Add("Casper");
+            if(LongNames)details.Add("nomes longos");
+            if(Panther)details.Add("resposta em Panther");
+            return string.Join(" · ",details);
+        }
+    }
+    internal Scan? Report {get;init;}
+    internal bool HasAnswer=>Report?.Panther==true||Entries.Keys.Any(k=>k is "answer" or "unattend" or "sources_unattend" or "sources_auto");
     internal sealed record ClusterRule(string Format,int Default,int[] Allowed);
     internal static async Task<ClusterRule[]> Clusters(long size,int sector,CancellationToken token)
     {
-        if(size<8L<<20||size>=256L<<40||sector is not (512 or 4096)||size%sector!=0)
+        if(size<(8L<<20)||size>=(256L<<40)||sector is not (512 or 4096)||size%sector!=0)
             throw new InvalidDataException("Geometria não suportada. Confira o tamanho do setor lógico.");
         var rows=(await Exchange('G',null,token,size,sector)).Split('\n');
         string[] fs=["FAT16","FAT32","NTFS","UDF","exFAT","ReFS","ext2","ext3","ext4"];
@@ -107,7 +142,7 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
     {
         string[] lines=reply.Split('\n');
         int[] widths=[32,40,64,128];
-        if(lines.Length<5||lines.Length>(iso?13:6)||lines[^1]!=""||
+        if(lines.Length<5||lines.Length>(iso?14:6)||lines[^1]!=""||
            widths.Where((size,i)=>lines[i].Length!=size||!Regex.IsMatch(lines[i],"^[a-f0-9]+$")).Any())
             throw new InvalidDataException("Hashes inválidos.");
         Dictionary<string,string> entries=[];
@@ -116,17 +151,19 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             if(lines.Length!=6||lines[4] is not ("marker=1" or "marker=0"))throw new InvalidDataException("Marcador inválido.");
             return new(lines[..4],entries,lines[4]=="marker=1");
         }
-        foreach(var line in lines[4..^1])
+        var scan=Scan.Decode(lines[4]);
+        foreach(var line in lines[5..^1])
         {
             var fields=line.Split('=');
             if(fields.Length!=2||fields[0] is not ("efi" or "grub" or "isolinux" or "bootmgr" or "answer" or "unattend" or "sources_unattend" or "sources_auto")||
                !Regex.IsMatch(fields[1],"^[a-f0-9]{64}$")||!entries.TryAdd(fields[0],fields[1]))
                 throw new InvalidDataException("Índice de imagem inválido.");
         }
-        return new(lines[..4],entries,null);
+        return new(lines[..4],entries,null){Report=scan};
     }
     internal void CheckPlan(string expected,string? answer)
     {
+        if(Report==null||Report.Links!=0)throw new InvalidDataException("Varredura ausente ou imagem com links. Integração bloqueada.");
         if(Marker!=null||!string.Equals(Digests[2],expected,StringComparison.OrdinalIgnoreCase)||!Entries.ContainsKey("efi"))
             throw new InvalidDataException("Leitura divergente da ISO ou EFI x64 ausente.");
         if(HasAnswer)

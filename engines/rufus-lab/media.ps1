@@ -7,6 +7,9 @@ New-Item -ItemType Directory "$($stage.FullName)/sources" | Out-Null
 foreach ($path in 'unattend.xml','sources/unattend.xml','sources/autounattend.xml') {
     Copy-Item "$env:RUNNER_TEMP/nexus-lab-answer.xml" "$($stage.FullName)/$path"
 }
+$panther=New-Item -ItemType Directory -Force -Path (Join-Path $stage.FullName 'sources/$OEM$/$$/Panther')
+Copy-Item "$env:RUNNER_TEMP/nexus-lab-answer.xml" (Join-Path $panther.FullName 'unattend.xml')
+Set-Content "$($stage.FullName)/md5sum.txt" '# Detection only' -Encoding ASCII
 New-Item -ItemType Directory "$($stage.FullName)/efi/boot","$($stage.FullName)/boot/grub" | Out-Null
 Copy-Item upstream/uefi/x64/Release/*.efi "$($stage.FullName)/efi/boot/bootx64.efi"
 Set-Content "$($stage.FullName)/boot/grub/grub.cfg" '# Fixture. Not bootable.' -Encoding ASCII
