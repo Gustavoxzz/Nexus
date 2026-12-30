@@ -26,6 +26,7 @@ jobs:
       - run: python compliance/origins.py
       - run: python compliance/test_gate.py
       - run: python compliance/evidence.py
+      - run: python compliance/artwork.py
       - run: python compliance/uefi.py
       - run: python compliance/gate.py --audit
       - name: Refuse unapproved distribution

@@ -1,0 +1,176 @@
+{
+ "icons": {
+  "battle-net.svg": {
+   "app": "Blizzard.BattleNet",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/battle-net.svg",
+   "sha256": "e2177e5906c1a5de751d1ad2351c8c592e8d1d641d8d7bbf7ec7fa627989e494",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "brave.svg": {
+   "app": "Brave.Brave",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/brave.svg",
+   "sha256": "eea5f12b43068cd44ad484bd744c5c6f8f0630c713d7866420895f4f2055f7ec",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "chrome.svg": {
+   "app": "Google.Chrome",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/chrome.svg",
+   "sha256": "ef053c1e413b8277ee9d2be128bdb8d2d859e2177cf4b6c23364c6b91b26967c",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "discord.svg": {
+   "app": "Discord.Discord",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/discord.svg",
+   "sha256": "5411e43669f6fd0613413ec9f4e605fde9331d112d168da6a228994df25a066d",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "docker.svg": {
+   "app": "Docker.DockerDesktop",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/docker.svg",
+   "sha256": "3edfc627234e2f842e4cc6e1d59549084f617f4526fab16b7dd0ade154ae6a94",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "dotnet.svg": {
+   "app": "Microsoft.DotNet.DesktopRuntime.10",
+   "archive": "simple-icons@16.41.0",
+   "license": "CC0-1.0",
+   "member": "icons/dotnet.svg",
+   "sha256": "3b7e1243fb2389116b0a5237c9f07e82f6d2eb18ee40bd232f28abccd7956993",
+   "source": "https://github.com/dotnet/brand/blob/c7d0f51b8ec59531332d05fb27a5b758a7a3d689/logo/dotnet-logo.svg"
+  },
+  "edge.svg": {
+   "app": "Microsoft.Edge",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/edge.svg",
+   "sha256": "690b7b73528b0bd8ca274176d17023a1fa9092e696437449de72fe221cef0f6a",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "firefox-browser.svg": {
+   "app": "Mozilla.Firefox",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/firefox-browser.svg",
+   "sha256": "71eeaeb9173dc1cfa96994d3aa64f4fd1acb2f188063c423139a0e05df3873e1",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "gimp.svg": {
+   "app": "GIMP.GIMP.3",
+   "archive": "simple-icons@16.41.0",
+   "license": "CC-BY-SA-4.0",
+   "member": "icons/gimp.svg",
+   "sha256": "8401f27de7fb789ff458cd92a0c1c2e884cdd281af8b42508dfc9a19cdc31b9e",
+   "source": "https://gitlab.gnome.org/GNOME/gimp-data/-/blob/e62f1905dcef7ec831ea6c052bb035eb37eaa69e/images/logo/gimp-logo-unicolor.svg"
+  },
+  "git-alt.svg": {
+   "app": "Git.Git",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/git-alt.svg",
+   "sha256": "7844b22e39026cc6f9f46f36a454ed12a58a9fa26560104ad70b6f33916d002a",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "github.svg": {
+   "app": "GitHub.GitHubDesktop",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/github.svg",
+   "sha256": "84b8a97a7f121ece38c5f56d91912a003ef96f500b1d44ca5dc77a270b6e4791",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "inkscape.svg": {
+   "app": "Inkscape.Inkscape",
+   "archive": "simple-icons@16.41.0",
+   "license": "CC-BY-SA-3.0",
+   "member": "icons/inkscape.svg",
+   "sha256": "7002e24b302671b469203a707631323a6744899af138227190df0bab72f72c11",
+   "source": "https://inkscape.org/gallery/=inkscape-branding/inkscape-brand-assets/"
+  },
+  "itch-io.svg": {
+   "app": "ItchIo.Itch",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/itch-io.svg",
+   "sha256": "65edd785de6a8ab214ec1a2b8223dc274c9d87f9a519db6c68355b702bb3cd3f",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "node-js.svg": {
+   "app": "OpenJS.NodeJS.LTS",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/node-js.svg",
+   "sha256": "401ae76cfae0cc2e56ef2a70ea7a35f724261f7ccf2e2438a8db47801acfd454",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "opera.svg": {
+   "app": "Opera.Opera",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/opera.svg",
+   "sha256": "8ee877b92853e88cefff3eb17680cca27d4028b65e6acfb5b5e64705bce46706",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "python.svg": {
+   "app": "Python.Python.3.13",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/python.svg",
+   "sha256": "04219d3fcd9dc4a3a317cc56cdaa797998b771c12c3ac624c9bdf3631c7645d5",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "slack.svg": {
+   "app": "SlackTechnologies.Slack",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/slack.svg",
+   "sha256": "10f01b8581b962de4fb20745d43d305f0f4eb169bd3d0de88ff353804a77ea99",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "spotify.svg": {
+   "app": "Spotify.Spotify",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/spotify.svg",
+   "sha256": "0c4310dd1d7689cf53d7663cd0359d696d3b87627ca5b1c9eb3ca9c28b36458f",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "steam.svg": {
+   "app": "Valve.Steam",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/steam.svg",
+   "sha256": "1ebcf08f7849366c8b06491fcc27147ca6411619ab238ac5cbd465d178474089",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "telegram.svg": {
+   "app": "Telegram.TelegramDesktop",
+   "archive": "@fortawesome/fontawesome-free@6.7.2",
+   "license": "CC-BY-4.0",
+   "member": "svgs/brands/telegram.svg",
+   "sha256": "0aff9f342e7451a572fc88cb8716b13e03a2d29e9e97787a1d597f24acb323f9",
+   "source": "https://fontawesome.com/license/free"
+  },
+  "vivaldi.svg": {
+   "app": "Vivaldi.Vivaldi",
+   "archive": "simple-icons@16.41.0",
+   "license": "CC-BY-4.0",
+   "member": "icons/vivaldi.svg",
+   "sha256": "2256538e34e60bae0f24d38028da62f8187eba9a1bfbff810eb6ecbeb0b3df18",
+   "source": "https://vivaldi.com/press"
+  }
+ },
+ "sha512Base64": {
+  "@fortawesome/fontawesome-free@6.7.2": "JUOtgFW6k9u4Y+xeIaEiLr3+cjoUPiAuLXoyKOJSia6Duzb7pq+A76P9ZdPDoAoxHdHzq6gE9/jKBGXlZT8FbA==",
+  "simple-icons@16.41.0": "29nOUWjDlGmcPn2IOPbYRsvDDPnQgtI3WHv2Fm/BD4eVe8rtdf+h07v4rAEco0B/jx9H3vsFjPbKZzrbzs/xbQ=="
+ }
+}
