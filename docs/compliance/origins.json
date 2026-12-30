@@ -1,0 +1,1394 @@
+{
+ "origins": {
+  "Accessibility.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/Accessibility.dll"
+  ],
+  "BlackSharp.Core.dll": [
+   "BlackSharp.Core/1.0.7!/lib/net10.0/BlackSharp.Core.dll"
+  ],
+  "D3DCompiler_47_cor3.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/D3DCompiler_47_cor3.dll"
+  ],
+  "Dia2Lib.dll": [
+   "Microsoft.Diagnostics.Tracing.TraceEvent/3.2.8!/lib/netstandard2.0/Dia2Lib.dll"
+  ],
+  "DirectWriteForwarder.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/DirectWriteForwarder.dll"
+  ],
+  "DiskInfoToolkit.dll": [
+   "DiskInfoToolkit/1.1.2!/lib/net10.0/DiskInfoToolkit.dll"
+  ],
+  "HidSharp.dll": [
+   "HidSharp/2.6.4!/lib/netstandard2.0/HidSharp.dll"
+  ],
+  "LibreHardwareMonitorLib.dll": [
+   "LibreHardwareMonitorLib/0.9.6!/runtimes/win-x64/lib/net10.0/LibreHardwareMonitorLib.dll"
+  ],
+  "Microsoft.CSharp.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/Microsoft.CSharp.dll"
+  ],
+  "Microsoft.DiaSymReader.Native.amd64.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/Microsoft.DiaSymReader.Native.amd64.dll"
+  ],
+  "Microsoft.Diagnostics.FastSerialization.dll": [
+   "Microsoft.Diagnostics.Tracing.TraceEvent/3.2.8!/lib/netstandard2.0/Microsoft.Diagnostics.FastSerialization.dll"
+  ],
+  "Microsoft.Diagnostics.NETCore.Client.dll": [
+   "Microsoft.Diagnostics.NETCore.Client/0.2.510501!/lib/net6.0/Microsoft.Diagnostics.NETCore.Client.dll"
+  ],
+  "Microsoft.Diagnostics.Tracing.TraceEvent.dll": [
+   "Microsoft.Diagnostics.Tracing.TraceEvent/3.2.8!/lib/netstandard2.0/Microsoft.Diagnostics.Tracing.TraceEvent.dll"
+  ],
+  "Microsoft.Extensions.DependencyInjection.Abstractions.dll": [
+   "Microsoft.Extensions.DependencyInjection.Abstractions/6.0.0!/lib/net6.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll"
+  ],
+  "Microsoft.Extensions.DependencyInjection.dll": [
+   "Microsoft.Extensions.DependencyInjection/6.0.0!/lib/net6.0/Microsoft.Extensions.DependencyInjection.dll"
+  ],
+  "Microsoft.Extensions.Logging.Abstractions.dll": [
+   "Microsoft.Extensions.Logging.Abstractions/6.0.0!/lib/net6.0/Microsoft.Extensions.Logging.Abstractions.dll"
+  ],
+  "Microsoft.Extensions.Logging.dll": [
+   "Microsoft.Extensions.Logging/6.0.0!/lib/netstandard2.1/Microsoft.Extensions.Logging.dll"
+  ],
+  "Microsoft.Extensions.Options.dll": [
+   "Microsoft.Extensions.Options/6.0.0!/lib/netstandard2.1/Microsoft.Extensions.Options.dll"
+  ],
+  "Microsoft.Extensions.Primitives.dll": [
+   "Microsoft.Extensions.Primitives/6.0.0!/lib/net6.0/Microsoft.Extensions.Primitives.dll"
+  ],
+  "Microsoft.VisualBasic.Core.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/Microsoft.VisualBasic.Core.dll"
+  ],
+  "Microsoft.VisualBasic.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/Microsoft.VisualBasic.dll"
+  ],
+  "Microsoft.Win32.Primitives.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/Microsoft.Win32.Primitives.dll"
+  ],
+  "Microsoft.Win32.Registry.AccessControl.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/Microsoft.Win32.Registry.AccessControl.dll"
+  ],
+  "Microsoft.Win32.Registry.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/Microsoft.Win32.Registry.dll"
+  ],
+  "Microsoft.Win32.SystemEvents.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/Microsoft.Win32.SystemEvents.dll"
+  ],
+  "Mono.Posix.NETStandard.dll": [
+   "Mono.Posix.NETStandard/1.0.0!/runtimes/win-x64/lib/netstandard2.0/Mono.Posix.NETStandard.dll"
+  ],
+  "MonoPosixHelper.dll": [
+   "Mono.Posix.NETStandard/1.0.0!/runtimes/win-x64/native/MonoPosixHelper.dll"
+  ],
+  "Newtonsoft.Json.dll": [
+   "Newtonsoft.Json/13.0.4!/lib/net6.0/Newtonsoft.Json.dll"
+  ],
+  "PenImc_cor3.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/PenImc_cor3.dll"
+  ],
+  "PresentationCore.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationCore.dll"
+  ],
+  "PresentationFramework-SystemCore.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework-SystemCore.dll"
+  ],
+  "PresentationFramework-SystemData.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework-SystemData.dll"
+  ],
+  "PresentationFramework-SystemDrawing.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework-SystemDrawing.dll"
+  ],
+  "PresentationFramework-SystemXml.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework-SystemXml.dll"
+  ],
+  "PresentationFramework-SystemXmlLinq.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework-SystemXmlLinq.dll"
+  ],
+  "PresentationFramework.Aero.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework.Aero.dll"
+  ],
+  "PresentationFramework.Aero2.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework.Aero2.dll"
+  ],
+  "PresentationFramework.AeroLite.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework.AeroLite.dll"
+  ],
+  "PresentationFramework.Classic.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework.Classic.dll"
+  ],
+  "PresentationFramework.Fluent.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework.Fluent.dll"
+  ],
+  "PresentationFramework.Luna.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework.Luna.dll"
+  ],
+  "PresentationFramework.Royale.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework.Royale.dll"
+  ],
+  "PresentationFramework.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationFramework.dll"
+  ],
+  "PresentationNative_cor3.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/PresentationNative_cor3.dll"
+  ],
+  "PresentationUI.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/PresentationUI.dll"
+  ],
+  "RAMSPDToolkit-NDD.dll": [
+   "RAMSPDToolkit-NDD/1.4.2!/lib/net10.0/RAMSPDToolkit-NDD.dll"
+  ],
+  "ReachFramework.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ReachFramework.dll"
+  ],
+  "SharpGen.Runtime.COM.dll": [
+   "SharpGen.Runtime.COM/2.4.2-beta!/lib/net9.0/SharpGen.Runtime.COM.dll"
+  ],
+  "SharpGen.Runtime.dll": [
+   "SharpGen.Runtime/2.4.2-beta!/lib/net9.0/SharpGen.Runtime.dll"
+  ],
+  "System.AppContext.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.AppContext.dll"
+  ],
+  "System.Buffers.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Buffers.dll"
+  ],
+  "System.CodeDom.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.CodeDom.dll"
+  ],
+  "System.Collections.Concurrent.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Collections.Concurrent.dll"
+  ],
+  "System.Collections.Immutable.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Collections.Immutable.dll"
+  ],
+  "System.Collections.NonGeneric.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Collections.NonGeneric.dll"
+  ],
+  "System.Collections.Specialized.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Collections.Specialized.dll"
+  ],
+  "System.Collections.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Collections.dll"
+  ],
+  "System.ComponentModel.Annotations.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.ComponentModel.Annotations.dll"
+  ],
+  "System.ComponentModel.DataAnnotations.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.ComponentModel.DataAnnotations.dll"
+  ],
+  "System.ComponentModel.EventBasedAsync.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.ComponentModel.EventBasedAsync.dll"
+  ],
+  "System.ComponentModel.Primitives.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.ComponentModel.Primitives.dll"
+  ],
+  "System.ComponentModel.TypeConverter.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.ComponentModel.TypeConverter.dll"
+  ],
+  "System.ComponentModel.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.ComponentModel.dll"
+  ],
+  "System.Configuration.ConfigurationManager.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Configuration.ConfigurationManager.dll"
+  ],
+  "System.Configuration.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Configuration.dll"
+  ],
+  "System.Console.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Console.dll"
+  ],
+  "System.Core.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Core.dll"
+  ],
+  "System.Data.Common.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Data.Common.dll"
+  ],
+  "System.Data.DataSetExtensions.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Data.DataSetExtensions.dll"
+  ],
+  "System.Data.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Data.dll"
+  ],
+  "System.Diagnostics.Contracts.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.Contracts.dll"
+  ],
+  "System.Diagnostics.Debug.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.Debug.dll"
+  ],
+  "System.Diagnostics.DiagnosticSource.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.DiagnosticSource.dll"
+  ],
+  "System.Diagnostics.EventLog.Messages.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.EventLog.Messages.dll"
+  ],
+  "System.Diagnostics.EventLog.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.EventLog.dll"
+  ],
+  "System.Diagnostics.FileVersionInfo.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.FileVersionInfo.dll"
+  ],
+  "System.Diagnostics.PerformanceCounter.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.PerformanceCounter.dll"
+  ],
+  "System.Diagnostics.Process.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.Process.dll"
+  ],
+  "System.Diagnostics.StackTrace.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.StackTrace.dll"
+  ],
+  "System.Diagnostics.TextWriterTraceListener.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.TextWriterTraceListener.dll"
+  ],
+  "System.Diagnostics.Tools.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.Tools.dll"
+  ],
+  "System.Diagnostics.TraceSource.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.TraceSource.dll"
+  ],
+  "System.Diagnostics.Tracing.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Diagnostics.Tracing.dll"
+  ],
+  "System.DirectoryServices.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.DirectoryServices.dll"
+  ],
+  "System.Drawing.Common.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Drawing.Common.dll"
+  ],
+  "System.Drawing.Primitives.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Drawing.Primitives.dll"
+  ],
+  "System.Drawing.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Drawing.dll"
+  ],
+  "System.Dynamic.Runtime.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Dynamic.Runtime.dll"
+  ],
+  "System.Formats.Asn1.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Formats.Asn1.dll"
+  ],
+  "System.Formats.Nrbf.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Formats.Nrbf.dll"
+  ],
+  "System.Formats.Tar.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Formats.Tar.dll"
+  ],
+  "System.Globalization.Calendars.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Globalization.Calendars.dll"
+  ],
+  "System.Globalization.Extensions.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Globalization.Extensions.dll"
+  ],
+  "System.Globalization.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Globalization.dll"
+  ],
+  "System.IO.Compression.Brotli.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.Compression.Brotli.dll"
+  ],
+  "System.IO.Compression.FileSystem.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.Compression.FileSystem.dll"
+  ],
+  "System.IO.Compression.Native.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/System.IO.Compression.Native.dll"
+  ],
+  "System.IO.Compression.ZipFile.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.Compression.ZipFile.dll"
+  ],
+  "System.IO.Compression.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.Compression.dll"
+  ],
+  "System.IO.FileSystem.AccessControl.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.FileSystem.AccessControl.dll"
+  ],
+  "System.IO.FileSystem.DriveInfo.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.FileSystem.DriveInfo.dll"
+  ],
+  "System.IO.FileSystem.Primitives.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.FileSystem.Primitives.dll"
+  ],
+  "System.IO.FileSystem.Watcher.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.FileSystem.Watcher.dll"
+  ],
+  "System.IO.FileSystem.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.FileSystem.dll"
+  ],
+  "System.IO.IsolatedStorage.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.IsolatedStorage.dll"
+  ],
+  "System.IO.MemoryMappedFiles.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.MemoryMappedFiles.dll"
+  ],
+  "System.IO.Packaging.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.Packaging.dll"
+  ],
+  "System.IO.Pipelines.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.Pipelines.dll"
+  ],
+  "System.IO.Pipes.AccessControl.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.Pipes.AccessControl.dll"
+  ],
+  "System.IO.Pipes.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.Pipes.dll"
+  ],
+  "System.IO.Ports.dll": [
+   "System.IO.Ports/10.0.3!/runtimes/win/lib/net10.0/System.IO.Ports.dll"
+  ],
+  "System.IO.UnmanagedMemoryStream.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.UnmanagedMemoryStream.dll"
+  ],
+  "System.IO.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.IO.dll"
+  ],
+  "System.Linq.AsyncEnumerable.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Linq.AsyncEnumerable.dll"
+  ],
+  "System.Linq.Expressions.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Linq.Expressions.dll"
+  ],
+  "System.Linq.Parallel.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Linq.Parallel.dll"
+  ],
+  "System.Linq.Queryable.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Linq.Queryable.dll"
+  ],
+  "System.Linq.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Linq.dll"
+  ],
+  "System.Management.dll": [
+   "System.Management/10.0.16!/runtimes/win/lib/net10.0/System.Management.dll"
+  ],
+  "System.Memory.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Memory.dll"
+  ],
+  "System.Net.Http.Json.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.Http.Json.dll"
+  ],
+  "System.Net.Http.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.Http.dll"
+  ],
+  "System.Net.HttpListener.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.HttpListener.dll"
+  ],
+  "System.Net.Mail.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.Mail.dll"
+  ],
+  "System.Net.NameResolution.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.NameResolution.dll"
+  ],
+  "System.Net.NetworkInformation.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.NetworkInformation.dll"
+  ],
+  "System.Net.Ping.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.Ping.dll"
+  ],
+  "System.Net.Primitives.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.Primitives.dll"
+  ],
+  "System.Net.Quic.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.Quic.dll"
+  ],
+  "System.Net.Requests.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.Requests.dll"
+  ],
+  "System.Net.Security.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.Security.dll"
+  ],
+  "System.Net.ServerSentEvents.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.ServerSentEvents.dll"
+  ],
+  "System.Net.ServicePoint.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.ServicePoint.dll"
+  ],
+  "System.Net.Sockets.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.Sockets.dll"
+  ],
+  "System.Net.WebClient.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.WebClient.dll"
+  ],
+  "System.Net.WebHeaderCollection.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.WebHeaderCollection.dll"
+  ],
+  "System.Net.WebProxy.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.WebProxy.dll"
+  ],
+  "System.Net.WebSockets.Client.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.WebSockets.Client.dll"
+  ],
+  "System.Net.WebSockets.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.WebSockets.dll"
+  ],
+  "System.Net.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Net.dll"
+  ],
+  "System.Numerics.Vectors.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Numerics.Vectors.dll"
+  ],
+  "System.Numerics.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Numerics.dll"
+  ],
+  "System.ObjectModel.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.ObjectModel.dll"
+  ],
+  "System.Printing.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Printing.dll"
+  ],
+  "System.Private.CoreLib.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Private.CoreLib.dll"
+  ],
+  "System.Private.DataContractSerialization.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Private.DataContractSerialization.dll"
+  ],
+  "System.Private.Uri.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Private.Uri.dll"
+  ],
+  "System.Private.Windows.Core.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Private.Windows.Core.dll"
+  ],
+  "System.Private.Windows.GdiPlus.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Private.Windows.GdiPlus.dll"
+  ],
+  "System.Private.Xml.Linq.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Private.Xml.Linq.dll"
+  ],
+  "System.Private.Xml.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Private.Xml.dll"
+  ],
+  "System.Reflection.DispatchProxy.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Reflection.DispatchProxy.dll"
+  ],
+  "System.Reflection.Emit.ILGeneration.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Reflection.Emit.ILGeneration.dll"
+  ],
+  "System.Reflection.Emit.Lightweight.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Reflection.Emit.Lightweight.dll"
+  ],
+  "System.Reflection.Emit.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Reflection.Emit.dll"
+  ],
+  "System.Reflection.Extensions.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Reflection.Extensions.dll"
+  ],
+  "System.Reflection.Metadata.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Reflection.Metadata.dll"
+  ],
+  "System.Reflection.Primitives.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Reflection.Primitives.dll"
+  ],
+  "System.Reflection.TypeExtensions.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Reflection.TypeExtensions.dll"
+  ],
+  "System.Reflection.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Reflection.dll"
+  ],
+  "System.Resources.Extensions.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Resources.Extensions.dll"
+  ],
+  "System.Resources.Reader.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Resources.Reader.dll"
+  ],
+  "System.Resources.ResourceManager.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Resources.ResourceManager.dll"
+  ],
+  "System.Resources.Writer.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Resources.Writer.dll"
+  ],
+  "System.Runtime.CompilerServices.Unsafe.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.CompilerServices.Unsafe.dll"
+  ],
+  "System.Runtime.CompilerServices.VisualC.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.CompilerServices.VisualC.dll"
+  ],
+  "System.Runtime.Extensions.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.Extensions.dll"
+  ],
+  "System.Runtime.Handles.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.Handles.dll"
+  ],
+  "System.Runtime.InteropServices.JavaScript.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.InteropServices.JavaScript.dll"
+  ],
+  "System.Runtime.InteropServices.RuntimeInformation.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.InteropServices.RuntimeInformation.dll"
+  ],
+  "System.Runtime.InteropServices.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.InteropServices.dll"
+  ],
+  "System.Runtime.Intrinsics.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.Intrinsics.dll"
+  ],
+  "System.Runtime.Loader.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.Loader.dll"
+  ],
+  "System.Runtime.Numerics.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.Numerics.dll"
+  ],
+  "System.Runtime.Serialization.Formatters.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.Serialization.Formatters.dll"
+  ],
+  "System.Runtime.Serialization.Json.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.Serialization.Json.dll"
+  ],
+  "System.Runtime.Serialization.Primitives.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.Serialization.Primitives.dll"
+  ],
+  "System.Runtime.Serialization.Xml.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.Serialization.Xml.dll"
+  ],
+  "System.Runtime.Serialization.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.Serialization.dll"
+  ],
+  "System.Runtime.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Runtime.dll"
+  ],
+  "System.Security.AccessControl.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.AccessControl.dll"
+  ],
+  "System.Security.Claims.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Claims.dll"
+  ],
+  "System.Security.Cryptography.Algorithms.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.Algorithms.dll"
+  ],
+  "System.Security.Cryptography.Cng.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.Cng.dll"
+  ],
+  "System.Security.Cryptography.Csp.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.Csp.dll"
+  ],
+  "System.Security.Cryptography.Encoding.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.Encoding.dll"
+  ],
+  "System.Security.Cryptography.OpenSsl.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.OpenSsl.dll"
+  ],
+  "System.Security.Cryptography.Pkcs.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.Pkcs.dll"
+  ],
+  "System.Security.Cryptography.Primitives.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.Primitives.dll"
+  ],
+  "System.Security.Cryptography.ProtectedData.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.ProtectedData.dll"
+  ],
+  "System.Security.Cryptography.X509Certificates.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.X509Certificates.dll"
+  ],
+  "System.Security.Cryptography.Xml.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.Xml.dll"
+  ],
+  "System.Security.Cryptography.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Cryptography.dll"
+  ],
+  "System.Security.Permissions.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Permissions.dll"
+  ],
+  "System.Security.Principal.Windows.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Principal.Windows.dll"
+  ],
+  "System.Security.Principal.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.Principal.dll"
+  ],
+  "System.Security.SecureString.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.SecureString.dll"
+  ],
+  "System.Security.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Security.dll"
+  ],
+  "System.ServiceModel.Web.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.ServiceModel.Web.dll"
+  ],
+  "System.ServiceProcess.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.ServiceProcess.dll"
+  ],
+  "System.Text.Encoding.CodePages.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Text.Encoding.CodePages.dll"
+  ],
+  "System.Text.Encoding.Extensions.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Text.Encoding.Extensions.dll"
+  ],
+  "System.Text.Encoding.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Text.Encoding.dll"
+  ],
+  "System.Text.Encodings.Web.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Text.Encodings.Web.dll"
+  ],
+  "System.Text.Json.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Text.Json.dll"
+  ],
+  "System.Text.RegularExpressions.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Text.RegularExpressions.dll"
+  ],
+  "System.Threading.AccessControl.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.AccessControl.dll"
+  ],
+  "System.Threading.Channels.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.Channels.dll"
+  ],
+  "System.Threading.Overlapped.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.Overlapped.dll"
+  ],
+  "System.Threading.Tasks.Dataflow.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.Tasks.Dataflow.dll"
+  ],
+  "System.Threading.Tasks.Extensions.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.Tasks.Extensions.dll"
+  ],
+  "System.Threading.Tasks.Parallel.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.Tasks.Parallel.dll"
+  ],
+  "System.Threading.Tasks.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.Tasks.dll"
+  ],
+  "System.Threading.Thread.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.Thread.dll"
+  ],
+  "System.Threading.ThreadPool.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.ThreadPool.dll"
+  ],
+  "System.Threading.Timer.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.Timer.dll"
+  ],
+  "System.Threading.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Threading.dll"
+  ],
+  "System.Transactions.Local.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Transactions.Local.dll"
+  ],
+  "System.Transactions.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Transactions.dll"
+  ],
+  "System.ValueTuple.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.ValueTuple.dll"
+  ],
+  "System.Web.HttpUtility.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Web.HttpUtility.dll"
+  ],
+  "System.Web.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Web.dll"
+  ],
+  "System.Windows.Controls.Ribbon.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Windows.Controls.Ribbon.dll"
+  ],
+  "System.Windows.Extensions.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Windows.Extensions.dll"
+  ],
+  "System.Windows.Input.Manipulations.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Windows.Input.Manipulations.dll"
+  ],
+  "System.Windows.Presentation.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Windows.Presentation.dll"
+  ],
+  "System.Windows.Primitives.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Windows.Primitives.dll"
+  ],
+  "System.Windows.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Windows.dll"
+  ],
+  "System.Xaml.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Xaml.dll"
+  ],
+  "System.Xml.Linq.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Xml.Linq.dll"
+  ],
+  "System.Xml.ReaderWriter.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Xml.ReaderWriter.dll"
+  ],
+  "System.Xml.Serialization.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Xml.Serialization.dll"
+  ],
+  "System.Xml.XDocument.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Xml.XDocument.dll"
+  ],
+  "System.Xml.XPath.XDocument.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Xml.XPath.XDocument.dll"
+  ],
+  "System.Xml.XPath.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Xml.XPath.dll"
+  ],
+  "System.Xml.XmlDocument.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Xml.XmlDocument.dll"
+  ],
+  "System.Xml.XmlSerializer.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Xml.XmlSerializer.dll"
+  ],
+  "System.Xml.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.Xml.dll"
+  ],
+  "System.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/System.dll"
+  ],
+  "TraceReloggerLib.dll": [
+   "Microsoft.Diagnostics.Tracing.TraceEvent/3.2.8!/lib/netstandard2.0/TraceReloggerLib.dll"
+  ],
+  "UIAutomationClient.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/UIAutomationClient.dll"
+  ],
+  "UIAutomationClientSideProviders.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/UIAutomationClientSideProviders.dll"
+  ],
+  "UIAutomationProvider.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/UIAutomationProvider.dll"
+  ],
+  "UIAutomationTypes.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/UIAutomationTypes.dll"
+  ],
+  "Vortice.D3DCompiler.dll": [
+   "Vortice.D3DCompiler/3.8.3!/lib/net10.0/Vortice.D3DCompiler.dll"
+  ],
+  "Vortice.DXGI.dll": [
+   "Vortice.DXGI/3.8.3!/lib/net10.0/Vortice.DXGI.dll"
+  ],
+  "Vortice.Direct3D11.dll": [
+   "Vortice.Direct3D11/3.8.3!/lib/net10.0/Vortice.Direct3D11.dll"
+  ],
+  "Vortice.Direct3D12.dll": [
+   "Vortice.Direct3D12/3.8.3!/lib/net10.0/Vortice.Direct3D12.dll"
+  ],
+  "Vortice.DirectX.dll": [
+   "Vortice.DirectX/3.8.3!/lib/net10.0/Vortice.DirectX.dll"
+  ],
+  "Vortice.Mathematics.dll": [
+   "Vortice.Mathematics/2.1.0!/lib/net10.0/Vortice.Mathematics.dll"
+  ],
+  "WindowsBase.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/WindowsBase.dll"
+  ],
+  "clretwrc.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/clretwrc.dll"
+  ],
+  "clrgc.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/clrgc.dll"
+  ],
+  "clrgcexp.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/clrgcexp.dll"
+  ],
+  "clrjit.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/clrjit.dll"
+  ],
+  "coreclr.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/coreclr.dll"
+  ],
+  "createdump.exe": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/createdump.exe"
+  ],
+  "cs/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/PresentationCore.resources.dll"
+  ],
+  "cs/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/PresentationFramework.resources.dll"
+  ],
+  "cs/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/PresentationUI.resources.dll"
+  ],
+  "cs/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/ReachFramework.resources.dll"
+  ],
+  "cs/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "cs/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "cs/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/System.Xaml.resources.dll"
+  ],
+  "cs/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/UIAutomationClient.resources.dll"
+  ],
+  "cs/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "cs/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/UIAutomationProvider.resources.dll"
+  ],
+  "cs/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/UIAutomationTypes.resources.dll"
+  ],
+  "cs/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/cs/WindowsBase.resources.dll"
+  ],
+  "de/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/PresentationCore.resources.dll"
+  ],
+  "de/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/PresentationFramework.resources.dll"
+  ],
+  "de/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/PresentationUI.resources.dll"
+  ],
+  "de/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/ReachFramework.resources.dll"
+  ],
+  "de/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "de/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "de/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/System.Xaml.resources.dll"
+  ],
+  "de/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/UIAutomationClient.resources.dll"
+  ],
+  "de/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "de/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/UIAutomationProvider.resources.dll"
+  ],
+  "de/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/UIAutomationTypes.resources.dll"
+  ],
+  "de/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/de/WindowsBase.resources.dll"
+  ],
+  "es/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/PresentationCore.resources.dll"
+  ],
+  "es/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/PresentationFramework.resources.dll"
+  ],
+  "es/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/PresentationUI.resources.dll"
+  ],
+  "es/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/ReachFramework.resources.dll"
+  ],
+  "es/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "es/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "es/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/System.Xaml.resources.dll"
+  ],
+  "es/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/UIAutomationClient.resources.dll"
+  ],
+  "es/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "es/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/UIAutomationProvider.resources.dll"
+  ],
+  "es/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/UIAutomationTypes.resources.dll"
+  ],
+  "es/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/es/WindowsBase.resources.dll"
+  ],
+  "fr/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/PresentationCore.resources.dll"
+  ],
+  "fr/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/PresentationFramework.resources.dll"
+  ],
+  "fr/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/PresentationUI.resources.dll"
+  ],
+  "fr/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/ReachFramework.resources.dll"
+  ],
+  "fr/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "fr/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "fr/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/System.Xaml.resources.dll"
+  ],
+  "fr/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/UIAutomationClient.resources.dll"
+  ],
+  "fr/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "fr/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/UIAutomationProvider.resources.dll"
+  ],
+  "fr/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/UIAutomationTypes.resources.dll"
+  ],
+  "fr/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/fr/WindowsBase.resources.dll"
+  ],
+  "hostfxr.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/hostfxr.dll"
+  ],
+  "hostpolicy.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/hostpolicy.dll"
+  ],
+  "it/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/PresentationCore.resources.dll"
+  ],
+  "it/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/PresentationFramework.resources.dll"
+  ],
+  "it/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/PresentationUI.resources.dll"
+  ],
+  "it/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/ReachFramework.resources.dll"
+  ],
+  "it/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "it/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "it/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/System.Xaml.resources.dll"
+  ],
+  "it/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/UIAutomationClient.resources.dll"
+  ],
+  "it/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "it/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/UIAutomationProvider.resources.dll"
+  ],
+  "it/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/UIAutomationTypes.resources.dll"
+  ],
+  "it/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/it/WindowsBase.resources.dll"
+  ],
+  "ja/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/PresentationCore.resources.dll"
+  ],
+  "ja/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/PresentationFramework.resources.dll"
+  ],
+  "ja/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/PresentationUI.resources.dll"
+  ],
+  "ja/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/ReachFramework.resources.dll"
+  ],
+  "ja/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "ja/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "ja/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/System.Xaml.resources.dll"
+  ],
+  "ja/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/UIAutomationClient.resources.dll"
+  ],
+  "ja/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "ja/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/UIAutomationProvider.resources.dll"
+  ],
+  "ja/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/UIAutomationTypes.resources.dll"
+  ],
+  "ja/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ja/WindowsBase.resources.dll"
+  ],
+  "ko/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/PresentationCore.resources.dll"
+  ],
+  "ko/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/PresentationFramework.resources.dll"
+  ],
+  "ko/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/PresentationUI.resources.dll"
+  ],
+  "ko/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/ReachFramework.resources.dll"
+  ],
+  "ko/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "ko/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "ko/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/System.Xaml.resources.dll"
+  ],
+  "ko/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/UIAutomationClient.resources.dll"
+  ],
+  "ko/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "ko/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/UIAutomationProvider.resources.dll"
+  ],
+  "ko/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/UIAutomationTypes.resources.dll"
+  ],
+  "ko/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ko/WindowsBase.resources.dll"
+  ],
+  "libMonoPosixHelper.dll": [
+   "Mono.Posix.NETStandard/1.0.0!/runtimes/win-x64/native/libMonoPosixHelper.dll"
+  ],
+  "mscordaccore.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/mscordaccore.dll",
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/mscordaccore_amd64_amd64_10.0.1626.57010.dll"
+  ],
+  "mscordaccore_amd64_amd64_10.0.1626.57010.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/mscordaccore.dll",
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/mscordaccore_amd64_amd64_10.0.1626.57010.dll"
+  ],
+  "mscordbi.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/mscordbi.dll"
+  ],
+  "mscorlib.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/mscorlib.dll"
+  ],
+  "mscorrc.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/mscorrc.dll"
+  ],
+  "msquic.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/msquic.dll"
+  ],
+  "netstandard.dll": [
+   "Microsoft.NETCore.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/netstandard.dll"
+  ],
+  "pl/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/PresentationCore.resources.dll"
+  ],
+  "pl/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/PresentationFramework.resources.dll"
+  ],
+  "pl/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/PresentationUI.resources.dll"
+  ],
+  "pl/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/ReachFramework.resources.dll"
+  ],
+  "pl/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "pl/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "pl/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/System.Xaml.resources.dll"
+  ],
+  "pl/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/UIAutomationClient.resources.dll"
+  ],
+  "pl/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "pl/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/UIAutomationProvider.resources.dll"
+  ],
+  "pl/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/UIAutomationTypes.resources.dll"
+  ],
+  "pl/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pl/WindowsBase.resources.dll"
+  ],
+  "pt-BR/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/PresentationCore.resources.dll"
+  ],
+  "pt-BR/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/PresentationFramework.resources.dll"
+  ],
+  "pt-BR/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/PresentationUI.resources.dll"
+  ],
+  "pt-BR/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/ReachFramework.resources.dll"
+  ],
+  "pt-BR/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "pt-BR/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "pt-BR/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/System.Xaml.resources.dll"
+  ],
+  "pt-BR/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/UIAutomationClient.resources.dll"
+  ],
+  "pt-BR/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "pt-BR/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/UIAutomationProvider.resources.dll"
+  ],
+  "pt-BR/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/UIAutomationTypes.resources.dll"
+  ],
+  "pt-BR/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/pt-BR/WindowsBase.resources.dll"
+  ],
+  "ru/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/PresentationCore.resources.dll"
+  ],
+  "ru/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/PresentationFramework.resources.dll"
+  ],
+  "ru/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/PresentationUI.resources.dll"
+  ],
+  "ru/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/ReachFramework.resources.dll"
+  ],
+  "ru/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "ru/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "ru/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/System.Xaml.resources.dll"
+  ],
+  "ru/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/UIAutomationClient.resources.dll"
+  ],
+  "ru/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "ru/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/UIAutomationProvider.resources.dll"
+  ],
+  "ru/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/UIAutomationTypes.resources.dll"
+  ],
+  "ru/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/ru/WindowsBase.resources.dll"
+  ],
+  "tr/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/PresentationCore.resources.dll"
+  ],
+  "tr/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/PresentationFramework.resources.dll"
+  ],
+  "tr/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/PresentationUI.resources.dll"
+  ],
+  "tr/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/ReachFramework.resources.dll"
+  ],
+  "tr/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "tr/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "tr/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/System.Xaml.resources.dll"
+  ],
+  "tr/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/UIAutomationClient.resources.dll"
+  ],
+  "tr/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "tr/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/UIAutomationProvider.resources.dll"
+  ],
+  "tr/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/UIAutomationTypes.resources.dll"
+  ],
+  "tr/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/tr/WindowsBase.resources.dll"
+  ],
+  "vcruntime140_cor3.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/vcruntime140_cor3.dll"
+  ],
+  "wpfgfx_cor3.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/native/wpfgfx_cor3.dll"
+  ],
+  "zh-Hans/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/PresentationCore.resources.dll"
+  ],
+  "zh-Hans/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/PresentationFramework.resources.dll"
+  ],
+  "zh-Hans/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/PresentationUI.resources.dll"
+  ],
+  "zh-Hans/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/ReachFramework.resources.dll"
+  ],
+  "zh-Hans/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "zh-Hans/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "zh-Hans/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/System.Xaml.resources.dll"
+  ],
+  "zh-Hans/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/UIAutomationClient.resources.dll"
+  ],
+  "zh-Hans/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "zh-Hans/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/UIAutomationProvider.resources.dll"
+  ],
+  "zh-Hans/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/UIAutomationTypes.resources.dll"
+  ],
+  "zh-Hans/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hans/WindowsBase.resources.dll"
+  ],
+  "zh-Hant/PresentationCore.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/PresentationCore.resources.dll"
+  ],
+  "zh-Hant/PresentationFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/PresentationFramework.resources.dll"
+  ],
+  "zh-Hant/PresentationUI.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/PresentationUI.resources.dll"
+  ],
+  "zh-Hant/ReachFramework.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/ReachFramework.resources.dll"
+  ],
+  "zh-Hant/System.Windows.Controls.Ribbon.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/System.Windows.Controls.Ribbon.resources.dll"
+  ],
+  "zh-Hant/System.Windows.Input.Manipulations.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/System.Windows.Input.Manipulations.resources.dll"
+  ],
+  "zh-Hant/System.Xaml.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/System.Xaml.resources.dll"
+  ],
+  "zh-Hant/UIAutomationClient.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/UIAutomationClient.resources.dll"
+  ],
+  "zh-Hant/UIAutomationClientSideProviders.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/UIAutomationClientSideProviders.resources.dll"
+  ],
+  "zh-Hant/UIAutomationProvider.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/UIAutomationProvider.resources.dll"
+  ],
+  "zh-Hant/UIAutomationTypes.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/UIAutomationTypes.resources.dll"
+  ],
+  "zh-Hant/WindowsBase.resources.dll": [
+   "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16!/runtimes/win-x64/lib/net10.0/zh-Hant/WindowsBase.resources.dll"
+  ]
+ },
+ "sha512": {
+  "Avalonia.Angle.Windows.Natives/2.1.27548.20260419": "8f74325403c40e4238fe3a77ac4a5bbe2e50e02c014492d5d233bf42546e0d4f2def8d7985ead670dc5c8e1ed567ac53a53c78819bf3fae9e705ee21f3a3ddc8",
+  "Avalonia.BuildServices/12.0.0": "4e509cf39b24557e226e181f5823bdecc9a48b927c16c4ae96e670a2f84a79d08a32dbc4e216aa2a2ecd0124e85466b8b5f540a81371356ca6c06dc56d403a50",
+  "Avalonia.Desktop/12.2.2": "151f562b0a5f4c64061823d14916e8be96ffcf900cfd408a0250e40d82321a6d4a2bb3e91cf9c7174df25e33c356775729dd2f34e3ef4df3cdb8418861c2dbaa",
+  "Avalonia.Fonts.Inter/12.2.2": "fbff8ac5d6f2c805f2bb84ee7f618cad4e6ab06df165103055bdd68a91899133a8cb7aff7f1d09d9464f86e431a9ab8a4c112ec0ad10fa93502cde44b8db4d73",
+  "Avalonia.FreeDesktop.AtSpi/12.2.2": "7ae131311959b5205db94f420c9f4ae816f4dd0e164f4eaaed030c7e7ecb87ca54c10efa2d3a78f2e043964f893b5a45284b5882aed24fe8a24acbafbd483407",
+  "Avalonia.FreeDesktop/12.2.2": "c548ba245aa761c41e66c88ee64ca822f893cac9a632e96fa45cd1e1fdb85083d530661934e8f267fbd5eeece1552aea175e68ed21b75332b370a417c3420209",
+  "Avalonia.HarfBuzz/12.2.2": "dc466b23cf95322c00a369988e6335af5450f8ac0ed085000fbe0278a4dd0682250c4630e506217a5cce655cf856dc3f59daff30d53929223587fc92816d229e",
+  "Avalonia.Headless.XUnit/12.2.2": "4070b5e9a72d7bf57619c7cb5b6373f4d78ca5cd5d0806dc9db0e332e641cde0024fa1d39a78eda4f1afd8cec3362fd5ba6ee3218384484940f367d39760d344",
+  "Avalonia.Headless/12.2.2": "961730e0f918d884566f335db4d2b3b6534a8397deef6a4087b7ec0142c95e5fd68a52d38c7b29b9c8bf3cc7e97afb81b7581ca4b84bc538cbdddfb7fb6681d5",
+  "Avalonia.Native/12.2.2": "e2ad15df6a577270431205fe9050dc0a6e139381e2291cf17104555f1f86bb893cdf6c861e4826d61cda351001bc7441e58b500cbe3d6079e0f9a29de7665d98",
+  "Avalonia.Remote.Protocol/12.2.2": "9208132b9477f78412958a885bc5c3d76b4ee17f3caa660bf9e8764881d10f68f9602c0d541afa27588483dca7dfc971c274bb2f61b482ec477f254939779791",
+  "Avalonia.Skia/12.2.2": "a92ea09877e6dafc8010cb4f806c724adde5a5a163a53e598cae781cc8fd9129c95bd3993244b868265d55a82577ca4552b236c062a0d322ec3188eb94ab6004",
+  "Avalonia.Themes.Fluent/12.2.2": "06b82c2c562e1608e1debb557006cce353518b5770c5b8172dc936cf895b259b1d84961e672a55d1ebb9290711d6b969fcb10b910dacc3f1341103d498d80a5a",
+  "Avalonia.Win32/12.2.2": "bfecc9f8ddc1b2d80abbdea6c30e6185b2ff41d57c60683a62de2ebffd693d687c79cab36f89898d93315ac91bb9337a0fa0925588e13bbe267d64d8006dd095",
+  "Avalonia.X11/12.2.2": "ceb3c8594290aea30fae35347dbd38f7c3d9d2c5f4c1bbe3d6328237a212c3f9464be2135ad58496499c0ff280a742841e38544981bfca63848b045f0214e7fd",
+  "Avalonia/12.2.2": "f6607ef0d27337c8f9722d190333e9f87c5b6d20682c088deabe0879237a9ddb457c2f205549e800e54920bf7c78418c49c004349b1df66f9e86a0babc15d4e2",
+  "BlackSharp.Core/1.0.7": "b7951aab75ba837deaf8f9a68e9ff38c253fe2ff9a50c7ce76476d139eadb1faeec44c35f3e17fd67d384d27b402331b2259f7d2d4f8839b92c758a01a33175e",
+  "DiskInfoToolkit/1.1.2": "4e33413c4b620bb813b3f90aec7b32a596eba2a2787c13a610a016f9778e4d484629bfd9617d1cb7b8c4c4455057f36058a33ca65b60ded59a60eaee091e8c8a",
+  "HarfBuzzSharp.NativeAssets.Linux/8.3.1.3": "c413a4244f1fcf0caddd8e039f7e96324cee45ec0970aae23fc324bf40a8808c5fcf9e2b386be5a920f95e37cc2ee03a68d3dd7092fb9091c155e52a729ac8d7",
+  "HarfBuzzSharp.NativeAssets.WebAssembly/8.3.1.3": "a7991dc993e42ef2e10785d41193cdd731c03c135e8db4c09cb493a3d364a634a07f47ab035cb63ada41e643ff089cd461f1ab5844402f4cd30eecd3ad68b200",
+  "HarfBuzzSharp.NativeAssets.Win32/8.3.1.3": "156ab246a79aeb509672b10c109a1fa29e59b3ad1eb9713ac331e2f11b6bac4b7a96bcb765a8e2da4d3f59bb54d5b648e870aeae4d22543baca28b17cb046fcf",
+  "HarfBuzzSharp.NativeAssets.macOS/8.3.1.3": "64222e104f945cc284c08fd98feaa4dbb355b92990eb77858d4179ab6ea112d1e6a127198075e9274745044fd41e99f691c4c68a138ddfd438c5ebdbb0571602",
+  "HarfBuzzSharp/8.3.1.3": "8493b36e88beedfc80e12f13e3b986fb1e5560c4c8df86e672c1cad24a623fa36adc9a1a82f566fda3784f7a2d58975d10273ea65b7bcb119afc126b11a452c8",
+  "HidSharp/2.6.4": "e6c8b488d3391594877e8755f7146722ecb04e519712749b74e79e54b970c0f1e839711cd620ee1e4557800ef35738551792bbae99f7cc3be879070e3e3f8a67",
+  "LibreHardwareMonitorLib/0.9.6": "9f09fa278b44ba2414701660c6d5870722923c4ea4c7d55f405c77e8b6b44df7b38ce5c94df9637508edd6330558670d04b5f438797caf3fe8c063cd4ea24f14",
+  "MicroCom.Runtime/0.11.7": "9f257d7c1ba02074d9cbbee163f5bdaf8e400ea69c71067be9ea2b128cc6cd1e76655d298038b6219c3a0c9831b4f6fe14e3c704440f42f1b9c7b60acd5318d5",
+  "Microsoft.ApplicationInsights/2.23.0": "dd497bfad0c65e54a4f78d2a1644f3d0854d4cd01dd83ba506f8d5d53635e28152c7c13210dd5dd3985780aab146a7620de3ebaead8ef12c6f87088676c2157f",
+  "Microsoft.Bcl.AsyncInterfaces/6.0.0": "221a05a0c910f7a87b620d8f3831ed392b4eb95d112bee274d35f27009ad2a26445de9d7cd235fe6fb4a03f2550874bda3be3dddd96edaf9c0852a9c23d7b099",
+  "Microsoft.CodeCoverage/17.14.1": "27f6599442877e00cc65252d0dbb1a71ca0b0b5aeb113be8b5030c7f89fa4db7cbc72b5d6133f775b2b1684e71d83f9b5eec2811265e4a0c9ddb8028de9ae166",
+  "Microsoft.Data.Sqlite.Core/10.0.16": "c34a87e7e260c63380f338b737324b4f91506742c6f7e48d797ff24bd968ae2f20347cbc06b9a52abb2b9f9b091c6b4e9ec813c0d92c030d5fda49eee2e327c6",
+  "Microsoft.Data.Sqlite/10.0.16": "e41f5b106c6fc3adb27b14018fee9d8099fcf911a5e90a6fe55a6428408bf71392051e491da1a4bf233d31ea808621b7666e80508b14f36e7171d62dc0536614",
+  "Microsoft.Diagnostics.NETCore.Client/0.2.510501": "81b656becf5254f33e3fbffda0dcecb26817d95667b6c5ec5c1efc6f0643e6d0d0e5c6b01146365785c2e8aa2d60b6e9b95ffe8e6a0ebe0c2f4cef14af99ef8f",
+  "Microsoft.Diagnostics.Tracing.TraceEvent/3.2.8": "c09402d6df1523fe41b948de06912dd06fea526fda0589be822dc8c2fb94ba2381bc44bfc8a4ba98cf367d2eb6ff57b0929f20c2eab1e6c7d37027c73ac8b42c",
+  "Microsoft.Extensions.DependencyInjection.Abstractions/6.0.0": "015a392a362c81b35143b19c5da4eac0928cc2f2e13329ab2e945a15a5c9dea077cd66b0c467c75f2dfe6f90c3e0bf2ecdc059d75096bac39b4156a53f997bd2",
+  "Microsoft.Extensions.DependencyInjection/6.0.0": "c25eefa020a785d8608f8c5bc1b7d479aa3f9bb3295aac41a1b6b81440ee8c2d686f28ab5f7c9bd8c762152ad8957cc71b7abfa7d4b6c85592bfc27e5155928a",
+  "Microsoft.Extensions.Logging.Abstractions/6.0.0": "bfb1b4b98242104803d1a65a1a051d0b8e481fbc987fa2f4b58a610ab459b4d24e8753c515c32a376dd2c6804d1ce2d39624b972a81c68e92481958e1a8a31df",
+  "Microsoft.Extensions.Logging/6.0.0": "f5dec590a353b7fbb35fda799c083dc07857c70fa0d46daec0e00c4950a8d65f42c6f399a86706e2d97ee51fb5042be27f35637673a2479dc4f623590d597311",
+  "Microsoft.Extensions.Options/6.0.0": "3c34452bac02193264b0563654ba5282a74b03ede2b675ad25fa85ebd915bdcca857158153eb4a4a024065eb4e9d7bc1ebbd23485493cd895c4d049aba4a5dd2",
+  "Microsoft.Extensions.Primitives/6.0.0": "0b2697f35557aeff0784b10ae6a4eafd7601bf706121ed6584a61879ec6e494514ec7a3e0da0aa6baa99f3f716f69030ec7c4c82f657c8dfdbacb637bac4547f",
+  "Microsoft.NET.ILLink.Tasks/10.0.16": "b2023cadc3f15cb00e3884aa214f9d91ea67a0871b95733c273b630c47976aecc1614e426b7a0ac4f39ecd9a9a77f4261ab8c5852e430b8dab3626ac8ce07caa",
+  "Microsoft.NET.Test.Sdk/17.14.1": "4ad1aafd75f13d10d54ee1e892a835403356368fcd087045fbb10041622dd6b7af95879333fcdd4c4a75f772f54aab5dd3021486e4ffec0888cc9290dc7371b3",
+  "Microsoft.NETCore.App.Runtime.win-x64/10.0.16": "827548a84efcc434130d8be0b4f997783df862f3133ac344df53059a76130370be5ad7d6f3d64e75a35a4ac038e2ae5d289c3112dc72d562a0561250985c56f4",
+  "Microsoft.TestPlatform.ObjectModel/17.14.1": "fa38a8cef2083a790ede99d97f8408bacc286416e3f1ee3e453c75d4a91f0dbae19c52d8c127ee5e4234a7fef140804fe9759f66f12c99f08faf3cbdcc8a3edd",
+  "Microsoft.TestPlatform.TestHost/17.14.1": "fd5dc072efe5aa760322715c69d4b983ed4f775f5077ec6b750a90e2dd3c8b87ae3fda961fa5c6a32cfa62575305ae8451fd9bffc700a03f1c2e3ce808601304",
+  "Microsoft.Testing.Extensions.Telemetry/1.9.1": "c5e54a968fd412e4ce2dcc98ebc3c9154fe2d49e2e5c539ce1460cf01a9d8fd4197d90ea5ace8a9574368db629ffbd224b273be242083050087a2bd60fb7d917",
+  "Microsoft.Testing.Extensions.TrxReport.Abstractions/1.9.1": "665dc7c980f6089e8ad472201353a0bac308bc55976603332bf8e568247fbd3c1fc644c9a904ae9f800e50968d2ef02d735ada4616e8fc9c75cb18290a7540ec",
+  "Microsoft.Testing.Platform.MSBuild/1.9.1": "568901ec1c20b98d48692e6f182260177105a4c0be28903805ac3f052d340d6d4b6c6a11f5931b23d10078ff0a70bb654ff606e8bb8c743deec1c1cdb8f36a1d",
+  "Microsoft.Testing.Platform/1.9.1": "10c89a7e4a01422839d3ee8dde9fd6b1e8c8504a082573a1209398434ad1436fb2774bb96c969cc1e6079b123483303224de3273f8346f00ed151f2f4f361a4b",
+  "Microsoft.Win32.Registry/5.0.0": "471e66567ce59cc86475aece7815d05261264ce114e0c1688ba2551dd51494901fa72dd7a8f74f8e8f0f3dba74af8595f177552f3c06abb4bfce76692197076e",
+  "Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16": "ca9794a2501cc6ecc2f5bc99ec0ab7bb9fcf91801f29999c177b3fe9ac1bf83ee7de67cfbec6392193a89df1aef37bd258d5472eb3b515b8f004eb924f67131d",
+  "Mono.Posix.NETStandard/1.0.0": "46d1a2bad41924099a8ef43442f06f87bdd52727bce625bd7fdb63665cc5f3c89d2f134ca3894092d3ffe18f62942a5a8acd0b0ced2da68202b7d1ddbfac28a0",
+  "Newtonsoft.Json/13.0.3": "99b252bc77d1c5f5f7b51fd4ea7d5653e9961d7b3061cf9207f8643a9c7cc9965eebc84d6467f2989bb4723b1a244915cc232a78f894e8b748ca882a7c89fb92",
+  "Newtonsoft.Json/13.0.4": "6d1faff84ff227a83b195dae5f0d8ead44a36187e32e438b0bc243e24092db79ac2daa672ad7493c1240ef97f01c7fbe12b21f7de22acd82132f102eaf82805c",
+  "RAMSPDToolkit-NDD/1.4.2": "4691c8dec31204844ef0354c557c8748b763e0c581fab0f9aeb3a332d8e87af91915d1b42a510e8c764633057f74d0cbab4e63e18e0a2e30def978c18b220197",
+  "SQLitePCLRaw.bundle_e_sqlite3/2.1.14": "8ff83d17c5db7269cd6eb96527dc138f7f823f63e3c0a58501282dacef029523d3dea42b000c1b8635211de7f7b388b82f86da22b247e443df6e7d6c471fca1e",
+  "SQLitePCLRaw.core/2.1.14": "bf142a52ff5c26ba857054f3b9fa11006ddeba68ecc8efc5115705952471a7f05ff03ed8ed34c2d9a162d203d025c71cb2d368e2c96248df7f4c70870e0216bb",
+  "SQLitePCLRaw.lib.e_sqlite3/2.1.14": "ea821cdad2dd3792458c7826e82b1afcd6ca31fcb6534cb0c3454de653bbbb92b474f0bc128e4cc0f8d92a91784072eb840169cbaec2071d4bb9702b95080327",
+  "SQLitePCLRaw.provider.e_sqlite3/2.1.14": "104465773e527c2836bc97ffc9a1ecb6fb8648cf420f9ac7496ab7e1f9f7a320032cc227ae5439ab091e9a6cb60a9d1e106be99766b0605b1f5a13d2ecfb4b94",
+  "SharpGen.Runtime.COM/2.4.2-beta": "17d736c16152ae9860dd7134911f650a8f7fcec864a9ff50db9ffc33ce8ec6f060ff76e8ec23eaa8428699a08b4562562509936ec3a1e6b350c5b1fbcdec1e12",
+  "SharpGen.Runtime/2.4.2-beta": "a5729acb88022ea9b60f4039136a6a7e5c6ba0134eda5b59d0857e8c05429f5478ef42b78fc6c4f58876de58b104eca06366dd231f69d8d6d771485b78533db5",
+  "SkiaSharp.NativeAssets.Linux/3.119.4": "f839cc35826b865ad45180427a16e2d7797be838192335aafcf3dcfda8b110ca04d7cf1aebf5f300c4adbf875454638d476fe8c44e9b32b388562bde0d558f72",
+  "SkiaSharp.NativeAssets.WebAssembly/3.119.4": "7290a28edd9634635ad098cf839498d1ad5d437ef3ab66b22b6f4cb2616403d2e3d057bf0dc3d9653bce4133b49a3396f493db4da350ff8b8c1c115dd56e2851",
+  "SkiaSharp.NativeAssets.Win32/3.119.4": "445bfd7c9305522e385110a672a43f15acbfb36b5c985c5af540db534f99ceb3a7ddf933a20587ee0527b14edf1b19cb9b167e781bea275ca2b3b77d9a0259cf",
+  "SkiaSharp.NativeAssets.macOS/3.119.4": "518871337537a3fa204530d70265b8fdcc81be29de8c8871b6a20526982372cc4f56e218e552e0c6cf3778fb8e05f341bbbb7f59e85317ec3810be6c7620640e",
+  "SkiaSharp/3.119.4": "712925fbacdfbd34c5d7c06bce5b2ae19c5062dcf4000aa57ec2c446b4b6cd6827c58153027e1c6090ec264f0997b347f4459995c88c21db094c4d9240ca95a5",
+  "System.CodeDom/10.0.16": "83adcb3a9572b1667114dc7b6585734f604cd43ac6ff1cac41af1c08bee6fb46c7db02d6a1414783fb5d2fbd096f58b495f17d90663a5cbb40b4b5662a4b558a",
+  "System.IO.FileSystem.AccessControl/5.0.0": "45a6b5446faa06612e90974bd7d542d9a1480c0583c0237e8732ffbceff1b70a6e12c23792145e7613bd00041bda26745b83d73008ee71a46da5c7a40a4568d3",
+  "System.IO.Ports/10.0.3": "60360c2df290564522f91cbcc0ade2ab3b81a4712be69daa2cd22f39f7b47006708fa13dc7f07fc78aa667736ac243456ce183a7ed47fef20b05013d74a07ed1",
+  "System.Management/10.0.16": "1ae25c30c00b8d88beeddad1aebd3b718c71dd9eaf68e97fc9e611d2912738842d7ff394dae835c6070cafe55e776dea6b32c001f2273610c8bb916722d7c303",
+  "System.Reflection.TypeExtensions/4.7.0": "43f7dccc73b7e7b7ea4e7b503d9052c21b2d1c271916f82a3b006790efa584cc92da96010ed5f27d141b94add261737c1971ce109ce334ce53af5db3a7bddce8",
+  "Tmds.DBus.Protocol/0.94.1": "97a1d09bf372e13ca01fb7715294e3f46f56a22206090b9c788df337681706b2a14b3d92a5be499716fda40449ad23dbc72496eb9848cbd92aeaed576465398c",
+  "Vortice.D3DCompiler/3.8.3": "09a8af61b3b5c809ed160938e8f58e195aa5d36ce643a581fffae6f424deb155473ba3b57567d014776346101c31c323572e7360637010cec11e59b6a377039e",
+  "Vortice.DXGI/3.8.3": "6f0b0a12d1a900c039f5d85b7cb15ea2880f5d845db81313935f542b7cf2a71fdffb0241452746e56a5c09b756e18974933b7250ae248814dcaae0310a57e90b",
+  "Vortice.Direct3D11/3.8.3": "3d5dd581068daebd0b4fe82f577ff3dbae577648cd322124f195c2b8971dc05ac545c9bae38df5a31eef6e7e794026a8426675f330aa87ae77436c515006ce49",
+  "Vortice.Direct3D12/3.8.3": "5461d6afe6a66c57a0da98434f3591636546702f8a4d4a0048cebf21d0459956d318037a97d8bafc4cdb24456359bcadf781a4e2ec1a50184ea0368363f9582b",
+  "Vortice.DirectX/3.8.3": "7a069056d9194000893638eec80ca018d0387aa17e94928d6d00896e52a97bab489b0ab1358321821a933d0035a2853df0967c7d702df2bd26b8a4c59a2c73ea",
+  "Vortice.Mathematics/2.1.0": "f8fbce89cd3fee8d46e7e4c965cb92acf93b04c9ecafcc9e91a66b380e8617edba86aa2526e7d651f545b96bc5cc829fc78b49698e5c76eedfb4753df2c25d54",
+  "runtime.android-arm.runtime.native.System.IO.Ports/10.0.3": "77032c8848d87e4be7d86386ab0a47e0e7c05e81d996382d774839de474a1a6fc101de85cde00d47c7ebb708c0d8a714680fb90db2c8dd0a40e3e33c416114a9",
+  "runtime.android-arm64.runtime.native.System.IO.Ports/10.0.3": "876ae0f2488bac2e8ed9461a49fa20f731b74ddcf4e2f1960791466cd2c945ee92bf26b7133580ac5c08a9b5b41711ff136c889183c6a9c15b443809f1472337",
+  "runtime.android-x64.runtime.native.System.IO.Ports/10.0.3": "8da7c9f8f4ad18e84f0b31ab0c8ff1cd8a8fd8e01076690006b9d23ca8d3869583c37ce173db3d7bb00229781e49270050219ed8de1d3f6cd9dc0ba83ba9c524",
+  "runtime.android-x86.runtime.native.System.IO.Ports/10.0.3": "4eed1024e164abf6c20069819f68a51e075cdee1838a8077e956524f1f58af042abf32d9da4e5568f60b4aec7e3fdc35d0b1207eee9357a15c3fd7f0ddf10c81",
+  "runtime.linux-arm.runtime.native.System.IO.Ports/10.0.3": "b0bfd06fb8afe3e050cc2aa2dc6e23d0a2413b63babdec47905807fa711d4e828db76232e17c01c8d844ea8d79f64e33fee888794c687077f686a135f3ee4384",
+  "runtime.linux-arm64.runtime.native.System.IO.Ports/10.0.3": "2355ebf295614a1e4231c83954196f1b6195488553dbfd6e9997e9f833701d83e48c90fe2e420d1cf7a018d29ed07b972b9693825d2bf285483e7882c9b84d40",
+  "runtime.linux-bionic-arm64.runtime.native.System.IO.Ports/10.0.3": "faa71a5d7eddb87bcb0d1ac37691345ba4a8fc23e3f266fb4125bd88f68307fa6baeb025994e15b4f738ad89b3038bdf2ce81aa701d823be44d478f06ca059aa",
+  "runtime.linux-bionic-x64.runtime.native.System.IO.Ports/10.0.3": "a1d61c08e02b0a407b173009624e9d07112e6d123b1d1a9a3201ce3b76397039354aa6fefa669e21e8f60b590f14f4a41f9bbe3a57a8bb244f823434c100248e",
+  "runtime.linux-musl-arm.runtime.native.System.IO.Ports/10.0.3": "2ea8e2b2aa1bac0a578c1c565a67ca8bc00ad3182470d69a918ab88049c518bcc2fffc2be40486b791ba748e9dd4e779c6bd30bb044bc608e533da0c4314ea19",
+  "runtime.linux-musl-arm64.runtime.native.System.IO.Ports/10.0.3": "0d19ab87734b2736571149dbbbf240b70cbe1772fd10fa83de7371573d9ff6656fca7a897f5519326ee41aaccc4bb22b3f6ed2a44aee2a97c5df09a42fa4d070",
+  "runtime.linux-musl-x64.runtime.native.System.IO.Ports/10.0.3": "16fe794d7d2c5766ea2419492332ede74845e03e2a5e78341e650c3ecddca69b526fdee3765c3ef96b5d98b4d7cef1042d7056a78dc8309b52ad9d6ed460ee39",
+  "runtime.linux-x64.runtime.native.System.IO.Ports/10.0.3": "eb7379b63349967cd992187b9cd3763c7dedb63c52671cb069b398008b9dc56f0dc5a36b0354907974f6a9b2493a933446f990e845dc21a86fff27e62eb035a6",
+  "runtime.maccatalyst-arm64.runtime.native.System.IO.Ports/10.0.3": "5db92856aa6b0213ae508adb8ae0bc397222e072c75132f381e330ab84c9e4be5840c8c89f992903c056e8d3cc51424fd85d53f4fce192f9dfbfd4f7a6ba541d",
+  "runtime.maccatalyst-x64.runtime.native.System.IO.Ports/10.0.3": "8c0c4950abadf451b22f86db6db8607d3f8c67f8f132f8a699d9675d8b34356dafdd1db241581b2caaf167d651b7bdf823a81af98066fda4f1279ce636117377",
+  "runtime.native.System.IO.Ports/10.0.3": "bf37022fa056be5dc93324b70a443c81470e2b256ca1105682f2b12536226141f74007ec3e0af95f93d189813d86b07a18dbd18f257b1cfb18a84f441dc248de",
+  "runtime.osx-arm64.runtime.native.System.IO.Ports/10.0.3": "6dc1ec1cd957260f4e1dd4c7f9da869e47ff245f47815c87ea60f302080d36fcbc08742ce326b14f8667cc3b7aa500d7744d493103f66e7d7e77fb3e1be62db2",
+  "runtime.osx-x64.runtime.native.System.IO.Ports/10.0.3": "1d49e9ccde66946699bc7e9274687008560659f2265113eab1a629d4f3f2c27ac41205b6150884c87adc4a7f1a6935fac28e2b1f0ed035bf2019077c6edc35f9",
+  "xunit.abstractions/2.0.3": "3ca26b8b97f4a8440f16f818e82651f571bc2513a5592742fd960b9240d0b880fef84827fb25a307e61fe7b019f14e864653fbcf7dee0d0e3faf90593deaf624",
+  "xunit.analyzers/1.18.0": "632f6d380cd59dc1356af0361ab389a14c53993e9f40939cab1b20f5fe773b1ed8ed5fff06d438195f7383baa7a8ccf2cf299a6eb889e7948629bd4729b3ce38",
+  "xunit.analyzers/1.27.0": "2b920edbd64d376c9d7b3da38654d1b11db4ca5a7f79032b320a289df229bfd73db1604de8c5d120f196c6fba8b688ee493dc7814f5efd7ee5e3f56238b3c1bf",
+  "xunit.assert/2.9.3": "c1fab008a0214961b2f4ffdd3ea0c64880673d6dec509e3d3047dc4ea345fb90602708f0b476fd484eda8d866e47cca64ddf1dc31a041a79491e27a36e00eff7",
+  "xunit.core/2.9.3": "72fdac3b7eea26421b04bddf5c3227dc43d0db32bc2d0e8590c24d9e7d7173d9fc9a8de293451103831f50d0a6c030c2c7cdd9889791ac9d32d7291ab288cd26",
+  "xunit.extensibility.core/2.9.3": "4b46be8e6205fc3ada2ae27e15f59ba97330be970ac633f719dad0cf3e69af7198b60208d977c374086453fe55216a96a27d91e90df55fff6c4c6694fa4a0369",
+  "xunit.extensibility.execution/2.9.3": "222768052ac6c3f2a15b366c29721c4ada218ffa111598b36d6794bfed213852de30931e8125b942818dce68d0b85f01b91b42c8f410ba459261d3679df3c090",
+  "xunit.runner.visualstudio/3.1.5": "6ffb6f37d917b54777c124986c2f3421ceb2fdd62561b352bdab588afef58a8ccf857a8ce0468eb87ba3908261f396fec18e9d81fdb993d10d4b2f2337a9a5bd",
+  "xunit.v3.assert/3.2.2": "0a1abd3fa034e80012f33d59e5172b1e8d8c35df57f3daea5982b8f9ddac12fff61b4b2c7585820077b1895b6c020aa71e80591fb51abe1d99c08275c3573e7a",
+  "xunit.v3.common/3.2.2": "a0fd19a2858c335f0eb5b6a246cdf1fd9b567484a3e60edc736acfb7cafa04b90e874b485a22c4bf2377469b1aff7658596c35282859f1d20137b913996ab0fc",
+  "xunit.v3.core.mtp-v1/3.2.2": "457a8f4ef036556d0181bb56d54a45950efc6bbcb69eddbec341f0972ac086418ce6bb48655435bfa987ddc0cd5b97d97e26b0d57a589455c4248c54404b164b",
+  "xunit.v3.extensibility.core/3.2.2": "dbd2bf9a1557ceba2ee86994eafc086f895691c97c03a125176dd2dc1cb497e10383022ff014fa8a30171d7446c794795b97deed16ea70562768151a0a4dc3a2",
+  "xunit.v3.mtp-v1/3.2.2": "a1af2350710cb1571cf31af92bdfd2a835add5e90bcc132adbb1e11eca87cc1a3f0382d2a4ac6e8fa82e0e51f4d77ffad71802a9a6f25de936bf2280750104ed",
+  "xunit.v3.runner.common/3.2.2": "226d0ba70448f5345532d159340ca70e0d4b08b766ffc9c97aee33f86c7715aaf3a916a610322db805afeba56fc1323480adf7f125b8a960c51fba4f266aefb0",
+  "xunit.v3.runner.inproc.console/3.2.2": "db9f10495a9497a07232e3739fcafe3adb923f097314f2ef6bc1da0e85eba69353f8618136e0274a45ef9992fe4b2232a82f626d5df8ca0124039c6cae66c2fe",
+  "xunit.v3/3.2.2": "9612f4811fce910665551ac371386b7460bc118a39d78892c357093f92aaa9ea1a5dc21e2f939ae3ff0d599c9c62749a2f95871226e60afa2a9807eb26bbf7d6",
+  "xunit/2.9.3": "dff6b254f0bb35059010d4794446ce81762c6e1a09b26a67c506b9a4ee25c5b8c66dc90eb3ada7b26e242c4af373c9e0ed5e57cf4f2ec158cca9a6462625c2ae"
+ }
+}

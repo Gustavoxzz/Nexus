@@ -14,3 +14,7 @@ LGPL-2.1-or-later, cabeçalhos 0BSD. O aviso recebido com a biblioteca menciona 
 anterior. A evidência adicional está em pawn.json. Nenhum direito do usuário sobre
 substituição, modificação e depuração desses módulos é restringido pelo Nexus.
 O driver PawnIO é externo. Rufus e UEFI:NTFS estão restritos ao laboratório.
+
+## Fontes e binários conferidos em 1.4.0
+
+Ver `licenses/Corresponding-sources.txt`, `licenses/CrystalDiskInfo-MIT.txt` e as entradas de `licenses/sbom.cdx.json` na instalação interna. Incluem referências das bases pci.ids e usb.ids, revisões MPL e módulos PawnIO. Os módulos são de terceiros. O driver é externo. Para as árvores originais e adaptações do laboratório Rufus, consulte docs/UPSTREAM_LICENSES.md no código-fonte. Os binários desse laboratório não acompanham o instalador.

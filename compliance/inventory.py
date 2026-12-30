@@ -1,16 +1,18 @@
 """Rebuild the reference CycloneDX inventory and optionally index Git objects."""
 from pathlib import Path
-import base64, csv, json, subprocess, sys
+import csv, json, subprocess, sys
 
 root = Path('docs/compliance')
 sources = json.loads((root/'sources.json').read_text())
+archives=json.loads((root/'origins.json').read_text())['sha512']
 components = []
 for key, data in json.loads((root/'nuget.json').read_text()).items():
     name, version = key.split('/')
     lic = data['license']
     info = {'type':'library','name':name,'version':version,'purl':'pkg:nuget/'+key.replace('/','@'),
-            'hashes':[{'alg':'SHA-512','content':base64.b64decode(data['sha512'],validate=True).hex()}],
-            'properties':[{'name':'nexus:projects','value':','.join(data['projects'])}]}
+            'hashes':[{'alg':'SHA-512','content':archives[key]}],
+            'properties':[{'name':'nexus:projects','value':','.join(data['projects'])},
+                          {'name':'nexus:restore-contentHash','value':data['sha512']}]}
     if lic in ('MIT','MPL-2.0','Apache-2.0'):
         info['licenses']=[{'license':{'id':lic}}]
     for field in ('copyright','authors'):

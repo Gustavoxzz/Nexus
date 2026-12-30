@@ -44,15 +44,5 @@ result={'sha512':{k:r['sha512'] for k,r in archives.items()},'origins':mapping}
 print('PASS',len(mapping),'external files traced,',len(records),'NuGet archive SHA-512 hashes')
 (out/'origins.json').write_text(json.dumps(result,sort_keys=True,indent=1)+'\n',encoding='utf-8')
 reference=Path('docs/compliance/origins.json')
-if reference.is_file() and json.loads(reference.read_text())!=result:
+if not reference.is_file() or json.loads(reference.read_text())!=result:
     raise ValueError('Package archive or file provenance changed')
-# Make the reviewed package inventory independently comparable from a check run.
-# Only public package IDs, member names and digests. Never output runner locations.
-if not reference.exists():
-    import zlib,base64
-    raw=json.dumps(result,sort_keys=True,indent=1).encode('utf8')
-    print('::notice title=Public dependency evidence::SHA256 '+hashlib.sha256(raw).hexdigest())
-    # Compact, fixed chunks keep the machine-readable manifest within check annotation limits.
-    data=base64.b64encode(zlib.compress(raw,9)).decode('ascii')
-    for i in range(0,len(data),3500):
-        print('::notice title=Package inventory '+str(i//3500)+'::'+data[i:i+3500])

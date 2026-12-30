@@ -27,3 +27,11 @@ Sem argumento só atualiza o SBOM. Os gitlinks não integram o ZIP automático d
 Antes de distribuir, montar e testar um pacote de fontes com a árvore exata do Nexus,
 fontes cobertas transitivas, modificações, scripts, instruções de instalação e
 recomposição e licenças. Não incluir automaticamente drivers ou ferramentas dessas árvores.
+
+## Reconstrução e conferência
+
+Executar `.github/workflows/source-check.yml` em Windows x64 descartável. O fluxo usa os commits de `docs/compliance/sources.json` e o compilador Pawn fixado em `compliance/rebuild.py`. O compilador temporário omite o recurso pawncc.rc ausente. O utilitário de compressão do DiskInfoToolkit é compilado para .NET 10 e RAMSPDToolkit usa Release_NDD. Os arquivos dessas árvores são lidos do Git antes dos ajustes na cópia de trabalho.
+
+`python compliance/source_kit.py DIRETORIO CAMINHO_NOVO.tar` usa os diretórios dos quatro projetos MPL e PawnIO.Modules nas respectivas revisões e submódulo Schneegans. O índice registra os SHA-256 e exclusões. O pacote é para revisão interna. O restore requer NuGet. Os módulos assinados vêm do pacote LibreHardwareMonitorLib e não são substituídos pelo resultado da compilação local. O teste de recomposição substitui DLLs na pasta de teste e verifica as políticas térmicas. Não executa drivers. O instalador não inclui o componente nativo de laboratório. Para esse componente consultar separadamente native-engines.yml, engines/rufus-lab e UPSTREAM_LICENSES.md.
+
+`compliance/origins.py` compara os 111 arquivos de pacote restaurados ao inventário em docs/compliance/origins.json. Preservar a distinção entre SHA-512 do arquivo e contentHash do restore. Uma atualização exige revisão dos bytes, licenças, mudanças e avisos antes de renovar o inventário. O SBOM instalado mede também os binários da publicação, sem tentar calcular um hash recursivo dele próprio.

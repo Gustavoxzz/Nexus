@@ -50,7 +50,7 @@ class GateTests(unittest.TestCase):
         exe=self.path/'Nexus.exe'
         exe.write_bytes(b'fixture')
         (self.path/'Nexus.runtimeconfig.json').write_text(json.dumps({'runtimeOptions':{
-            'includedFrameworks':[{'name':'Microsoft.NETCore.App','version':'10.0.0'}]}}))
+            'includedFrameworks':[{'name':'Microsoft.NETCore.App','version':'10.0.16'}]}}))
         with patch.dict('os.environ',{'GITHUB_SHA':'fixture'}):
             package_bom.create(self.path)
         package_bom.verify(self.path)

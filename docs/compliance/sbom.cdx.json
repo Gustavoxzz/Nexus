@@ -18,13 +18,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "975ee72375d50cdde8327a637f6a67989834613c0ae26e8d2ec9ff8ad0230cc74e6d317137bec3e45d4cf6c44c49f562498dca29cb1ed5139ccf082858b26c9c"
+     "content": "8f74325403c40e4238fe3a77ac4a5bbe2e50e02c014492d5d233bf42546e0d4f2def8d7985ead670dc5c8e1ed567ac53a53c78819bf3fae9e705ee21f3a3ddc8"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "l17nI3XVDN3oMnpjf2pnmJg0YTwK4m6NLsn/itAjDMdObTFxN77D5F1M9sRMSfViSY3KKcse1ROczwgoWLJsnA=="
     }
    ],
    "copyright": "Copyright 2013-2026 \u00a9 The AvaloniaUI Project",
@@ -38,13 +42,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "98748d998cd29794f27252096031aaca01934c87fab56393af4ba0299efa9204494fae498e6696cb3081fad7d50d500880caa9198da18509a404ce2b79ba9fe1"
+     "content": "4e509cf39b24557e226e181f5823bdecc9a48b927c16c4ae96e670a2f84a79d08a32dbc4e216aa2a2ecd0124e85466b8b5f540a81371356ca6c06dc56d403a50"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "mHSNmYzSl5TyclIJYDGqygGTTIf6tWOTr0ugKZ76kgRJT65JjmaWyzCB+tfVDVAIgMqpGY2hhQmkBM4rebqf4Q=="
     }
    ],
    "licenses": [
@@ -65,13 +73,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "d19bfa0f77b6c45cbf40310d76bbd98db12d4ca845c11c982890412eda1e331ad7baf06bffb4be41c948a0811047657b76218b7dc642417a49db4b65dd82e3e0"
+     "content": "151f562b0a5f4c64061823d14916e8be96ffcf900cfd408a0250e40d82321a6d4a2bb3e91cf9c7174df25e33c356775729dd2f34e3ef4df3cdb8418861c2dbaa"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "0Zv6D3e2xFy/QDENdrvZjbEtTKhFwRyYKJBBLtoeMxrXuvBr/7S+QclIoIEQR2V7diGLfcZCQXpJ20tl3YLj4A=="
     }
    ],
    "licenses": [
@@ -92,13 +104,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "eaca16cb587caadc667de0753ec481d543dc41d09b4d709639994719bddbad293e78f0ba4b31bd44e5fb04b738bf602a600530f8832773c136397a75fc09d6f9"
+     "content": "fbff8ac5d6f2c805f2bb84ee7f618cad4e6ab06df165103055bdd68a91899133a8cb7aff7f1d09d9464f86e431a9ab8a4c112ec0ad10fa93502cde44b8db4d73"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "6soWy1h8qtxmfeB1PsSB1UPcQdCbTXCWOZlHGb3brSk+ePC6SzG9ROX7BLc4v2AqYAUw+IMnc8E2OXp1/AnW+Q=="
     }
    ],
    "licenses": [
@@ -119,13 +135,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "7680dc7f2201a9974c2bb25769357d1913b29116d24a08b8c74ec0fdc9fee08f6a1473978d6750672c5d67c1babb2dca73cd699c88b32258c2a6d39dd2e62bcc"
+     "content": "7ae131311959b5205db94f420c9f4ae816f4dd0e164f4eaaed030c7e7ecb87ca54c10efa2d3a78f2e043964f893b5a45284b5882aed24fe8a24acbafbd483407"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "doDcfyIBqZdMK7JXaTV9GROykRbSSgi4x07A/cn+4I9qFHOXjWdQZyxdZ8G6uy3Kc81pnIizIljCptOd0uYrzA=="
     }
    ],
    "licenses": [
@@ -146,13 +166,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "9b2f43a9071275208611c4bd1327a7f1759faebfd00a8366889e6293c2361011ed8a90c5843003d02ace26a8f981fd95787ea13e2d73b39c83c49657e1e25d0f"
+     "content": "c548ba245aa761c41e66c88ee64ca822f893cac9a632e96fa45cd1e1fdb85083d530661934e8f267fbd5eeece1552aea175e68ed21b75332b370a417c3420209"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "my9DqQcSdSCGEcS9Eyen8XWfrr/QCoNmiJ5ik8I2EBHtipDFhDAD0CrOJqj5gf2VeH6hPi1zs5yDxJZX4eJdDw=="
     }
    ],
    "licenses": [
@@ -173,13 +197,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "b2300a943491ee36b92924eaa8ff361f95228a8f02ac7e48b34993851660b27bc28f4075a73d2a36eecd1ee0cb2b92f5b68e4a3e19b32684ca011644e3811f2d"
+     "content": "dc466b23cf95322c00a369988e6335af5450f8ac0ed085000fbe0278a4dd0682250c4630e506217a5cce655cf856dc3f59daff30d53929223587fc92816d229e"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "sjAKlDSR7ja5KSTqqP82H5Uiio8CrH5Is0mThRZgsnvCj0B1pz0qNu7NHuDLK5L1to5KPhmzJoTKARZE44EfLQ=="
     }
    ],
    "licenses": [
@@ -200,13 +228,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "8f27441a3e1d9f506a276b731a2bacf27f3d34c70751c575acf8d8da3c1124c566d208e4d5ce17b3fd5ee4035b6237bdc03f595eca6ba5e2eec94036012c7739"
+     "content": "4070b5e9a72d7bf57619c7cb5b6373f4d78ca5cd5d0806dc9db0e332e641cde0024fa1d39a78eda4f1afd8cec3362fd5ba6ee3218384484940f367d39760d344"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "jydEGj4dn1BqJ2tzGius8n89NMcHUcV1rPjY2jwRJMVm0gjk1c4Xs/1e5ANbYje9wD9ZXsprpeLuyUA2ASx3OQ=="
     }
    ],
    "licenses": [
@@ -227,13 +259,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "24a76734919dcce6179ab1085ce87372f476055818ecc5e97ec2080b4a56e386636cac3d87cb4135514018b8348bb597ff554e1abac0163ccfd46457c1735fe2"
+     "content": "961730e0f918d884566f335db4d2b3b6534a8397deef6a4087b7ec0142c95e5fd68a52d38c7b29b9c8bf3cc7e97afb81b7581ca4b84bc538cbdddfb7fb6681d5"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "JKdnNJGdzOYXmrEIXOhzcvR2BVgY7MXpfsIIC0pW44ZjbKw9h8tBNVFAGLg0i7WX/1VOGrrAFjzP1GRXwXNf4g=="
     }
    ],
    "licenses": [
@@ -254,13 +290,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "2258501c97dcbb353f90c3c89e4d0708e7058e06e428a5ee92d6c4d4f6734d2b3085bdef422f82514e0b5218bb648e30308a9a3c82c8ce71bcccbf7f2030facd"
+     "content": "e2ad15df6a577270431205fe9050dc0a6e139381e2291cf17104555f1f86bb893cdf6c861e4826d61cda351001bc7441e58b500cbe3d6079e0f9a29de7665d98"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "IlhQHJfcuzU/kMPInk0HCOcFjgbkKKXuktbE1PZzTSswhb3vQi+CUU4LUhi7ZI4wMIqaPILIznG8zL9/IDD6zQ=="
     }
    ],
    "licenses": [
@@ -281,13 +321,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "07d1a42374d41083513ecfb35164993fd430d94f465916f829836072fcbf579b38cae3d40d17d6185c1cfdeabbda860001a5a33863b42e05d8644ef3a04caf83"
+     "content": "9208132b9477f78412958a885bc5c3d76b4ee17f3caa660bf9e8764881d10f68f9602c0d541afa27588483dca7dfc971c274bb2f61b482ec477f254939779791"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "B9GkI3TUEINRPs+zUWSZP9Qw2U9GWRb4KYNgcvy/V5s4yuPUDRfWGFwc/eq72oYAAaWjOGO0LgXYZE7zoEyvgw=="
     }
    ],
    "licenses": [
@@ -308,13 +352,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "e9638f643a3340945df872fe7caac550c6abb5fb7131fc7ed40ad2d15dd5f877dcd9774a352f6522693b558e0ea1a8494147403695bfdff824694839642244e2"
+     "content": "a92ea09877e6dafc8010cb4f806c724adde5a5a163a53e598cae781cc8fd9129c95bd3993244b868265d55a82577ca4552b236c062a0d322ec3188eb94ab6004"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "6WOPZDozQJRd+HL+fKrFUMartftxMfx+1ArS0V3V+Hfc2XdKNS9lImk7VY4OoahJQUdANpW/3/gkaUg5ZCJE4g=="
     }
    ],
    "licenses": [
@@ -335,13 +383,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "6caf8111ef5e3915649db7cd0dc8e4dd7147b60908a933a7c93e125f920c92f37f65557879bcb731c96aa5ba196a6df62892e91b12ed785965d825a683925d74"
+     "content": "06b82c2c562e1608e1debb557006cce353518b5770c5b8172dc936cf895b259b1d84961e672a55d1ebb9290711d6b969fcb10b910dacc3f1341103d498d80a5a"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "bK+BEe9eORVknbfNDcjk3XFHtgkIqTOnyT4SX5IMkvN/ZVV4eby3MclqpboZam32KJLpGxLteFll2CWmg5JddA=="
     }
    ],
    "licenses": [
@@ -362,13 +414,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "1f0e714a58c5485a6f30cf5e4b82836f94b26087d4561b075f869cb31d12d69c8e66afb9dd5bebd8cbb717438fce82ac476d8a56d2bfbdc2988de7ee87a38ee8"
+     "content": "bfecc9f8ddc1b2d80abbdea6c30e6185b2ff41d57c60683a62de2ebffd693d687c79cab36f89898d93315ac91bb9337a0fa0925588e13bbe267d64d8006dd095"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "Hw5xSljFSFpvMM9eS4KDb5SyYIfUVhsHX4acsx0S1pyOZq+53Vvr2Mu3F0OPzoKsR22KVtK/vcKYjefuh6OO6A=="
     }
    ],
    "licenses": [
@@ -389,13 +445,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "1a038d982483fa0563dd6c026ad61fd213dcfe4b9ee801e80e96d9da647ccfc040c255ee852680b0439f46b7df6f7cd1b3f8f2dee6c93bdcd6ca94b0c06f4243"
+     "content": "ceb3c8594290aea30fae35347dbd38f7c3d9d2c5f4c1bbe3d6328237a212c3f9464be2135ad58496499c0ff280a742841e38544981bfca63848b045f0214e7fd"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "GgONmCSD+gVj3WwCatYf0hPc/kue6AHoDpbZ2mR8z8BAwlXuhSaAsEOfRrffb3zRs/jy3ubJO9zWypSwwG9CQw=="
     }
    ],
    "licenses": [
@@ -416,13 +476,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "410aa4cb3540f5ffe3af4d563f9d3607fdaa20aefb055006c16efa4738b60f84604cefb440e70dd6e75b984db0083c54835c84d6c928ef14905c1c6a4f22ddf8"
+     "content": "f6607ef0d27337c8f9722d190333e9f87c5b6d20682c088deabe0879237a9ddb457c2f205549e800e54920bf7c78418c49c004349b1df66f9e86a0babc15d4e2"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "QQqkyzVA9f/jr01WP502B/2qIK77BVAGwW76Rzi2D4RgTO+0QOcN1udbmE2wCDxUg1yE1sko7xSQXBxqTyLd+A=="
     }
    ],
    "licenses": [
@@ -443,13 +507,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "2db11ce30d2867bc38a7afbc3a33d9830b095b8ef469046e619819f5a30dd8f5bd47bf695b73a7650df6015571ff6d6bb2d5fd98a6d768e2d6a52031a00358c5"
+     "content": "b7951aab75ba837deaf8f9a68e9ff38c253fe2ff9a50c7ce76476d139eadb1faeec44c35f3e17fd67d384d27b402331b2259f7d2d4f8839b92c758a01a33175e"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "LbEc4w0oZ7w4p6+8OjPZgwsJW470aQRuYZgZ9aMN2PW9R79pW3OnZQ32AVVx/21rstX9mKbXaOLWpSAxoANYxQ=="
     }
    ],
    "licenses": [
@@ -470,13 +538,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "bcde3ab2fb758500e49b6ebda7a0b37f00e96ff7dbca9f28350b9e3dcbe3352af23cb7ecc4825953c6a61218abfb1e5bb0a774ca63974f24b33f014ef28d1da7"
+     "content": "4e33413c4b620bb813b3f90aec7b32a596eba2a2787c13a610a016f9778e4d484629bfd9617d1cb7b8c4c4455057f36058a33ca65b60ded59a60eaee091e8c8a"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "vN46svt1hQDkm269p6CzfwDpb/fbyp8oNQuePcvjNSryPLfsxIJZU8amEhir+x5bsKd0ymOXTySzPwFO8o0dpw=="
     }
    ],
    "licenses": [
@@ -497,13 +569,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "448e80d4b826a28537d3ee1023216de6b9810b33f45734d1fb9f3b209486bd822c1c75a56a116e7e2858c6dada2dfb08856ec8f1d9fafb15fe0d91b280e3ca59"
+     "content": "c413a4244f1fcf0caddd8e039f7e96324cee45ec0970aae23fc324bf40a8808c5fcf9e2b386be5a920f95e37cc2ee03a68d3dd7092fb9091c155e52a729ac8d7"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "RI6A1LgmooU30+4QIyFt5rmBCzP0VzTR+587IJSGvYIsHHWlahFufihYxtraLfsIhW7I8dn6+xX+DZGygOPKWQ=="
     }
    ],
    "licenses": [
@@ -524,13 +600,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "c3641f74d9bd533fec51ad01e43f8e9d5421caadc6fdf06aea26d031d581950aaac21d20d3fe63dd116f62a640991679f91cef8d57bca3c48516759851292ec4"
+     "content": "a7991dc993e42ef2e10785d41193cdd731c03c135e8db4c09cb493a3d364a634a07f47ab035cb63ada41e643ff089cd461f1ab5844402f4cd30eecd3ad68b200"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "w2QfdNm9Uz/sUa0B5D+OnVQhyq3G/fBq6ibQMdWBlQqqwh0g0/5j3RFvYqZAmRZ5+RzvjVe8o8SFFnWYUSkuxA=="
     }
    ],
    "licenses": [
@@ -551,13 +631,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "6f1f0213c26cf97197f0f5310070810c4391b7969a058b4c3781ebf5016ce7b5e2b6187aca353262a92c8b31fa7910e1264c2c188f925d698f98c9bc9590bd3f"
+     "content": "156ab246a79aeb509672b10c109a1fa29e59b3ad1eb9713ac331e2f11b6bac4b7a96bcb765a8e2da4d3f59bb54d5b648e870aeae4d22543baca28b17cb046fcf"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "bx8CE8Js+XGX8PUxAHCBDEORt5aaBYtMN4Hr9QFs57Xithh6yjUyYqksizH6eRDhJkwsGI+SXWmPmMm8lZC9Pw=="
     }
    ],
    "licenses": [
@@ -578,13 +662,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "28f4ead319ec96423a9c0a348e1de9b5c40f26f659afb3166176b68d47b84a71dcf6af8994712598d5e9d2c7c5a224e0a025fb58e62962cbabca9b87f467a1c7"
+     "content": "64222e104f945cc284c08fd98feaa4dbb355b92990eb77858d4179ab6ea112d1e6a127198075e9274745044fd41e99f691c4c68a138ddfd438c5ebdbb0571602"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "KPTq0xnslkI6nAo0jh3ptcQPJvZZr7MWYXa2jUe4SnHc9q+JlHElmNXp0sfFoiTgoCX7WOYpYsurypuH9Gehxw=="
     }
    ],
    "licenses": [
@@ -605,13 +693,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "346676f9954d3ccf8d74707f6ac5b4ff29169e0c875b072a8eb6cdda70de1f507f6a9b4f1a509497cc24436712271c397dd5a076620f98db933d6a4bc0d5575a"
+     "content": "8493b36e88beedfc80e12f13e3b986fb1e5560c4c8df86e672c1cad24a623fa36adc9a1a82f566fda3784f7a2d58975d10273ea65b7bcb119afc126b11a452c8"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "NGZ2+ZVNPM+NdHB/asW0/ykWngyHWwcqjrbN2nDeH1B/aptPGlCUl8wkQ2cSJxw5fdWgdmIPmNuTPWpLwNVXWg=="
     }
    ],
    "licenses": [
@@ -632,13 +724,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "51c1afb675c571ab701c15ebf9e8bc1845ef83fff08c6983190e97bdbfbb338bc78d44408522c827e75266fd019c08501293651fc1b83fb271627307f00a61e2"
+     "content": "e6c8b488d3391594877e8755f7146722ecb04e519712749b74e79e54b970c0f1e839711cd620ee1e4557800ef35738551792bbae99f7cc3be879070e3e3f8a67"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "UcGvtnXFcatwHBXr+ei8GEXvg//wjGmDGQ6Xvb+7M4vHjURAhSLIJ+dSZv0BnAhQEpNlH8G4P7JxYnMH8Aph4g=="
     }
    ],
    "copyright": "Copyright 2010-2025 James Bellinger",
@@ -652,13 +748,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "5b8850e496b9d7fd5c10366787d906e541c50708e3636fa8229494852b207985ca44a7b3ae4c37b0416b85092b3aea39df1917c9f595f1912b32a42e1aa58831"
+     "content": "9f09fa278b44ba2414701660c6d5870722923c4ea4c7d55f405c77e8b6b44df7b38ce5c94df9637508edd6330558670d04b5f438797caf3fe8c063cd4ea24f14"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "W4hQ5Ja51/1cEDZnh9kG5UHFBwjjY2+oIpSUhSsgeYXKRKezrkw3sEFrhQkrOuo53xkXyfWV8ZErMqQuGqWIMQ=="
     }
    ],
    "licenses": [
@@ -679,13 +779,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "cc2c2b6c7a9713beda479f9f321f9654305f9c0152ab0b02ebda4cf62badcaebb11965c007429e021857eda916b2a45c5d26e044dbd1b15c1e5cfdb355e55a12"
+     "content": "9f257d7c1ba02074d9cbbee163f5bdaf8e400ea69c71067be9ea2b128cc6cd1e76655d298038b6219c3a0c9831b4f6fe14e3c704440f42f1b9c7b60acd5318d5"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "zCwrbHqXE77aR5+fMh+WVDBfnAFSqwsC69pM9iutyuuxGWXAB0KeAhhX7akWsqRcXSbgRNvRsVweXP2zVeVaEg=="
     }
    ],
    "licenses": [
@@ -706,13 +810,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "9d602b5194dd53b8aa64bc9c2ca59ed130e6b38f0a28613aa4e347dad7ab60d6bc4445e2aa2c6b30e91fd6c9390c718c6944ea38d5366244b84805c184b4ad83"
+     "content": "dd497bfad0c65e54a4f78d2a1644f3d0854d4cd01dd83ba506f8d5d53635e28152c7c13210dd5dd3985780aab146a7620de3ebaead8ef12c6f87088676c2157f"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "nWArUZTdU7iqZLycLKWe0TDms48KKGE6pONH2terYNa8REXiqixrMOkf1sk5DHGMaUTqONU2YkS4SAXBhLStgw=="
     }
    ],
    "licenses": [
@@ -733,13 +841,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "51c4a33ecb2df837c07491950ecbb7e3a157d1c8b46a1fa5c37591b67d7c354c04a91b7bd0768e43b948ef6bf2dfed4bc6da88dd3e465b0577f6b412ac2cc07a"
+     "content": "221a05a0c910f7a87b620d8f3831ed392b4eb95d112bee274d35f27009ad2a26445de9d7cd235fe6fb4a03f2550874bda3be3dddd96edaf9c0852a9c23d7b099"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "UcSjPsst+DfAdJGVDsu346FX0ci0ah+lw3WRtn18NUwEqRt70HaOQ7lI72vy3+1LxtqI3T5GWwV39rQSrCzAeg=="
     }
    ],
    "licenses": [
@@ -760,13 +872,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "a664eb85f148a299731556e157052ab93fbbec26c61fe878ff7981a5d988958b418bd9c007e90a23a74ddc0fe75780c58b7c0b2f1fc194720f2be3246d0e93a6"
+     "content": "27f6599442877e00cc65252d0dbb1a71ca0b0b5aeb113be8b5030c7f89fa4db7cbc72b5d6133f775b2b1684e71d83f9b5eec2811265e4a0c9ddb8028de9ae166"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "pmTrhfFIoplzFVbhVwUquT+77CbGH+h4/3mBpdmIlYtBi9nAB+kKI6dN3A/nV4DFi3wLLx/BlHIPK+MkbQ6Tpg=="
     }
    ],
    "licenses": [
@@ -787,13 +903,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "bab42d380f03c1f99c8135d65b25f39ef935524564603cfc8addc04ffe86e846790911230673d41675f4393078dea55e2d161abb99ecd42672e71b22f55039cf"
+     "content": "c34a87e7e260c63380f338b737324b4f91506742c6f7e48d797ff24bd968ae2f20347cbc06b9a52abb2b9f9b091c6b4e9ec813c0d92c030d5fda49eee2e327c6"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "urQtOA8DwfmcgTXWWyXznvk1UkVkYDz8it3AT/6G6EZ5CREjBnPUFnX0OTB43qVeLRYau5ns1CZy5xsi9VA5zw=="
     }
    ],
    "licenses": [
@@ -814,13 +934,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "f7c6b3b2d532f10576c7bb2efaf63a7d3462103067cb590177ebfe4f35db234808b7b3df4c7a12161fe3acf28ab160aa59234d9bdd5dd0bc4ae40e6051c2d699"
+     "content": "e41f5b106c6fc3adb27b14018fee9d8099fcf911a5e90a6fe55a6428408bf71392051e491da1a4bf233d31ea808621b7666e80508b14f36e7171d62dc0536614"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "98azstUy8QV2x7su+vY6fTRiEDBny1kBd+v+TzXbI0gIt7PfTHoSFh/jrPKKsWCqWSNNm91d0LxK5A5gUcLWmQ=="
     }
    ],
    "licenses": [
@@ -841,13 +965,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "8eea2a258303b3e951aeb6723a45d73089891e7782176ddcbaf3b8c1a1517760ecee3f99b8620f6c99b463fcf3df805d79a1a28b0196ada3149659f4e56d4f09"
+     "content": "81b656becf5254f33e3fbffda0dcecb26817d95667b6c5ec5c1efc6f0643e6d0d0e5c6b01146365785c2e8aa2d60b6e9b95ffe8e6a0ebe0c2f4cef14af99ef8f"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "juoqJYMDs+lRrrZyOkXXMImJHneCF23cuvO4waFRd2Ds7j+ZuGIPbJm0Y/zz34BdeaGiiwGWraMUlln05W1PCQ=="
     }
    ],
    "licenses": [
@@ -868,13 +996,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "403b5010e68007f6ed79c620fd14b4b05b1c005b6da9f6eaab3b79f91d0cdf1d9e3d87dfe6a70ade6788c86b314fae1c59c68394ae22e781284c5ef8e5e86444"
+     "content": "c09402d6df1523fe41b948de06912dd06fea526fda0589be822dc8c2fb94ba2381bc44bfc8a4ba98cf367d2eb6ff57b0929f20c2eab1e6c7d37027c73ac8b42c"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "QDtQEOaAB/btecYg/RS0sFscAFttqfbqqzt5+R0M3x2ePYff5qcK3meIyGsxT64cWcaDlK4i54EoTF745ehkRA=="
     }
    ],
    "licenses": [
@@ -895,13 +1027,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "c65ce2d886111091f7fe6ebe954ad096e8f35fcc038ad9b84069d4bba9145d340058fb9963c8beb6270525bcdfa9a7ad2c0e8a47facee84c3f1ee603f9bc627e"
+     "content": "015a392a362c81b35143b19c5da4eac0928cc2f2e13329ab2e945a15a5c9dea077cd66b0c467c75f2dfe6f90c3e0bf2ecdc059d75096bac39b4156a53f997bd2"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "xlzi2IYREJH3/m6+lUrQlujzX8wDitm4QGnUu6kUXTQAWPuZY8i+ticFJbzfqaetLA6KR/rO6Ew/HuYD+bxifg=="
     }
    ],
    "licenses": [
@@ -922,13 +1058,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "93a3d640cba80431861ce413b72a22b36bb8030c95708c0bd8b6922e54d9426d8261c275a716edea37c09e95a6cc4340ff07eb61123f5fd0d32e852413802c2f"
+     "content": "c25eefa020a785d8608f8c5bc1b7d479aa3f9bb3295aac41a1b6b81440ee8c2d686f28ab5f7c9bd8c762152ad8957cc71b7abfa7d4b6c85592bfc27e5155928a"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "k6PWQMuoBDGGHOQTtyois2u4AwyVcIwL2LaSLlTZQm2CYcJ1pxbt6jfAnpWmzENA/wfrYRI/X9DTLoUkE4AsLw=="
     }
    ],
    "licenses": [
@@ -949,13 +1089,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "fc78205816d3c32f1381e6c6497e43059db89dd8738bddec1d4043bcfd48c5b643ec50e8918cdd02bebebdb5868f0d9701f476109d6c7ca528b698c79c558fc4"
+     "content": "bfb1b4b98242104803d1a65a1a051d0b8e481fbc987fa2f4b58a610ab459b4d24e8753c515c32a376dd2c6804d1ce2d39624b972a81c68e92481958e1a8a31df"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "/HggWBbTwy8TgebGSX5DBZ24ndhzi93sHUBDvP1IxbZD7FDokYzdAr6+vbWGjw2XAfR2EJ1sfKUotpjHnFWPxA=="
     }
    ],
    "licenses": [
@@ -976,13 +1120,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "7886f28f8d100e0d4d0f3d07056d12e5fdf0acb5672969c327f26d67ec890c59c38fdd15a0fba83e616479a5ebb6efb470a9b9191030a037fe7415972b44d476"
+     "content": "f5dec590a353b7fbb35fda799c083dc07857c70fa0d46daec0e00c4950a8d65f42c6f399a86706e2d97ee51fb5042be27f35637673a2479dc4f623590d597311"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "eIbyj40QDg1NDz0HBW0S5f3wrLVnKWnDJ/JtZ+yJDFnDj90VoPuoPmFkeaXrtu+0cKm5GRAwoDf+dBWXK0TUdg=="
     }
    ],
    "licenses": [
@@ -1003,13 +1151,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "7735cdd3e5750328ce7b6c5c27ce906e8db7dca1ee2c46349e37ff3f62b0f127c953e778e47352d9cb49767127ad66ccf587b678581a0b9323f68b51314e88b1"
+     "content": "3c34452bac02193264b0563654ba5282a74b03ede2b675ad25fa85ebd915bdcca857158153eb4a4a024065eb4e9d7bc1ebbd23485493cd895c4d049aba4a5dd2"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "dzXN0+V1AyjOe2xcJ86Qbo233KHuLEY0njf/P2Kw8SfJU+d45HNS2ctJdnEnrWbM9Ye2eFgaC5Mj9otRMU6IsQ=="
     }
    ],
    "licenses": [
@@ -1030,13 +1182,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "f7e3e7ce64057c414d47d2766834df2461aea528478ceb86c38554bfe241d38e1b8921eb9e6088303fa624799bd87ed8af2adf0445c3babc50e3b80965d08a35"
+     "content": "0b2697f35557aeff0784b10ae6a4eafd7601bf706121ed6584a61879ec6e494514ec7a3e0da0aa6baa99f3f716f69030ec7c4c82f657c8dfdbacb637bac4547f"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "9+PnzmQFfEFNR9J2aDTfJGGupShHjOuGw4VUv+JB044biSHrnmCIMD+mJHmb2H7YryrfBEXDurxQ47gJZdCKNQ=="
     }
    ],
    "licenses": [
@@ -1057,13 +1213,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "43d229b7a6ff70bd8a7fa6f1bb8df6c6351471cbf305cb14abfe0a8bc6be65c0efb36573e14e23995cedfe238a7c5a281179a22d2e0d40f829fc698e9f2f32fd"
+     "content": "b2023cadc3f15cb00e3884aa214f9d91ea67a0871b95733c273b630c47976aecc1614e426b7a0ac4f39ecd9a9a77f4261ab8c5852e430b8dab3626ac8ce07caa"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Core,src/Nexus.Persistence,src/Nexus.Platform,tests/Nexus.Tests,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "Q9Ipt6b/cL2Kf6bxu432xjUUccvzBcsUq/4Ki8a+ZcDvs2Vz4U4jmVzt/iOKfFooEXmiLS4NQPgp/GmOny8y/Q=="
     }
    ],
    "licenses": [
@@ -1084,13 +1244,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "1c92aa28e13ebec857adad9a107a62d93971617ed9f5515892bf84e6bc04bc70bc7885e2c8ef8af64366f2f98da26ddedab039e96ab153efcdf4d2652c65ec25"
+     "content": "4ad1aafd75f13d10d54ee1e892a835403356368fcd087045fbb10041622dd6b7af95879333fcdd4c4a75f772f54aab5dd3021486e4ffec0888cc9290dc7371b3"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "HJKqKOE+vshXra2aEHpi2TlxYX7Z9VFYkr+E5rwEvHC8eIXiyO+K9kNm8vmNom3e2rA56WqxU+/N9NJlLGXsJQ=="
     }
    ],
    "licenses": [
@@ -1111,13 +1275,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "c533f55ba322e925a6bb17776be8e3f46f54a02f39d161b0654a6cd566a1f6bd59c605e17497e3d50a832c99058c70c2bcde36a832f63ece4a8d0616514d3371"
+     "content": "fa38a8cef2083a790ede99d97f8408bacc286416e3f1ee3e453c75d4a91f0dbae19c52d8c127ee5e4234a7fef140804fe9759f66f12c99f08faf3cbdcc8a3edd"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "xTP1W6Mi6SWmuxd3a+jj9G9UoC850WGwZUps1Wah9r1ZxgXhdJfj1QqDLJkFjHDCvN42qDL2Ps5KjQYWUU0zcQ=="
     }
    ],
    "licenses": [
@@ -1138,13 +1306,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "77bf0b3f318a909c2c257010c2c6c927b2c4ec3d7007eac0ca11c701a38317e443490d0d80c8c3164480d438f0d7c56bc4eefa1a52808d152197e1fc34bf19f9"
+     "content": "fd5dc072efe5aa760322715c69d4b983ed4f775f5077ec6b750a90e2dd3c8b87ae3fda961fa5c6a32cfa62575305ae8451fd9bffc700a03f1c2e3ce808601304"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "d78LPzGKkJwsJXAQwsbJJ7LE7D1wB+rAyhHHAaODF+RDSQ0NgMjDFkSA1Djw18VrxO76GlKAjRUhl+H8NL8Z+Q=="
     }
    ],
    "licenses": [
@@ -1165,13 +1337,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "368e40b9d64c9926feb8d5e39602f6cb7fecb470f6213e2ec6a739c87c2413efe736ec7d8db29c68932f729f52c203f80d50fc2fdfcfdce533f269a672f10875"
+     "content": "c5e54a968fd412e4ce2dcc98ebc3c9154fe2d49e2e5c539ce1460cf01a9d8fd4197d90ea5ace8a9574368db629ffbd224b273be242083050087a2bd60fb7d917"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "No5AudZMmSb+uNXjlgL2y3/stHD2IT4uxqc5yHwkE+/nNux9jbKcaJMvcp9SwgP4DVD8L9/P3OUz8mmmcvEIdQ=="
     }
    ],
    "licenses": [
@@ -1192,13 +1368,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "00be3a5ded56062f3936d77898d3ef6ade594ac676b9e8e256aa0a0b2a6bf09df02b47a5039c49dc03781bf438188c335059e0819a07fc30639ebf49d7c20efe"
+     "content": "665dc7c980f6089e8ad472201353a0bac308bc55976603332bf8e568247fbd3c1fc644c9a904ae9f800e50968d2ef02d735ada4616e8fc9c75cb18290a7540ec"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "AL46Xe1WBi85Ntd4mNPvat5ZSsZ2uejiVqoKCypr8J3wK0elA5xJ3AN4G/Q4GIwzUFnggZoH/DBjnr9J18IO/g=="
     }
    ],
    "licenses": [
@@ -1219,13 +1399,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "a1352dc91e17fecf72b6e88d036f451ac342087d2b36663959d9b5e0d08a2e34ccd5c4fd79d552940fab192fe6566bac3ea70fd25ff1f6a3a7317835eaff3b45"
+     "content": "568901ec1c20b98d48692e6f182260177105a4c0be28903805ac3f052d340d6d4b6c6a11f5931b23d10078ff0a70bb654ff606e8bb8c743deec1c1cdb8f36a1d"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "oTUtyR4X/s9ytuiNA29FGsNCCH0rNmY5Wdm14NCKLjTM1cT9edVSlA+rGS/mVmusPqcP0l/x9qOnMXg16v87RQ=="
     }
    ],
    "licenses": [
@@ -1246,13 +1430,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "41a7cdb4d4a6108d336b375e6e7b089032a616d4d2a66c7fe4f2ce8d4456c28cdc3dbdedbd1c73a2c4122fcc7060d33588f8612a2064b1767245213608e8acac"
+     "content": "10c89a7e4a01422839d3ee8dde9fd6b1e8c8504a082573a1209398434ad1436fb2774bb96c969cc1e6079b123483303224de3273f8346f00ed151f2f4f361a4b"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "QafNtNSmEI0zazdebnsIkDKmFtTSpmx/5PLOjURWwozcPb3tvRxzosQSL8xwYNM1iPhhKiBksXZyRSE2COisrA=="
     }
    ],
    "licenses": [
@@ -1273,13 +1461,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "743a0a8b43e70f3df5c80c844df467b6c2c0ad3955015cd4cc222fbc40ec0ecb9cae5df70e5f292091b4e9e3d3253237b46a5ec874bd0aaec5a1cfece0478a72"
+     "content": "471e66567ce59cc86475aece7815d05261264ce114e0c1688ba2551dd51494901fa72dd7a8f74f8e8f0f3dba74af8595f177552f3c06abb4bfce76692197076e"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
     }
    ],
    "licenses": [
@@ -1300,13 +1492,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "bd237f2f5b9a5702ac88b6bde5b62ed921a4174898df131b9537f173c6a54b388fb957c9a63de0795a8718003be49edc66432e2a91558a4cfcd8ba3acba2cb74"
+     "content": "46d1a2bad41924099a8ef43442f06f87bdd52727bce625bd7fdb63665cc5f3c89d2f134ca3894092d3ffe18f62942a5a8acd0b0ced2da68202b7d1ddbfac28a0"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "vSN/L1uaVwKsiLa95bYu2SGkF0iY3xMblTfxc8alSziPuVfJpj3geVqHGAA75J7cZkMuKpFVikz82Lo6y6LLdA=="
     }
    ],
    "copyright": "\u00a9 Microsoft Corporation. All rights reserved.",
@@ -1320,13 +1516,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "1eb0b9057765d3420ff73795fb467ce3c4163c0a02afd3f76c311982e23e8242dc04a00ec62c7fb4b1000070be52f0cd3efe1ad9dd7c94e45e1cc39a80f6becd"
+     "content": "99b252bc77d1c5f5f7b51fd4ea7d5653e9961d7b3061cf9207f8643a9c7cc9965eebc84d6467f2989bb4723b1a244915cc232a78f894e8b748ca882a7c89fb92"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
     }
    ],
    "licenses": [
@@ -1347,13 +1547,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "a5d80d34c6a2df3bf9d56e5aab6ebcb2e8d7532c7b48d744d9b8f5c197168c042b28c159576eb495ba98a29d5dd8633aec923586e2d1c31a3d66a9df17f942e8"
+     "content": "6d1faff84ff227a83b195dae5f0d8ead44a36187e32e438b0bc243e24092db79ac2daa672ad7493c1240ef97f01c7fbe12b21f7de22acd82132f102eaf82805c"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests,vendor/Schneegans"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
     }
    ],
    "licenses": [
@@ -1374,13 +1578,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "a6a2309ff1ea5c59d6e0554ac9baba81987760ad7838e2c65a4819cc375ec230089c23aef3a10ed8bf85090a3c8f5fefd6c2b0bfebe05f9a677a1c72ae525827"
+     "content": "4691c8dec31204844ef0354c557c8748b763e0c581fab0f9aeb3a332d8e87af91915d1b42a510e8c764633057f74d0cbab4e63e18e0a2e30def978c18b220197"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "pqIwn/HqXFnW4FVKybq6gZh3YK14OOLGWkgZzDdewjAInCOu86EO2L+FCQo8j1/v1sKwv+vgX5pnehxyrlJYJw=="
     }
    ],
    "licenses": [
@@ -1401,13 +1609,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "63a2bb9beece0c5986c000bf029258ddcebc46ae163e0a088f818e71e6a0693a30e6d2f3689c03f629ef496cd4f1b48c4dc28e475d356b565a5342d0e52a17fd"
+     "content": "8ff83d17c5db7269cd6eb96527dc138f7f823f63e3c0a58501282dacef029523d3dea42b000c1b8635211de7f7b388b82f86da22b247e443df6e7d6c471fca1e"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "Y6K7m+7ODFmGwAC/ApJY3c68Rq4WPgoIj4GOceagaTow5tLzaJwD9invSWzU8bSMTcKOR101a1ZaU0LQ5SoX/Q=="
     }
    ],
    "licenses": [
@@ -1428,13 +1640,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "2eac8f99cdfcb139d91a2bdab6b27dd7c0e19e8851e12520f88fbda6cfa762b877542d6c45a923a5b25f8912c746cb514fb3bd97e04e3ffcec7abf2fc3ea8f3f"
+     "content": "bf142a52ff5c26ba857054f3b9fa11006ddeba68ecc8efc5115705952471a7f05ff03ed8ed34c2d9a162d203d025c71cb2d368e2c96248df7f4c70870e0216bb"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "LqyPmc38sTnZGivatrJ918DhnohR4SUg+I+9ps+nYrh3VC1sRakjpbJfiRLHRstRT7O9l+BOP/zser8vw+qPPw=="
     }
    ],
    "licenses": [
@@ -1455,13 +1671,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "877d9fefc521306cebde5da43bcb75faaa7b22da9f6e6c801532e3047a8bd77fe435e28e47a2ba1613907bf80ece51e751214060d52ddc9a153c0123151201f6"
+     "content": "ea821cdad2dd3792458c7826e82b1afcd6ca31fcb6534cb0c3454de653bbbb92b474f0bc128e4cc0f8d92a91784072eb840169cbaec2071d4bb9702b95080327"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
     }
    ],
    "licenses": [
@@ -1482,13 +1702,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "e7796b1d32a8cf98c29b05238a2603fe6654af7e1708093e09dd93e5f06b086b3bcc8f79e9c052a2e5a85f9a303baed0038e58973b1629250913f0237398756d"
+     "content": "104465773e527c2836bc97ffc9a1ecb6fb8648cf420f9ac7496ab7e1f9f7a320032cc227ae5439ab091e9a6cb60a9d1e106be99766b0605b1f5a13d2ecfb4b94"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Persistence,tests/Nexus.Tests,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "53lrHTKoz5jCmwUjiiYD/mZUr34XCAk+Cd2T5fBrCGs7zI956cBSouWoX5owO67QA45YlzsWKSUJE/Ajc5h1bQ=="
     }
    ],
    "licenses": [
@@ -1509,13 +1733,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "f65c4314c89ea6aa379494333128c408220e35e09cd9fdc3ae89208fa1edad32d970949fb4d81c2db0fafe25d88f68a9864c20ad96f5a0bb03399c6815991ac1"
+     "content": "17d736c16152ae9860dd7134911f650a8f7fcec864a9ff50db9ffc33ce8ec6f060ff76e8ec23eaa8428699a08b4562562509936ec3a1e6b350c5b1fbcdec1e12"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "9lxDFMiepqo3lJQzMSjECCIONeCc2f3Drokgj6HtrTLZcJSftNgcLbD6/iXYj2iphkwgrZb1oLsDOZxoFZkawQ=="
     }
    ],
    "licenses": [
@@ -1536,13 +1764,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "9e24ed580528bf517bc19180955784bd6f939eabe0e724e6848eebc6662ed94b68caed936c2f6d596a54a4cb343d083996ee6cbe8629080ced363c42a8c14fff"
+     "content": "a5729acb88022ea9b60f4039136a6a7e5c6ba0134eda5b59d0857e8c05429f5478ef42b78fc6c4f58876de58b104eca06366dd231f69d8d6d771485b78533db5"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "niTtWAUov1F7wZGAlVeEvW+Tnqvg5yTmhI7rxmYu2Utoyu2TbC9tWWpUpMs0PQg5lu5svoYpCAztNjxCqMFP/w=="
     }
    ],
    "licenses": [
@@ -1563,13 +1795,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "500c95cdba8d7d9b196ca6f38faf335cbc94c85fd26d32a6cd37ce3baa83bbef9db4850c313ccf05ef283aecd4fc389ec297caa14525392b099aa59ce9b97107"
+     "content": "f839cc35826b865ad45180427a16e2d7797be838192335aafcf3dcfda8b110ca04d7cf1aebf5f300c4adbf875454638d476fe8c44e9b32b388562bde0d558f72"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "UAyVzbqNfZsZbKbzj68zXLyUyF/SbTKmzTfOO6qDu++dtIUMMTzPBe8oOuzU/DiewpfKoUUlOSsJmqWc6blxBw=="
     }
    ],
    "licenses": [
@@ -1590,13 +1826,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "4b51cec6d05b0f86d80ed0367bd587e535fe971a91ad33ef2a3ae3b6d461c671cd36eed863c545a3f2de08feed36aa1303a3d5fbcbecbcd6e6454102da2a7c45"
+     "content": "7290a28edd9634635ad098cf839498d1ad5d437ef3ab66b22b6f4cb2616403d2e3d057bf0dc3d9653bce4133b49a3396f493db4da350ff8b8c1c115dd56e2851"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "S1HOxtBbD4bYDtA2e9WH5TX+lxqRrTPvKjrjttRhxnHNNu7YY8VFo/LeCP7tNqoTA6PV+8vsvNbmRUEC2ip8RQ=="
     }
    ],
    "licenses": [
@@ -1617,13 +1857,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "5cea5bc7fe0245e3b6c18b2adaceab6ef75ab9ce9d9ed1b866fe3df6c1c64c9f3b6f065a157b33164c2a977f8521931cf2450f79a8f7331d9ecc8266a3c6b52a"
+     "content": "445bfd7c9305522e385110a672a43f15acbfb36b5c985c5af540db534f99ceb3a7ddf933a20587ee0527b14edf1b19cb9b167e781bea275ca2b3b77d9a0259cf"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
     }
    ],
    "licenses": [
@@ -1644,13 +1888,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "7e004e584a9b634d76c7b80c7c95387b3833e9d7e125bdf467a61d5b7e61f396687b7f7e6bc60d6c00302f6f6284f7d6a29a60e408efc8a3730f5a02be5a96c0"
+     "content": "518871337537a3fa204530d70265b8fdcc81be29de8c8871b6a20526982372cc4f56e218e552e0c6cf3778fb8e05f341bbbb7f59e85317ec3810be6c7620640e"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
     }
    ],
    "licenses": [
@@ -1671,13 +1919,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "e7734e49467552cfbdd529b4b829088af87f93b8cea30444ad94f6b085b03c537d98b52f7719c4eab4b8b16a38db9e7e45dd8c594485fa3d0d3191c3e8291ef9"
+     "content": "712925fbacdfbd34c5d7c06bce5b2ae19c5062dcf4000aa57ec2c446b4b6cd6827c58153027e1c6090ec264f0997b347f4459995c88c21db094c4d9240ca95a5"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "53NOSUZ1Us+91Sm0uCkIivh/k7jOowRErZT2sIWwPFN9mLUvdxnE6rS4sWo4255+Rd2MWUSF+j0NMZHD6Cke+Q=="
     }
    ],
    "licenses": [
@@ -1698,13 +1950,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "87d477ce48202575f12b93b8b51d4895eebaa2a05c1ab2b7d07385e1d92ee007e5c494d4facb8315422104d025dfdff0d73d3cebc791b3938e299950688b99fc"
+     "content": "83adcb3a9572b1667114dc7b6585734f604cd43ac6ff1cac41af1c08bee6fb46c7db02d6a1414783fb5d2fbd096f58b495f17d90663a5cbb40b4b5662a4b558a"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,tests/Nexus.Tests,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "h9R3zkggJXXxK5O4tR1Ile66oqBcGrK30HOF4dku4AflxJTU+suDFUIhBNAl39/w1z0868eRs5OOKZlQaIuZ/A=="
     }
    ],
    "licenses": [
@@ -1725,13 +1981,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "4b11c1de7b8dae9a6d564faf67f17eece1c4a681d420a28c974d9b52660742bd6bfa095b650c6cee946db1fe0434edbd4d59b64c7dc011e7a9d9f25ccbdda863"
+     "content": "45a6b5446faa06612e90974bd7d542d9a1480c0583c0237e8732ffbceff1b70a6e12c23792145e7613bd00041bda26745b83d73008ee71a46da5c7a40a4568d3"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "SxHB3nuNrpptVk+vZ/F+7OHEpoHUIKKMl02bUmYHQr1r+glbZQxs7pRtsf4ENO29TVm2TH3AEeep2fJcy92oYw=="
     }
    ],
    "licenses": [
@@ -1752,13 +2012,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "66cd38999fdd42d68543e86940d0ed8a306cfba68cf63d9f40fa7cccd6537e1f036e854d36fed2c3a807d34853f8f55c021128ce57d3fa7e7d4af9ba520f1138"
+     "content": "60360c2df290564522f91cbcc0ade2ab3b81a4712be69daa2cd22f39f7b47006708fa13dc7f07fc78aa667736ac243456ce183a7ed47fef20b05013d74a07ed1"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "Zs04mZ/dQtaFQ+hpQNDtijBs+6aM9j2fQPp8zNZTfh8DboVNNv7Sw6gH00hT+PVcAhEozlfT+n59Svm6Ug8ROA=="
     }
    ],
    "licenses": [
@@ -1779,13 +2043,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "c7aa6728dff53925941a8e4f1c7beee9ab5a2a11df52600464c7e3ae5bf217bcbb6ce21d3978445c30c73a8e3b2dfcd2d9030efac8dd821330afb8639544f2e1"
+     "content": "1ae25c30c00b8d88beeddad1aebd3b718c71dd9eaf68e97fc9e611d2912738842d7ff394dae835c6070cafe55e776dea6b32c001f2273610c8bb916722d7c303"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "x6pnKN/1OSWUGo5PHHvu6ataKhHfUmAEZMfjrlvyF7y7bOIdOXhEXDDHOo47LfzS2QMO+sjdghMwr7hjlUTy4Q=="
     }
    ],
    "licenses": [
@@ -1806,13 +2074,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "5726e968e41086a13ab221e9a4c92d8df181c35182c2f0aa8ae7ea98ff05d678fb7d350db56df92ce12ddd465312c1027e8f842c097ff68f67271dd4f758bbbc"
+     "content": "43f7dccc73b7e7b7ea4e7b503d9052c21b2d1c271916f82a3b006790efa584cc92da96010ed5f27d141b94add261737c1971ce109ce334ce53af5db3a7bddce8"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "VybpaOQQhqE6siHppMktjfGBw1GCwvCqiufqmP8F1nj7fTUNtW35LOEt3UZTEsECfo+ELAl/9o9nJx3U91i7vA=="
     }
    ],
    "licenses": [
@@ -1833,13 +2105,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "d7560cafb16701b2fcddb4265719616c8287bd22f18cef350f5d848f440c4865cc0d3c4d03d31339ae0c431c78de7bf97a5fde7ee3c7c33cab8fa6b985ada0ba"
+     "content": "97a1d09bf372e13ca01fb7715294e3f46f56a22206090b9c788df337681706b2a14b3d92a5be499716fda40449ad23dbc72496eb9848cbd92aeaed576465398c"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
     }
    ],
    "licenses": [
@@ -1860,13 +2136,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "3a618f3217ffc670fcfc76749acd71ef1485cb3fba7ba9af782aa1bb4122a0c15060a24cdf9fd954b2e8f85201e4aa6cae5aa133f8ef60760f031bb8e5838d1a"
+     "content": "09a8af61b3b5c809ed160938e8f58e195aa5d36ce643a581fffae6f424deb155473ba3b57567d014776346101c31c323572e7360637010cec11e59b6a377039e"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "OmGPMhf/xnD8/HZ0ms1x7xSFyz+6e6mveCqhu0EioMFQYKJM35/ZVLLo+FIB5KpsrlqhM/jvYHYPAxu45YONGg=="
     }
    ],
    "licenses": [
@@ -1887,13 +2167,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "31b0149d3790e960fdf5cb4076b8f90903b623ba1a6b1d0ab767957564948f46d83fd11dd3bdbafacedd2077b8fadaa1a6620d5bf75c3edd2636d73bda8f84d3"
+     "content": "6f0b0a12d1a900c039f5d85b7cb15ea2880f5d845db81313935f542b7cf2a71fdffb0241452746e56a5c09b756e18974933b7250ae248814dcaae0310a57e90b"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "MbAUnTeQ6WD99ctAdrj5CQO2I7oaax0Kt2eVdWSUj0bYP9Ed0726+s7dIHe4+tqhpmINW/dcPt0mNtc72o+E0w=="
     }
    ],
    "licenses": [
@@ -1914,13 +2198,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "260154b30bb69a0ad2c1c7742911760277de13955b30481c89c9b13c3d60db25f2a263c81db9d7df095d04d1cf3b3cc3d14442d5627fa4ed7299f8b78a6670be"
+     "content": "3d5dd581068daebd0b4fe82f577ff3dbae577648cd322124f195c2b8971dc05ac545c9bae38df5a31eef6e7e794026a8426675f330aa87ae77436c515006ce49"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "JgFUswu2mgrSwcd0KRF2AnfeE5VbMEgcicmxPD1g2yXyomPIHbnX3wldBNHPOzzD0URC1WJ/pO1ymfi3imZwvg=="
     }
    ],
    "licenses": [
@@ -1941,13 +2229,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "cb70821868c83b6ea337035ef835c79edf0c78f08350f2d1273ffe2d27a2d9f37ed1383bc84244fe3cf6871bbd86983264d41b398765ddb030ab5347b6c9b845"
+     "content": "5461d6afe6a66c57a0da98434f3591636546702f8a4d4a0048cebf21d0459956d318037a97d8bafc4cdb24456359bcadf781a4e2ec1a50184ea0368363f9582b"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "y3CCGGjIO26jNwNe+DXHnt8MePCDUPLRJz/+LSei2fN+0Tg7yEJE/jz2hxu9hpgyZNQbOYdl3bAwq1NHtsm4RQ=="
     }
    ],
    "licenses": [
@@ -1968,13 +2260,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "9cac126afbf4c39ac317ba6b49e7ea0153c3713caaadf6712853157edb625cf7e6eb655d03fd5df9bdcf8426695b8c4eee35dccd70f08d0756803d731acbccf3"
+     "content": "7a069056d9194000893638eec80ca018d0387aa17e94928d6d00896e52a97bab489b0ab1358321821a933d0035a2853df0967c7d702df2bd26b8a4c59a2c73ea"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "nKwSavv0w5rDF7prSefqAVPDcTyqrfZxKFMVfttiXPfm62VdA/1d+b3PhCZpW4xO7jXczXDwjQdWgD1zGsvM8w=="
     }
    ],
    "licenses": [
@@ -1995,13 +2291,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "28af928cd4ae29d3fecdb6af7a4b9b8bebda79bd49a3893ced917a08c9155a3afa46327073ca5e56d9a0cd75c320ccb8642dd9212ca4de5958deaeb92123a405"
+     "content": "f8fbce89cd3fee8d46e7e4c965cb92acf93b04c9ecafcc9e91a66b380e8617edba86aa2526e7d651f545b96bc5cc829fc78b49698e5c76eedfb4753df2c25d54"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.Wpf,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "KK+SjNSuKdP+zbavekubi+vaeb1Jo4k87ZF6CMkVWjr6RjJwc8peVtmgzXXDIMy4ZC3ZISyk3llY3q65ISOkBQ=="
     }
    ],
    "licenses": [
@@ -2022,13 +2322,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "e96e2a657d17ec517e3c733d29a6b966c4cb706240cc253b141e138f2d6f4e0dab5081230ea8a3593b69cfcbd8ea007365a1beb43d3f10a5321a77eae9dfddfd"
+     "content": "77032c8848d87e4be7d86386ab0a47e0e7c05e81d996382d774839de474a1a6fc101de85cde00d47c7ebb708c0d8a714680fb90db2c8dd0a40e3e33c416114a9"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "6W4qZX0X7FF+PHM9Kaa5ZsTLcGJAzCU7FB4Tjy1vTg2rUIEjDqijWTtpz8vY6gBzZaG+tD0/EKUyGnfq6d/d/Q=="
     }
    ],
    "licenses": [
@@ -2049,13 +2353,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "e0e74d8360eed64be6d1be2d484ae4038c1f1f7d989a052a7922f37a493a35d091eb56eb0a9e2fb6d4c99747a964cc1b469a57bb2fe363ba55d16b4fe329a77d"
+     "content": "876ae0f2488bac2e8ed9461a49fa20f731b74ddcf4e2f1960791466cd2c945ee92bf26b7133580ac5c08a9b5b41711ff136c889183c6a9c15b443809f1472337"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "4OdNg2Du1kvm0b4tSErkA4wfH32YmgUqeSLzekk6NdCR61brCp4vttTJl0epZMwbRppXuy/jY7pV0WtP4ymnfQ=="
     }
    ],
    "licenses": [
@@ -2076,13 +2384,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "9cfef12520d2a9192d57890477492be27d31873245b908e1ecbfc082b281dc2e102b94c0ffc362989993975a209e0be75e7daf8a51f61e4fa478122fba819608"
+     "content": "8da7c9f8f4ad18e84f0b31ab0c8ff1cd8a8fd8e01076690006b9d23ca8d3869583c37ce173db3d7bb00229781e49270050219ed8de1d3f6cd9dc0ba83ba9c524"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "nP7xJSDSqRktV4kEd0kr4n0xhzJFuQjh7L/AgrKB3C4QK5TA/8NimJmTl1ogngvnXn2vilH2Hk+keBIvuoGWCA=="
     }
    ],
    "licenses": [
@@ -2103,13 +2415,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "7ff9deaa28e8569825fcf72b5d878b35f082dadef85d821c687bed49a177cda21d27785fe70af0442f60cd82d71d12e0fe3e0346c087130f2b96ec7f74d87b5c"
+     "content": "4eed1024e164abf6c20069819f68a51e075cdee1838a8077e956524f1f58af042abf32d9da4e5568f60b4aec7e3fdc35d0b1207eee9357a15c3fd7f0ddf10c81"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "f/neqijoVpgl/PcrXYeLNfCC2t74XYIcaHvtSaF3zaIdJ3hf5wrwRC9gzYLXHRLg/j4DRsCHEw8rlux/dNh7XA=="
     }
    ],
    "licenses": [
@@ -2130,13 +2446,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "7308909b2f7965de362b890ccc3b7c1a45cd2875839116482326f732d791ae024ab9b1f60cc03a558dc9885791fb5850ee2df50a4f9d632b7cc14904959fcdad"
+     "content": "b0bfd06fb8afe3e050cc2aa2dc6e23d0a2413b63babdec47905807fa711d4e828db76232e17c01c8d844ea8d79f64e33fee888794c687077f686a135f3ee4384"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "cwiQmy95Zd42K4kMzDt8GkXNKHWDkRZIIyb3MteRrgJKubH2DMA6VY3JiFeR+1hQ7i31Ck+dYyt8wUkElZ/NrQ=="
     }
    ],
    "licenses": [
@@ -2157,13 +2477,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "704c7e5e6d1934fb2ea184c5c1767aa91b2dc1743bbc98db6f78d6ce8e6ce7121e120a530dd7e25234e02b71a5eb5f265a06fbf869fa56de694f4ed1c450b6f1"
+     "content": "2355ebf295614a1e4231c83954196f1b6195488553dbfd6e9997e9f833701d83e48c90fe2e420d1cf7a018d29ed07b972b9693825d2bf285483e7882c9b84d40"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "cEx+Xm0ZNPsuoYTFwXZ6qRstwXQ7vJjbb3jWzo5s5xIeEgpTDdfiUjTgK3Gl618mWgb7+Gn6Vt5pT07RxFC28Q=="
     }
    ],
    "licenses": [
@@ -2184,13 +2508,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "901db5b0dce52a04e3dd5fcb6619d32c5b958a218ab648941b619d116fb3de375e52d468c6a0415ebcb332acb4a143b2e627415b6a40e9b87e88b19a8fe19384"
+     "content": "faa71a5d7eddb87bcb0d1ac37691345ba4a8fc23e3f266fb4125bd88f68307fa6baeb025994e15b4f738ad89b3038bdf2ce81aa701d823be44d478f06ca059aa"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "kB21sNzlKgTj3V/LZhnTLFuViiGKtkiUG2GdEW+z3jdeUtRoxqBBXryzMqy0oUOy5idBW2pA6bh+iLGaj+GThA=="
     }
    ],
    "licenses": [
@@ -2211,13 +2539,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "fd477b1187699c1189ff1ec376a545109390b4471ff6bb03ebfd62c9404935f861b3c2658d92dec091e9d5c5ebd4354269659cf6349621ce20f90a4c72dff6d8"
+     "content": "a1d61c08e02b0a407b173009624e9d07112e6d123b1d1a9a3201ce3b76397039354aa6fefa669e21e8f60b590f14f4a41f9bbe3a57a8bb244f823434c100248e"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "/Ud7EYdpnBGJ/x7DdqVFEJOQtEcf9rsD6/1iyUBJNfhhs8JljZLewJHp1cXr1DVCaWWc9jSWIc4g+QpMct/22A=="
     }
    ],
    "licenses": [
@@ -2238,13 +2570,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "a41b9bba49265c3f5ee09bb4d386c41cbdd31399986a138d095c2b2796feeff723f2c9926361f9b0a4f251189517511f5f9e723912b24f24377402c0e724d396"
+     "content": "2ea8e2b2aa1bac0a578c1c565a67ca8bc00ad3182470d69a918ab88049c518bcc2fffc2be40486b791ba748e9dd4e779c6bd30bb044bc608e533da0c4314ea19"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "pBubukkmXD9e4Ju004bEHL3TE5mYahONCVwrJ5b+7/cj8smSY2H5sKTyURiVF1EfX55yORKyTyQ3dALA5yTTlg=="
     }
    ],
    "licenses": [
@@ -2265,13 +2601,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "f8547a4afa59c9aeba5afdba31510ae25da09e37d99c1554cfaef979a4dc310fca580cbe18c68fca145a0483274097f981fbaedf1d6a81e033a6678590e3c607"
+     "content": "0d19ab87734b2736571149dbbbf240b70cbe1772fd10fa83de7371573d9ff6656fca7a897f5519326ee41aaccc4bb22b3f6ed2a44aee2a97c5df09a42fa4d070"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "+FR6SvpZya66Wv26MVEK4l2gnjfZnBVUz675eaTcMQ/KWAy+GMaPyhRaBIMnQJf5gfuu3x1qgeAzpmeFkOPGBw=="
     }
    ],
    "licenses": [
@@ -2292,13 +2632,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "11ed579ce48a81e24605c9ddecb2cb9325c46c4fc9729437a5495b3d7aae825d180f9e6356e6e961e6f319823e8a5ae704b091895d0147cdb66f65e67ab20a1b"
+     "content": "16fe794d7d2c5766ea2419492332ede74845e03e2a5e78341e650c3ecddca69b526fdee3765c3ef96b5d98b4d7cef1042d7056a78dc8309b52ad9d6ed460ee39"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "Ee1XnOSKgeJGBcnd7LLLkyXEbE/JcpQ3pUlbPXqugl0YD55jVubpYebzGYI+ilrnBLCRiV0BR822b2XmerIKGw=="
     }
    ],
    "licenses": [
@@ -2319,13 +2663,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "53e66bd4ab810c8230811da04cc15b040b64af85a729d117c669273dadd7f10cbaa028b8f8c4d19aadb399387bc315d05d376685f5e0dadcb2ec3b951ed07ec5"
+     "content": "eb7379b63349967cd992187b9cd3763c7dedb63c52671cb069b398008b9dc56f0dc5a36b0354907974f6a9b2493a933446f990e845dc21a86fff27e62eb035a6"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "U+Zr1KuBDIIwgR2gTMFbBAtkr4WnKdEXxmknPa3X8Qy6oCi4+MTRmq2zmTh7wxXQXTdmhfXg2tyy7DuVHtB+xQ=="
     }
    ],
    "licenses": [
@@ -2346,13 +2694,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "f724e087764a0814c610ee184bbea0fcad79b36a9275e1190ea5ad7a2c543de46c113b2e054c143c5dfd164dfd38f95183086a12e86d1f2d477fa0523844df02"
+     "content": "5db92856aa6b0213ae508adb8ae0bc397222e072c75132f381e330ab84c9e4be5840c8c89f992903c056e8d3cc51424fd85d53f4fce192f9dfbfd4f7a6ba541d"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "9yTgh3ZKCBTGEO4YS76g/K15s2qSdeEZDqWteixUPeRsETsuBUwUPF39Fk39OPlRgwhqEuhtHy1Hf6BSOETfAg=="
     }
    ],
    "licenses": [
@@ -2373,13 +2725,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "d20c6a519610d53d68e55ce0c8430a8923ca26d3db95e1769db8d96b940a650bcf81296b6452fe16b5b82f2c08936b1c3a95eef9577932ff0018657bb2585858"
+     "content": "8c0c4950abadf451b22f86db6db8607d3f8c67f8f132f8a699d9675d8b34356dafdd1db241581b2caaf167d651b7bdf823a81af98066fda4f1279ce636117377"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "0gxqUZYQ1T1o5VzgyEMKiSPKJtPbleF2nbjZa5QKZQvPgSlrZFL+FrW4LywIk2scOpXu+Vd5Mv8AGGV7slhYWA=="
     }
    ],
    "licenses": [
@@ -2400,13 +2756,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "ed4dc75b427301e83d3d669805cc962c532ad9149ec6027cb95091dc4d9054927f2199d14f4c18461c84c77cc149b298ccddca13a30389177a08de2147b624a8"
+     "content": "bf37022fa056be5dc93324b70a443c81470e2b256ca1105682f2b12536226141f74007ec3e0af95f93d189813d86b07a18dbd18f257b1cfb18a84f441dc248de"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "7U3HW0JzAeg9PWaYBcyWLFMq2RSexgJ8uVCR3E2QVJJ/IZnRT0wYRhyEx3zBSbKYzN3KE6MDiRd6CN4hR7YkqA=="
     }
    ],
    "licenses": [
@@ -2427,13 +2787,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "aa71235e521acf169102105eb7412ea56a0943d3cab178d386930a18ffd9b028d980711bfb3b3dc1fb7cdb0636ece6a0c8f38283d0f88491d62ade4b4db24d66"
+     "content": "6dc1ec1cd957260f4e1dd4c7f9da869e47ff245f47815c87ea60f302080d36fcbc08742ce326b14f8667cc3b7aa500d7744d493103f66e7d7e77fb3e1be62db2"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "qnEjXlIazxaRAhBet0EupWoJQ9PKsXjThpMKGP/ZsCjZgHEb+zs9wft82wY27OagyPOCg9D4hJHWKt5LTbJNZg=="
     }
    ],
    "licenses": [
@@ -2454,13 +2818,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "2f581c38be6471f79eba32906ea266a5e4cbb13d1ce8379a27dc3a3d8f6867efd6112cb26be663ed2b4a82e5d1e63f77a37a3ce858dc374e72b9fa680b3ed1da"
+     "content": "1d49e9ccde66946699bc7e9274687008560659f2265113eab1a629d4f3f2c27ac41205b6150884c87adc4a7f1a6935fac28e2b1f0ed035bf2019077c6edc35f9"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "src/Nexus.App,src/Nexus.Platform,src/Nexus.Wpf,tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "L1gcOL5kcfeeujKQbqJmpeTLsT0c6DeaJ9w6PY9oZ+/WESyya+Zj7StKguXR5j93o3o86FjcN05yufpoCz7R2g=="
     }
    ],
    "licenses": [
@@ -2481,13 +2849,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "a68b7523860ec655a321be639b0bef40d6d3ad9de5250fa35069068d613784414cd25e603a70564be1f7aac7b1ebcb3970ee7683ee38be91b3840b7ee36bf02a"
+     "content": "3ca26b8b97f4a8440f16f818e82651f571bc2513a5592742fd960b9240d0b880fef84827fb25a307e61fe7b019f14e864653fbcf7dee0d0e3faf90593deaf624"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg=="
     }
    ],
    "author": "James Newkirk,Brad Wilson"
@@ -2500,13 +2872,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "3ad14c1cdf32a887183fdc1c548809aead3501f4f18a38c0a950f2fd6790552cab0c2d51cc159e40fced2f8f43376b325d16a1f136277ef934df9b3b2fde4465"
+     "content": "632f6d380cd59dc1356af0361ab389a14c53993e9f40939cab1b20f5fe773b1ed8ed5fff06d438195f7383baa7a8ccf2cf299a6eb889e7948629bd4729b3ce38"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "OtFMHN8yqIcYP9wcVIgJrq01AfTxijjAqVDy/WeQVSyrDC1RzBWeQPztL49DN2syXRah8TYnfvk035s7L95EZQ=="
     }
    ],
    "licenses": [
@@ -2527,13 +2903,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "cbfa7121068bbe4fe4c40a039195bd1a71cb084ab3c25e535b4bed5f7a707b24298e2cc1f72dc35e16fda64c36746794aa12e3b31bef24cd64f3d268c14eb3de"
+     "content": "2b920edbd64d376c9d7b3da38654d1b11db4ca5a7f79032b320a289df229bfd73db1604de8c5d120f196c6fba8b688ee493dc7814f5efd7ee5e3f56238b3c1bf"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "y/pxIQaLvk/kxAoDkZW9GnHLCEqzwl5TW0vtX3pweyQpjizB9y3DXhb9pkw2dGeUqhLjsxvvJM1k89JowU6z3g=="
     }
    ],
    "licenses": [
@@ -2554,13 +2934,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "fcaab6f1f084ecc8ce578d982d5440273445d16984aac99f966d1c7e93231adcd0da5479998563d7f8b463cb8300e2dcce42f7fe302baf07a17cc0f462880c00"
+     "content": "c1fab008a0214961b2f4ffdd3ea0c64880673d6dec509e3d3047dc4ea345fb90602708f0b476fd484eda8d866e47cca64ddf1dc31a041a79491e27a36e00eff7"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "/Kq28fCE7MjOV42YLVRAJzRF0WmEqsmflm0cfpMjGtzQ2lR5mYVj1/i0Y8uDAOLczkL3/jArrwehfMD0YogMAA=="
     }
    ],
    "licenses": [
@@ -2581,13 +2965,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "062004bea1afca67b5f70134c1329d0031fe365a18aa292253499c9e688dc97685f47c87984eacaffdc30b9be706482c59a13ac8fc96b332923d202959d45579"
+     "content": "72fdac3b7eea26421b04bddf5c3227dc43d0db32bc2d0e8590c24d9e7d7173d9fc9a8de293451103831f50d0a6c030c2c7cdd9889791ac9d32d7291ab288cd26"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "BiAEvqGvyme19wE0wTKdADH+NloYqikiU0mcnmiNyXaF9HyHmE6sr/3DC5vnBkgsWaE6yPyWszKSPSApWdRVeQ=="
     }
    ],
    "licenses": [
@@ -2608,13 +2996,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "91fdec8b46139f66bc27c79935bfb3169c1fa32bc8ad0ee2bcd939658039cae624d5b12d31ee03c49d8217faac4609849c3afb3275b59b1ca505a1d3678a84ac"
+     "content": "4b46be8e6205fc3ada2ae27e15f59ba97330be970ac633f719dad0cf3e69af7198b60208d977c374086453fe55216a96a27d91e90df55fff6c4c6694fa4a0369"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "kf3si0YTn2a8J8eZNb+zFpwfoyvIrQ7ivNk5ZYA5yuYk1bEtMe4DxJ2CF/qsRgmEnDr7MnW1mxylBaHTZ4qErA=="
     }
    ],
    "licenses": [
@@ -2635,13 +3027,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "c8c6fabcc112952ac4dd67e3ed5e9c8d0dd2e135dd5e946a61e344237cec5f7d6e4ec18c263130ea80f9179bb57079cca6d8e11040a79994ac3f107a0a16470d"
+     "content": "222768052ac6c3f2a15b366c29721c4ada218ffa111598b36d6794bfed213852de30931e8125b942818dce68d0b85f01b91b42c8f410ba459261d3679df3c090"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "yMb6vMESlSrE3Wfj7V6cjQ3S4TXdXpRqYeNEI3zsX31uTsGMJjEw6oD5F5u1cHnMptjhEECnmZSsPxB6ChZHDQ=="
     }
    ],
    "licenses": [
@@ -2662,13 +3058,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "b4a8bb7524f03f89b99bd7973ccd8899ee0a9fbc4d7f8c78cd3f6c74b3bf1b88595674024623135a8499a88fe961355e236ee83cfa8704a608fc38c9f46b1880"
+     "content": "6ffb6f37d917b54777c124986c2f3421ceb2fdd62561b352bdab588afef58a8ccf857a8ce0468eb87ba3908261f396fec18e9d81fdb993d10d4b2f2337a9a5bd"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.UiTests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "tKi7dSTwP4m5m9eXPM2Ime4Kn7xNf4x4zT9sdLO/G4hZVnQCRiMTWoSZqI/pYTVeI27oPPqHBKYI/DjJ9GsYgA=="
     }
    ],
    "licenses": [
@@ -2689,13 +3089,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "04f72206086010468937f246d3441f0980df11f9cb81085f9d8132fa3d62ce878754d61de7edd69bc189e89818cac3a1a413d8184fac6dfef926dad173b8eb74"
+     "content": "0a1abd3fa034e80012f33d59e5172b1e8d8c35df57f3daea5982b8f9ddac12fff61b4b2c7585820077b1895b6c020aa71e80591fb51abe1d99c08275c3573e7a"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "BPciBghgEEaJN/JG00QfCYDfEfnLgQhfnYEy+j1izoeHVNYd5+3Wm8GJ6JgYysOhpBPYGE+sbf75JtrRc7jrdA=="
     }
    ],
    "licenses": [
@@ -2716,13 +3120,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "1e3efbe4f107e864db6e0d307ca46f1b684db290c2bd31fd8ab5e11f8a885a076b392575b1096a3e27be0cebc57a282c160d9fc5233764069a08342cf8aade14"
+     "content": "a0fd19a2858c335f0eb5b6a246cdf1fd9b567484a3e60edc736acfb7cafa04b90e874b485a22c4bf2377469b1aff7658596c35282859f1d20137b913996ab0fc"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "Hj775PEH6GTbbg0wfKRvG2hNspDCvTH9irXhH4qIWgdrOSV1sQlqPie+DOvFeigsFg2fxSM3ZAaaCDQs+KreFA=="
     }
    ],
    "licenses": [
@@ -2743,13 +3151,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "19ae5a03609af64b73fb9937839ba4cf07dec70a2ac0352957acfb6ad48452faad77a26ec9b5355e8a47aa0d6815defc41d4df660644f61e6c1e93b8a98222e7"
+     "content": "457a8f4ef036556d0181bb56d54a45950efc6bbcb69eddbec341f0972ac086418ce6bb48655435bfa987ddc0cd5b97d97e26b0d57a589455c4248c54404b164b"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "Ga5aA2Ca9ktz+5k3g5ukzwfexwoqwDUpV6z7atSEUvqtd6JuybU1XopHqg1oFd78QdTfZgZE9h5sHpO4qYIi5w=="
     }
    ],
    "licenses": [
@@ -2770,13 +3182,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "b2b63ccffa0c3ef87fb7c6b1b4ed83c2b1da8e114c1fbb67a8a8a576f62b55021f2028bc7ce9f7c880569153c072b2a61ccc2f5d127f5ec40cdd5311e833987d"
+     "content": "dbd2bf9a1557ceba2ee86994eafc086f895691c97c03a125176dd2dc1cb497e10383022ff014fa8a30171d7446c794795b97deed16ea70562768151a0a4dc3a2"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "srY8z/oMPvh/t8axtO2DwrHajhFMH7tnqKildvYrVQIfICi8fOn3yIBWkVPAcrKmHMwvXRJ/XsQM3VMR6DOYfQ=="
     }
    ],
    "licenses": [
@@ -2797,13 +3213,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "3b8d5a03360a053e4f5aa0136b5a04595342c84532a45438bdae8ad24cf7edd76e57710acd734c695d949c486e7f353809c7b5237de0834a25752f2d18be48d0"
+     "content": "a1af2350710cb1571cf31af92bdfd2a835add5e90bcc132adbb1e11eca87cc1a3f0382d2a4ac6e8fa82e0e51f4d77ffad71802a9a6f25de936bf2280750104ed"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "O41aAzYKBT5PWqATa1oEWVNCyEUypFQ4va6K0kz37dduV3EKzXNMaV2UnEhufzU4Cce1I33gg0oldS8tGL5I0A=="
     }
    ],
    "licenses": [
@@ -2824,13 +3244,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "fe19079100b31abba07a53807a1a6b9bb44859db1415598855a0fa8c31fff033460b299394a28f4db1a8903e5ccdb01fa9f7b1e3b9813f4b1bd336c7630acefe"
+     "content": "226d0ba70448f5345532d159340ca70e0d4b08b766ffc9c97aee33f86c7715aaf3a916a610322db805afeba56fc1323480adf7f125b8a960c51fba4f266aefb0"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "/hkHkQCzGrugelOAehprm7RIWdsUFVmIVaD6jDH/8DNGCymTlKKPTbGokD5czbAfqfex47mBP0sb0zbHYwrO/g=="
     }
    ],
    "licenses": [
@@ -2851,13 +3275,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "ba558e752bc293e6cf5e28c967bddbb61f4dca8387b00b3564ebda9986c2903e0334b5ff05ddbd55ed99354c016cad0ca9f2185971d9562cbf1caadd102fe2cf"
+     "content": "db9f10495a9497a07232e3739fcafe3adb923f097314f2ef6bc1da0e85eba69353f8618136e0274a45ef9992fe4b2232a82f626d5df8ca0124039c6cae66c2fe"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "ulWOdSvCk+bPXijJZ73bth9NyoOHsAs1ZOvamYbCkD4DNLX/Bd29Ve2ZNUwBbK0MqfIYWXHZViy/HKrdEC/izw=="
     }
    ],
    "licenses": [
@@ -2878,13 +3306,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "2fee3fe32d14a9c83cfddea17e7c619f08788fd15a7942ef79f4f0ae4df4aebd68e27fef74f7f2510f24d32cc7f15271edb9851240dd7117dbb5b8c41e569870"
+     "content": "9612f4811fce910665551ac371386b7460bc118a39d78892c357093f92aaa9ea1a5dc21e2f939ae3ff0d599c9c62749a2f95871226e60afa2a9807eb26bbf7d6"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.UiTests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "L+4/4y0Uqcg8/d6hfnxhnwh4j9FaeULvefTwrk30rr1o4n/vdPfyUQ8k0yzH8VJx7bmFEkDdcRfbtbjEHlaYcA=="
     }
    ],
    "licenses": [
@@ -2905,13 +3337,17 @@
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "4e55d00629cadf92e938f28702a6cb638c6511e9fd4c169f8ecd15e4a9c0e3066ca102d02628ab091e026c85ef387f0dce45b861e24a3f93ff067ae8766d21f5"
+     "content": "dff6b254f0bb35059010d4794446ce81762c6e1a09b26a67c506b9a4ee25c5b8c66dc90eb3ada7b26e242c4af373c9e0ed5e57cf4f2ec158cca9a6462625c2ae"
     }
    ],
    "properties": [
     {
      "name": "nexus:projects",
      "value": "tests/Nexus.Tests,tests/Nexus.Wpf.Tests"
+    },
+    {
+     "name": "nexus:restore-contentHash",
+     "value": "TlXQBinK35LpOPKHAqbLY4xlEen9TBafjs0V5KnA4wZsoQLQJiirCR4CbIXvOH8NzkW4YeJKP5P/Bnrodm0h9Q=="
     }
    ],
    "licenses": [

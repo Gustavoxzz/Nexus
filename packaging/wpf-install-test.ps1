@@ -82,4 +82,5 @@ if ((Get-FileHash $historyTest).Hash -ne $historyHash -or (Get-FileHash $setting
 $hash = (Get-FileHash $setup).Hash.ToLowerInvariant()
 "$hash  Nexus-Setup-1.4.0-x64.exe" | Set-Content -Encoding ascii "$setup.sha256"
 Write-Host "SHA256 $hash"
+Write-Host "::notice title=Internal Inno x64::$hash $((Get-Item $setup).Length) bytes $((Get-AuthenticodeSignature $setup).Status)"
 "Windows x64 · instalação, ACL, atalhos, navegação, atualização com instalador oficial 1.3.0, reabertura, desinstalação e preservação OK. SHA256 $hash" >> $env:GITHUB_STEP_SUMMARY

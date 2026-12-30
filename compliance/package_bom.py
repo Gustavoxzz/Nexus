@@ -8,17 +8,22 @@ def digest(f):
 
 def create(root):
     bom=json.loads(Path('docs/compliance/sbom.cdx.json').read_text())
+    proof=json.loads(Path('docs/compliance/origins.json').read_text())
     runtime=json.loads((root/'Nexus.runtimeconfig.json').read_text(encoding='utf-8-sig'))
     bom['metadata']['component']['properties']=[{'name':'nexus:commit','value':os.environ['GITHUB_SHA']}]
     for framework in runtime['runtimeOptions']['includedFrameworks']:
         name=framework['name']+'.Runtime.win-x64'
         version=framework['version']
         bom['components'].append({'type':'framework','name':name,'version':version,
+            'hashes':[{'alg':'SHA-512','content':proof['sha512'][name+'/'+version]}],
             'purl':f'pkg:nuget/{name}@{version}','licenses':[{'license':{'id':'MIT'}}]})
+    approved=json.loads(Path('docs/compliance/payload.json').read_text())
     for f in sorted(root.rglob('*')):
         rel=f.relative_to(root)
         if not f.is_file() or rel.parts[0]=='licenses': continue
-        bom['components'].append({'type':'file','name':rel.as_posix(),'bom-ref':'payload:'+rel.as_posix(),
+        sources=proof['origins'].get(rel.as_posix(),[])
+        if sources and digest(f)!=approved[rel.as_posix()]:raise ValueError('Unknown bytes: '+rel.as_posix())
+        bom['components'].append({'properties':[{'name':'nexus:archive-member','value':s} for s in sources],'type':'file','name':rel.as_posix(),'bom-ref':'payload:'+rel.as_posix(),
             'hashes':[{'alg':'SHA-256','content':digest(f)}]})
     (root/'licenses/sbom.cdx.json').write_text(json.dumps(bom,indent=1)+'\n',encoding='utf-8')
 
