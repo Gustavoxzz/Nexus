@@ -7,6 +7,7 @@ Write-Host "Inno compiler $((Get-Item $compiler).VersionInfo.ProductVersion)"
 & $compiler /Qp packaging\wpf-setup.iss
 if ($LASTEXITCODE) { throw 'Inno Setup' }
 $setup = (Resolve-Path artifacts/setup/Nexus-Setup-1.4.0-x64.exe).Path
+Write-Host "Installer signature $((Get-AuthenticodeSignature $setup).Status) / $((Get-Item $setup).Length) bytes"
 $root = 'C:\Nexus'
 $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Nexus.Windows.x64_is1'
 $desktop = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Nexus.lnk'
@@ -28,6 +29,8 @@ function Verify-Install($version) {
             $dest = Join-Path "$root\licenses" ([IO.Path]::GetRelativePath($src,$file.FullName))
             if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $dest).Hash) { throw "Notice mismatch: $dest" }
         }
+        python compliance/package_bom.py verify $root
+        if ($LASTEXITCODE) { throw 'Dados instalados divergentes do SBOM' }
         Write-Host "Verified $($files.Count) installed notices and metadata files"
     }
     if ((Get-ItemProperty $key).DisplayVersion -ne $version) { throw 'Registro de versão incorreto' }

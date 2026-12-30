@@ -16,5 +16,7 @@
  "docs/licenses/PawnIO-Headers.txt": "7d13a8f7eec4ce9344dc64da4ba543a1207433f399d1fadf4d5afef167dfd257",
  "docs/licenses/PawnIO-Upstream-README.txt": "c0933e9986afe65cb8629b2f1f1bf64c765d172f51ca325b0a17037f1fb2e348",
  "docs/licenses/ResetExplode-MIT.txt": "017bc0c72fdd4a9ecbe63265e41a7928b445e5fa0af4a942ea1b61d25bfe63a0",
- "docs/licenses/Schneegans-MIT.txt": "4f3c3b929b555fdc7739ddee072ef05bafdaafc5942f3e14496f6aaa72b69c7c"
+ "docs/licenses/Schneegans-MIT.txt": "4f3c3b929b555fdc7739ddee072ef05bafdaafc5942f3e14496f6aaa72b69c7c",
+ "docs/licenses/Corresponding-sources.txt": "dfbc9f79bd04514bdb175fa69a03064ddd6b69f7454dde766029741c09c780ce",
+ "docs/compliance/Inno-Setup-6.7.1.txt": "3df23505b7ec00dc007a1e1e9ba32ee3895e7ce90043bcd1ac1b9b47155921a7"
 }

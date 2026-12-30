@@ -4,7 +4,7 @@ $licenses = Join-Path $publish 'licenses'
 New-Item -ItemType Directory $licenses | Out-Null
 & ./compliance/inspect.ps1
 Copy-Item docs/licenses/* $licenses
-foreach ($file in 'LICENSE','THIRD-PARTY-NOTICES.md','docs/THIRD_PARTY_NOTICES.md','docs/LICENSING.md','docs/BUILD.md','docs/compliance/nuget.json','docs/compliance/sbom.cdx.json','docs/compliance/sources.json','docs/compliance/pawn.json') {
+foreach ($file in 'LICENSE','THIRD-PARTY-NOTICES.md','docs/THIRD_PARTY_NOTICES.md','docs/LICENSING.md','docs/BUILD.md','docs/compliance/Inno-Setup-6.7.1.txt','docs/compliance/nuget.json','docs/compliance/sbom.cdx.json','docs/compliance/sources.json','docs/compliance/pawn.json') {
     Copy-Item -LiteralPath $file -Destination $licenses
 }
 Copy-Item src/Nexus.Wpf/LEIA-ME.txt $publish
@@ -77,6 +77,8 @@ $blocked = Get-ChildItem $publish -Recurse -File | Where-Object {
     ($_.Extension -eq '.exe' -and $_.FullName -notin @("$publish\Nexus.exe","$publish\createdump.exe"))
 }
 if ($blocked) { throw "Conteúdo não autorizado: $($blocked.FullName -join ', ')" }
+python compliance/package_bom.py create $publish
+if ($LASTEXITCODE) { throw 'Falha ao gerar SBOM do instalador' }
 $zip = Join-Path $PWD 'artifacts/Nexus-Windows-x64.zip'
 [IO.Compression.ZipFile]::CreateFromDirectory($publish, $zip)
 $extracted = Join-Path $PWD 'artifacts/extracted'

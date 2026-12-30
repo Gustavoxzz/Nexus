@@ -1,0 +1,49 @@
+Nexus 1.4.0 • Fontes e atribuições complementares
+
+Revisões dos projetos usados pelo laboratório ou pelo aplicativo.
+Os arquivos sources.json e sbom.cdx.json distinguem os papéis de cada projeto.
+O driver PawnIO é externo. A referência ao driver não indica a versão instalada.
+O instalador interno não inclui Rufus nem UEFI:NTFS.
+
+ResetExplode (MIT)
+https://github.com/GustavoReset/ResetExplode/tree/d5df989fac07141c17aaa3262bddab2ac196cd29
+
+PawnIO.Modules (LGPL-2.1-or-later)
+https://github.com/namazso/PawnIO.Modules/tree/e12a858d952461ee2e919897cacbff7f905fe370
+
+PawnIO (GPL-2.0-or-later with exception)
+https://github.com/namazso/PawnIO/tree/9d52965895588b0ffa3703b72eec75ba19f4ccc0
+
+PawnPP (MPL-2.0)
+https://github.com/namazso/PawnPP/tree/8caadf22f4296a545d0c40346914616e252ffe4f
+
+Rufus (GPL-3.0-or-later)
+https://github.com/pbatard/rufus/tree/bed2c33669048a432c7135441d8cbcae72fd315f
+
+Schneegans (MIT)
+https://github.com/cschneegans/unattend-generator/tree/cd033fc466bf3ba68c0799eda70796cbb4b7114d
+
+BlackSharp.Core (MPL-2.0)
+https://github.com/Blacktempel/BlackSharp/tree/c70b735c6cec123ee8a046ac4a0bc6c606f52cf0
+
+DiskInfoToolkit (MPL-2.0)
+https://github.com/Blacktempel/DiskInfoToolkit/tree/25319eae5781e75bcf141e844ceab2afe94d40ea
+
+LibreHardwareMonitorLib (MPL-2.0)
+https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/3d331e3370efb858411f19511373eff65a218701
+
+RAMSPDToolkit-NDD (MPL-2.0)
+https://github.com/Blacktempel/RAMSPDToolkit/tree/3b47b960e0830fef344624ad5e389675d5f0a1ce
+
+Consulte BUILD.md e compliance/rebuild.py na revisão Nexus indicada pelo SBOM.
+Para PawnIO.Modules 0.2.2, use o compilador de desenvolvimento
+https://github.com/compuphase/pawn/tree/e0cba25c92ea5990df46c87c85b4f2da9a6f23e7
+A assinatura do módulo é separada do programa compilado. A comparação
+dos bytes do programa não comprova a possibilidade de substituir o módulo.
+
+DiskInfoToolkit inclui duas bases de identificadores de hardware.
+pci.ids 2025.11.16, PCI ID Project, copyright Martin Mares e Albert Pool.
+O cabeçalho permite GPL versão 2 ou posterior ou BSD de três cláusulas.
+usb.ids 2025.09.15, manutenção de Stephen J. Gowdy, www.linux-usb.org.
+O cabeçalho desta revisão de usb.ids não especifica licença. Revisão pendente.
+Estes links de origem não substituem a entrega completa das fontes exigidas.
