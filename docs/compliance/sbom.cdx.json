@@ -3747,6 +3747,51 @@
      "value": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/dotnet.svg"
     }
    ]
+  },
+  {
+   "type": "file",
+   "name": "pci.ids",
+   "version": "2025.11.16",
+   "author": "Martin Mares and Albert Pool",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "a688eb977d4d0c421b4094da456cacb2c6ba29c1b4c9b9fdede263eb86996292"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/Blacktempel/DiskInfoToolkit/blob/25319eae5781e75bcf141e844ceab2afe94d40ea/DiskInfoToolkit/Resources/pci.ids"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "GPL-2.0-or-later OR BSD-3-Clause"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "usb.ids",
+   "version": "2025.09.15",
+   "author": "Stephen J. Gowdy (maintainer)",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "0613c20decbe86bd2682c4a3210c78d956f4b8d1e061d60d755be0c63f9eff44"
+    }
+   ],
+   "properties": [
+    {
+     "name": "nexus:source",
+     "value": "https://github.com/Blacktempel/DiskInfoToolkit/blob/25319eae5781e75bcf141e844ceab2afe94d40ea/DiskInfoToolkit/Resources/usb.ids"
+    },
+    {
+     "name": "nexus:redistribution",
+     "value": "unresolved"
+    }
+   ]
   }
  ]
 }

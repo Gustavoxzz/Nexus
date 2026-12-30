@@ -28,7 +28,17 @@ for line in Path('docs/licenses/Nexus-Icons.txt').read_text().splitlines():
         name,source,lic,url=line.split(' · ')
         components.append({'type':'file','name':url.split('/')[-1],'version':url.rsplit('@',1)[1].split('/')[0],
                            'licenses':[{'license':{'name':lic}}],'properties':[{'name':'nexus:source','value':url}]})
-bom={'bomFormat':'CycloneDX','specVersion':'1.5','version':1,
+for db,version,author,sha in (
+    ('pci.ids','2025.11.16','Martin Mares and Albert Pool','a688eb977d4d0c421b4094da456cacb2c6ba29c1b4c9b9fdede263eb86996292'),
+    ('usb.ids','2025.09.15','Stephen J. Gowdy (maintainer)','0613c20decbe86bd2682c4a3210c78d956f4b8d1e061d60d755be0c63f9eff44')):
+    project=sources['DiskInfoToolkit']
+    item={'type':'file','name':db,'version':version,'author':author,
+          'hashes':[{'alg':'SHA-256','content':sha}],
+          'properties':[{'name':'nexus:source','value':project['url']+'/blob/'+project['commit']+'/DiskInfoToolkit/Resources/'+db}]}
+    if db=='pci.ids':item['licenses']=[{'expression':'GPL-2.0-or-later OR BSD-3-Clause'}]
+    else:item['properties'].append({'name':'nexus:redistribution','value':'unresolved'})
+    components.append(item)
+bom={'bomFormat' :'CycloneDX','specVersion':'1.5','version':1,
      'metadata':{'component':{'type':'application','name':'Nexus','version':'1.4.0'}},'components':components}
 (root/'sbom.cdx.json').write_text(json.dumps(bom,indent=1)+'\n', encoding='utf-8')
 if len(sys.argv)==1: sys.exit()
