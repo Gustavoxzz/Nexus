@@ -27,6 +27,9 @@ if sys.argv[1]=='modules':
     modules=checkout('PawnIO.Modules')
     sources['compiler']=dict(url='https://github.com/compuphase/pawn',commit='e0cba25c92ea5990df46c87c85b4f2da9a6f23e7')
     compiler=checkout('compiler')
+    # The source tag lacks the icon and generated SVN metadata for its Windows version resource.
+    cmake=compiler/'compiler/CMakeLists.txt'
+    cmake.write_text(cmake.read_text().replace(' pawncc.rc)',')'))
     run('cmake','-S',compiler/'compiler','-B','build','-A','x64','-DCMAKE_POLICY_VERSION_MINIMUM=3.5')
     run('cmake','--build','build','--config','Release','--target','pawncc')
     mismatch=[]
@@ -50,7 +53,7 @@ elif sys.argv[1]=='libraries':
             helper.write_text(helper.read_text(encoding='utf-8-sig').replace('net8.0','net10.0'))
         run('dotnet','build',repo/project/(project+'.csproj'),'-c','Release_NDD' if key.endswith('-NDD') else 'Release',
             '-f','net10.0','-p:TargetFrameworks=net10.0','-p:GeneratePackageOnBuild=false','-p:RuntimeIdentifiers=win-x64',
-            '-o',root/'out'/key,'-v:q')
+            '-p:PlatformTarget=x64','-o',root/'out'/key,'-v:q')
         if not (root/'out'/key/(key+'.dll')).is_file():raise ValueError(key)
         print('PASS build',key)
 else: raise ValueError('Unknown operation')
