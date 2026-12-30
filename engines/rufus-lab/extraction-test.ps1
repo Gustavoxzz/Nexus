@@ -9,7 +9,7 @@ function Confirm-Image($path) {
         $disk[0].IsBoot -ne $false -or $disk[0].IsSystem -ne $false) { throw 'Not our new VHDX' }
     return $disk[0]
 }
-function Invoke-Native([string]$folder,[string]$iso,[int]$expected) {
+function Invoke-Native([string]$folder,[string]$iso,[int]$expected,[byte]$op=84) {
     $si=[Diagnostics.ProcessStartInfo]::new("$env:RUNNER_TEMP/probe/Nexus.RufusLab.exe")
     $si.WorkingDirectory=$folder
     $si.UseShellExecute=$false
@@ -18,10 +18,10 @@ function Invoke-Native([string]$folder,[string]$iso,[int]$expected) {
     $si.Environment['NEXUS_LOCAL_IMAGE']=$iso
     $p=[Diagnostics.Process]::Start($si)
     try {
-        $p.StandardInput.BaseStream.WriteByte(84)
+        $p.StandardInput.BaseStream.WriteByte($op)
         $p.StandardInput.Close()
-        if (!$p.WaitForExit(30000)) { $p.Kill(); $p.WaitForExit(); throw 'Native timeout' }
-        if ($p.ExitCode -ne $expected) { throw "Native extract returned $($p.ExitCode), expected $expected" }
+        if (!$p.WaitForExit(120000)) { $p.Kill(); $p.WaitForExit(); throw 'Native timeout' }
+        if ($p.ExitCode -ne $expected) { throw "Native operation $op returned $($p.ExitCode), expected $expected" }
     } finally { $p.Dispose() }
 }
 $fixture=[IO.File]::Open($env:NEXUS_JOLIET,'Open','Read','Read')
@@ -65,3 +65,26 @@ foreach ($layout in 'GPT','MBR') {
     }
 }
 } finally { $fixture.Dispose() }
+
+# Same disposable DISM capture as WPF, split by the original Rufus/wimlib path.
+$base=Split-Path -LiteralPath $env:NEXUS_LARGE_WIM
+if ((Split-Path -Leaf $env:NEXUS_LARGE_WIM) -ne 'large.wim' -or (Get-Item $env:NEXUS_LARGE_WIM).Length -le 4GB) { throw 'Wrong WIM' }
+Copy-Item "$env:RUNNER_TEMP/probe/embedded.loc" $base
+Invoke-Native $base $env:NEXUS_LARGE_WIM 0 87
+Invoke-Native $base $env:NEXUS_LARGE_WIM 23 87
+$pieces=@(Get-ChildItem -LiteralPath "$base/parts" -Filter '*.swm' -File)
+if ($pieces.Count -lt 2 -or ($pieces | Where-Object { $_.Length -ge 4GB -or !$_.Length })) { throw 'Invalid FAT32 split' }
+foreach ($item in $pieces) { Write-Host "$($item.Name) bytes $($item.Length)" }
+$checkPath = Join-Path $base 'readback'
+if ($pieces.Count -lt 2 -or (Test-Path -LiteralPath $checkPath)) { throw 'Missing pieces or non-empty readback' }
+$first = Join-Path $base 'parts\install.swm'
+$pattern = Join-Path $base 'parts\install*.swm'
+$dest = New-Item -ItemType Directory -Path $checkPath
+if ([IO.DriveInfo]::new($dest.Root.Name).AvailableFreeSpace -lt 5GB) { throw 'Insufficient readback space' }
+dism.exe /Apply-Image "/ImageFile:$first" "/SWMFile:$pattern" /Index:1 "/ApplyDir:$checkPath" /CheckIntegrity /Verify | Out-Null
+if ($LASTEXITCODE) { throw 'Split image readback failed' }
+foreach($i in 1..5) {
+    $item = Get-Item -LiteralPath (Join-Path $checkPath "data$i.bin")
+    if ($item.Length -ne 832MB -or (Get-FileHash -LiteralPath $item.FullName).Hash -ne (Get-Content -LiteralPath (Join-Path $base "digest$i.txt"))) { throw 'Content mismatch' }
+}
+Write-Host 'SWM readback: 5 SHA-256 verified'

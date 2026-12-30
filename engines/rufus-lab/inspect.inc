@@ -1,6 +1,7 @@
 // Laboratory adaptation to Rufus bed2c33. SPDX-License-Identifier: GPL-3.0-or-later
 // Linked into the original hash.c translation unit. There is no UI or device command.
 #include "drive.h"
+#include "vhd.h"
 extern int NexusCompressed(const char* path);
 extern uint32_t NexusPlainIso(const char* path, const char* name, uint8_t** data);
 extern int NexusFamilies(HANDLE out);
@@ -23,6 +24,10 @@ int NexusInspect(void)
         !ReadFile(in, op, 2, &got, NULL) || got != 1) return 2;
 #ifdef NEXUS_FIXTURE_SHA
     BOOL extract=op[0]=='T';
+    if(op[0]=='W') {
+        if(!CreateDirectoryA("parts",NULL))return 23;
+        return WimSplitFile("large.wim","parts\\install.swm") ? 0 : 25;
+    }
     if(extract)op[0]='I';
 #endif
     if (op[0]=='R') return NexusFamilies(out);
