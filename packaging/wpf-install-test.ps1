@@ -1,9 +1,20 @@
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Somente em runner descartável do GitHub.' }
-$compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+# Keep the toolchain independent of changes to the preinstalled runner image.
+$tools = (New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid()))).FullName
+$archive = Join-Path $tools 'innosetup-6.7.1.exe'
+$expected = '4d11e8050b6185e0d49bd9e8cc661a7a59f44959a621d31d11033124c4e8a7b0'
+Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_1/innosetup-6.7.1.exe' -OutFile $archive -MaximumRetryCount 2
+if ((Get-FileHash -LiteralPath $archive).Hash -ne $expected) { throw 'Unexpected Inno Setup archive' }
+$portable = Join-Path $tools 'portable'
+$run = Start-Process -FilePath $archive -Wait -PassThru -ArgumentList @('/PORTABLE=1','/CURRENTUSER','/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',"/DIR=`"$portable`"")
+if ($run.ExitCode) { throw "Inno extraction failed $($run.ExitCode)" }
+$terms = [IO.File]::ReadAllText("$portable/license.txt").Replace("`r`n","`n").TrimEnd()
+if ($terms -cne [IO.File]::ReadAllText((Resolve-Path 'docs/compliance/Inno-Setup-6.7.1.txt').Path).Replace("`r`n","`n").TrimEnd()) { throw 'Review Inno Setup license' }
+$compiler = Join-Path $portable 'ISCC.exe'
+Write-Host "::notice title=Inno Setup 6.7.1::Archive $expected, license matched, ISCC SHA256 $((Get-FileHash $compiler).Hash)"
 & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /out:artifacts\InstallGuard.exe packaging\wpf-guard.cs
 if ($LASTEXITCODE) { throw 'InstallGuard' }
-Write-Host "Inno compiler $((Get-Item $compiler).VersionInfo.ProductVersion)"
 & $compiler /Qp packaging\wpf-setup.iss
 if ($LASTEXITCODE) { throw 'Inno Setup' }
 $setup = (Resolve-Path artifacts/setup/Nexus-Setup-1.4.0-x64.exe).Path
