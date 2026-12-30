@@ -1,0 +1,67 @@
+# Only a freshly attached data VHDX, never a pre-existing disk or user-supplied image.
+$ErrorActionPreference='Stop'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Hosted Windows only' }
+function Confirm-Image($path) {
+    $image=Get-DiskImage -ImagePath $path
+    $disk=@($image | Get-Disk)
+    if (!$image.Attached -or $image.ImagePath -ne $path -or $disk.Count -ne 1 -or
+        [string]$disk[0].BusType -ne 'File Backed Virtual' -or $disk[0].Size -ne 256MB -or
+        $disk[0].IsBoot -ne $false -or $disk[0].IsSystem -ne $false) { throw 'Not our new VHDX' }
+    return $disk[0]
+}
+function Invoke-Native([string]$folder,[string]$iso,[int]$expected) {
+    $si=[Diagnostics.ProcessStartInfo]::new("$env:RUNNER_TEMP/probe/Nexus.RufusLab.exe")
+    $si.WorkingDirectory=$folder
+    $si.UseShellExecute=$false
+    $si.RedirectStandardInput=$true
+    $si.RedirectStandardOutput=$true
+    $si.Environment['NEXUS_LOCAL_IMAGE']=$iso
+    $p=[Diagnostics.Process]::Start($si)
+    try {
+        $p.StandardInput.BaseStream.WriteByte(84)
+        $p.StandardInput.Close()
+        if (!$p.WaitForExit(30000)) { $p.Kill(); $p.WaitForExit(); throw 'Native timeout' }
+        if ($p.ExitCode -ne $expected) { throw "Native extract returned $($p.ExitCode), expected $expected" }
+    } finally { $p.Dispose() }
+}
+$fixture=[IO.File]::Open($env:NEXUS_JOLIET,'Open','Read','Read')
+try {
+foreach ($layout in 'GPT','MBR') {
+    $fs=if ($layout -eq 'GPT') {'FAT32'} else {'NTFS'}
+    $dir=New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
+    $path=Join-Path $dir.FullName 'fixture.vhdx'
+    if ($path -notmatch '^[A-Za-z]:\\[A-Za-z0-9_. \\-]+$' -or (Test-Path -LiteralPath $path)) {throw 'VHD path'}
+    $script=Join-Path $dir.FullName 'create.txt'
+    @("create vdisk file=`"$path`" maximum=256 type=expandable","select vdisk file=`"$path`"", 'attach vdisk', 'exit') | Set-Content -Encoding ascii $script
+    try {
+        & "$env:SystemRoot/System32/diskpart.exe" /s $script
+        if ($LASTEXITCODE) {throw 'VHD creation'}
+        $disk=Confirm-Image $path
+        if ($disk.PartitionStyle -ne 'RAW') {throw 'Not blank'}
+        $part=$disk | Initialize-Disk -PartitionStyle $layout -PassThru | New-Partition -UseMaximumSize -AssignDriveLetter
+        $current=Confirm-Image $path
+        if ($current.Number -ne $part.DiskNumber -or $current.PartitionStyle -ne $layout -or !$part.DriveLetter) {throw 'Partition changed'}
+        $vol=Format-Volume -Partition $part -FileSystem $fs -NewFileSystemLabel NXTest -Confirm:$false
+        if ($vol.FileSystem -ne $fs -or $vol.Size -gt 256MB -or !$vol.DriveLetter) {throw 'Format mismatch'}
+        $root="$($vol.DriveLetter):\"
+        if ((Get-Partition -DriveLetter $vol.DriveLetter).DiskNumber -ne (Confirm-Image $path).Number) {throw 'Volume changed'}
+        $dest=(New-Item -ItemType Directory -Path (Join-Path $root 'Fresh')).FullName
+        Copy-Item "$env:RUNNER_TEMP/probe/embedded.loc" $dest
+        Invoke-Native $dest $env:NEXUS_TEST_ISO 20
+        if (Test-Path "$dest/Media") {throw 'Unapproved input accepted'}
+        Invoke-Native $dest $env:NEXUS_JOLIET 0
+        foreach ($name in 'efi/boot/bootx64.efi','boot/grub/grub.cfg') {
+            if ((Get-FileHash "$dest/Media/$name").Hash -ne (Get-FileHash "$env:NEXUS_PAYLOAD/$name").Hash) {throw "Readback $name"}
+        }
+        if (Test-Path "$dest/Media/autounattend.xml") {throw 'Unexpected answer'}
+        $answer="$dest/Media/autounattend.xml"
+        $source="$env:RUNNER_TEMP/nexus-lab-answer.xml"
+        [IO.File]::Copy($source,$answer,$false)
+        Invoke-Native $dest $env:NEXUS_JOLIET 21
+        if ((Get-FileHash $source).Hash -ne (Get-FileHash $answer).Hash) {throw 'XML digest mismatch'}
+        Write-Host "::notice title=VHDX $layout $fs::PASS Rufus extraction, EFI, GRUB, no answer, Schneegans answer and replay rejection"
+    } finally {
+        if ((Test-Path -LiteralPath $path) -and (Get-DiskImage -ImagePath $path).Attached) { Dismount-DiskImage -ImagePath $path }
+    }
+}
+} finally { $fixture.Dispose() }

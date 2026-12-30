@@ -21,6 +21,10 @@ int NexusInspect(void)
     uint32_t size;
     if (GetFileType(in) != FILE_TYPE_PIPE || GetFileType(out) != FILE_TYPE_PIPE ||
         !ReadFile(in, op, 2, &got, NULL) || got != 1) return 2;
+#ifdef NEXUS_FIXTURE_SHA
+    BOOL extract=op[0]=='T';
+    if(extract)op[0]='I';
+#endif
     if (op[0]=='R') return NexusFamilies(out);
     if (op[0]=='G') return NexusClusters(out);
     if (op[0]!='I' && op[0]!='D' && op[0]!='C') return 2;
@@ -57,10 +61,25 @@ int NexusInspect(void)
         p+=sprintf_s(result+p,sizeof(result)-p,"marker=%d\n",AnalyzeMBR(file,"IMG",TRUE)?1:0);
         CloseHandle(file);
     } else {
+#ifdef NEXUS_FIXTURE_SHA
+        // Four newline-delimited hashes, SHA-256 begins at offset 33+41.
+        if(extract && memcmp(result+74,NEXUS_FIXTURE_SHA,64)!=0)return 20;
+#endif
         // Same first pass as Rufus' ISO selection thread. No extraction destination.
         image_path=path;
         memset(&img_report,0,sizeof(img_report));
         if(!ExtractISO(image_path,"",TRUE))return 12;
+#ifdef NEXUS_FIXTURE_SHA
+        if(extract) {
+            DWORD len=GetCurrentDirectoryA(sizeof(app_data_dir),app_data_dir);
+            if(!len || len>=sizeof(app_data_dir) || img_report.has_symlinks || img_report.has_panther_unattend ||
+               !CreateDirectoryA("Media",NULL))return 21;
+            StrArrayCreate(&modified_files,8);
+            BOOL ok=ExtractISO(image_path,"Media",FALSE);
+            StrArrayDestroy(&modified_files);
+            return ok ? 0 : 22;
+        }
+#endif
         p+=sprintf_s(result+p,sizeof(result)-p,"scan=%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
             (unsigned long long)img_report.projected_size,(unsigned)img_report.has_efi,
             (unsigned)img_report.has_symlinks,(unsigned)img_report.has_md5sum,(unsigned)img_report.has_4GB_file,

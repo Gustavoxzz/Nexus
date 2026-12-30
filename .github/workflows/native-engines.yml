@@ -47,13 +47,6 @@ jobs:
           msbuild uefi-ntfs.sln /m:2 /v:minimal /p:Platform=x64 /p:Configuration=Release /p:PlatformToolset=$env:TOOLS
           if ($LASTEXITCODE) {throw 'UEFI'}
           Get-FileHash x64/Release/*.efi
-      - name: Build laboratory adaptation without GUI or device commands
-        working-directory: upstream/rufus
-        run: |
-          python ../../engines/rufus-lab/adapt.py
-          if ($LASTEXITCODE) {throw 'Patch mismatch'}
-          msbuild rufus.sln /m:2 /v:minimal /p:Platform=x64 /p:Configuration=Release /p:PlatformToolset=$env:TOOLS
-          if ($LASTEXITCODE) {throw 'RufusLab'}
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
         with: {dotnet-version: '10.0.x'}
       - name: Generate offline XML via Nexus with original Schneegans
@@ -62,6 +55,13 @@ jobs:
       - name: Prepare synthetic ISO with compiled EFI file
         shell: powershell
         run: ./engines/rufus-lab/media.ps1
+      - name: Build laboratory adaptation without GUI or device commands
+        working-directory: upstream/rufus
+        run: |
+          python ../../engines/rufus-lab/adapt.py
+          if ($LASTEXITCODE) {throw 'Patch mismatch'}
+          msbuild rufus.sln /m:2 /v:minimal /p:Platform=x64 /p:Configuration=Release /p:PlatformToolset=$env:TOOLS
+          if ($LASTEXITCODE) {throw 'RufusLab'}
       - name: Check real reader against .NET and original EFI bytes
         timeout-minutes: 3
         run: |
@@ -70,6 +70,9 @@ jobs:
           Copy-Item upstream/rufus/res/loc/embedded.loc "$env:RUNNER_TEMP/probe/embedded.loc"
           Copy-Item upstream/rufus/x64/Release/rufus.exe "$env:RUNNER_TEMP/probe/Nexus.RufusLab.exe"
           dotnet "$env:RUNNER_TEMP/probe/Probe.dll" "$env:NEXUS_TEST_ISO" "$env:NEXUS_PAYLOAD/efi/boot/bootx64.efi" "$env:NEXUS_PAYLOAD/boot/grub/grub.cfg" "$env:NEXUS_PAYLOAD/autounattend.xml" "$env:NEXUS_JOLIET"
+      - name: Extract trusted image through Rufus on new disposable VHDX volumes
+        timeout-minutes: 5
+        run: ./engines/rufus-lab/extraction-test.ps1
   schneegans:
     runs-on: windows-2022
     steps:

@@ -27,6 +27,15 @@ int WINAPI WinMain(HINSTANCE a,HINSTANCE b,LPSTR s,int n) {
 }
 """)
 with open('src/hash.c','ab') as f:
+ import hashlib,os
+ # The test endpoint does not exist in a normal build. Pin the entire synthetic input
+ # in the test executable. No arbitrary input or destination is accepted.
+ if os.getenv('RUNNER_ENVIRONMENT')=='github-hosted' and os.getenv('NEXUS_JOLIET'):
+    synthetic=pathlib.Path(os.environ['NEXUS_JOLIET'])
+    assert synthetic==pathlib.Path(os.environ['RUNNER_TEMP'])/'Joliet Nexus.iso'
+    assert 0<synthetic.stat().st_size<16*1024*1024
+    sha=hashlib.sha256(synthetic.read_bytes()).hexdigest()
+    f.write(('\n#define NEXUS_FIXTURE_SHA "'+sha+'"\n').encode('ascii'))
  f.write(b'\n'+pathlib.Path(__file__).with_name('inspect.inc').read_bytes())
 patch('src/rufus.manifest',b'requireAdministrator',b'asInvoker')
 patch('.vs/rufus.vcxproj',b'>RequireAdministrator<',b'>AsInvoker<',6)
