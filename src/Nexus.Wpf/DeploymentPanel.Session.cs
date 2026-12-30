@@ -131,6 +131,9 @@ public partial class DeploymentPanel
         Label(accounts,"Inclua ao menos um administrador. Esta lista substitui o modo interativo de contas.");
         var obscure=Flag(accounts,"Obscurecer senhas no XML (reversível)",true);
         sessionReaders.Add(s=>s.Obscure=obscure.IsChecked==true);
+        var cleanup=Flag(accounts,"Remover cópias de respostas do Panther e Wifi.xml no primeiro login da VM");
+        Label(accounts,"Requer contas interativas e primeiro acesso administrativo. O original na mídia permanece. A limpeza pode falhar, use credenciais temporárias.");
+        sessionReaders.Add(s=>s.CleanupAfterLogon=cleanup.IsChecked==true);
         Repeat(accounts,"Conta",row=>{
             var name=Field(row,"Usuário",false);
             var display=Field(row,"Nome de exibição",false);

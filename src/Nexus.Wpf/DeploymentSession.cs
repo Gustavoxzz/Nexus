@@ -12,6 +12,14 @@ namespace ResetExplode;
 internal sealed class DeploymentSession
 {
     internal static bool AllowedComponent(string id)=>id is not ("Microsoft-Windows-Setup" or "Microsoft-Windows-Shell-Setup" or "Microsoft-Windows-Deployment");
+    // Supplemental markup may not override settings protected by the deployment wizard.
+    static readonly HashSet<string> Reserved=new(StringComparer.OrdinalIgnoreCase){
+        "EnableLUA","DisableAntiSpyware","DisableRealtimeMonitoring","DisableAntiVirus","DisableWindowsDefender",
+        "DisableFirewall","EnableFirewall","UserData","UseConfigurationSet","HideEULAPage","KeyMaterial",
+        "component","settings","Credentials","AutoLogon","ProductKey","DiskConfiguration"
+    };
+    static bool Protected(XName name)=>Reserved.Contains(name.LocalName)||
+        name.LocalName.EndsWith("Password",StringComparison.OrdinalIgnoreCase);
     internal const int Limit=15;
     internal readonly List<S.Script> Scripts=[];
     internal readonly List<S.Account> Accounts=[];
@@ -52,7 +60,7 @@ internal sealed class DeploymentSession
         }
     }
     internal WinPe? PE;
-    internal bool RestartExplorer,Obscure=true,PromptName,ImplicitZone;
+    internal bool CleanupAfterLogon,RestartExplorer,Obscure=true,PromptName,ImplicitZone;
     internal S.IProfileWifiSettings? Network;
     internal string NameScript="",Wallpaper="",LockScreen="",Pins="",Tiles="",Taskbar="";
     internal static S.ScriptType[] Types(S.ScriptPhase phase)=>S.ScriptExtensions.GetAllowedTypes(phase).ToArray();
@@ -121,6 +129,13 @@ internal sealed class DeploymentSession
                 throw new InvalidDataException("Revise os nomes, grupos e senhas das contas.");
             c=c with {AccountSettings=new S.UnattendedAccountSettings(Accounts.ToImmutableList(),new S.NoneAutoLogonSettings(),Obscure)};
         }
+        if(CleanupAfterLogon)
+        {
+            // DeleteModifier needs an administrator at first logon. Never enable autologon.
+            if(c.AccountSettings is S.UnattendedAccountSettings)
+                throw new InvalidDataException("A limpeza do gerador exige contas interativas com primeiro acesso administrativo.");
+            c=c with{KeepSensitiveFiles=false};
+        }
         if(Network!=null)
         {
             if(c.WifiSettings is S.SkipWifiSettings)throw new InvalidDataException("Desmarque pular Wi-Fi para incluir uma rede.");
@@ -177,8 +192,8 @@ internal sealed class DeploymentSession
                 throw new InvalidDataException("Componente reservado pelo projeto ou incompatível com a etapa.");
             var fragment=Document($"<root xmlns='{u}' xmlns:wcm='http://schemas.microsoft.com/WMIConfig/2002/State'>{content}</root>");
             if(!fragment.Root!.HasElements||fragment.Root.Descendants().Any(x=>x.Name.Namespace!=u||
-                x.Name.LocalName is "component" or "settings" or "Password" or "Credentials" or "AutoLogon" or "ProductKey" or "DiskConfiguration"))
-                throw new InvalidDataException("Use apenas elementos internos ao componente, sem credenciais.");
+                Protected(x.Name)||x.Attributes().Any(a=>!a.IsNamespaceDeclaration&&Protected(a.Name))))
+                throw new InvalidDataException("Remova credenciais, opções protegidas e elementos externos ao componente.");
         }
         return c with {Components=Markup.ToImmutableDictionary()};
     }

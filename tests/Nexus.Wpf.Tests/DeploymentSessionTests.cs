@@ -157,4 +157,34 @@ public class DeploymentSessionTests
         s.Markup.Add(new("Microsoft-Windows-Setup",S.Pass.windowsPE),"<Probe/>");
         Assert.Throws<InvalidDataException>(()=>Emit(s));
     }
+
+    [Fact]
+    public void CleanupIsOptInAndCannotForceAutologon()
+    {
+        var s=new DeploymentSession();
+        const string path=@"C:\Windows\Panther\unattend-original.xml";
+        Assert.DoesNotContain(path,Emit(s));
+        s.CleanupAfterLogon=true;
+        var xml=Emit(s);
+        var g=new S.UnattendGenerator();
+        var baseline=g.GenerateXml(UnattendEngine.Configure(Plan,Image) with {KeepSensitiveFiles=false});
+        Assert.Contains(path,baseline.OuterXml);
+        Assert.Contains(path,xml);
+        Assert.Contains(@"C:\Windows\Setup\Scripts\Wifi.xml",xml);
+        Assert.DoesNotContain("AutoLogon",xml);
+        s.Accounts.Add(new("Nx","Conta",Guid.NewGuid().ToString(),S.Constants.AdministratorsGroup));
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+    }
+
+    [Theory]
+    [InlineData("EnableLUA")]
+    [InlineData("AdministratorPassword")]
+    [InlineData("keyMaterial")]
+    [InlineData("UseConfigurationSet")]
+    public void CustomComponentCannotOverrideSensitiveSettings(string field)
+    {
+        var s=new DeploymentSession();
+        s.Markup.Add(new("Microsoft-Windows-LUA-Settings",S.Pass.offlineServicing),$"<{field}>false</{field}>");
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+    }
 }
