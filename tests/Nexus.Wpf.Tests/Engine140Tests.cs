@@ -14,8 +14,11 @@ public class Engine140Tests
     public void AnswerForNativeMedia()
     {
         var plan=Plan("LocalAccount","DisablePointerPrecision") with{Host="NEXUS-TEST"};
-        string answer=AnswerFile.Generate(plan);
-        AnswerFile.Validate(answer,AnswerFile.Generate(plan));
+        var session=new DeploymentSession();
+        session.Scripts.Add(new S.Script("# Nexus XML transport fixture",S.ScriptPhase.UserOnce,S.ScriptType.Ps1));
+        string answer=AnswerFile.Generate(plan,null,false,session);
+        Assert.Contains("Nexus XML transport fixture",answer);
+        AnswerFile.Validate(answer,AnswerFile.Generate(plan,null,false,session));
         Assert.Contains(UnattendEngine.Revision,answer);
         if(Environment.GetEnvironmentVariable("NEXUS_LAB_EXPORT")=="fixture"&&Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT")=="github-hosted")
             AnswerFile.Save(Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP")!,"nexus-lab-answer.xml"),answer);
@@ -49,6 +52,11 @@ public class Engine140Tests
     }
 
     [Theory]
+    [InlineData("IgnoreCapsLock","ConfigureLocks")]
+    [InlineData("IgnoreNumLock","ConfigureLocks")]
+    [InlineData("IgnoreScrollLock","ConfigureLocks")]
+    [InlineData("ShowAllTrayIcons")]
+    [InlineData("DisableLastAccess")]
     [InlineData("ConfigureLocks")]
     [InlineData("NumLock","ConfigureLocks")]
     [InlineData("CapsLock","ConfigureLocks")]
@@ -118,8 +126,38 @@ public class Engine140Tests
         Assert.Throws<InvalidDataException>(()=>UnattendAdapter.Validate(root));
     }
 
+    public static IEnumerable<object[]> CatalogRows()=>UnattendEngine.VersionedIds.Select(id=>new object[]{id});
+
+    [Theory,MemberData(nameof(CatalogRows))]
+    public void FilterNativeRemovalStepsPerWindowsBuild(string id)
+    {
+        var item=UnattendEngine.Catalog.Bloatwares[id];
+        var plan=Plan() with{Target=new(){RemoveProvisioned=[id]}};
+        var hits=0;
+        foreach(var build in new[]{19045,22631,26100,26200})
+        {
+            var image=Modern with{Name=build==19045?"Windows 10 Pro":Modern.Name,Version=$"10.0.{build}.1"};
+            var expected=item.Steps.Where(step=>step.AppliesTo.Any(x=>x=="Windows "+image.Release||
+                x==(build==19045?"Windows 10":"Windows 11"))).ToArray();
+            if(expected.Length==0)
+            {
+                Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(plan,image));
+                continue;
+            }
+            var config=UnattendEngine.Configure(plan,image);
+            Assert.Equal(expected,Assert.Single(config.Bloatwares).Steps.ToArray());
+            string xml=AnswerFile.Generate(plan,image);
+            AnswerFile.Validate(xml,AnswerFile.Generate(plan,image));
+            Assert.NotEqual(AnswerFile.Generate(Plan(),image),xml);
+            foreach(var step in expected.OfType<S.SelectorBloatwareStep>())Assert.Contains(step.Selector,xml);
+            hits++;
+        }
+        Assert.True(hits>0);
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(plan,Modern with{Edition="ServerStandard"}));
+    }
+
     public static IEnumerable<object[]> SystemRemovals()=>UnattendEngine.RemovalIds
-        .Except(UnattendEngine.PackageIds).Select(id=>new object[]{id});
+        .Except(UnattendEngine.PackageIds).Except(UnattendEngine.VersionedIds).Select(id=>new object[]{id});
 
     [Theory,MemberData(nameof(SystemRemovals))]
     public void OriginalSystemRemoval(string id)

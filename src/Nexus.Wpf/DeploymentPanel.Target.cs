@@ -94,7 +94,7 @@ public partial class DeploymentPanel
             Tweaks.Children.Add(new CheckBox{Tag=pair.Key,Content=new TextBlock{Text=pair.Value,MaxWidth=240,TextWrapping=TextWrapping.Wrap},Margin=new Thickness(0,8,0,0)});
         foreach(var package in UnattendEngine.Packages.OrderBy(x=>x.DisplayName))
             RemoveDuringSetup.Children.Add(new CheckBox{Tag=package.Id,Content=package.DisplayName,
-                ToolTip=package.StepsLabel+" · "+string.Join(", ",package.Steps[0].AppliesTo),Margin=new Thickness(0,6,0,4)});
+                ToolTip=package.StepsLabel+" · "+string.Join(", ",package.Steps.SelectMany(step=>step.AppliesTo).Distinct()),Margin=new Thickness(0,6,0,4)});
         void Dependencies()
         {
             bool Enabled(string id)=>Preferences.Any(b=>(string)b.Tag==id&&b.IsChecked==true);
@@ -102,7 +102,7 @@ public partial class DeploymentPanel
             {
                 var id=(string)box.Tag;
                 box.IsEnabled=box.IsChecked==true||id switch{
-                    "CapsLock" or "NumLock" or "ScrollLock"=>Enabled("ConfigureLocks"),
+                    "CapsLock" or "NumLock" or "ScrollLock" or "IgnoreCapsLock" or "IgnoreNumLock" or "IgnoreScrollLock"=>Enabled("ConfigureLocks"),
                     "SkipWifi"=>Enabled("LocalAccount"),
                     "ShowProtected"=>Hidden.IsChecked==true,
                     "ExpressEnable"=>Privacy.IsChecked!=true,

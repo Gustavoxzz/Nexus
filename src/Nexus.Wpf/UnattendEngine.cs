@@ -22,7 +22,29 @@ internal static class UnattendEngine
         "RemoveWindowsMediaPlayer","RemoveWordPad","RemoveStepsRecorder","RemoveMathInputPanel",
         "RemovePowerShellISE","RemoveOpenSSHClient","RemoveHandwriting","RemoveOneSync"
     ];
-    internal static readonly string[] RemovalIds=[..PackageIds,..Capabilities,"RemovePowerShell2"];
+    // Multi-step records must be filtered before calling the library. Its remover
+    // iterates every supplied step, including those for other Windows releases.
+    internal static readonly string[] VersionedIds=[
+        "RemoveMediaFeatures","RemoveNotepadClassic","RemovePaint","RemoveSnippingTool",
+        "RemoveWindowsTerminal","RemoveQuickAssist","RemoveBingSearch","RemoveRecall",
+        "RemoveRdpClient","RemoveSpeech","RemoveInternetExplorer","RemoveNotepad",
+        "RemoveOutlook","RemoveTeams","RemoveDevHome","RemoveCopilot","RemoveXboxApps"
+    ];
+    internal static readonly string[] RemovalIds=[..PackageIds,..Capabilities,"RemovePowerShell2",..VersionedIds];
+
+    static S.Bloatware ForImage(S.Bloatware pkg,SetupImage? image,SetupPlan plan)
+    {
+        if(image==null||image.Release=="desconhecido"||image.Edition.StartsWith("Server",StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Escolha uma imagem de cliente reconhecida para remover recursos.");
+        if(!VersionedIds.Contains(pkg.Id))return pkg;
+        string family="Windows "+image.Release.Split(' ')[0],release="Windows "+image.Release;
+        var steps=pkg.Steps.Where(step=>step.AppliesTo.Contains(family)||step.AppliesTo.Contains(release)).ToImmutableList();
+        if(steps.Count==0||steps.OfType<S.SelectorBloatwareStep>().Any(x=>plan.Debloat.Contains(x.Selector,StringComparer.OrdinalIgnoreCase))
+            ||pkg.Id=="RemoveSpeech"&&plan.Target.Choices.Contains("UseNarrator")
+            ||pkg.Id=="RemoveXboxApps"&&plan.Target.Choices.Contains("GameDVR"))
+            throw new InvalidDataException($"Recurso incompatível com esta versão, acessibilidade ou fila · {pkg.DisplayName}.");
+        return new S.Bloatware(pkg.DisplayName,pkg.Id["Remove".Length..],steps);
+    }
     internal static IEnumerable<S.Bloatware> Packages=>RemovalIds.Select(key=>Library.Value.Bloatwares[key]);
     internal static S.Configuration Configure(SetupPlan p,SetupImage? image)
     {
@@ -44,12 +66,12 @@ internal static class UnattendEngine
         if(Is("ExpressEnable")&&p.Privacy)throw new InvalidDataException("Escolha apenas uma política de privacidade.");
         if(Is("ShowProtected")&&!p.Hidden)throw new InvalidDataException("Ative também a exibição de arquivos ocultos.");
         if(Is("SkipWifi")&&!Is("LocalAccount"))throw new InvalidDataException("Revise o uso de Wi-Fi com uma conta online.");
-        if(!Is("ConfigureLocks")&&(Is("NumLock")||Is("CapsLock")||Is("ScrollLock")))
+        if(!Is("ConfigureLocks")&&new[]{"NumLock","CapsLock","ScrollLock"}.Any(name=>Is(name)||Is("Ignore"+name)))
             throw new InvalidDataException("Ative a configuração do estado inicial do teclado.");
-        S.LockKeySetting Key(string name)=>new(Is(name)?S.LockKeyInitial.On:S.LockKeyInitial.Off,S.LockKeyBehavior.Toggle);
+        S.LockKeySetting Key(string name)=>new(Is(name)?S.LockKeyInitial.On:S.LockKeyInitial.Off,Is("Ignore"+name)?S.LockKeyBehavior.Ignore:S.LockKeyBehavior.Toggle);
         S.LocaleAndKeyboard Pair(string locale,string keyboard)=>new(g.UserLocales[locale],g.KeyboardIdentifiers[keyboard]);
-        var packages=Packages.Where(x=>d.RemoveProvisioned.Contains(x.Id)).ToImmutableList();
-        foreach(var pkg in packages)
+        var packages=Packages.Where(x=>d.RemoveProvisioned.Contains(x.Id)).Select(x=>ForImage(x,image,p)).ToImmutableList();
+        foreach(var pkg in packages.Where(x=>!VersionedIds.Contains(x.Id)))
         {
             if(image==null||image.Release=="desconhecido"||image.Edition.StartsWith("Server",StringComparison.OrdinalIgnoreCase)||
                 pkg.Steps.Count!=1||pkg.Steps.Any(step=>step is not S.SelectorBloatwareStep item||
@@ -62,6 +84,7 @@ internal static class UnattendEngine
         if(d.AccentStart&&!Is("SystemColorTheme"))
             throw new InvalidDataException("A cor no menu Iniciar requer tema de sistema escuro.");
         var c=S.Configuration.Default with {
+            ShowAllTrayIcons=Is("ShowAllTrayIcons"),DisableLastAccess=Is("DisableLastAccess"),
             UseNarrator=Is("UseNarrator"),DeleteEdgeDesktopIcon=Is("DeleteEdgeDesktopIcon"),
             PreventAutomaticReboot=Is("PreventAutomaticReboot"),HardenSystemDriveAcl=Is("HardenSystemDriveAcl"),
             ProcessAuditSettings=Is("AuditProcesses")?new S.EnabledProcessAuditSettings(false):new S.DisabledProcessAuditSettings(),
