@@ -2,9 +2,11 @@
 
 [Origem fixada](https://github.com/pbatard/rufus/tree/bed2c33669048a432c7135441d8cbcae72fd315f/src) e [UEFI:NTFS](https://github.com/pbatard/uefi-ntfs/tree/3d4316490dda4f5900415c1f1b3ad732ed0dba16). Revisão por subsistema e etapas distintas de uma mesma operação. Consultar uma regra, formatar e validar boot são entregas distintas. Inventário de trabalho aberto. A lista não certifica cobertura de todas as combinações, opções ocultas ou builds.
 
+[Leitor com varredura nativa](https://github.com/Gustavoxzz/Nexus/actions/runs/52686838035) · **N** em código indica [ponte de teste](../engines/upstream/dd-check.inc) e **V** em suíte indica [vetores originais e DD](https://github.com/Gustavoxzz/Nexus/actions/runs/52686294891). RAW, GZip, ZIP, BZip2, XZ e LZMA foram lidos de volta após escrita pelo motor em arquivo novo descartável. Os testes de máscara de setor não executam formatação.
+
 [Teste nativo 4.16](https://github.com/Gustavoxzz/Nexus/actions/runs/52627075695) em laboratório com verificação independente de conflitos de autounattend.xml e unattend.xml na raiz e em sources. Sem emissão de mídia. A matriz abaixo mede o adaptador. A [matriz de 220 capacidades](RUFUS_PARITY_MATRIX.md) mede o original.
 
-- Implementação completa no recorte de laboratório · **5/161 (3.11%)**. 83 parciais, 22 não iniciadas, 51 bloqueadas. Nenhuma retirada do denominador. O instalador contém zero funções nativas do Rufus.
+- Implementação completa no recorte de laboratório · **5/161 (3.11%)**. 99 parciais, 16 não iniciadas, 41 bloqueadas. Antes em 3196418 eram 83 parciais. Nenhuma retirada do denominador. O instalador contém zero funções nativas do Rufus.
 - Validação final de mídia e distribuição · **0/161 (0%)**. Paridade final total e aplicável comprovada 0%. O denominador é provisório. Não atribuir esse percentual de implementação ao universo inteiro do Rufus.
 - I indica implementada no laboratório aguardando homologação. P indica parcial. A indica não iniciada. X indica bloqueada. A falta de teste mantém uma função pendente. Dependência transversal de Windows x64.
 - Código em [src/Nexus.Wpf](../src/Nexus.Wpf). R identifica RufusProbe, DeploymentPanel.Boot e [adaptação nativa](../engines/rufus-lab). B identifica BootEngine, BootStorage, BootSafety, MediaFiles, SetupMedia e DeploymentPanel.Boot. S identifica UnattendEngine. Traço indica ausência de implementação correspondente.
@@ -47,14 +49,14 @@
 | R033 | Leitura | GRUB | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
 | R034 | Leitura | ISOLINUX | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
 | R035 | Leitura | BOOTMGR | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
-| R036 | Leitura | Presença de resposta na raiz | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
+| R036 | Leitura | Presença de resposta na raiz | iso.c / ExtractISO e ReadISOFileToBuffer | R | L | P | Quatro nomes em raiz e sources mais Panther em $OEM$. Conflitos impedem o plano. |
 | R037 | Leitura | Detecção de assinatura de setor de boot em IMG | drive.c / AnalyzeMBR | R | L | I | Marcador em IMG local de setor 512. Não assegura boot. |
-| R038 | Leitura | GZip | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
-| R039 | Leitura | ZIP | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
+| R038 | Leitura | GZip | format.c / WriteDrive e vhd.c | N | V | P | WriteDrive em arquivo efêmero com releitura de 65536 bytes. Sem destino de dispositivo ou ação de escrita WPF. |
+| R039 | Leitura | ZIP | format.c / WriteDrive e vhd.c | N | V | P | WriteDrive em arquivo efêmero com releitura de 65536 bytes. Sem destino de dispositivo ou ação de escrita WPF. |
 | R040 | Leitura | LZW .Z | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
-| R041 | Leitura | LZMA | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
-| R042 | Leitura | BZip2 | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
-| R043 | Leitura | XZ | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
+| R041 | Leitura | LZMA | format.c / WriteDrive e vhd.c | N | V | P | WriteDrive em arquivo efêmero com releitura de 65536 bytes. Sem destino de dispositivo ou ação de escrita WPF. |
+| R042 | Leitura | BZip2 | format.c / WriteDrive e vhd.c | N | V | P | WriteDrive em arquivo efêmero com releitura de 65536 bytes. Sem destino de dispositivo ou ação de escrita WPF. |
+| R043 | Leitura | XZ | format.c / WriteDrive e vhd.c | N | V | P | WriteDrive em arquivo efêmero com releitura de 65536 bytes. Sem destino de dispositivo ou ação de escrita WPF. |
 | R044 | Leitura | Zstandard | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
 | R045 | Leitura | VTSI | vhd.c, bled | R | L | P | Apenas detecção positiva de marcador. Ensaio específico gzip, demais formatos pendentes. |
 | R046 | Leitura | Entrada FFU | vhd.c | — | — | A | Fluxos de montagem ausentes no protocolo. |
@@ -68,13 +70,13 @@
 | R054 | Leitura | Limite FAT32 de 4 GiB | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
 | R055 | Leitura | Divisão WIM | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
 | R056 | Leitura | Cálculo de espaço | iso.c, vhd.c, wue.c | B | B | P | DISM e estrutura EFI existentes. Sem decisão final pelo Rufus. |
-| R057 | Leitura | Rock Ridge | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
-| R058 | Leitura | Symlinks na ISO | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
+| R057 | Leitura | Rock Ridge | iso.c / ExtractISO scan | R | L | P | Indício de links Rock Ridge. Sem prova com mídia Rock Ridge. |
+| R058 | Leitura | Symlinks na ISO | iso.c / ExtractISO scan | R | L | P | Links UDF ou Rock Ridge bloqueiam o plano. Teste de contrato com flags. |
 | R059 | Leitura | Detecção de híbridos | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
-| R060 | Leitura | El Torito e imagens EFI internas | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
-| R061 | Leitura | Identificação de versões Syslinux | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
-| R062 | Leitura | Identificação de versões GRUB | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
-| R063 | Leitura | Manifesto MD5 interno | iso.c | — | — | A | Depende da extração auditada das rotinas de varredura. |
+| R060 | Leitura | El Torito e imagens EFI internas | iso.c / ExtractISO scan | R | L | P | Máscara EFI do motor. Não homologa boot nem extração El Torito. |
+| R061 | Leitura | Identificação de versões Syslinux | iso.c / ExtractISO scan | R | L | P | Versão numérica do motor, inclusive eventual fallback. Sem fixture específica. |
+| R062 | Leitura | Identificação de versões GRUB | iso.c / ExtractISO scan | R | L | P | Relata se a versão foi reconhecida. Não expõe a string original. |
+| R063 | Leitura | Manifesto MD5 interno | iso.c / ExtractISO scan | R | L | P | Detecção do manifesto. Não verifica seus hashes internos. |
 | R064 | Compatibilidade | MBR | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R065 | Compatibilidade | GPT | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R066 | Compatibilidade | SFD | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
@@ -95,20 +97,20 @@
 | R081 | Formatação | Alinhamento | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
 | R082 | Formatação | Criar SFD | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
 | R083 | Formatação | Partição extra de compatibilidade BIOS | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
-| R084 | Formatação | Tamanho de cluster | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R084 | Formatação | Tamanho de cluster | rufus.c / SetFileSystemAndClusterSize | R | L | P | Geometria do Rufus em laboratório para setores lógicos de 512 e 4096 bytes. Consulta de clusters e padrão, sem formatação. |
 | R085 | Formatação | Rótulo | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
 | R086 | Formatação | Ícone e rótulo estendidos | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
 | R087 | Formatação | Rápida | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
 | R088 | Formatação | Completa | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
-| R089 | Formatação | FAT16 | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
-| R090 | Formatação | FAT32 | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
-| R091 | Formatação | FAT32 grande | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
-| R092 | Formatação | NTFS | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
-| R093 | Formatação | UDF | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
-| R094 | Formatação | exFAT | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R089 | Formatação | FAT16 | rufus.c / SetFileSystemAndClusterSize | R | L | P | Geometria do Rufus em laboratório para setores lógicos de 512 e 4096 bytes. Consulta de clusters e padrão, sem formatação. |
+| R090 | Formatação | FAT32 | rufus.c / SetFileSystemAndClusterSize | R | L | P | Geometria do Rufus em laboratório para setores lógicos de 512 e 4096 bytes. Consulta de clusters e padrão, sem formatação. |
+| R091 | Formatação | FAT32 grande | rufus.c / SetFileSystemAndClusterSize | R | L | P | Geometria do Rufus em laboratório para setores lógicos de 512 e 4096 bytes. Consulta de clusters e padrão, sem formatação. |
+| R092 | Formatação | NTFS | rufus.c / SetFileSystemAndClusterSize | R | L | P | Geometria do Rufus em laboratório para setores lógicos de 512 e 4096 bytes. Consulta de clusters e padrão, sem formatação. |
+| R093 | Formatação | UDF | rufus.c / SetFileSystemAndClusterSize | R | L | P | Geometria do Rufus em laboratório para setores lógicos de 512 e 4096 bytes. Consulta de clusters e padrão, sem formatação. |
+| R094 | Formatação | exFAT | rufus.c / SetFileSystemAndClusterSize | R | L | P | Geometria do Rufus em laboratório para setores lógicos de 512 e 4096 bytes. Consulta de clusters e padrão, sem formatação. |
 | R095 | Formatação | ReFS | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
-| R096 | Formatação | ext2 | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
-| R097 | Formatação | ext3 | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R096 | Formatação | ext2 | rufus.c / SetFileSystemAndClusterSize | R | L | P | Geometria do Rufus em laboratório para setores lógicos de 512 e 4096 bytes. Consulta de clusters e padrão, sem formatação. |
+| R097 | Formatação | ext3 | rufus.c / SetFileSystemAndClusterSize | R | L | P | Geometria do Rufus em laboratório para setores lógicos de 512 e 4096 bytes. Consulta de clusters e padrão, sem formatação. |
 | R098 | Formatação | ext4 conforme build | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
 | R099 | Formatação | Compressão NTFS | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
 | R100 | Modalidade | Sem boot | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
@@ -128,7 +130,7 @@
 | R114 | Mídia | Windows Server | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R115 | Mídia | Linux ISO | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R116 | Mídia | Persistência Linux | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
-| R117 | Mídia | Modo DD | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
+| R117 | Mídia | Modo DD | format.c / WriteDrive e vhd.c | N | V | P | WriteDrive em arquivo efêmero com releitura de 65536 bytes. Sem destino de dispositivo ou ação de escrita WPF. |
 | R118 | Mídia | Windows To Go | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R119 | Mídia | Superfloppy | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R120 | Mídia | Mídia compactada | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
