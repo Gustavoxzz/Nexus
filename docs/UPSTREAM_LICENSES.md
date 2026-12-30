@@ -47,3 +47,17 @@ Cada grupo fica em [res](https://github.com/pbatard/rufus/tree/bed2c33669048a432
 2. Preparar o código-fonte correspondente de cada versão binária abrangida, incluindo alterações, dependências cobertas, ferramentas específicas, instruções, scripts de compilação e instalação e informação de instalação quando exigida. Revisar GPLv3 §§ 4–6 e obrigações LGPL de religação. Um endereço de repositório isolado sem garantia de disponibilidade não basta.
 3. Confirmar permissões, textos completos, autorias, hashes e correspondência entre fontes e recursos pré-compilados. Resolver pendências de drivers, ícones, assinaturas, DBX, bootloaders, pacotes FreeDOS e ferramentas externas antes de oferecer o conjunto.
 4. Repetir a análise a cada atualização. O workflow desta etapa não oferece binários, instaladores nem releases. O bloqueio de distribuição permanece mesmo com CI verde.
+
+## Identificação dos binários EFI do Rufus 4.16
+
+A [tabela por arquivo](compliance/uefi.json) usa SHA-256 e tamanho de cada arquivo de `res/uefi/uefi-ntfs.img` no gitlink bed2c33. [O leitor de auditoria](../compliance/uefi.py) verifica a imagem fixa, as duas FATs e o encadeamento de clusters em memória. Não monta volumes nem executa binários. Os 15 EFI coincidem com digests de assets das releases dos projetos. A entrada restante é readme.txt.
+
+| Entradas | Revisão da tag e termos observados | Obrigações a conferir antes de incluir a imagem |
+|---|---|---|
+| 5 carregadores, inclusive bootx64_signed.efi | [UEFI:NTFS 2.8](https://github.com/pbatard/uefi-ntfs/tree/42de94dce5a0be68aab4e410494bb9d986dbcac4), boot.c de Pete Batard sob GPL-2.0-or-later, também atribuições BSD | Preservar os avisos internos, receitas e fontes exatas do carregador. A compilação independente de laboratório usa 3d43164, cinco commits à frente. Não é uma reprodução desse binário assinado. |
+| 3 NTFS assinados, x64, IA32 e AA64 | [ntfs-3g 1.9](https://github.com/pbatard/ntfs-3g/tree/a2226ecd8344a427a7ad79fbb878f3244c7af393), uefi-driver/uefi_bridge.c GPL-2.0-or-later, consultar COPYING e COPYING.LIB | Conferir os arquivos compilados da biblioteca e sua ligação, manter os avisos e fornecer fontes e opções de compilação da versão somente leitura. |
+| 5 exFAT e 2 NTFS, ARM e RISC-V | [EfiFs 1.12](https://github.com/pbatard/EfiFs/tree/bfc6ae29ac15516bddb97928eaf1eda187a6d242), GPL-3.0-or-later no README | Incluir o GRUB d38d6a1a9b79427848976f53d474392cd29c2a71, o patch 0001-GRUB-fixes.patch e as receitas correspondentes. |
+
+As três tags fixam [gnu-efi 8a45cdb](https://github.com/ncroxon/gnu-efi/blob/8a45cdb08cfb9653fc5a2fb659487d04a8af4f45/LICENSE). O LICENSE separa topo e gnuefi sob GPL-2.0-or-later ou BSD-3-Clause, inc e lib sob BSD-3-Clause, ferramentas de teste sob GPL-2.0-or-later e trechos EDK II sob BSD-3-Clause-Patent. Conferir o caso especial de inc/subst/elf.h e os objetos efetivamente ligados.
+
+Para renovar a tabela, salvar as respostas JSON de `GET /repos/pbatard/{repo}/releases/tags/{tag}` como c-uefi-ntfs.json, c-ntfs-3g.json e c-efifs.json em uma pasta isolada, respectivamente v2.8, 1.9 e v1.12. Rodar `python compliance/uefi.py PASTA` e depois `python compliance/uefi.py`. Os digests demonstram identidade, sem validar confiança de assinatura, revogação, Secure Boot, direito de distribuição ou equivalência de fontes. Os 15 binários continuam fora do instalador.
