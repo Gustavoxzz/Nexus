@@ -73,7 +73,12 @@ int NexusInspect(void)
         // Same first pass as Rufus' ISO selection thread. No extraction destination.
         image_path=path;
         memset(&img_report,0,sizeof(img_report));
-        if(!ExtractISO(image_path,"",TRUE))return 12;
+        img_report.is_iso=(BOOLEAN)ExtractISO(image_path,"",TRUE);
+        if(!img_report.is_iso)return 12;
+        // Same pairing as the original selection thread. Only the .iso branch
+        // reaches here, so FFU/VHD attachment is never attempted.
+        img_report.is_bootable_img=IsBootableImage(image_path);
+        if(img_report.is_bootable_img<0 || img_report.image_size==0)return 12;
 #ifdef NEXUS_FIXTURE_SHA
         if(extract) {
             DWORD len=GetCurrentDirectoryA(sizeof(app_data_dir),app_data_dir);
@@ -85,13 +90,14 @@ int NexusInspect(void)
             return ok ? 0 : 22;
         }
 #endif
-        p+=sprintf_s(result+p,sizeof(result)-p,"scan=%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
+        p+=sprintf_s(result+p,sizeof(result)-p,"scan=%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
             (unsigned long long)img_report.projected_size,(unsigned)img_report.has_efi,
             (unsigned)img_report.has_symlinks,(unsigned)img_report.has_md5sum,(unsigned)img_report.has_4GB_file,
             (unsigned)img_report.has_panther_unattend,(unsigned)img_report.sl_version,
             (unsigned)(img_report.grub2_version[0]!=0),(unsigned)img_report.has_bootmgr,
             (unsigned)img_report.wininst_index,(unsigned)img_report.needs_ntfs,
-            (unsigned)img_report.uses_casper,(unsigned)img_report.has_long_filename);
+            (unsigned)img_report.uses_casper,(unsigned)img_report.has_long_filename,
+            (unsigned)IS_DD_BOOTABLE(img_report));
         for(i=0;i<ARRAYSIZE(names);i++) {
             data=NULL;
             size=ReadISOFileToBuffer(path,names[i],&data);

@@ -57,19 +57,19 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         finally { if(!child.HasExited)child.Kill(); }
     }
     internal sealed record Scan(long Projected,int Efi,int Links,int Manifest,int Large,bool Panther,
-        int Syslinux,bool GrubVersion,bool Bootmgr,int WindowsImages,bool Ntfs,bool Casper,bool LongNames)
+        int Syslinux,bool GrubVersion,bool Bootmgr,int WindowsImages,bool Ntfs,bool Casper,bool LongNames,bool HybridMarker)
     {
         internal static Scan Decode(string line)
         {
             var f=line.Split('=',',');
-            int[] limits=[65535,2,2,255,1,65535,1,1,255,1,1,1];
+            int[] limits=[65535,2,2,255,1,65535,1,1,255,1,1,1,1];
             int[] v=new int[limits.Length];
-            if(f.Length!=14||f[0]!="scan"||!long.TryParse(f[1],out var size)||size<0)
+            if(f.Length!=limits.Length+2||f[0]!="scan"||!long.TryParse(f[1],out var size)||size<0)
                 throw new InvalidDataException("Relatório de ISO incompleto.");
             for(int i=0;i<v.Length;i++)
                 if(!int.TryParse(f[i+2],out v[i])||v[i]<0||v[i]>limits[i])
                     throw new InvalidDataException("Metadados da ISO inválidos.");
-            return new(size,v[0],v[1],v[2],v[3],v[4]!=0,v[5],v[6]!=0,v[7]!=0,v[8],v[9]!=0,v[10]!=0,v[11]!=0);
+            return new(size,v[0],v[1],v[2],v[3],v[4]!=0,v[5],v[6]!=0,v[7]!=0,v[8],v[9]!=0,v[10]!=0,v[11]!=0,v[12]!=0);
         }
         public override string ToString()
         {
@@ -84,6 +84,7 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             if(Syslinux!=0)details.Add($"Syslinux {Syslinux>>8}.{Syslinux&255:D2}");
             if(GrubVersion)details.Add("versão GRUB detectada");
             if(Casper)details.Add("Casper");
+            if(HybridMarker)details.Add("ISO com marcador DD · possível híbrida, boot não verificado");
             if(LongNames)details.Add("nomes longos");
             if(Panther)details.Add("resposta em Panther");
             return string.Join(" · ",details);

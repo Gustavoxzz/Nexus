@@ -25,6 +25,17 @@ foreach(var answer in new string?[]{null,"project"})
 var report=both[0].Report??throw new Exception("No Rufus report");
 Console.WriteLine(report);
 if(!report.Panther||report.Manifest!=1||report.Projected<=0||report.Links!=0)throw new Exception("Scan mismatch");
+if(report.HybridMarker)throw new Exception("Unexpected DD marker");
+var hybrid=Path.Combine(Path.GetDirectoryName(dd)!,Guid.NewGuid()+".iso");
+var modified=(byte[])data.Clone();
+modified[510]=0x55; modified[511]=0xaa;
+using(var writer=new FileStream(hybrid,FileMode.CreateNew,FileAccess.Write))writer.Write(modified);
+var candidate=await RufusProbe.Inspect(hybrid,default);
+if(candidate.Report?.HybridMarker!=true||!candidate.HasAnswer||candidate.Digests[2]!=Hex(SHA256.HashData(modified)))
+    throw new Exception("Original ISO + DD analysis disagreed");
+try{candidate.CheckPlan(candidate.Digests[2],"project");throw new Exception("Hybrid bypassed XML conflict");}
+catch(InvalidDataException){}
+Console.WriteLine("PASS IsBootableImage on ISO with and without DD marker, answer conflicts preserved");
 var panther=both[0] with{Entries=new(){["efi"]=both[0].Entries["efi"]}};
 try{panther.CheckPlan(expected[2],"project");throw new Exception("Panther conflict");}
 catch(InvalidDataException){}
