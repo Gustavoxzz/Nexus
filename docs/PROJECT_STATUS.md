@@ -1,4 +1,14 @@
 # Nexus 1.4.0 • conformidade e integração
+## Retomada de e8d3325 • 30/12/2026
+
+Branches `compliance/gplv3-p0` e `checkpoint/legal-140`. Publicação suspensa. Latest v1.3.0.
+O [CI de procedência](https://github.com/Gustavoxzz/Nexus/actions/runs/52687399631) passou em e8d3325. Conferir o manifesto gerado por compliance/origins.py antes de atualizar o SBOM. Distinguir contentHash do restore e SHA-512 do arquivo nupkg.
+- [WPF f303c9c](https://github.com/Gustavoxzz/Nexus/actions/runs/52686294958) conferiu 431 arquivos e **149** avisos/metadados, instalação limpa e atualização da 1.3.0. EXE temporário sem assinatura, 61.132.444 bytes, SHA-256 `7d8e33662235459ec0aa2594a94a425c978539ab5ac9239276810b602d124bb9`. O teste online baixou a 1.3.0. Não houve oferta da 1.4.0.
+- [Regressão f303c9c](https://github.com/Gustavoxzz/Nexus/actions/runs/52686294891) com 387 WPF, um online, 45 core e quatro legados. Total de 437. As 101 verificações de Engine140Tests fazem parte dos 387. Mais 260 verificações diretas da DLL original e seis casos WriteDrive somente em arquivos descartáveis.
+- [Rufus d1b58e0](https://github.com/Gustavoxzz/Nexus/actions/runs/52686838035) com cinco conflitos de XML, dez geometrias e varredura nativa. [Fontes 9fa020f](https://github.com/Gustavoxzz/Nexus/actions/runs/52686496976) com 1.328 arquivos, 29 exclusões, SHA-256 `ca7dbed77746a9eb6bf1f6ab0a4f15d397c232d210682e6d820f8a6cc958f80c` idêntico no ambiente isolado e no Windows. Quatro DLLs MPL recompiladas e substituídas no processo de teste, dez verificações de política térmica. Doze módulos PawnIO com código compilado correspondente, sem comparar assinatura à compilação local. Sem carga de driver.
+- [Schneegans](UNATTEND_PARITY.md) com 361/470 na geração. [Rufus](RUFUS_PARITY.md) com cinco integrais e 99 parciais no laboratório. Instalação completa em VM, homologação física e licenciamento pendentes.
+
+## Registro de 3196418
 
 Retomar em **compliance/gplv3-p0** ou checkpoint/legal-140. [Auditoria](COMPLIANCE-AUDIT.md) · [condições](LICENSING.md) · [build](BUILD.md) · [atribuições corrigidas](compliance/ERRATA.md).
 
