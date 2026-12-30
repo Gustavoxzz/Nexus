@@ -4215,7 +4215,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "0613c20decbe86bd2682c4a3210c78d956f4b8d1e061d60d755be0c63f9eff44"
+     "content": "b37a2efd4421e8704ee68cb1474ff23124e0700f9df443a6fb23e3f47d2768dc"
     }
    ],
    "properties": [
@@ -4226,6 +4226,10 @@
     {
      "name": "nexus:redistribution",
      "value": "unresolved"
+    },
+    {
+     "name": "nexus:source-sha256",
+     "value": "0613c20decbe86bd2682c4a3210c78d956f4b8d1e061d60d755be0c63f9eff44"
     }
    ]
   }

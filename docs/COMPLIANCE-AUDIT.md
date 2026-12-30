@@ -71,3 +71,9 @@ O GitHub conserva os registros dos jobs de empacotamento. Nenhum dos três IDs r
 |17576437579|97d3250|[51126113026](https://github.com/Gustavoxzz/Nexus/actions/runs/51126113026)|
 |17568635334|1a04abb|[51105419382](https://github.com/Gustavoxzz/Nexus/actions/runs/51105419382)|
 |17568235130|4f4b088|[51104540891](https://github.com/Gustavoxzz/Nexus/actions/runs/51104540891)|
+
+### Verificação das bases incorporadas
+
+DiskInfoToolkit 1.1.2 para net10.0 contém pci.ids de 1.563.725 bytes e usb.ids de 756.221 bytes. A segunda base no pacote usa CRLF e tem SHA-256 `b37a2efd4421e8704ee68cb1474ff23124e0700f9df443a6fb23e3f47d2768dc`. A fonte LF tem 730.519 bytes e o hash indicado acima. O SBOM distingue os dois. A auditoria lê os recursos diretamente do PE sem executar a DLL. A reconstrução usa o Git sem autocrlf.
+
+O [commit inicial da licença do espelho](https://github.com/usbids/usbids/commit/2a5d209db83da7d0df25ff10634e29845495f857) e a atualização de setembro indicam o endereço público do mantenedor, ambos sem assinatura. O [pacote Debian de julho](https://deb.debian.org/debian/pool/main/u/usb.ids/usb.ids_2025.07.26-1.debian.tar.xz) atribui a compilação a Stephen J. Gowdy sob BSD-3-Clause ou GPL-2.0-or-later em debian/copyright. SHA-256 do tar.xz `6e7f278ab86350bcabd6cef2f33ae8e400dc1632c2228736ac53a6665ea3d057`. É evidência de outra revisão. Manter a distribuição bloqueada até confirmar as condições para a compilação de setembro ou substituir a base no build com os devidos termos e testar a identificação dos dispositivos.

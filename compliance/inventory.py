@@ -38,7 +38,11 @@ for db,version,author,sha in (
           'hashes':[{'alg':'SHA-256','content':sha}],
           'properties':[{'name':'nexus:source','value':project['url']+'/blob/'+project['commit']+'/DiskInfoToolkit/Resources/'+db}]}
     if db=='pci.ids':item['licenses']=[{'expression':'GPL-2.0-or-later OR BSD-3-Clause'}]
-    else:item['properties'].append({'name':'nexus:redistribution','value':'unresolved'})
+    else:
+        # The NuGet assembly contains CRLF. Keep the digest of the LF source separately.
+        item['properties'].extend([{'name':'nexus:redistribution','value':'unresolved'},
+                                   {'name':'nexus:source-sha256','value':sha}])
+        item['hashes'][0]['content']='b37a2efd4421e8704ee68cb1474ff23124e0700f9df443a6fb23e3f47d2768dc'
     components.append(item)
 bom={'bomFormat' :'CycloneDX','specVersion':'1.5','version':1,
      'metadata':{'component':{'type':'application','name':'Nexus','version':'1.4.0'}},'components':components}
