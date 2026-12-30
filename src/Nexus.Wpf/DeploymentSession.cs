@@ -36,12 +36,22 @@ internal sealed class DeploymentSession
             if(ssid!=""||password!=""||hidden||mode!=S.WifiAuthentications.Open)
                 throw new InvalidDataException("Use o perfil WLAN ou os parâmetros da rede, separadamente.");
             Document(xml);
-            return new S.XmlWifiSettings(xml);
+            return CheckNetwork(new S.XmlWifiSettings(xml));
         }
         if(string.IsNullOrWhiteSpace(ssid)||Encoding.UTF8.GetByteCount(ssid)>32||ssid.Any(char.IsControl)||
            !Enum.IsDefined(mode)||(mode==S.WifiAuthentications.Open ? password!="" : password.Length is <8 or >63))
             throw new InvalidDataException("Confira SSID, modo e senha da rede.");
-        return new S.ParameterizedWifiSettings(ssid,password,true,mode,hidden);
+        return CheckNetwork(new S.ParameterizedWifiSettings(ssid,password,true,mode,hidden));
+    }
+    static S.IProfileWifiSettings CheckNetwork(S.IProfileWifiSettings network)
+    {
+        // Upstream interpolates Name twice into a double-quoted PowerShell netsh command.
+        // Reject even smart quotes and expansions, and never connect using an alias as the SSID.
+        if(network.ConnectAutomatically&&(string.IsNullOrWhiteSpace(network.Name)||
+            network.Name!=network.Ssid||Encoding.UTF8.GetByteCount(network.Name)>32||
+            network.Name.Any(c=>!char.IsLetterOrDigit(c)&&!" ._-@#()+".Contains(c))))
+            throw new InvalidDataException("Conexão automática exige nome igual ao SSID, sem caracteres de comando.");
+        return network;
     }
     static void CheckLayout(string xml)
     {
@@ -50,6 +60,9 @@ internal sealed class DeploymentSession
     }
     internal S.Configuration Apply(S.Configuration c,SetupImage? image,S.UnattendGenerator g)
     {
+        if(new[]{NameScript,Wallpaper,LockScreen,Pins,Tiles,Taskbar}.Concat(Markup.Values)
+           .Any(x=>x.Contains("-ExecutionPolicy",StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("Revise a política do conteúdo complementar.");
         if(Accounts.Count>Limit||Markup.Count>Limit||Scripts.GroupBy(s=>s.Phase).Any(group=>group.Count()>Limit))
             throw new InvalidDataException("Limite de quinze entradas por grupo.");
         foreach(var s in Scripts)
@@ -69,7 +82,7 @@ internal sealed class DeploymentSession
         if(Network!=null)
         {
             if(c.WifiSettings is S.SkipWifiSettings)throw new InvalidDataException("Desmarque pular Wi-Fi para incluir uma rede.");
-            c=c with {WifiSettings=Network};
+            c=c with {WifiSettings=CheckNetwork(Network)};
         }
         if(PromptName||NameScript!="")
         {

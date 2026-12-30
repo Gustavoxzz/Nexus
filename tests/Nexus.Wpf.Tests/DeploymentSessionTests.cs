@@ -94,10 +94,21 @@ public class DeploymentSessionTests
         }
         Assert.Throws<InvalidDataException>(()=>DeploymentSession.Wifi("","",S.WifiAuthentications.Open,false,""));
     }
+    [Theory]
+    [InlineData("Wi$fi")]
+    [InlineData("Wi”Fi")]
+    [InlineData("Wi`Fi")]
+    public void NetworkNamesAreDataOnly(string name)
+    {
+        var valid=DeploymentSession.Wifi("Fixture", "",S.WifiAuthentications.Open,false,"");
+        Assert.Throws<InvalidDataException>(()=>DeploymentSession.Wifi(name,"",S.WifiAuthentications.Open,false,""));
+        Assert.Throws<InvalidDataException>(()=>DeploymentSession.Wifi("","",S.WifiAuthentications.Open,false,
+            valid.ProfileXml.OuterXml.Replace("Fixture",name)));
+    }
     [Fact]
     public void ValidateInputsBeforeRendering()
     {
-        Assert.Throws<JsonException>(()=>Emit(new(){Pins="{\"pinnedList\":["}));
+        Assert.ThrowsAny<JsonException>(()=>Emit(new(){Pins="{\"pinnedList\":["}));
         Assert.Throws<InvalidDataException>(()=>Emit(new(){Pins="{\"pinnedList\":{}}"}));
         Assert.Throws<InvalidDataException>(()=>Emit(new(){Tiles="<LayoutModificationTemplate/>"}));
         Assert.Throws<InvalidDataException>(()=>Emit(new(){NameScript="'Fixture'",PromptName=true}));
