@@ -24,6 +24,19 @@ int NexusInspect(void)
         !ReadFile(in, op, 2, &got, NULL) || got != 1) return 2;
 #ifdef NEXUS_FIXTURE_SHA
     BOOL extract=op[0]=='T';
+    // CI only. Inspect a disposable disk after Windows detaches it. The
+    // upstream VHD path requests READ_ONLY | NO_DRIVE_LETTER and unmounts.
+    if(op[0]=='V' || op[0]=='X') {
+        const wchar_t* local=op[0]=='X'?L"fixture.vhdx":L"fixture.vhd";
+        got=GetFullPathNameW(local,ARRAYSIZE(wide),wide,NULL);
+        if(!got || got>=ARRAYSIZE(wide) ||
+           (GetFileAttributesW(wide)&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT|FILE_ATTRIBUTE_DEVICE)) ||
+           !WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,wide,-1,path,sizeof(path),NULL,NULL))return 26;
+        int8_t detected=IsBootableImage(path);
+        if(!img_report.is_vhd)return 27;
+        if(img_report.projected_size!=256ULL*1024*1024)return 28;
+        return detected==1?0:29;
+    }
     if(op[0]=='W') {
         if(!CreateDirectoryA("parts",NULL))return 23;
         return WimSplitFile("large.wim","parts\\install.swm") ? 0 : 25;

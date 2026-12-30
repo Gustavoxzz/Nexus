@@ -26,10 +26,11 @@ function Invoke-Native([string]$folder,[string]$iso,[int]$expected,[byte]$op=84)
 }
 $fixture=[IO.File]::Open($env:NEXUS_JOLIET,'Open','Read','Read')
 try {
-foreach ($layout in 'GPT','MBR') {
+foreach ($case in 'GPT.vhdx','MBR.vhdx','MBR.vhd') {
+    $layout,$ext=$case.Split('.')
     $fs=if ($layout -eq 'GPT') {'FAT32'} else {'NTFS'}
     $dir=New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
-    $path=Join-Path $dir.FullName 'fixture.vhdx'
+    $path=Join-Path $dir.FullName "fixture.$ext"
     if ($path -notmatch '^[A-Za-z]:\\[A-Za-z0-9_. \\-]+$' -or (Test-Path -LiteralPath $path)) {throw 'VHD path'}
     $script=Join-Path $dir.FullName 'create.txt'
     @("create vdisk file=`"$path`" maximum=256 type=expandable","select vdisk file=`"$path`"", 'attach vdisk', 'exit') | Set-Content -Encoding ascii $script
@@ -59,10 +60,19 @@ foreach ($layout in 'GPT','MBR') {
         [IO.File]::Copy($source,$answer,$false)
         Invoke-Native $dest $env:NEXUS_JOLIET 21
         if ((Get-FileHash $source).Hash -ne (Get-FileHash $answer).Hash) {throw 'XML digest mismatch'}
-        Write-Host "::notice title=VHDX $layout $fs::PASS Rufus extraction, EFI, GRUB, no answer, Schneegans answer and replay rejection"
+        Write-Host "::notice title=$ext $layout $fs::PASS Rufus extraction, EFI, GRUB, no answer, Schneegans answer and replay rejection"
     } finally {
         if ((Test-Path -LiteralPath $path) -and (Get-DiskImage -ImagePath $path).Attached) { Dismount-DiskImage -ImagePath $path }
     }
+    if ((Get-DiskImage -ImagePath $path).Attached) { throw 'Still attached before native test' }
+    $before=(Get-FileHash -LiteralPath $path).Hash
+    Copy-Item "$env:RUNNER_TEMP/probe/embedded.loc" $dir.FullName
+    $op=if ($ext -eq 'vhdx') {88} else {86}
+    Invoke-Native $dir.FullName '' 0 $op
+    if ((Get-DiskImage -ImagePath $path).Attached -or (Get-FileHash -LiteralPath $path).Hash -ne $before) {
+        throw 'Native VHD inspection changed the fixture or left an attachment'
+    }
+    Write-Host "PASS Rufus read-only marker and capacity $case, detached, digest unchanged"
 }
 } finally { $fixture.Dispose() }
 
