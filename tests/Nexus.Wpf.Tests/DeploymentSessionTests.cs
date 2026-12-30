@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.IO;
 using System.Text.Json;
 using System.Xml.Linq;
@@ -186,5 +187,45 @@ public class DeploymentSessionTests
         var s=new DeploymentSession();
         s.Markup.Add(new("Microsoft-Windows-LUA-Settings",S.Pass.offlineServicing),$"<{field}>false</{field}>");
         Assert.Throws<InvalidDataException>(()=>Emit(s));
+    }
+
+    [Fact]
+    public void WholeCatalogKeepsPassArchitectureAndOwnership()
+    {
+        var g=new S.UnattendGenerator();
+        var config=UnattendEngine.Configure(Plan,Image);
+        var basis=AnswerFile.Parse(g.GenerateXml(config).OuterXml);
+        XNamespace u=basis.Name.Namespace;
+        var pairs=g.Components.Values.SelectMany(component=>component.Passes.Select(
+            pass=>new S.ComponentAndPass(component.Id,pass))).ToArray();
+        Assert.Equal(147,pairs.Length);
+        Assert.Equal(Enum.GetValues<S.Pass>().Order(),pairs.Select(key=>key.Pass).Distinct().Order());
+        var free=new List<S.ComponentAndPass>();
+        foreach(var key in pairs)
+        {
+            bool used=basis.Elements(u+"settings").Where(x=>(string?)x.Attribute("pass")==key.Pass.ToString())
+                .Elements(u+"component").Any(x=>(string?)x.Attribute("name")==key.Component);
+            if(!used&&key.Component is not ("Microsoft-Windows-Shell-Setup" or "Microsoft-Windows-Deployment" or "Microsoft-Windows-Setup"))
+            {
+                free.Add(key);
+                continue;
+            }
+            var blocked=new DeploymentSession();
+            blocked.Markup.Add(key,"<Probe>must not overwrite</Probe>");
+            Assert.Throws<InvalidDataException>(()=>Emit(blocked));
+        }
+        // A marker checks transport, not the semantics of a Windows setting.
+        static string[] Locations(XElement root)=>root.Descendants(root.Name.Namespace+"Probe")
+            .Select(x=>$"{x.Parent!.Parent!.Attribute("pass")!.Value}/{x.Parent!.Attribute("name")!.Value}/{x.Parent!.Attribute("processorArchitecture")!.Value}/{x.Value}")
+            .Order(StringComparer.Ordinal).ToArray();
+        foreach(var batch in free.Chunk(DeploymentSession.Limit))
+        {
+            var session=new DeploymentSession();
+            foreach(var key in batch)session.Markup.Add(key,$"<Probe>{session.Markup.Count}</Probe>");
+            var original=g.GenerateXml(config with{Components=session.Markup.ToImmutableDictionary()});
+            var expected=Locations(AnswerFile.Parse(original.OuterXml));
+            Assert.Equal(batch.Length,expected.Length);
+            Assert.Equal(expected,Locations(AnswerFile.Parse(Emit(session))));
+        }
     }
 }
