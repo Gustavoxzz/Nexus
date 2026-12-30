@@ -41,6 +41,28 @@ class GateTests(unittest.TestCase):
         with patch.object(Path,'read_bytes',tamper):
             self.assertIn('Notice mismatch: docs/licenses/ResetExplode-MIT.txt',check(self.path,False))
 
+    def test_installed_manifest(self):
+        import package_bom
+        from unittest.mock import patch
+        (self.path/'licenses').mkdir()
+        for name in ('payload.json','nuget.json'):
+            (self.path/name).unlink()
+        exe=self.path/'Nexus.exe'
+        exe.write_bytes(b'fixture')
+        (self.path/'Nexus.runtimeconfig.json').write_text(json.dumps({'runtimeOptions':{
+            'includedFrameworks':[{'name':'Microsoft.NETCore.App','version':'10.0.0'}]}}))
+        with patch.dict('os.environ',{'GITHUB_SHA':'fixture'}):
+            package_bom.create(self.path)
+        package_bom.verify(self.path)
+        extra=self.path/'extra.dll'
+        extra.write_bytes(b'extra')
+        with self.assertRaisesRegex(ValueError,'file set'):
+            package_bom.verify(self.path)
+        extra.unlink()
+        exe.write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError,'digest'):
+            package_bom.verify(self.path)
+
     def test_unknown_packages(self):
         (self.path/'nuget.json').write_text('{}')
         self.assertTrue(check(self.path,False))
