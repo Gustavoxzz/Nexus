@@ -2,7 +2,7 @@ name: Rebuild covered sources
 on:
   push:
     branches: [compliance/gplv3-p0]
-    paths: ['compliance/source_kit.py', 'compliance/rebuild.py', '.github/workflows/source-check.yml', 'docs/compliance/sources.json']
+    paths: ['src/Nexus.Wpf/DeploymentSession.cs', 'compliance/source_kit.py', 'compliance/rebuild.py', '.github/workflows/source-check.yml', 'docs/compliance/sources.json']
   workflow_dispatch:
 permissions: {contents: read}
 jobs:

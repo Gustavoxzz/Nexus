@@ -76,7 +76,7 @@ internal static class AnswerFile
             p.Brazil&&!image.Languages.Split(',').Contains(p.Target.Display,StringComparer.OrdinalIgnoreCase)))
             throw new InvalidDataException("Imagem, arquitetura ou idioma incompatível. Confira os metadados.");
         var configuration=UnattendEngine.Configure(p,image);
-        if(session!=null)configuration=session.Apply(configuration,image,UnattendEngine.Catalog);
+        if(session!=null)configuration=session.Apply(configuration,image,UnattendEngine.Catalog,byName);
         var root=UnattendEngine.Generate(configuration);
         XElement Get(string stage,string name)
         {
@@ -88,7 +88,7 @@ internal static class AnswerFile
             return element;
         }
         if(p.Organization!="")Get("specialize","Shell-Setup").Add(E("RegisteredOrganization",p.Organization));
-        if(p.Brazil)
+        if(p.Brazil&&session?.PE==null)
         {
             var pe=Get("windowsPE","International-Core-WinPE");
             var regional=Get("oobeSystem","International-Core");
@@ -97,7 +97,7 @@ internal static class AnswerFile
             foreach(string name in new[]{"InputLocale","SystemLocale","UserLocale"})
                 pe.SetElementValue(U+name,regional.Element(U+name)!.Value);
         }
-        if(image!=null)
+        if(image!=null&&session?.PE==null)
             Get("windowsPE","Setup").Add(E("ImageInstall",E("OSImage",E("InstallFrom",E("MetaData",
                 new XAttribute(W+"action","add"),E("Key",byName?"/IMAGE/NAME":"/IMAGE/INDEX"),
                 E("Value",byName?image.Name:image.Index.ToString()))),E("WillShowUI","Always"))));

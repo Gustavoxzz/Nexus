@@ -16,6 +16,42 @@ internal sealed class DeploymentSession
     internal readonly List<S.Script> Scripts=[];
     internal readonly List<S.Account> Accounts=[];
     internal readonly Dictionary<S.ComponentAndPass,string> Markup=[];
+    internal sealed record WinPe(bool ByEdition,bool Compact,bool Pause,int? Initial,int? Maximum)
+    {
+        internal S.GeneratePESettings Build(SetupImage? image,bool byName,S.UnattendGenerator g)
+        {
+            if(image==null||image.Index<1||image.Release=="desconhecido"||
+               image.Edition.StartsWith("Server",StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Escolha uma imagem de cliente reconhecida para o WinPE.");
+            if(ByEdition&&byName)throw new InvalidDataException("Escolha edição ou nome, nunca ambos.");
+            S.IInstallFromSettings source;
+            if(ByEdition)
+            {
+                string expected="Windows "+image.Release.Split(' ')[0]+" ";
+                var edition=g.WindowsEditions.Values.SingleOrDefault(e=>e.Visible&&image.Name==expected+e.DisplayName)
+                    ??throw new InvalidDataException("A edição da imagem não corresponde ao catálogo do gerador.");
+                source=new S.EditionInstallFromSettings(edition);
+            }
+            else if(byName)
+            {
+                if(image.Name.Length>100||image.Name.Any(c=>!char.IsAsciiLetterOrDigit(c)&&!" ._-".Contains(c)))
+                    throw new InvalidDataException("Nome não seguro para CMD. Selecione por índice.");
+                source=new S.NameInstallFromSettings(image.Name);
+            }
+            else source=new S.IndexInstallFromSettings(image.Index);
+            S.IPagingFileSettings paging=new S.AutomaticPagingFileSettings();
+            if(Initial!=null||Maximum!=null)
+            {
+                if(Initial is not int min||Maximum is not int max||min<16||max<min||max>65536)
+                    throw new InvalidDataException("Paginação em MiB requer 16 ≤ inicial ≤ máximo ≤ 65536.");
+                paging=new S.CustomPagingFileSettings(min,max);
+            }
+            // No automatic target, formatting or arbitrary diskpart code. Upstream
+            // pauses for manual partition preparation in the guest before DISM.
+            return new(new S.InteractivePartitionSettings(),source,paging,false,false,true,Pause,Compact,false);
+        }
+    }
+    internal WinPe? PE;
     internal bool RestartExplorer,Obscure=true,PromptName,ImplicitZone;
     internal S.IProfileWifiSettings? Network;
     internal string NameScript="",Wallpaper="",LockScreen="",Pins="",Tiles="",Taskbar="";
@@ -58,8 +94,14 @@ internal sealed class DeploymentSession
         if(Document(xml).Root!.Name.LocalName!="LayoutModificationTemplate")
             throw new InvalidDataException("O layout deve usar LayoutModificationTemplate.");
     }
-    internal S.Configuration Apply(S.Configuration c,SetupImage? image,S.UnattendGenerator g)
+    internal S.Configuration Apply(S.Configuration c,SetupImage? image,S.UnattendGenerator g,bool byName=false)
     {
+        if(PE!=null)
+        {
+            if(Markup.Keys.Any(k=>k.Pass==S.Pass.windowsPE))
+                throw new InvalidDataException("O WinPE gerado substitui os componentes desta etapa.");
+            c=c with{PESettings=PE.Build(image,byName,g)};
+        }
         if(new[]{NameScript,Wallpaper,LockScreen,Pins,Tiles,Taskbar}.Concat(Markup.Values)
            .Any(x=>x.Contains("-ExecutionPolicy",StringComparison.OrdinalIgnoreCase)))
             throw new InvalidDataException("Revise a política do conteúdo complementar.");

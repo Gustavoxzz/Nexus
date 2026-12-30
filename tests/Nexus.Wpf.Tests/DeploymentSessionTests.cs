@@ -118,4 +118,43 @@ public class DeploymentSessionTests
             new(){Taskbar="<LayoutModificationTemplate/>"}})
             Assert.NotEqual(normal,Emit(session));
     }
+    [Theory]
+    [InlineData(false,false,"/Index:1")]
+    [InlineData(true,false,"/Name:")]
+    [InlineData(false,true,"Windows %OS_VERSION% Pro")]
+    public void UpstreamPePassMatchesOriginal(bool byName,bool edition,string marker)
+    {
+        var pe=new DeploymentSession.WinPe(edition,true,true,1024,2048);
+        var session=new DeploymentSession{PE=pe};
+        var xml=AnswerFile.Generate(Plan,Image,byName,session);
+        var doc=AnswerFile.Parse(xml);
+        var script=doc.Descendants().Single(x=>x.Name.LocalName=="PEScriptCopy").Value;
+        var g=new S.UnattendGenerator();
+        var configured=UnattendEngine.Configure(Plan,Image) with{PESettings=pe.Build(Image,byName,g)};
+        var original=AnswerFile.Parse(g.GenerateXml(configured).OuterXml);
+        Assert.Equal(original.Descendants().Single(x=>x.Name.LocalName=="PEScriptCopy").Value,script);
+        Assert.Contains(marker,script);
+        Assert.Contains("/Compact",script);
+        Assert.Contains("/CheckIntegrity /Verify",script);
+        Assert.Contains("1024 2048",script);
+        Assert.Contains("Shift+F10",script);
+        Assert.DoesNotContain("diskpart.exe /s",script);
+        Assert.DoesNotContain("ImageInstall",xml);
+        Assert.DoesNotContain("ProductKey",xml);
+        AnswerFile.Validate(xml,AnswerFile.Generate(Plan,Image,byName,session));
+    }
+    [Fact]
+    public void RejectAmbiguousOrUnsafePeInputs()
+    {
+        var s=new DeploymentSession{PE=new(false,false,true,null,null)};
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(Plan,null,false,s));
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(Plan,Image with{Name="Windows 11 X&Y"},true,s));
+        s.PE=s.PE with{ByEdition=true};
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(Plan,Image,true,s));
+        s.PE=s.PE with{Initial=4000,Maximum=1024};
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+        s.PE=s.PE with{Initial=null,Maximum=null};
+        s.Markup.Add(new("Microsoft-Windows-Setup",S.Pass.windowsPE),"<Probe/>");
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+    }
 }

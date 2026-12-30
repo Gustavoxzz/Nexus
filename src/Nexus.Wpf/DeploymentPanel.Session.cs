@@ -106,6 +106,27 @@ public partial class DeploymentPanel
                 remove.Click+=(_,_)=>{list.Children.Remove(row);reads.Remove(read);add.IsEnabled=true;};
             };
         }
+        var pe=Section("Windows PE · somente VM descartável");
+        var enabled=Flag(pe,"Usar o script WinPE do Schneegans em vez do assistente padrão");
+        var controls=new StackPanel{Visibility=Visibility.Collapsed};
+        pe.Children.Add(controls);
+        enabled.Checked+=(_,_)=>controls.Visibility=Visibility.Visible;
+        enabled.Unchecked+=(_,_)=>controls.Visibility=Visibility.Collapsed;
+        Label(controls,"Selecione uma imagem. O script usa o índice ou o nome escolhido. No destino, prepare manualmente S: (sistema) e W: (Windows) antes de continuar. DISM e BCDBoot alteram essas partições. Use somente mídia confiável e uma VM sem discos físicos mapeados.");
+        var edition=Flag(controls,"Selecionar pela edição do catálogo original em vez do índice");
+        var compact=Flag(controls,"Aplicar imagem comprimida · Compact OS");
+        var pause=Flag(controls,"Pausar antes de reiniciar a VM",true);
+        var initial=Field(controls,"Paginação inicial em MiB · deixe ambos vazios para automático",false);
+        var maximum=Field(controls,"Paginação máxima em MiB",false);
+        var confirm=Field(controls,"Para gerar, digite APLICAR NA VM",false);
+        static int? Number(TextBox box)=>box.Text.Length==0?null:
+            int.TryParse(box.Text,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int value)
+            ?value:throw new InvalidDataException("Use números inteiros em MiB.");
+        sessionReaders.Add(s=>{
+            if(enabled.IsChecked!=true)return;
+            if(confirm.Text!="APLICAR NA VM")throw new InvalidDataException("Confirme o uso exclusivo em VM.");
+            s.PE=new(edition.IsChecked==true,compact.IsChecked==true,pause.IsChecked==true,Number(initial),Number(maximum));
+        });
         var accounts=Section("Contas locais · sem login automático");
         Label(accounts,"Inclua ao menos um administrador. Esta lista substitui o modo interativo de contas.");
         var obscure=Flag(accounts,"Obscurecer senhas no XML (reversível)",true);
