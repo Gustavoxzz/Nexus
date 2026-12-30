@@ -40,7 +40,7 @@ byte[] Emit(Configuration input)
 }
 var project = System.Xml.Linq.XDocument.Load("vendor/Schneegans/UnattendGenerator.csproj");
 var files = project.Descendants("EmbeddedResource")
-    .Select(x => Path.Combine("vendor/Schneegans", x.Attribute("Include")!.Value)).ToArray();
+    .Select(x => Path.Combine("vendor/Schneegans", x.Attribute("Include")!.Value.Replace('\\', Path.DirectorySeparatorChar))).ToArray();
 Check("resource count", () => files.Length == 35 && assembly.GetManifestResourceNames().Length == files.Length);
 foreach (var path in files)
 {
@@ -69,10 +69,14 @@ var language = new UnattendedLanguageSettings(generator.ImageLanguages["en-US"],
 Check("original Example.Main exact XML bytes", () => {
     var old = Environment.GetEnvironmentVariable("TEMP");
     var dir = Directory.CreateTempSubdirectory("nexus-example-");
-    var path = Path.Combine(dir.FullName, "autounattend.xml");
+    // The unmodified example appends a literal backslash. On a non-Windows
+    // build host this is a filename character. Keep the file inside the private directory.
+    var windows = OperatingSystem.IsWindows();
+    var temp = windows ? dir.FullName : Path.Combine(dir.FullName, "example");
+    var path = Path.Combine(dir.FullName, windows ? "autounattend.xml" : @"example\autounattend.xml");
     try
     {
-        Environment.SetEnvironmentVariable("TEMP", dir.FullName);
+        Environment.SetEnvironmentVariable("TEMP", temp);
         if (Environment.ExpandEnvironmentVariables(@"%TEMP%\autounattend.xml") != path) throw new IOException();
         assembly.GetType("Schneegans.Unattend.Example", true)!.GetMethod("Main")!.Invoke(null, [Array.Empty<string>()]);
         var expected = Emit(Configuration.Default with {
