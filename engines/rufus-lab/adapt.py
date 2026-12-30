@@ -143,3 +143,21 @@ int NexusClusters(HANDLE out) {
     return WriteFile(out,table,(DWORD)n,&written,NULL)&&written==(DWORD)n ? 0:10;
 }
 """)
+
+# File lookup cannot distinguish a missing answer from a zero-byte file.
+# Collect path presence in both the UDF and ISO9660/Joliet enumeration pass.
+needle=b'static BOOL check_iso_props('
+patch('src/iso.c',needle,b'unsigned NexusAnswers = 0;\n'+needle)
+needle=b'// Check for an isolinux/syslinux config file anywhere'
+patch('src/iso.c',needle,b'''if (scan_only && psz_dirname && psz_basename) {
+        unsigned bit = 0;
+        if (!psz_dirname[0] || safe_stricmp(psz_dirname,"/sources")==0) {
+            if (safe_stricmp(psz_basename,"autounattend.xml")==0) bit=psz_dirname[0]?8:1;
+            if (safe_stricmp(psz_basename,"unattend.xml")==0) bit=psz_dirname[0]?4:2;
+        }
+        if (bit) {
+            if (file_length<=0 || file_length>524288 || (NexusAnswers & bit)) NexusAnswers|=16;
+            NexusAnswers|=bit;
+        }
+    }
+    '''+needle)

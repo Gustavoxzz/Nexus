@@ -2,6 +2,7 @@
 // Linked into the original hash.c translation unit. There is no UI or device command.
 #include "drive.h"
 #include "vhd.h"
+extern unsigned NexusAnswers;
 extern int NexusCompressed(const char* path);
 extern uint32_t NexusPlainIso(const char* path, const char* name, uint8_t** data);
 extern int NexusFamilies(HANDLE out);
@@ -88,6 +89,7 @@ int NexusInspect(void)
         memset(&img_report,0,sizeof(img_report));
         img_report.is_iso=(BOOLEAN)ExtractISO(image_path,"",TRUE);
         if(!img_report.is_iso)return 12;
+        if(NexusAnswers & 16)return 30;
         // Same pairing as the original selection thread. Only the .iso branch
         // reaches here, so FFU/VHD attachment is never attempted.
         img_report.is_bootable_img=IsBootableImage(image_path);
@@ -95,7 +97,7 @@ int NexusInspect(void)
 #ifdef NEXUS_FIXTURE_SHA
         if(extract) {
             DWORD len=GetCurrentDirectoryA(sizeof(app_data_dir),app_data_dir);
-            if(!len || len>=sizeof(app_data_dir) || img_report.has_symlinks || img_report.has_panther_unattend ||
+            if(!len || len>=sizeof(app_data_dir) || img_report.has_symlinks || img_report.has_panther_unattend || NexusAnswers ||
                !CreateDirectoryA("Media",NULL))return 21;
             StrArrayCreate(&modified_files,8);
             BOOL ok=ExtractISO(image_path,"Media",FALSE);
@@ -117,6 +119,10 @@ int NexusInspect(void)
             if (!size) size=ReadISOFileToBuffer(path,names[i]+1,&data);
             if (!size) size=ReadISOFileToBuffer(path,upper[i],&data);
             if (!size) size=NexusPlainIso(path,names[i],&data);
+            if(i>=4 && (NexusAnswers & (1u<<(i-4))) && (!size || !data)) {
+                free(data);
+                return 30;
+            }
             if (size && data) {
                 if (!HashBuffer(HASH_SHA256,data,size,hash)) {free(data);return 7;}
                 p+=sprintf_s(result+p,sizeof(result)-p,"%s=",keys[i]);

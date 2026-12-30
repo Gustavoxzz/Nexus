@@ -102,3 +102,13 @@ foreach(int sector in new[]{512,4096})
 }
 try{await RufusProbe.Clusters(1L<<30,123,default);throw new Exception("Invalid sector accepted");}
 catch(InvalidDataException){}
+
+try
+{
+    await RufusProbe.Inspect(Path.Combine(Path.GetDirectoryName(args[4])!,"EmptyAnswer.iso"),default);
+    throw new Exception("Empty answer appeared safe");
+}
+catch(InvalidDataException e) when(e.Message.StartsWith("Resposta XML",StringComparison.Ordinal))
+{
+    Console.WriteLine("PASS empty mixed-case answer blocked at native enumeration");
+}

@@ -55,3 +55,12 @@ $other.Root.AddTree($clean.FullName,$false)
 $result=$other.CreateResultImage()
 [FixtureStream]::Write($result.ImageStream,$result.TotalBlocks,$result.BlockSize,$iso2)
 "NEXUS_JOLIET=$iso2" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+# Empty mixed-case answer must not silently look like a clean image.
+[IO.File]::WriteAllBytes((Join-Path $clean.FullName 'AutoUnattend.Xml'),[byte[]]@())
+$unsafe=New-Object -ComObject IMAPI2FS.MsftFileSystemImage
+$unsafe.ChooseImageDefaultsForMediaType(12)
+$unsafe.FileSystemsToCreate=4
+$unsafe.Root.AddTree($clean.FullName,$false)
+$bad=$unsafe.CreateResultImage()
+[FixtureStream]::Write($bad.ImageStream,$bad.TotalBlocks,$bad.BlockSize,(Join-Path $env:RUNNER_TEMP 'EmptyAnswer.iso'))

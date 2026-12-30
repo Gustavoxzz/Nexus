@@ -49,6 +49,7 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             int n=await child.StandardOutput.BaseStream.ReadAtLeastAsync(bytes,bytes.Length,false,limit.Token);
             if(n==bytes.Length)throw new InvalidDataException("Resposta muito longa.");
             await child.WaitForExitAsync(limit.Token);
+            if(child.ExitCode==30)throw new InvalidDataException("Resposta XML na ISO vazia, duplicada, ilegível ou acima de 512 KiB. Use uma origem limpa.");
             if(child.ExitCode==12)throw new InvalidDataException("O Rufus não concluiu a varredura da ISO.");
             if(child.ExitCode==11)throw new InvalidDataException("Não foi possível confirmar o marcador na imagem compactada.");
             if(child.ExitCode!=0)throw new IOException($"Leitura Rufus falhou (código {child.ExitCode}).");
