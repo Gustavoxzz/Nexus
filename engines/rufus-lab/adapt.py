@@ -11,7 +11,21 @@ assert subprocess.check_output(['git','rev-parse','HEAD']).strip()==b'bed2c33669
 assert not subprocess.check_output(['git','status','--porcelain','--untracked-files=no'])
 patch('src/rufus.c',b'int WINAPI WinMain(',b'int WINAPI OriginalGuiEntry(',2)
 with open('src/rufus.c','ab') as f:
- f.write(b'\nextern int NexusInspect(void);\nint WINAPI WinMain(HINSTANCE a,HINSTANCE b,LPSTR s,int n){return NexusInspect();}\n')
+ f.write(b"""
+extern int NexusInspect(void);
+int WINAPI WinMain(HINSTANCE a,HINSTANCE b,LPSTR s,int n) {
+    // ExtractISO calls PrintStatusInfo even in scan mode. Initialize the
+    // same catalog as WinMain before accessing the upstream message table.
+    hMainInstance=a;
+    init_localization();
+    if(!get_supported_locales("embedded.loc"))return 13;
+    loc_cmd* loc=get_locale_from_name("en-US",TRUE);
+    if(!loc || !get_loc_data_file("embedded.loc",loc))return 14;
+    SelectedDrive.SectorSize=512;
+    UpdateProgressWithInfoInit(NULL,TRUE);
+    return NexusInspect();
+}
+""")
 with open('src/hash.c','ab') as f:
  f.write(b'\n'+pathlib.Path(__file__).with_name('inspect.inc').read_bytes())
 patch('src/rufus.manifest',b'requireAdministrator',b'asInvoker')
