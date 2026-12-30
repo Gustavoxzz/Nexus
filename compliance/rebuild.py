@@ -1,5 +1,5 @@
 """Source and relink laboratory. No device API, module execution or distribution."""
-import json, subprocess, sys, struct, hashlib, os
+import json, subprocess, sys, struct, hashlib, os, tarfile
 from pathlib import Path
 
 base=Path.cwd()
@@ -45,9 +45,33 @@ if sys.argv[1]=='modules':
     if mismatch: raise ValueError('Different AMX files: '+str(mismatch))
     print('PASS 12 upstream AMX payloads identical, signatures excluded')
 elif sys.argv[1]=='libraries':
-    checkout('PawnIO.Modules')  # Include only module sources and headers in the offline review kit.
-    for key in ('BlackSharp.Core','DiskInfoToolkit','RAMSPDToolkit-NDD','LibreHardwareMonitorLib'):
-        repo=lhm if key=='LibreHardwareMonitorLib' else checkout(key)
+    from source_kit import create
+    libraries=('BlackSharp.Core','DiskInfoToolkit','RAMSPDToolkit-NDD','LibreHardwareMonitorLib')
+    for key in ('PawnIO.Modules',*libraries[:-1]):
+        checkout(key)
+    archive=root.parent/'source-review.tar'
+    restore=root.parent/'source-review'
+    create(root,archive)
+    restore.mkdir()
+    # This TAR was created immediately above, from pinned Git blobs and without binaries.
+    with tarfile.open(archive,'r') as kit:
+        kit.extractall(restore,filter='data')
+    index=json.loads((restore/'SOURCE-INDEX.json').read_text())
+    for path,sha in index['files'].items():
+        if hashlib.sha256((restore/path).read_bytes()).hexdigest()!=sha:
+            raise ValueError('Extracted file mismatch: '+path)
+    signed=restore/'sources/LibreHardwareMonitorLib/LibreHardwareMonitorLib/Resources/PawnIo'
+    signed.mkdir(parents=True,exist_ok=True)
+    for name,record in expected.items():
+        payload=(folder/name).read_bytes()
+        if (index['excluded'][(signed/name).relative_to(restore).as_posix()]!=record['sha256']
+            or hashlib.sha256(payload).hexdigest()!=record['sha256']):
+            raise ValueError('Unapproved signed module '+name)
+        with (signed/name).open('xb') as dest:
+            dest.write(payload)
+    print('Verified source extraction, restored 12 signed inputs from pinned LibreHardwareMonitor checkout')
+    for key in libraries:
+        repo=restore/'sources'/key
         project=key.removesuffix('-NDD')
         if key=='DiskInfoToolkit':
             helper=repo/'Tools/GZipSingleFile/GZipSingleFile.csproj'
@@ -56,5 +80,5 @@ elif sys.argv[1]=='libraries':
             '-f','net10.0','-p:TargetFrameworks=net10.0','-p:GeneratePackageOnBuild=false','-p:RuntimeIdentifiers=win-x64',
             '-p:PlatformTarget=x64','-o',root/'out'/key,'-v:q')
         if not (root/'out'/key/(key+'.dll')).is_file():raise ValueError(key)
-        print('PASS build',key)
+        print('PASS source kit build',key)
 else: raise ValueError('Unknown operation')

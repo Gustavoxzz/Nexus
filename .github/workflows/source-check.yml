@@ -29,7 +29,7 @@ jobs:
         if: matrix.component == 'libraries'
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'relink-tests'
-          dotnet build tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release -o $dir -warnaserror
+          dotnet build "$env:RUNNER_TEMP/source-review/Nexus/tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj" -c Release -o $dir -warnaserror
           if ($LASTEXITCODE) { throw 'Test host compilation' }
           foreach ($key in 'BlackSharp.Core','DiskInfoToolkit','RAMSPDToolkit-NDD','LibreHardwareMonitorLib') {
             $source = "artifacts/wpf-win-x64/$key.dll"
@@ -43,12 +43,6 @@ jobs:
       - name: Rebuild Windows application from the internal review copy without Git submodules
         if: matrix.component == 'libraries' && !cancelled()
         run: |
-          $kit = Join-Path $env:RUNNER_TEMP 'source-review.tar'
-          $restore = Join-Path $env:RUNNER_TEMP 'source-review'
-          python compliance/source_kit.py "$env:RUNNER_TEMP/nexus-sources" $kit
-          if ($LASTEXITCODE) { throw 'Source index or digest' }
-          python -m tarfile -e $kit $restore --filter data
-          if ($LASTEXITCODE) { throw 'Internal extraction' }
-          Set-Location "$restore/Nexus"
+          Set-Location "$env:RUNNER_TEMP/source-review/Nexus"
           dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --filter "FullyQualifiedName~Engine140Tests.AnswerForNativeMedia|FullyQualifiedName~DeploymentSessionTests"
           if ($LASTEXITCODE) { throw 'Internal reconstruction failed' }
