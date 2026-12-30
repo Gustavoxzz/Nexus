@@ -2,7 +2,7 @@ name: Rebuild covered sources
 on:
   push:
     branches: [compliance/gplv3-p0]
-    paths: ['compliance/rebuild.py', '.github/workflows/source-check.yml', 'docs/compliance/sources.json']
+    paths: ['compliance/source_kit.py', 'compliance/rebuild.py', '.github/workflows/source-check.yml', 'docs/compliance/sources.json']
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
@@ -40,3 +40,15 @@ jobs:
           }
           dotnet vstest "$dir/Nexus.Wpf.Tests.dll" "/TestCaseFilter:FullyQualifiedName~StressPolicyTests"
           if ($LASTEXITCODE) { throw 'Offline policy tests with rebuilt dependencies' }
+      - name: Rebuild Windows application from the internal review copy without Git submodules
+        if: matrix.component == 'libraries' && !cancelled()
+        run: |
+          $kit = Join-Path $env:RUNNER_TEMP 'source-review.tar'
+          $restore = Join-Path $env:RUNNER_TEMP 'source-review'
+          python compliance/source_kit.py "$env:RUNNER_TEMP/nexus-sources" $kit
+          if ($LASTEXITCODE) { throw 'Source index or digest' }
+          python -m tarfile -e $kit $restore --filter data
+          if ($LASTEXITCODE) { throw 'Internal extraction' }
+          Set-Location "$restore/Nexus"
+          dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --filter FullyQualifiedName~Engine140Tests.AnswerForNativeMedia
+          if ($LASTEXITCODE) { throw 'Internal reconstruction failed' }

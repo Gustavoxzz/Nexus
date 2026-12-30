@@ -45,6 +45,7 @@ if sys.argv[1]=='modules':
     if mismatch: raise ValueError('Different AMX files: '+str(mismatch))
     print('PASS 12 upstream AMX payloads identical, signatures excluded')
 elif sys.argv[1]=='libraries':
+    checkout('PawnIO.Modules')  # Include only module sources and headers in the offline review kit.
     for key in ('BlackSharp.Core','DiskInfoToolkit','RAMSPDToolkit-NDD','LibreHardwareMonitorLib'):
         repo=lhm if key=='LibreHardwareMonitorLib' else checkout(key)
         project=key.removesuffix('-NDD')
