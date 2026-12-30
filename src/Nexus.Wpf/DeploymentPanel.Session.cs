@@ -32,7 +32,7 @@ public partial class DeploymentPanel
                 MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes)CloseSession();
             return;
         }
-        if(MessageBox.Show("A prévia atual será substituída. Scripts inseridos podem executar como SYSTEM no Windows de destino. O XML pode expor senhas, mesmo obscurecidas. Use somente credenciais temporárias e uma VM descartável. Iniciar?",
+        if(MessageBox.Show("A prévia atual será substituída. Scripts inseridos podem executar como SYSTEM no Windows de destino. O XML pode expor senhas, mesmo obscurecidas. O Windows pode reter cópias em Panther e em Setup\\Scripts. Use somente credenciais temporárias e uma VM descartável. Iniciar?",
             "Nexus · sessão local",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
         Editor.Clear();
         Editor.IsUndoEnabled=false;
@@ -113,6 +113,7 @@ public partial class DeploymentPanel
         Repeat(accounts,"Conta",row=>{
             var name=Field(row,"Usuário",false);
             var display=Field(row,"Nome de exibição",false);
+            display.MaxLength=256;
             var secret=Secret(row,"Senha temporária obrigatória");
             var group=Choose(row,"Grupo",new[]{S.Constants.UsersGroup,S.Constants.AdministratorsGroup});
             return s=>s.Accounts.Add(new S.Account(name.Text.Trim(),display.Text,secret.Password,(string)group.SelectedItem));

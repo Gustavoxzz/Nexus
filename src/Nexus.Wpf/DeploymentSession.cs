@@ -74,7 +74,7 @@ internal sealed class DeploymentSession
         c=c with {ScriptSettings=new S.ScriptSettings(Scripts.ToArray(),RestartExplorer)};
         if(Accounts.Count!=0)
         {
-            if(Accounts.Any(a=>a.Password.Length is <1 or >127||a.Name.Length>20||
+            if(Accounts.Any(a=>a.Password.Length is <1 or >127||a.Name.Length>20||a.DisplayName.Length>256||
                 (a.Group!=S.Constants.AdministratorsGroup&&a.Group!=S.Constants.UsersGroup)))
                 throw new InvalidDataException("Revise os nomes, grupos e senhas das contas.");
             c=c with {AccountSettings=new S.UnattendedAccountSettings(Accounts.ToImmutableList(),new S.NoneAutoLogonSettings(),Obscure)};

@@ -48,6 +48,8 @@ public partial class DeploymentPanel:UserControl
             Rail.Width=ActualWidth<630?136:158;
             Cards.Columns=ActualWidth<560?1:2;
         };
+        DataObject.AddCopyingHandler(Editor,(_,e)=>{if(SessionActive)e.CancelCommand();});
+        DataObject.AddCopyingHandler(SessionRows,(_,e)=>e.CancelCommand());
         Editor.SelectionChanged+=(_,_)=>UpdatePosition();
         Editor.TextChanged+=(_,_)=>{
             Numbers.Text=string.Join("\n",Enumerable.Range(1,1+Editor.Text.Count(c=>c=='\n')));
