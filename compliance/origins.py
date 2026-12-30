@@ -54,5 +54,5 @@ if not reference.exists():
     print('::notice title=Public dependency evidence::SHA256 '+hashlib.sha256(raw).hexdigest())
     # Compact, fixed chunks keep the machine-readable manifest within check annotation limits.
     data=base64.b64encode(zlib.compress(raw,9)).decode('ascii')
-    for i in range(0,len(data),6000):
-        print('::notice title=Package inventory '+str(i//6000)+'::'+data[i:i+6000])
+    for i in range(0,len(data),3500):
+        print('::notice title=Package inventory '+str(i//3500)+'::'+data[i:i+3500])

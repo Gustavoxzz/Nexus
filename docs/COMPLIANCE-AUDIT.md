@@ -52,3 +52,22 @@ Os IDs 17576437579, 17568635334 e 17568235130 voltaram HTTP 404 na segunda consu
 ## Evidências reproduzíveis
 
 Rodar `python compliance/evidence.py` e `python compliance/test_gate.py`. Executar `python compliance/gate.py --audit` após a coleta Windows. O modo de distribuição deve sempre falhar neste checkpoint. Não reutilizar o relatório de uma revisão para aprovar outra. O CSV cobre 2.359 entradas em 11 árvores no instantâneo 7a2b9cd. O scanner local de credenciais não substitui uma auditoria completa de todo o histórico. O projeto continua pendente de avaliação jurídica sobre os pontos não resolvidos.
+
+## Auditoria incremental em e8d3325
+
+A [execução 52771486317](https://github.com/Gustavoxzz/Nexus/actions/runs/52771486317) confirmou as 425 entradas externas da carga de 430 arquivos. As outras cinco são Nexus.exe, Nexus.dll, dois descritores do aplicativo e a compilação direta de UnattendGenerator.dll. O teste comparou os bytes das DLLs e executáveis com os arquivos nos 109 pacotes NuGet e dois runtimes. O contentHash da restauração não representa necessariamente o SHA-512 do arquivo assinado.
+Dia2Lib.dll coincide com lib/netstandard2.0 dentro de Microsoft.Diagnostics.Tracing.TraceEvent 3.2.8 e Microsoft.DiaSymReader.Native.amd64.dll com runtimes/win-x64/native dentro de Microsoft.NETCore.App.Runtime.win-x64 10.0.16. Ambos os nuspec declaram MIT. Manter os avisos do runtime e os termos específicos de código nativo. O pacote não inclui msdia140.dll ou KernelTraceControl.dll.
+
+### Bases de hardware
+
+O cabeçalho de pci.ids de 16/11/2025 admite GPL-2.0-or-later ou BSD-3-Clause. Para usb.ids, [o espelho do projeto](https://github.com/usbids/usbids/tree/18b3055a9819a341ac2ff957f0b92f564d0d5d6e) inclui GPLv3. A fonte primária indicada pelo próprio espelho é CVS no SourceForge. O arquivo do espelho tem SHA-256 c29884a3dc5c4350bd6ec0d24354ff4e8c51c6dd0fcb58db05030360fa220af5. Ao interpretar os bytes em UTF-8, substituir duas ocorrências de `Ã^W` por U+00C3 U+0097 e recodificar em Latin-1, obtém-se exatamente 0613c20decbe86bd2682c4a3210c78d956f4b8d1e061d60d755be0c63f9eff44 do DiskInfoToolkit. As 18 linhas divergentes são de codificação. Essa correspondência não demonstra a autorização do compilador da base para o licenciamento pelo espelho. Revisar o original com o mantenedor ou usar compilação com uma base cuja licença esteja explícita. Nenhum sensor foi retirado.
+
+### Histórico incompleto
+
+O GitHub conserva os registros dos jobs de empacotamento. Nenhum dos três IDs reapareceu no inventário da respectiva execução. Preservar os hashes externos históricos. A confirmação de conteúdo interno dos três candidatos depende de uma cópia com o mesmo hash. A lacuna afeta a evidência histórica e não identifica o conteúdo do instalador atual.
+
+| Artefato | Commit | Execução |
+|---|---|---|
+|17576437579|97d3250|[51126113026](https://github.com/Gustavoxzz/Nexus/actions/runs/51126113026)|
+|17568635334|1a04abb|[51105419382](https://github.com/Gustavoxzz/Nexus/actions/runs/51105419382)|
+|17568235130|4f4b088|[51104540891](https://github.com/Gustavoxzz/Nexus/actions/runs/51104540891)|
