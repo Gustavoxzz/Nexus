@@ -31,7 +31,7 @@ internal static class BootStorage
       $crash=@($targets | Where-Object { $_ -notmatch '^[A-Za-z]:\\' -or $_.StartsWith($letter+':',[StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
       [pscustomobject]@{Number=[int]$disk.Number; Model=("$($disk.Manufacturer) $($disk.FriendlyName)").Trim()
         Serial=([string]$disk.SerialNumber).Trim(); Unique=[string]$disk.UniqueId; Device=[string]$disk.Path
-        Size=[long]$disk.Size; Bus=[string]$disk.BusType; Scheme=[string]$disk.PartitionStyle
+        Size=[long]$disk.Size; LogicalSectorSize=[int]$disk.LogicalSectorSize; Bus=[string]$disk.BusType; Scheme=[string]$disk.PartitionStyle
         Partitions=$desc; Volume=[string]$volume.Path; Letter=$letter; Format=[string]$volume.FileSystem
         Free=[long]$volume.SizeRemaining; Capacity=[long]$volume.Size; Removable=($volume.DriveType -eq 'Removable')
         SystemDisk=($disk.IsSystem -ne $false -or $disk.IsBootFromDisk -eq $true); Boot=($disk.IsBoot -ne $false)

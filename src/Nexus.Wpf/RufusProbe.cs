@@ -25,12 +25,17 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         return Parse(await Exchange(kind,path,cancel),kind=='I');
     }
 
-    static async Task<string> Exchange(char kind,string? path,CancellationToken cancel)
+    static async Task<string> Exchange(char kind,string? path,CancellationToken cancel,long size=0,int sector=0)
     {
         var start=new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"Nexus.RufusLab.exe")){
             WorkingDirectory=AppContext.BaseDirectory,CreateNoWindow=true,UseShellExecute=false,
             RedirectStandardInput=true,RedirectStandardOutput=true
         };
+        if(kind=='G')
+        {
+            start.Environment["NEXUS_BYTES"]=size.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            start.Environment["NEXUS_SECTOR"]=sector.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
         if(path!=null)start.Environment["NEXUS_LOCAL_IMAGE"]=path;
         else start.Environment.Remove("NEXUS_LOCAL_IMAGE");
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(cancel);
@@ -49,6 +54,30 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             return System.Text.Encoding.ASCII.GetString(bytes,0,n);
         }
         finally { if(!child.HasExited)child.Kill(); }
+    }
+    internal bool HasAnswer=>Entries.Keys.Any(k=>k is "answer" or "unattend" or "sources_unattend" or "sources_auto");
+    internal sealed record ClusterRule(string Format,int Default,int[] Allowed);
+    internal static async Task<ClusterRule[]> Clusters(long size,int sector,CancellationToken token)
+    {
+        if(size<8L<<20||size>=256L<<40||sector is not (512 or 4096)||size%sector!=0)
+            throw new InvalidDataException("Geometria não suportada. Confira o tamanho do setor lógico.");
+        var rows=(await Exchange('G',null,token,size,sector)).Split('\n');
+        string[] fs=["FAT16","FAT32","NTFS","UDF","exFAT","ReFS","ext2","ext3","ext4"];
+        if(rows.Length!=fs.Length+1||rows[^1]!="")throw new InvalidDataException("Tabela de alocação incompleta.");
+        var rules=new List<ClusterRule>();
+        for(int i=0;i<fs.Length;i++)
+        {
+            var pair=rows[i].Split('=',',');
+            if(pair.Length!=3||pair[0]!=i.ToString()||!int.TryParse(pair[1],out int mask)||!int.TryParse(pair[2],out int def)||
+                mask<0||mask>=1<<28||def<0)throw new InvalidDataException("Resposta de geometria inválida.");
+            if(mask==0&&def==0)continue;
+            // 0x100 is Rufus' SINGLE_CLUSTERSIZE_DEFAULT, never a 256-byte cluster.
+            int[] values=mask==256?[1]:Enumerable.Range(9,19).Select(i=>1<<i).Where(v=>(mask&v)!=0).ToArray();
+            if(!values.Contains(def)||mask!=256&&(values.Sum()!=mask||values.Any(v=>v<sector)))
+                throw new InvalidDataException("Tamanho de alocação incompatível.");
+            rules.Add(new(fs[i],def,values));
+        }
+        return rules.ToArray();
     }
     internal sealed record Family(string Label,string Formats,string Schemes,string Firmware);
     internal static async Task<Family[]> Families(CancellationToken cancel)
@@ -100,7 +129,7 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
     {
         if(Marker!=null||!string.Equals(Digests[2],expected,StringComparison.OrdinalIgnoreCase)||!Entries.ContainsKey("efi"))
             throw new InvalidDataException("Leitura divergente da ISO ou EFI x64 ausente.");
-        if(Entries.Keys.Any(k=>k is "answer" or "unattend" or "sources_unattend" or "sources_auto"))
+        if(HasAnswer)
             throw new InvalidDataException(answer==null?"A ISO já contém uma resposta. Use uma origem limpa.":"O XML do projeto não pode sobrescrever a resposta da ISO.");
 
     }

@@ -4,6 +4,7 @@
 extern int NexusCompressed(const char* path);
 extern uint32_t NexusPlainIso(const char* path, const char* name, uint8_t** data);
 extern int NexusFamilies(HANDLE out);
+extern int NexusClusters(HANDLE out);
 int NexusInspect(void)
 {
     static const char hex[] = "0123456789abcdef";
@@ -21,6 +22,7 @@ int NexusInspect(void)
     if (GetFileType(in) != FILE_TYPE_PIPE || GetFileType(out) != FILE_TYPE_PIPE ||
         !ReadFile(in, op, 2, &got, NULL) || got != 1) return 2;
     if (op[0]=='R') return NexusFamilies(out);
+    if (op[0]=='G') return NexusClusters(out);
     if (op[0]!='I' && op[0]!='D' && op[0]!='C') return 2;
     got = GetEnvironmentVariableW(L"NEXUS_LOCAL_IMAGE", wide, ARRAYSIZE(wide));
     root[0] = got > 0 && got < ARRAYSIZE(wide) ? wide[0] : 0;

@@ -249,6 +249,8 @@
         <StackPanel>
          <TextBlock Style="{StaticResource Hint}" Text="Restrições por modalidade. A imagem, o tamanho do disco e o Windows podem impor outros limites. Consulta sem formatação."/>
          <ComboBox Name="Families" DisplayMemberPath="Label" SelectionChanged="FamilyChanged"/>
+         <Button Content="Calcular alocação pelo Rufus para o USB selecionado" Click="LoadClusters"/>
+         <ComboBox Name="ClusterPlans" ToolTip="Consulta de compatibilidade. Não formata nem altera o plano de gravação."/>
          <TextBlock Name="FamilyInfo" TextWrapping="Wrap" Margin="0,6"/>
         </StackPanel>
        </Expander>

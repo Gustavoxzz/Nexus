@@ -14,6 +14,7 @@ if ([regex]::Matches($text,'int WINAPI WinMain\(').Count -ne 2) {throw 'Unexpect
 $text=$text.Replace('int WINAPI WinMain(','int WINAPI UntouchedGuiEntry(')
 $text+="`n"+[IO.File]::ReadAllText("$PSScriptRoot/native-checks.c")
 [IO.File]::WriteAllText($main,$text,$encoding)
+[IO.File]::AppendAllText("$src/src/format.c","`n"+[IO.File]::ReadAllText("$PSScriptRoot/dd-check.inc"),$encoding)
 $text=[IO.File]::ReadAllText($hash,$encoding)
 if (!$text.Contains('#if defined(_DEBUG) || defined(TEST) || defined(ALPHA)')) {throw 'TestHashes not available'}
 [IO.File]::WriteAllText($hash,"#define TEST 1`n"+$text,$encoding)
@@ -28,7 +29,7 @@ if ($LASTEXITCODE) {throw 'Compressed image fixtures'}
 if ($LASTEXITCODE) {throw 'WIM data fixture'}
 Copy-Item "$src/res/loc/embedded.loc" $fixtures.FullName
 $failed=@()
-foreach ($case in 'vectors','records','images','wim') {
+foreach ($case in 'vectors','records','images','wim','dd0','dd1','dd2','dd3','dd4','dd5') {
     $p=Start-Process "$src/x64/Release/rufus.exe" -WorkingDirectory $fixtures.FullName -ArgumentList $case -PassThru -Wait
     if ($p.ExitCode -ne 0) {
         Write-Host "::error title=Native $case::Exit $($p.ExitCode)"

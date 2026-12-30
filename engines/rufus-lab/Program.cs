@@ -63,3 +63,19 @@ joliet.CheckPlan(Hex(SHA256.HashData(File.ReadAllBytes(args[4]))),null);
 foreach(var key in new[]{"efi","grub"})
     if(joliet.Entries[key]!=both[0].Entries[key])throw new Exception("Joliet differs from UDF");
 Console.WriteLine("PASS ISO9660/Joliet without answer");
+
+foreach(int sector in new[]{512,4096})
+{
+    foreach(long mb in new[]{16,128,512,4096,65536})
+    {
+        var choices=(await RufusProbe.Clusters(mb<<20,sector,default)).ToDictionary(x=>x.Format);
+        if(choices.ContainsKey("FAT16")!=(mb<4096)||choices.ContainsKey("FAT32")!=(mb>=32)||
+           choices.ContainsKey("ReFS")||choices["NTFS"].Default!=4096||choices["UDF"].Default!=1||
+           choices["exFAT"].Default!=(mb<256?4096:mb<32768?32768:131072)||
+           (mb==65536&&choices["FAT32"].Default!=32768))
+           throw new Exception($"Rufus geometry {mb} MiB/{sector}");
+        Console.WriteLine($"PASS Rufus geometry {mb} MiB sector {sector} "+string.Join(",",choices.Keys));
+    }
+}
+try{await RufusProbe.Clusters(1L<<30,123,default);throw new Exception("Invalid sector accepted");}
+catch(InvalidDataException){}

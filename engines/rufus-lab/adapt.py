@@ -84,3 +84,39 @@ uint32_t NexusPlainIso(const char* path, const char* name, uint8_t** data) {
     return size;
 }
 """)
+
+# Slice the pure size calculations and sector filtering before the Win32 label/list calls.
+# No identifiers, disk numbers, drive letters or handles ever cross this interface.
+geometry=lines.split(b'static BOOL SetFileSystemAndClusterSize(char* fs_name)\n{',1)[1]
+calc=geometry[geometry.index(b'// FAT 16\n'):geometry.index(b'// Only add the filesystems we can service')]
+sector=geometry[geometry.index(b'// Remove all cluster sizes that are below the sector size'):geometry.index(b'if (SelectedDrive.ClusterSize[fs_index].Allowed != 0)')]
+assert b'IsRefsAvailable(' in calc and b'MIN_EXT_SIZE' in calc and b'SelectedDrive.SectorSize' in sector
+with source.open('ab') as f:
+    f.write(br"""
+int NexusClusters(HANDLE out) {
+    WCHAR bytes[24], sector[8];
+    LONGLONG i;
+    int fs_index, n=0;
+    DWORD written, len;
+    char table[512];
+    len=GetEnvironmentVariableW(L"NEXUS_BYTES",bytes,ARRAYSIZE(bytes));
+    if(!len || len>15 || wcsspn(bytes,L"0123456789")!=len)return 12;
+    len=GetEnvironmentVariableW(L"NEXUS_SECTOR",sector,ARRAYSIZE(sector));
+    if(!len || len>4 || wcsspn(sector,L"0123456789")!=len)return 12;
+    SelectedDrive.DiskSize=_wcstoui64(bytes,NULL,10);
+    SelectedDrive.SectorSize=(DWORD)_wtoi(sector);
+    if(SelectedDrive.DiskSize < 8*MB || SelectedDrive.DiskSize >= 256*TB ||
+       (SelectedDrive.SectorSize!=512 && SelectedDrive.SectorSize!=4096) ||
+       SelectedDrive.DiskSize%SelectedDrive.SectorSize!=0)return 12;
+    SelectedDrive.MediaType=RemovableMedia;
+    advanced_mode_format=TRUE;
+    memset(&SelectedDrive.ClusterSize,0,sizeof(SelectedDrive.ClusterSize));
+""" + calc + br"""
+    for(fs_index=0;fs_index<FS_MAX;fs_index++){
+""" + sector + br"""
+        n+=sprintf_s(table+n,sizeof(table)-n,"%d=%lu,%lu\n",fs_index,
+            SelectedDrive.ClusterSize[fs_index].Allowed,SelectedDrive.ClusterSize[fs_index].Default);
+    }
+    return WriteFile(out,table,(DWORD)n,&written,NULL)&&written==(DWORD)n ? 0:10;
+}
+""")

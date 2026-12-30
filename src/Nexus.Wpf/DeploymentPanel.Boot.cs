@@ -47,6 +47,7 @@ public partial class DeploymentPanel
     {
         if(WriteButton==null)return;
         ResetPlan();
+        if(ClusterPlans!=null)ClusterPlans.ItemsSource=null;
         TargetDetails.Text=Targets.SelectedItem is UsbTarget u
             ?u.Describe()+"\n"+(u.Block(int.MaxValue)??"Verificação preliminar. Confira a identidade antes de prosseguir.")
             :"Nenhum destino escolhido. Conecte um pendrive vazio e atualize.";
@@ -117,11 +118,40 @@ public partial class DeploymentPanel
     void FamilyChanged(object sender,SelectionChangedEventArgs e)
     {
 #if RUFUS_LAB
+        ClusterPlans.ItemsSource=null;
         if(Families.SelectedItem is RufusProbe.Family f)
             FamilyInfo.Text=$"{f.Schemes} · {f.Firmware}\n{f.Formats}";
 #endif
     }
 
+    async void LoadClusters(object sender,RoutedEventArgs e)
+    {
+#if RUFUS_LAB
+        ClusterPlans.ItemsSource=null;
+        if(Targets.SelectedItem is not UsbTarget usb||usb.Block(int.MaxValue)!=null||
+           Families.SelectedItem is not RufusProbe.Family family)
+        {
+            FamilyInfo.Text="Escolha um modo e um USB removível elegível no inventário.";
+            return;
+        }
+        long generation=topology;
+        using var timer=new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        try
+        {
+            var rules=await RufusProbe.Clusters(usb.Size,usb.LogicalSectorSize,timer.Token);
+            if(generation!=topology||!ReferenceEquals(usb,Targets.SelectedItem)||!ReferenceEquals(family,Families.SelectedItem))return;
+            var formats=family.Formats.Split(", ");
+            var rows=rules.Where(rule=>formats.Contains(rule.Format)).SelectMany(rule=>rule.Allowed.OrderByDescending(v=>v==rule.Default)
+                .Select(v=>rule.Format+" · "+(v==1?"padrão do sistema":v+" bytes"+(v==rule.Default?" (padrão)":"")))).ToArray();
+            ClusterPlans.ItemsSource=rows;
+            ClusterPlans.SelectedIndex=0;
+            FamilyInfo.Text=$"{family.Schemes} · {family.Firmware} · setor {usb.LogicalSectorSize} B · "+(rows.Length==0?"sem opção compatível":"somente simulação de geometria");
+        }
+        catch(Exception ex){FamilyInfo.Text=ex.Message;}
+#else
+        await Task.CompletedTask;
+#endif
+    }
     async void NativeRead(object sender,RoutedEventArgs e)
     {
 #if RUFUS_LAB
@@ -140,7 +170,7 @@ public partial class DeploymentPanel
             PlanText.Text=Path.GetFileName(dialog.FileName)+"\n"+string.Join("\n",new[]{"MD5","SHA-1","SHA-256","SHA-512"}.Zip(result.Digests,(k,v)=>k+"  "+v))+
                 "\nArquivos reconhecidos · "+string.Join(", ",result.Entries.Keys)+
                 (result.Marker is bool m?"\nMarcador no setor de 512 bytes · "+(m?"presente":"ausente"):"")+
-                (result.Entries.ContainsKey("answer")?"\nResposta já presente. Integração bloqueada para evitar conflito.":"");
+                (result.HasAnswer?"\nResposta já presente. Integração bloqueada para evitar conflito.":"");
             TransferLabel.Text="Inspeção concluída. Os hashes não comprovam autenticidade ou boot.";
         }
         catch(OperationCanceledException){TransferLabel.Text="Leitura cancelada ou tempo esgotado.";}

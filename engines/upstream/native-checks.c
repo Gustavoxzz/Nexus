@@ -76,7 +76,7 @@ int WINAPI WinMain(HINSTANCE a,HINSTANCE b,LPSTR c,int d) {
 }
     SelectedDrive.SectorSize = 512;
     if (strcmp(c, "records") == 0) return write_check();
-    if (strcmp(c, "wim") == 0) {
+    if (strcmp(c, "wim") == 0 || (strlen(c)==3 && c[0]=='d' && c[1]=='d' && c[2]>='0' && c[2]<='5')) {
         // The upstream WIM progress callback formats localized strings.
         hMainInstance = a;
         init_localization();
@@ -84,6 +84,10 @@ int WINAPI WinMain(HINSTANCE a,HINSTANCE b,LPSTR c,int d) {
         loc_cmd* locale = get_locale_from_name("en-US", TRUE);
         if (!locale || !get_loc_data_file("embedded.loc", locale)) return 129;
         UpdateProgressWithInfoInit(NULL, TRUE);
+        if (c[0]=='d') {
+            extern int NexusCheckDD(unsigned int);
+            return NexusCheckDD((unsigned int)(c[2]-'0'));
+        }
         if (IsBootableImage("fixture.wim") < 0 || !img_report.is_windows_img) return 126;
         if (!WimSplitFile("fixture.wim", "part.swm")) return 127;
         return 0;
