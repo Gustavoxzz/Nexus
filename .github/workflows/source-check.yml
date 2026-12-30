@@ -2,7 +2,7 @@ name: Rebuild covered sources
 on:
   push:
     branches: [compliance/gplv3-p0]
-    paths: ['src/Nexus.Wpf/DeploymentSession.cs', 'tests/Nexus.Wpf.Tests/DeploymentSessionTests.cs', 'compliance/source_kit.py', 'compliance/rebuild.py', 'compliance/inspect.ps1', '.github/workflows/source-check.yml', 'docs/compliance/sources.json']
+    paths: ['src/Nexus.Wpf/DeploymentSession.cs', 'tests/Nexus.Wpf.Tests/DeploymentSessionTests.cs', 'compliance/source_kit.py', 'compliance/rebuild.py', 'compliance/usb*', 'compliance/usb-check/**', 'docs/compliance/usb-candidate.json', 'compliance/inspect.ps1', '.github/workflows/source-check.yml', 'docs/compliance/sources.json']
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
@@ -46,3 +46,6 @@ jobs:
           Set-Location "$env:RUNNER_TEMP/source-review/Nexus"
           dotnet test tests/Nexus.Wpf.Tests/Nexus.Wpf.Tests.csproj -c Release --filter "FullyQualifiedName~Engine140Tests.AnswerForNativeMedia|FullyQualifiedName~DeploymentSessionTests"
           if ($LASTEXITCODE) { throw 'Internal reconstruction failed' }
+      - name: Verify alternative USB database with original DiskInfoToolkit reader
+        if: matrix.component == 'libraries'
+        run: python compliance/usb_candidate.py

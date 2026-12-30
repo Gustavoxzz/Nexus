@@ -1,0 +1,21 @@
+{
+  "status": "INTERNAL_REBUILD_ONLY",
+  "url": "https://deb.debian.org/debian/pool/main/u/usb.ids/usb.ids_2026.11.25-1_all.deb",
+  "sha256": "329cd609dc0a2b5520c3905a6fb6956245f96e5256c026cbb29423cdf8b63881",
+  "resourceSha256": "e4a184286af43c6ba5beb9c3cf3525734e62ab8dc74d8de96f72d5c3c1c9fa66",
+  "sourceSha256": "0613c20decbe86bd2682c4a3210c78d956f4b8d1e061d60d755be0c63f9eff44",
+  "copyrightSha256": "d1aab75a6dbd90d950e14972fd9c35def217ee9e5f189e7b25c0505be19ef24a",
+  "declared": "BSD-3-Clause OR GPL-2.0-or-later",
+  "originalCounts": [
+    3427,
+    20535
+  ],
+  "added": [
+    "07cf:6103",
+    "0a5c:5865",
+    "1df7:3040",
+    "1df7:3050",
+    "1df7:3060"
+  ],
+  "missing": []
+}
