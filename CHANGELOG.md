@@ -2,6 +2,8 @@
 
 ## 1.4.0 — Em desenvolvimento, sem release
 
+- A enumeração de imagens no laboratório Rufus identifica conflitos com respostas vazias, duplicadas, ilegíveis ou acima do limite. O ensaio de licenciamento compara uma base USB alternativa com a original em uma recompilação separada. O teste do Schneegans passou a conferir os recursos e o XML de exemplo também no ambiente isolado de compilação.
+
 - A sessão de implantação permite gerar WinPE para VM com particionamento manual, escolher a imagem por índice, nome ou edição, configurar paginação, Compact OS e pausa. A limpeza opcional de cópias de respostas usa o modificador original no primeiro login administrativo com contas interativas. O XML complementar rejeita novas tentativas de substituir campos protegidos.
 - O laboratório de mídia usa o Rufus para extrair a ISO sintética em volumes descartáveis e dividir um WIM maior que 4 GiB. A releitura verifica os conteúdos e a preservação do XML.
 - A auditoria diferencia os hashes de fontes, pacotes, recursos comprimidos e arquivos instalados. Inclui termos PCI, inventário dos ícones e verificação do Inno Setup portátil. O pacote de fontes permanece interno.

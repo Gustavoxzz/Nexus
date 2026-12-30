@@ -18,3 +18,7 @@ UEFI x64 em FAT32 GPT/MBR existente. Cópia de arquivos de instalação, BCD e e
 MBR por si só não ativa BIOS ou CSM. Sem instalação de bootloader Legacy, NTFS, UEFI:NTFS, gravação bruta ou suporte declarado para Secure Boot. Secure Boot depende de firmware, certificados e revogações. Não desligue proteções para fazer um teste passar.
 
 Referências Microsoft · [criar mídia USB](https://learn.microsoft.com/windows-hardware/manufacture/desktop/install-windows-from-a-usb-flash-drive), [dividir WIM](https://learn.microsoft.com/windows-hardware/manufacture/desktop/split-a-windows-image--wim--file-to-span-across-multiple-dvds) e [DISM](https://learn.microsoft.com/windows-hardware/manufacture/desktop/dism-image-management-command-line-options-s14).
+
+## Presença de arquivos de resposta
+
+A leitura de bytes do Rufus pode retornar tamanho zero tanto para uma entrada ausente quanto para uma entrada vazia. A adaptação do laboratório registra a presença durante a enumeração original de UDF e ISO9660/Joliet. Na raiz e em sources, avalia unattend.xml e autounattend.xml sem distinguir caixa. Duplicidade, arquivo vazio, tamanho acima de 512 KiB ou falha em reler uma entrada registrada bloqueiam a análise. A verificação própria de Panther permanece ativa. A extração do laboratório continua limitada à ISO sintética fixada por hash. O ensaio novo inclui AutoUnattend.Xml vazio em UDF. Não se deve copiar respostas sobre um destino existente nem habilitar escrita física com base nestes testes.
