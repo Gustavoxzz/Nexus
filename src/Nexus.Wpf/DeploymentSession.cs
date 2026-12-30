@@ -1,0 +1,130 @@
+using System.Collections.Immutable;
+using System.IO;
+using System.Text;
+using System.Text.Json;
+using System.Xml;
+using System.Xml.Linq;
+using S=Schneegans.Unattend;
+
+namespace ResetExplode;
+
+// Transient only. Never accepted by the JSON project loader or serialized into reports.
+internal sealed class DeploymentSession
+{
+    internal static bool AllowedComponent(string id)=>id is not ("Microsoft-Windows-Setup" or "Microsoft-Windows-Shell-Setup" or "Microsoft-Windows-Deployment");
+    internal const int Limit=15;
+    internal readonly List<S.Script> Scripts=[];
+    internal readonly List<S.Account> Accounts=[];
+    internal readonly Dictionary<S.ComponentAndPass,string> Markup=[];
+    internal bool RestartExplorer,Obscure=true,PromptName,ImplicitZone;
+    internal S.IProfileWifiSettings? Network;
+    internal string NameScript="",Wallpaper="",LockScreen="",Pins="",Tiles="",Taskbar="";
+    internal static S.ScriptType[] Types(S.ScriptPhase phase)=>S.ScriptExtensions.GetAllowedTypes(phase).ToArray();
+    internal static XDocument Document(string xml)
+    {
+        using var reader=XmlReader.Create(new StringReader(xml),new XmlReaderSettings{
+            DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null,MaxCharactersInDocument=65536});
+        var document=XDocument.Load(reader);
+        if(document.Root==null||document.DescendantNodes().Any(x=>x is XProcessingInstruction))
+            throw new InvalidDataException("XML complementar inválido.");
+        return document;
+    }
+    internal static S.IProfileWifiSettings Wifi(string ssid,string password,S.WifiAuthentications mode,bool hidden,string xml)
+    {
+        if(xml.Length!=0)
+        {
+            if(ssid!=""||password!=""||hidden||mode!=S.WifiAuthentications.Open)
+                throw new InvalidDataException("Use o perfil WLAN ou os parâmetros da rede, separadamente.");
+            Document(xml);
+            return new S.XmlWifiSettings(xml);
+        }
+        if(string.IsNullOrWhiteSpace(ssid)||Encoding.UTF8.GetByteCount(ssid)>32||ssid.Any(char.IsControl)||
+           !Enum.IsDefined(mode)||(mode==S.WifiAuthentications.Open ? password!="" : password.Length is <8 or >63))
+            throw new InvalidDataException("Confira SSID, modo e senha da rede.");
+        return new S.ParameterizedWifiSettings(ssid,password,true,mode,hidden);
+    }
+    static void CheckLayout(string xml)
+    {
+        if(Document(xml).Root!.Name.LocalName!="LayoutModificationTemplate")
+            throw new InvalidDataException("O layout deve usar LayoutModificationTemplate.");
+    }
+    internal S.Configuration Apply(S.Configuration c,SetupImage? image,S.UnattendGenerator g)
+    {
+        if(Accounts.Count>Limit||Markup.Count>Limit||Scripts.GroupBy(s=>s.Phase).Any(group=>group.Count()>Limit))
+            throw new InvalidDataException("Limite de quinze entradas por grupo.");
+        foreach(var s in Scripts)
+            if(!Enum.IsDefined(s.Phase)||!Types(s.Phase).Contains(s.Type)||string.IsNullOrWhiteSpace(s.Content)||
+               s.Content.Contains("-ExecutionPolicy",StringComparison.OrdinalIgnoreCase)||s.Content.Length>32768)
+                throw new InvalidDataException("Revise o tipo, o tamanho e a política dos scripts.");
+        if(RestartExplorer&&!Scripts.Any(s=>s.Phase==S.ScriptPhase.UserOnce))
+            throw new InvalidDataException("Reiniciar o Explorer requer um script para cada usuário.");
+        c=c with {ScriptSettings=new S.ScriptSettings(Scripts.ToArray(),RestartExplorer)};
+        if(Accounts.Count!=0)
+        {
+            if(Accounts.Any(a=>a.Password.Length is <1 or >127||a.Name.Length>20||
+                (a.Group!=S.Constants.AdministratorsGroup&&a.Group!=S.Constants.UsersGroup)))
+                throw new InvalidDataException("Revise os nomes, grupos e senhas das contas.");
+            c=c with {AccountSettings=new S.UnattendedAccountSettings(Accounts.ToImmutableList(),new S.NoneAutoLogonSettings(),Obscure)};
+        }
+        if(Network!=null)
+        {
+            if(c.WifiSettings is S.SkipWifiSettings)throw new InvalidDataException("Desmarque pular Wi-Fi para incluir uma rede.");
+            c=c with {WifiSettings=Network};
+        }
+        if(PromptName||NameScript!="")
+        {
+            if(c.ComputerNameSettings is S.CustomComputerNameSettings||PromptName&&NameScript!="")
+                throw new InvalidDataException("Escolha apenas um método para definir o nome do PC.");
+            c=c with {ComputerNameSettings=PromptName?new S.PromptComputerNameSettings():new S.ScriptComputerNameSettings(NameScript)};
+        }
+        if(ImplicitZone)c=c with {TimeZoneSettings=S.Configuration.Default.TimeZoneSettings};
+        if(Wallpaper!="")
+        {
+            if(c.WallpaperSettings is not S.DefaultWallpaperSettings)throw new InvalidDataException("Remova a cor fixa antes de usar um script de papel de parede.");
+            c=c with {WallpaperSettings=new S.ScriptWallpaperSettings(Wallpaper)};
+        }
+        if(LockScreen!="")c=c with {LockScreenSettings=new S.ScriptLockScreenSettings(LockScreen)};
+        if(Pins!="")
+        {
+            if(image==null||image.Build<22631||c.StartPinsSettings is not S.DefaultStartPinsSettings)
+                throw new InvalidDataException("Use Windows 11 23H2 ou posterior e desmarque a limpeza do menu.");
+            using var parsed=JsonDocument.Parse(Pins);
+            var root=parsed.RootElement;
+            if(root.ValueKind!=JsonValueKind.Object||!root.TryGetProperty("pinnedList",out var pins)||
+                pins.ValueKind!=JsonValueKind.Array||root.EnumerateObject().Count(p=>p.Name=="pinnedList")!=1||
+                pins.EnumerateArray().Any(pin=>pin.ValueKind!=JsonValueKind.Object))
+                throw new InvalidDataException("O JSON deve conter uma única lista pinnedList.");
+            c=c with {StartPinsSettings=new S.CustomStartPinsSettings(Pins)};
+        }
+        if(Tiles!="")
+        {
+            if(image?.Build is not (19044 or 19045)||c.StartTilesSettings is not S.DefaultStartTilesSettings)
+                throw new InvalidDataException("Use Windows 10 compatível e desmarque limpar blocos.");
+            CheckLayout(Tiles);
+            c=c with {StartTilesSettings=new S.CustomStartTilesSettings(Tiles)};
+        }
+        if(Taskbar!="")
+        {
+            if(c.TaskbarIcons is not S.DefaultTaskbarIcons)throw new InvalidDataException("Desmarque esvaziar barra de tarefas.");
+            CheckLayout(Taskbar);
+            c=c with {TaskbarIcons=new S.CustomTaskbarIcons(Taskbar)};
+        }
+        if(Markup.Count==0)return c;
+        // The upstream modifier replaces a component's entire body. Never let it erase generated settings.
+        var basis=AnswerFile.Parse(g.GenerateXml(c).OuterXml);
+        XNamespace u=basis.Name.Namespace;
+        foreach(var (key,content) in Markup)
+        {
+            if(!g.Components.TryGetValue(key.Component,out var component)||!component.Passes.Contains(key.Pass)||
+               !AllowedComponent(key.Component)||
+               basis.Elements(u+"settings").Where(x=>(string?)x.Attribute("pass")==key.Pass.ToString())
+                .Elements(u+"component").Any(x=>(string?)x.Attribute("name")==key.Component))
+                throw new InvalidDataException("Componente reservado pelo projeto ou incompatível com a etapa.");
+            var fragment=Document($"<root xmlns='{u}' xmlns:wcm='http://schemas.microsoft.com/WMIConfig/2002/State'>{content}</root>");
+            if(!fragment.Root!.HasElements||fragment.Root.Descendants().Any(x=>x.Name.Namespace!=u||
+                x.Name.LocalName is "component" or "settings" or "Password" or "Credentials" or "AutoLogon" or "ProductKey" or "DiskConfiguration"))
+                throw new InvalidDataException("Use apenas elementos internos ao componente, sem credenciais.");
+        }
+        return c with {Components=Markup.ToImmutableDictionary()};
+    }
+}

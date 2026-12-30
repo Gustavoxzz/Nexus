@@ -180,6 +180,13 @@
       </StackPanel></Border>
      </StackPanel>
      <StackPanel>
+      <Expander Header="Sessão avançada · contas, Wi-Fi, scripts e componentes" Foreground="{DynamicResource Fg}" Margin="0,0,0,10">
+       <StackPanel>
+        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="A sessão só entra no XML após Gerar. Não é salva no projeto. Senhas no XML e nas cópias do Windows são recuperáveis. Não compartilhe a prévia. Descarte a sessão ao terminar."/>
+        <Button Name="SessionToggle" Content="Iniciar sessão avançada" Click="ToggleSession"/>
+        <StackPanel Name="SessionRows"/>
+       </StackPanel>
+      </Expander>
       <Expander Name="QueueReview" Header="Conferir escolhas e fila gerada" Foreground="{DynamicResource Fg}" Margin="0,0,0,8" Expanded="ShowQueue">
        <TextBox Name="QueuePreview" Height="228" IsReadOnly="True" FontFamily="Consolas" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
       </Expander>

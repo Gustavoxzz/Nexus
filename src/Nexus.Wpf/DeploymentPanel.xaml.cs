@@ -191,7 +191,7 @@ public partial class DeploymentPanel:UserControl
             button.SetResourceReference(ForegroundProperty,i==index?"Accent":"Fg");
         }
         if(index==4) { QueueReview.IsExpanded=false; QueuePreview.Clear(); }
-        if(index==4 && Editor.Text.Length==0 && !Plan().Target.Queue) Run(()=>Editor.Text=Xml());
+        if(index==4 && !SessionActive && Editor.Text.Length==0 && !Plan().Target.Queue) Run(()=>Editor.Text=Xml());
     }
     void Navigate(object sender,RoutedEventArgs e)=>Show(Convert.ToInt32(((Button)sender).Tag));
     void Run(Action action)
@@ -209,16 +209,20 @@ public partial class DeploymentPanel:UserControl
         var image=Images.SelectedItem as SetupImage;
         if(image!=null && ByName.IsChecked==true && Images.Items.Cast<SetupImage>().Count(x=>string.Equals(x.Name,image.Name,StringComparison.OrdinalIgnoreCase))!=1)
             throw new InvalidDataException("Nome de imagem ambíguo.");
-        return AnswerFile.Generate(Plan(),image,ByName.IsChecked==true);
+        if(!SessionActive)return AnswerFile.Generate(Plan(),image,ByName.IsChecked==true);
+        try { return AnswerFile.Generate(Plan(),image,ByName.IsChecked==true,ReadSession()); }
+        catch(InvalidDataException){throw;}
+        catch(Exception){throw new InvalidDataException("Revise contas, rede, scripts e marcação XML. Verifique duplicatas e o administrador local.");}
     }
     void Apply(SetupPlan plan,bool preset=false)
     {
         if(Running)return;
         plan=plan.Migrate();
         var old=Plan();
-        bool changed=Editor.Text.Length>0 || Images.ItemsSource!=null ||
+        bool changed=SessionActive || Editor.Text.Length>0 || Images.ItemsSource!=null ||
             JsonSerializer.Serialize(old)!=JsonSerializer.Serialize(SetupPlan.Preset(profile) with {Apps=SetupPlan.Preset(profile).Apps.Order().ToArray()});
         if(changed && MessageBox.Show("Substituir o projeto e a prévia atuais?","Nexus",MessageBoxButton.YesNo)!=MessageBoxResult.Yes) return;
+        CloseSession();
         Populate();
         profile=plan.Profile; SetTarget(plan.Target); DrawCards();
         Computer.Text=plan.Host; Company.Text=plan.Organization;
@@ -326,7 +330,7 @@ public partial class DeploymentPanel:UserControl
     });
     void ClearScripts(object sender,RoutedEventArgs e)=>Scripts.Items.Clear();
     void SelectScript(object sender,SelectionChangedEventArgs e)=>ScriptView.Text=(Scripts.SelectedItem as ReviewItem)?.Body??"";
-    void Copy(object sender,RoutedEventArgs e)=>Run(()=>Clipboard.SetText(Editor.Text));
+    void Copy(object sender,RoutedEventArgs e)=>Run(()=>{if(SessionActive)throw new InvalidDataException("Cópia desativada na sessão avançada."); Clipboard.SetText(Editor.Text);});
     void FindText(object sender,RoutedEventArgs e)=>Run(()=>{
         int i=Editor.Text.IndexOf(Query.Text,Editor.SelectionStart+Editor.SelectionLength,StringComparison.OrdinalIgnoreCase);
         if(i<0)i=Editor.Text.IndexOf(Query.Text,StringComparison.OrdinalIgnoreCase);
@@ -343,11 +347,12 @@ public partial class DeploymentPanel:UserControl
         if(d.ShowDialog()!=true)return;
         var p=Plan();
         if(!Approve(p)) return;
+        if(SessionActive&&MessageBox.Show("Confirma o XML avançado? Ele pode conter senhas recuperáveis e comandos administrativos. Revise as contas, scripts e rede. Proteja e remova as cópias após a instalação.", "Nexus",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
         if(MessageBox.Show("Este XML pode conter dados pessoais e scripts que executam com privilégios de sistema no destino. Use apenas em VM descartável e revise antes de compartilhar. Exportar?",
             "Nexus · arquivo de resposta",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
         Provisioning.Export(d.FolderName,xml,p);
         MediaMode.SelectedIndex=1;
         Result.Text="Resposta exportada. Valide no Windows SIM. O Boot Creator permite apenas planejamento.";
     });
-    void Report(object sender,RoutedEventArgs e)=>Run(()=>Save("Plano.txt",$"Nexus · {profile}\n{Details.Text}\nDisco e licença interativos. Confira as opções de rede e contas. Valide no Windows SIM e teste em VM.\n{Xml()}\n"+Describe(Plan())));
+    void Report(object sender,RoutedEventArgs e)=>Run(()=>Save("Plano.txt",$"Nexus · {profile}\n{Details.Text}\nDisco e licença interativos. Confira as opções de rede e contas. Valide no Windows SIM e teste em VM.\n{(SessionActive?"XML de sessão omitido":Xml())}\n"+Describe(Plan())));
 }

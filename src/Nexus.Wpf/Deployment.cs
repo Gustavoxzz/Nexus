@@ -67,7 +67,7 @@ internal static class AnswerFile
         new XAttribute("name","Microsoft-Windows-"+name),new XAttribute("processorArchitecture","amd64"),
         new XAttribute("publicKeyToken","31bf3856ad364e35"),new XAttribute("language","neutral"),
         new XAttribute("versionScope","nonSxS"),children);
-    internal static string Generate(SetupPlan p,SetupImage? image=null,bool byName=false)
+    internal static string Generate(SetupPlan p,SetupImage? image=null,bool byName=false,DeploymentSession? session=null)
     {
         p.Check();
         if(image!=null && (image.Index<=0||string.IsNullOrWhiteSpace(image.Name)||image.Release=="desconhecido"||
@@ -76,6 +76,7 @@ internal static class AnswerFile
             p.Brazil&&!image.Languages.Split(',').Contains(p.Target.Display,StringComparer.OrdinalIgnoreCase)))
             throw new InvalidDataException("Imagem, arquitetura ou idioma incompatível. Confira os metadados.");
         var configuration=UnattendEngine.Configure(p,image);
+        if(session!=null)configuration=session.Apply(configuration,image,UnattendEngine.Catalog);
         var root=UnattendEngine.Generate(configuration);
         XElement Get(string stage,string name)
         {
@@ -142,7 +143,9 @@ internal static class AnswerFile
         UnattendAdapter.Validate(root);
         var document=new XmlDocument{XmlResolver=null};
         document.LoadXml(root.ToString(SaveOptions.DisableFormatting));
-        return Encoding.ASCII.GetString(Schneegans.Unattend.UnattendGenerator.Serialize(document));
+        var serialized=Encoding.ASCII.GetString(Schneegans.Unattend.UnattendGenerator.Serialize(document));
+        if(serialized.Length>524288)throw new InvalidDataException("A resposta excede 512 KiB. Reduza os scripts e componentes.");
+        return serialized;
     }
     internal static XElement Parse(string xml)
     {

@@ -1,0 +1,110 @@
+using System.IO;
+using System.Text.Json;
+using System.Xml.Linq;
+using ResetExplode;
+using S=Schneegans.Unattend;
+using Xunit;
+
+public class DeploymentSessionTests
+{
+    static readonly SetupImage Image=new(1,"Windows 11 Pro","Professional","amd64","10.0.26200.1","pt-BR");
+    static readonly SetupPlan Plan=SetupPlan.Preset("Personalizado") with{Target=new()};
+    static string Emit(DeploymentSession s)=>AnswerFile.Generate(Plan,Image,false,s);
+
+    [Fact]
+    public void FifteenSlotsPerPhaseAndUpstreamContract()
+    {
+        var s=new DeploymentSession{RestartExplorer=true};
+        foreach(var phase in Enum.GetValues<S.ScriptPhase>())
+        {
+            var types=DeploymentSession.Types(phase);
+            Assert.Equal(phase==S.ScriptPhase.DefaultUser?3:4,types.Length);
+            for(int i=0;i<15;i++)
+            {
+                var type=types[i%types.Length];
+                var prefix=type switch {S.ScriptType.Cmd=>"rem ",S.ScriptType.Reg=>"; ",S.ScriptType.Vbs=>"' ",_=>"# "};
+                s.Scripts.Add(new(prefix+$"Nexus_{phase}_{i}_fixture",phase,type));
+            }
+        }
+        var xml=Emit(s);
+        AnswerFile.Validate(xml,Emit(s));
+        var original=new S.UnattendGenerator();
+        var straight=original.GenerateXml(UnattendEngine.Configure(Plan,Image) with{ScriptSettings=new S.ScriptSettings(s.Scripts,true)});
+        foreach(var script in s.Scripts)
+        {
+            Assert.Contains(script.Content,straight.InnerText);
+            Assert.Contains(script.Content,AnswerFile.Parse(xml).Value);
+        }
+        s.Scripts.Add(s.Scripts[0]);
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+        Assert.Throws<S.ConfigurationException>(()=>new S.Script("' test",S.ScriptPhase.DefaultUser,S.ScriptType.Vbs));
+    }
+
+    [Fact]
+    public void AccountsKeepSecretsOutOfProjectsAndDoNotAutoLogon()
+    {
+        var s=new DeploymentSession();
+        string temporary=Guid.NewGuid().ToString("N");
+        for(int i=0;i<15;i++)s.Accounts.Add(new S.Account("Nx"+i,"Conta "+i,temporary,
+            i==0?S.Constants.AdministratorsGroup:S.Constants.UsersGroup));
+        var xml=Emit(s);
+        Assert.DoesNotContain(temporary,xml);
+        Assert.DoesNotContain(temporary,JsonSerializer.Serialize(Plan));
+        Assert.DoesNotContain("AutoLogon",xml);
+        var users=AnswerFile.Parse(xml).Descendants().Where(x=>x.Name.LocalName=="LocalAccount").ToArray();
+        Assert.Equal(15,users.Length);
+        for(int i=0;i<15;i++)
+        {
+            Assert.Contains("Conta "+i,users[i].Value);
+            Assert.Contains(s.Accounts[i].Group,users[i].Value);
+        }
+        s.Obscure=false;
+        Assert.Contains(temporary,Emit(s));
+        s.Accounts.RemoveAt(0);
+        Assert.Throws<S.ConfigurationException>(()=>Emit(s));
+    }
+    [Fact]
+    public void ComponentAndPhaseAreNotArbitraryAndCannotReplaceExistingSettings()
+    {
+        var s=new DeploymentSession();
+        var original=AnswerFile.Parse(AnswerFile.Generate(Plan,Image));
+        var used=original.Descendants().Attributes("name").Select(a=>a.Value).ToHashSet();
+        var catalog=UnattendEngine.Catalog.Components.Values;
+        foreach(var item in catalog.Where(x=>DeploymentSession.AllowedComponent(x.Id)&&!used.Contains(x.Id)&&x.Passes.Count!=0).Take(15))
+            s.Markup.Add(new(item.Id,item.Passes.First()),"<Probe>Fixture"+s.Markup.Count+"</Probe>");
+        Assert.Equal(15,s.Markup.Count);
+        var output=AnswerFile.Parse(Emit(s));
+        Assert.Equal(15,output.Descendants().Count(x=>x.Name.LocalName=="Probe"));
+        s.Markup.Clear();
+        s.Markup.Add(new("Microsoft-Windows-Shell-Setup",S.Pass.specialize),"<Probe/>");
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+        Assert.Throws<System.Xml.XmlException>(()=>DeploymentSession.Document("<!DOCTYPE bad><bad/>"));
+    }
+    [Fact]
+    public void WifiAndProfile()
+    {
+        foreach(var auth in Enum.GetValues<S.WifiAuthentications>())
+        {
+            var network=DeploymentSession.Wifi("NxFixture",auth==S.WifiAuthentications.Open?"":Guid.NewGuid().ToString("N"),auth,true,"");
+            var s=new DeploymentSession{Network=network};
+            var xml=Emit(s);
+            Assert.Contains("NxFixture",xml);
+            s.Network=DeploymentSession.Wifi("","",S.WifiAuthentications.Open,false,network.ProfileXml.OuterXml);
+            Assert.Contains("NxFixture",Emit(s));
+        }
+        Assert.Throws<InvalidDataException>(()=>DeploymentSession.Wifi("","",S.WifiAuthentications.Open,false,""));
+    }
+    [Fact]
+    public void ValidateInputsBeforeRendering()
+    {
+        Assert.Throws<JsonException>(()=>Emit(new(){Pins="{\"pinnedList\":["}));
+        Assert.Throws<InvalidDataException>(()=>Emit(new(){Pins="{\"pinnedList\":{}}"}));
+        Assert.Throws<InvalidDataException>(()=>Emit(new(){Tiles="<LayoutModificationTemplate/>"}));
+        Assert.Throws<InvalidDataException>(()=>Emit(new(){NameScript="'Fixture'",PromptName=true}));
+        var normal=Emit(new());
+        foreach(var session in new DeploymentSession[]{new(){PromptName=true},new(){NameScript="'Fixture'"},
+            new(){Pins="{\"pinnedList\":[]}"},new(){Wallpaper="# nx-wallpaper"},new(){LockScreen="# nx-screen"},
+            new(){Taskbar="<LayoutModificationTemplate/>"}})
+            Assert.NotEqual(normal,Emit(session));
+    }
+}

@@ -9,6 +9,7 @@ internal static class UnattendEngine
 {
     internal const string Revision="cd033fc466bf3ba68c0799eda70796cbb4b7114d";
     static readonly Lazy<S.UnattendGenerator> Library=new(()=>new());
+    internal static S.UnattendGenerator Catalog=>Library.Value;
     // Exact package-only steps audited at Revision. New upstream entries require review.
     internal static readonly string[] PackageIds=[
         "RemoveZuneMusic","RemovePaint3D","RemoveSkype","RemoveZuneVideo","RemovePhotos","RemoveNews",
@@ -127,12 +128,17 @@ internal static class UnattendEngine
         XNamespace s="https://schneegans.de/windows/unattend-generator/";
         if(root.Descendants(s+"Hash").SingleOrDefault()?.Value!=Revision)
             throw new InvalidDataException("Versão divergente do motor de resposta.");
+        // Never authorize an empty automatic logon entry.
+        if(configuration.AccountSettings is S.UnattendedAccountSettings {AutoLogonSettings:S.NoneAutoLogonSettings})
+            root.Descendants(u+"AutoLogon").Where(x=>!x.HasElements&&x.Value=="").Remove();
         // Keep acceptance and edition interactive. Only the vendor's generated text
         // is filtered, before any user data or optional Nexus provisioning is added.
         foreach(var name in new[]{"UserData","HideEULAPage","UseConfigurationSet"})
             root.Descendants(u+name).Remove();
         foreach(var text in root.DescendantNodes().OfType<XText>().ToArray())
         {
+            if(text.Ancestors().Any(x=>x.Name.LocalName=="Password"||x.Name.Namespace==s&&
+                ((string?)x.Attribute("path"))?.EndsWith("Wifi.xml",StringComparison.OrdinalIgnoreCase)==true))continue;
             // UserOnceModifier embeds reg.exe arguments using a backslash and doubled quotes.
             const string nestedQuote="\\\"\"";
             text.Value=text.Value.Replace($"-ExecutionPolicy {nestedQuote}Unrestricted{nestedQuote} ","")
@@ -141,7 +147,9 @@ internal static class UnattendEngine
             if(text.Value.Contains("-ExecutionPolicy",StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("O comando exige mudança de política. Exportação bloqueada.");
         }
-        if(root.Descendants().Any(x=>x.Name.LocalName is "Password" or "AutoLogon" or "ProductKey" or "DiskConfiguration"))
+        if(root.Descendants().Any(x=>x.Name.LocalName is "AutoLogon" or "ProductKey" or "DiskConfiguration" ||
+            x.Name.LocalName=="Password" && !(configuration.AccountSettings is S.UnattendedAccountSettings &&
+                x.Parent?.Name==u+"LocalAccount")))
             throw new InvalidDataException("O perfil contém opções não autorizadas.");
         return root;
     }
