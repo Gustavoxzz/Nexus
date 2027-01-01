@@ -170,9 +170,16 @@ internal sealed class DeploymentSession
         if(Document(xml).Root!.Name.LocalName!="LayoutModificationTemplate")
             throw new InvalidDataException("O layout deve usar LayoutModificationTemplate.");
     }
-    internal S.Configuration Apply(S.Configuration c,SetupImage? image,S.UnattendGenerator g,bool byName=false)
+    internal readonly HashSet<string> SessionRemovals=[];
+    internal S.Configuration Apply(S.Configuration c,SetupImage? image,S.UnattendGenerator g,bool byName=false,SetupPlan? plan=null)
     {
         c=Advanced(c,image,g);
+        foreach(string id in SessionRemovals.Order(StringComparer.Ordinal))
+        {
+            if(plan==null||!UnattendEngine.SessionPackages.Contains(id))
+                throw new InvalidDataException("Remoção de sessão inválida.");
+            c=c with{Bloatwares=c.Bloatwares.Add(UnattendEngine.ForImage(g.Bloatwares[id],image,plan))};
+        }
         if(PE!=null)
         {
             if(Markup.Keys.Any(k=>k.Pass==S.Pass.windowsPE))

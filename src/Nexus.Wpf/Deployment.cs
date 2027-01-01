@@ -76,7 +76,7 @@ internal static class AnswerFile
             p.Brazil&&!image.Languages.Split(',').Contains(p.Target.Display,StringComparer.OrdinalIgnoreCase)))
             throw new InvalidDataException("Imagem, arquitetura ou idioma incompatível. Confira os metadados.");
         var configuration=UnattendEngine.Configure(p,image);
-        if(session!=null)configuration=session.Apply(configuration,image,UnattendEngine.Catalog,byName);
+        if(session!=null)configuration=session.Apply(configuration,image,UnattendEngine.Catalog,byName,p);
         var root=UnattendEngine.Generate(configuration);
         XElement Get(string stage,string name)
         {

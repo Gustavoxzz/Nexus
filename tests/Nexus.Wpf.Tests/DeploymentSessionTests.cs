@@ -10,6 +10,28 @@ public class DeploymentSessionTests
 {
     static readonly SetupImage Image=new(1,"Windows 11 Pro","Professional","amd64","10.0.26200.1","pt-BR");
     static readonly SetupPlan Plan=SetupPlan.Preset("Personalizado") with{Target=new()};
+    [Theory]
+    [InlineData("RemoveFamily","MicrosoftCorporationII.MicrosoftFamily")]
+    [InlineData("RemoveWindowsHello","Hello.Face.20134")]
+    public void ExplicitSessionPackagesRespectImage(string id,string selector)
+    {
+        var s=new DeploymentSession{SessionRemovals={id}};
+        string xml=Emit(s);
+        AnswerFile.Validate(xml,Emit(s));
+        Assert.Contains(selector,xml);
+        Assert.DoesNotContain(selector,Emit(new()));
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(Plan,null,false,s));
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(Plan,Image with{Edition="ServerStandard"},false,s));
+        var ten=Image with{Name="Windows 10 Pro",Version="10.0.19045.1"};
+        if(id=="RemoveFamily")Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(Plan,ten,false,s));
+        else
+        {
+            string older=AnswerFile.Generate(Plan,ten,false,s);
+            Assert.Contains("Hello.Face.18967",older);
+            Assert.DoesNotContain(selector,older);
+        }
+    }
+
     static string Emit(DeploymentSession s)=>AnswerFile.Generate(Plan,Image,false,s);
 
     [Fact]

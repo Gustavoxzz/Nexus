@@ -106,6 +106,13 @@ public partial class DeploymentPanel
                 remove.Click+=(_,_)=>{list.Children.Remove(row);reads.Remove(read);add.IsEnabled=true;};
             };
         }
+        var removal=Section("Remoções adicionais · somente nesta sessão");
+        Label(removal,"A remoção pode impedir o uso do aplicativo Family ou da autenticação facial no Windows instalado. Mantenha outro método de entrada.");
+        foreach(string id in UnattendEngine.SessionPackages)
+        {
+            var option=Flag(removal,"Remover "+UnattendEngine.Catalog.Bloatwares[id].DisplayName);
+            sessionReaders.Add(s=>{if(option.IsChecked==true)s.SessionRemovals.Add(id);});
+        }
         var pe=Section("Windows PE · somente VM descartável");
         var enabled=Flag(pe,"Usar o script WinPE do Schneegans em vez do assistente padrão");
         var controls=new StackPanel{Visibility=Visibility.Collapsed};

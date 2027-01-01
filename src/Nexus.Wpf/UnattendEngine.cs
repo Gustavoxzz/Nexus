@@ -32,11 +32,12 @@ internal static class UnattendEngine
     ];
     internal static readonly string[] RemovalIds=[..PackageIds,..Capabilities,"RemovePowerShell2",..VersionedIds];
 
-    static S.Bloatware ForImage(S.Bloatware pkg,SetupImage? image,SetupPlan plan)
+    internal static readonly string[] SessionPackages=["RemoveFamily","RemoveWindowsHello"];
+    internal static S.Bloatware ForImage(S.Bloatware pkg,SetupImage? image,SetupPlan plan)
     {
         if(image==null||image.Release=="desconhecido"||image.Edition.StartsWith("Server",StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Escolha uma imagem de cliente reconhecida para remover recursos.");
-        if(!VersionedIds.Contains(pkg.Id))return pkg;
+        if(!VersionedIds.Contains(pkg.Id)&&!SessionPackages.Contains(pkg.Id))return pkg;
         string family="Windows "+image.Release.Split(' ')[0],release="Windows "+image.Release;
         var steps=pkg.Steps.Where(step=>step.AppliesTo.Contains(family)||step.AppliesTo.Contains(release)).ToImmutableList();
         if(steps.Count==0||steps.OfType<S.SelectorBloatwareStep>().Any(x=>plan.Debloat.Contains(x.Selector,StringComparer.OrdinalIgnoreCase))
