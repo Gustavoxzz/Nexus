@@ -336,4 +336,42 @@ public class DeploymentSessionTests
         Assert.Contains("8dot3name",script);
         Assert.Contains("DisableWpbtExecution",script);
     }
+
+    [Fact]
+    public void InteractiveLanguageCanUseEveryExplicitTimeZoneWithoutChangingTheProject()
+    {
+        var plan=Plan with{Brazil=false};
+        foreach(var zone in UnattendAdapter.Zones)
+        {
+            var session=new DeploymentSession{ExplicitZone=zone.Id};
+            string xml=AnswerFile.Generate(plan,Image,false,session);
+            Assert.Equal(zone.Id,Part(xml,"TimeZone").Value);
+            Assert.DoesNotContain("UserLocale",xml);
+        }
+        Assert.DoesNotContain("TimeZone",AnswerFile.Generate(plan,Image));
+        Assert.Throws<InvalidDataException>(()=>Emit(new(){ExplicitZone="Invalid"}));
+    }
+
+    [Fact]
+    public void SupplementalFieldsRetainOriginalCommandsEditionAndFirstSignIn()
+    {
+        var s=new DeploymentSession{OneSignIn=true,AllowSensitive=true,CleanupAfterLogon=true,
+            Edition=DeploymentSession.EditionMode.Generic,EditionId="pro"};
+        s.Accounts.Add(new("OwnerVM","VM",Guid.NewGuid().ToString(),S.Constants.AdministratorsGroup));
+        var original=Emit(s);
+        var key=new S.ComponentAndPass("Microsoft-Windows-Shell-Setup",S.Pass.oobeSystem);
+        s.Markup.Add(key,"<RegisteredOwner>Test VM</RegisteredOwner>");
+        s.Markup.Add(new("Microsoft-Windows-Setup",S.Pass.windowsPE),"<EnableNetwork>false</EnableNetwork>");
+        var actual=Emit(s);
+        Assert.Equal("Test VM",Part(actual,"RegisteredOwner").Value);
+        Assert.Equal("false",Part(actual,"EnableNetwork").Value);
+        foreach(string name in new[]{"AutoLogon","UserAccounts","FirstLogonCommands","ProductKey","ImageInstall"})
+            Assert.True(XNode.DeepEquals(Part(original,name),Part(actual,name)),name);
+        foreach(string bad in new[]{"<AutoLogon/>","<FirstLogonCommands/>","<RegisteredOwner><Password/></RegisteredOwner>",
+            "<RegisteredOwner>A</RegisteredOwner><RegisteredOwner>B</RegisteredOwner>","<RegisteredOwner/>"})
+        {
+            s.Markup[key]=bad;
+            Assert.Throws<InvalidDataException>(()=>Emit(s));
+        }
+    }
 }

@@ -211,7 +211,8 @@ public partial class DeploymentPanel
         });
         var pc=Section("Computador, fuso e personalização");
         var prompt=Flag(pc,"Solicitar o nome do PC na instalação");
-        var zone=Flag(pc,"Usar fuso implícito do Windows");
+        var zones=UnattendAdapter.Zones.OrderBy(z=>z.DisplayName).ToArray();
+        var zone=Choose(pc,"Fuso horário independente do idioma",new[]{"Do projeto","Implícito do Windows"}.Concat(zones.Select(z=>z.DisplayName)));
         var host=Field(pc,"Nome do PC via PowerShell");
         var wallpaper=Field(pc,"Papel de parede via PowerShell");
         var screen=Field(pc,"Tela de bloqueio via PowerShell");
@@ -219,7 +220,8 @@ public partial class DeploymentPanel
         var tiles=Field(pc,"Windows 10 · blocos em XML");
         var taskbar=Field(pc,"Barra de tarefas em XML");
         sessionReaders.Add(s=>{
-            s.PromptName=prompt.IsChecked==true;s.ImplicitZone=zone.IsChecked==true;
+            s.PromptName=prompt.IsChecked==true;s.ImplicitZone=zone.SelectedIndex==1;
+            if(zone.SelectedIndex>=2)s.ExplicitZone=zones[zone.SelectedIndex-2].Id;
             s.NameScript=host.Text;s.Wallpaper=wallpaper.Text;s.LockScreen=screen.Text;
             s.Pins=pins.Text;s.Tiles=tiles.Text;s.Taskbar=taskbar.Text;
         });
@@ -240,6 +242,7 @@ public partial class DeploymentPanel
             }
         }
         var components=Section("Componentes adicionais · XML interno");
+        Label(components,"Os campos do projeto têm prioridade. Componentes ocupados aceitam apenas campos complementares compatíveis, como RegisteredOwner em Shell-Setup e UILanguageFallback em International-Core.");
         Repeat(components,"Componente",row=>{
             var pass=Choose(row,"Etapa",Enum.GetValues<S.Pass>());
             var id=Choose(row,"Componente",Array.Empty<string>());

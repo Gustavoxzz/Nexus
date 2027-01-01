@@ -11,7 +11,21 @@ namespace ResetExplode;
 // Transient only. Never accepted by the JSON project loader or serialized into reports.
 internal sealed class DeploymentSession
 {
-    internal static bool AllowedComponent(string id)=>id is not ("Microsoft-Windows-Setup" or "Microsoft-Windows-Shell-Setup" or "Microsoft-Windows-Deployment");
+    internal static bool AllowedComponent(string id)=>id!="Microsoft-Windows-Deployment"&&UnattendEngine.Catalog.Components.ContainsKey(id);
+    // These components own commands, credentials, disk choices and OOBE.
+    // Only simple, non-conflicting siblings can be added to their generated content.
+    static bool CanExtend(S.ComponentAndPass key,XElement e)
+    {
+        if(e.HasAttributes||e.HasElements||e.Value.Length is 0 or >128||e.Value.Any(char.IsControl))return false;
+        return (key.Component,key.Pass,e.Name.LocalName) switch {
+            ("Microsoft-Windows-Setup",S.Pass.windowsPE,"EnableNetwork")=>e.Value=="false",
+            ("Microsoft-Windows-Shell-Setup",S.Pass.specialize or S.Pass.oobeSystem,"RegisteredOwner")=>true,
+            ("Microsoft-Windows-Shell-Setup",S.Pass.specialize,"CopyProfile")=>e.Value=="false",
+            ("Microsoft-Windows-International-Core" or "Microsoft-Windows-International-Core-WinPE",_,"UILanguageFallback")
+                =>UnattendEngine.Catalog.ImageLanguages.ContainsKey(e.Value),
+            _=>false
+        };
+    }
     // Supplemental markup may not override settings protected by the deployment wizard.
     static readonly HashSet<string> Reserved=new(StringComparer.OrdinalIgnoreCase){
         "EnableLUA","DisableAntiSpyware","DisableRealtimeMonitoring","DisableAntiVirus","DisableWindowsDefender",
@@ -115,6 +129,7 @@ internal sealed class DeploymentSession
     }
     internal bool CleanupAfterLogon,RestartExplorer,Obscure=true,PromptName,ImplicitZone;
     internal S.IProfileWifiSettings? Network;
+    internal string ExplicitZone="";
     internal string NameScript="",Wallpaper="",LockScreen="",Pins="",Tiles="",Taskbar="";
     internal static S.ScriptType[] Types(S.ScriptPhase phase)=>S.ScriptExtensions.GetAllowedTypes(phase).ToArray();
     internal static XDocument Document(string xml)
@@ -204,6 +219,12 @@ internal sealed class DeploymentSession
                 throw new InvalidDataException("Escolha apenas um método para definir o nome do PC.");
             c=c with {ComputerNameSettings=PromptName?new S.PromptComputerNameSettings():new S.ScriptComputerNameSettings(NameScript)};
         }
+        if(ExplicitZone!="")
+        {
+            if(ImplicitZone||!UnattendAdapter.Zones.Any(x=>x.Id==ExplicitZone))
+                throw new InvalidDataException("Escolha um único fuso horário do catálogo.");
+            c=c with{TimeZoneSettings=g.CreateExplicitTimeZoneSettings(ExplicitZone)};
+        }
         if(ImplicitZone)c=c with {TimeZoneSettings=S.Configuration.Default.TimeZoneSettings};
         if(Wallpaper!="")
         {
@@ -240,18 +261,41 @@ internal sealed class DeploymentSession
         // The upstream modifier replaces a component's entire body. Never let it erase generated settings.
         var basis=AnswerFile.Parse(g.GenerateXml(c).OuterXml);
         XNamespace u=basis.Name.Namespace;
+        var additions=ImmutableDictionary.CreateBuilder<S.ComponentAndPass,string>();
         foreach(var (key,content) in Markup)
         {
             if(!g.Components.TryGetValue(key.Component,out var component)||!component.Passes.Contains(key.Pass)||
-               !AllowedComponent(key.Component)||
-               basis.Elements(u+"settings").Where(x=>(string?)x.Attribute("pass")==key.Pass.ToString())
-                .Elements(u+"component").Any(x=>(string?)x.Attribute("name")==key.Component))
+               key.Component=="Microsoft-Windows-Deployment")
                 throw new InvalidDataException("Componente reservado pelo projeto ou incompatível com a etapa.");
+            var existing=basis.Elements(u+"settings").Where(x=>(string?)x.Attribute("pass")==key.Pass.ToString())
+                .Elements(u+"component").SingleOrDefault(x=>(string?)x.Attribute("name")==key.Component);
             var fragment=Document($"<root xmlns='{u}' xmlns:wcm='http://schemas.microsoft.com/WMIConfig/2002/State'>{content}</root>");
-            if(!fragment.Root!.HasElements||fragment.Root.Descendants().Any(x=>x.Name.Namespace!=u||
-                Protected(x.Name)||x.Attributes().Any(a=>!a.IsNamespaceDeclaration&&Protected(a.Name))))
+            var body=fragment.Root!;
+            if(!body.HasElements||body.Nodes().Any(n=>n is XText t&&!string.IsNullOrWhiteSpace(t.Value))||
+               body.Descendants().Any(x=>x.Name.Namespace!=u||Protected(x.Name)||
+               x.Attributes().Any(a=>!a.IsNamespaceDeclaration&&Protected(a.Name))))
                 throw new InvalidDataException("Remova credenciais, opções protegidas e elementos externos ao componente.");
+            if(existing!=null||key.Component is "Microsoft-Windows-Setup" or "Microsoft-Windows-Shell-Setup")
+            {
+                var fields=body.Elements().ToArray();
+                if(fields.Select(x=>x.Name).Distinct().Count()!=fields.Length||
+                   fields.Any(e=>!CanExtend(key,e)||existing?.Element(e.Name)!=null))
+                    throw new InvalidDataException("O campo conflita com o projeto ou não pode ser mesclado com segurança.");
+            }
+            // ComponentsModifier replaces the entire body and OrderModifier skips
+            // user-supplied components. Keep the upstream's already ordered commands.
+            string prefix="";
+            if(existing?.HasElements==true)
+            {
+                // Recreate precisely the namespace context of ComponentsModifier's
+                // fragment parser. Serializing detached children changes wcm prefixes.
+                var container=new XElement(u+"root",new XAttribute(XNamespace.Xmlns+"wcm",
+                    "http://schemas.microsoft.com/WMIConfig/2002/State"),existing.Elements());
+                var xml=container.ToString(SaveOptions.DisableFormatting|SaveOptions.OmitDuplicateNamespaces);
+                prefix=xml[(xml.IndexOf('>')+1)..xml.LastIndexOf('<')];
+            }
+            additions.Add(key,prefix+content);
         }
-        return c with {Components=Markup.ToImmutableDictionary()};
+        return c with {Components=additions.ToImmutable()};
     }
 }
