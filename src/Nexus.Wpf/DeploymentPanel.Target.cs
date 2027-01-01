@@ -200,7 +200,7 @@ public partial class DeploymentPanel
             d.PasswordAge!=null?$"Senha · validade de {d.PasswordAge} dias":"",
             d.FailureLimit!=null?$"Bloqueio · {d.FailureLimit} falhas em {d.ResetMinutes} min, duração de {d.LockMinutes} min":"",
             d.Background!=""?"Fundo · "+d.Background:"",
-            d.Accent!=""?$"Realce · {d.Accent} · Iniciar {(d.AccentStart?"sim":"não")} · bordas {(d.AccentBorders?"sim":"não")}":"",
+            d.EffectiveAccent!=""?$"Realce · {d.EffectiveAccent} · Iniciar {(d.AccentStart?"sim":"não")} · bordas {(d.AccentBorders?"sim":"não")}":"",
             p.Apps.Length>0?"Programas · "+string.Join(", ",p.Apps):"",
             p.Debloat.Length>0?"Remover · "+string.Join(", ",p.Debloat):""
         }.Where(x=>x.Length>0));

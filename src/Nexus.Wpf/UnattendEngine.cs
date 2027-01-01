@@ -32,7 +32,7 @@ internal static class UnattendEngine
     ];
     internal static readonly string[] RemovalIds=[..PackageIds,..Capabilities,"RemovePowerShell2",..VersionedIds];
 
-    internal static readonly string[] SessionPackages=["RemoveFamily","RemoveWindowsHello"];
+    internal static readonly string[] SessionPackages=["RemoveFamily","RemoveWindowsHello","RemoveGameAssist"];
     internal static S.Bloatware ForImage(S.Bloatware pkg,SetupImage? image,SetupPlan plan)
     {
         if(image==null||image.Release=="desconhecido"||image.Edition.StartsWith("Server",StringComparison.OrdinalIgnoreCase))
@@ -92,10 +92,10 @@ internal static class UnattendEngine
             PasswordExpirationSettings=d.PasswordAge==null?new S.DefaultPasswordExpirationSettings():new S.CustomPasswordExpirationSettings(d.PasswordAge),
             LockoutSettings=d.FailureLimit==null?new S.DefaultLockoutSettings():new S.CustomLockoutSettings(d.FailureLimit,d.LockMinutes,d.ResetMinutes),
             Bloatwares=packages,
-            ColorSettings=d.Accent==""?new S.DefaultColorSettings():new S.CustomColorSettings(
+            ColorSettings=d.EffectiveAccent==""?new S.DefaultColorSettings():new S.CustomColorSettings(
                 Is("SystemColorTheme")?S.ColorTheme.Dark:S.ColorTheme.Light,
                 Is("AppsColorTheme")?S.ColorTheme.Dark:S.ColorTheme.Light,!Is("EnableTransparency"),
-                d.AccentStart,d.AccentBorders,System.Drawing.ColorTranslator.FromHtml(d.Accent)),
+                d.AccentStart,d.AccentBorders,System.Drawing.ColorTranslator.FromHtml(d.EffectiveAccent)),
             WallpaperSettings=d.Background==""?new S.DefaultWallpaperSettings():
                 new S.SolidWallpaperSettings(System.Drawing.ColorTranslator.FromHtml(d.Background)),
             PESettings=new S.DefaultPESettings(new S.InteractiveEditionSettings(),false,false),

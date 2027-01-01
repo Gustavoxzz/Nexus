@@ -84,6 +84,7 @@ internal sealed record Destination
             throw new InvalidDataException("Preencha os três limites. A janela deve ser menor ou igual à duração.");
     }
     public string Background {get;init;}="";
+    internal string EffectiveAccent=>Accent==""&&Choices?.Contains("CustomColorMode")==true?"#0078D4":Accent;
     public string Accent {get;init;}="";
     public bool AccentBorders {get;init;}
     public bool AccentStart {get;init;}
@@ -130,6 +131,7 @@ internal sealed record Destination
         ["HideTaskViewButton"]="Ocultar botão Visão de Tarefas",
         ["HideInfoTip"]="Ocultar dicas de arquivos",
         ["ThumbnailsOrIcon"]="Mostrar ícones em vez de miniaturas",
+        ["CustomColorMode"]="Cores · aplicar o tema completo do Schneegans (realce #0078D4 se vazio)",
         ["AppsColorTheme"]="Tema escuro em aplicativos",
         ["SystemColorTheme"]="Tema escuro no sistema",
         ["EnableTransparency"]="Desligar transparência",
@@ -153,7 +155,7 @@ internal sealed record Destination
         foreach(string color in new[]{Accent,Background})
             if(color==null||color!=""&&!System.Text.RegularExpressions.Regex.IsMatch(color,@"\A#[a-fA-F0-9]{6}\z"))
                 throw new InvalidDataException("Use uma cor hexadecimal no formato #RRGGBB.");
-        if(Accent==""&&(AccentStart||AccentBorders))
+        if(EffectiveAccent==""&&(AccentStart||AccentBorders))
             throw new InvalidDataException("Escolha a cor de realce antes de aplicá-la.");
         if((HomeLocation!=""&&!UnattendAdapter.Locations.Any(x=>x.Id==HomeLocation))||
             !UnattendAdapter.Locales.Any(x=>x.Id==Locale2)||!UnattendAdapter.Locales.Any(x=>x.Id==Locale3)||

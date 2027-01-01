@@ -15,7 +15,9 @@ internal record SetupImage(int Index,string Name,string Edition,string Architect
     public string Container {get;init;}="";
     internal string BootDetails=>$"{Container} · WinPE {(string.IsNullOrWhiteSpace(PE)?"?":PE)} · Setup {(string.IsNullOrWhiteSpace(SetupVersion)?"?":SetupVersion)} · EFI x64 {(Efi?"presente":"não confirmado")}";
     internal int Build => System.Version.TryParse(Version,out var v)?v.Build:-1;
+    internal bool CatalogPreview=>Version=="10.0.27902.1000";
     internal string Release => Build switch {
+        27902 when CatalogPreview=>"11 27902.1000",
         26300=>"11 26H2",28000=>"11 26H1",26200=>"11 25H2",
         26100 when Edition.StartsWith("EnterpriseS",StringComparison.Ordinal)=>"11 LTSC 2024",
         26100=>"11 24H2",22631=>"11 23H2",19045=>"10 22H2",
@@ -115,7 +117,7 @@ internal static class AnswerFile
         }
         foreach(string key in p.Target.Choices)
         {
-            if(p.Target.Accent!=""&&key is ("SystemColorTheme" or "AppsColorTheme" or "EnableTransparency"))continue;
+            if(p.Target.EffectiveAccent!=""&&key is ("SystemColorTheme" or "AppsColorTheme" or "EnableTransparency"))continue;
             switch(key)
             {
                 case "ThumbnailsOrIcon": Set(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced","IconsOnly","REG_DWORD","1"); break;

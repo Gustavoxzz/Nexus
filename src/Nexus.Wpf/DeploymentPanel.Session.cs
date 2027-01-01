@@ -110,7 +110,8 @@ public partial class DeploymentPanel
         Label(removal,"A remoção pode impedir o uso do aplicativo Family ou da autenticação facial no Windows instalado. Mantenha outro método de entrada.");
         foreach(string id in UnattendEngine.SessionPackages)
         {
-            var option=Flag(removal,"Remover "+UnattendEngine.Catalog.Bloatwares[id].DisplayName);
+            var item=UnattendEngine.Catalog.Bloatwares[id];
+            var option=Flag(removal,"Remover "+item.DisplayName+" · "+string.Join(", ",item.Steps.SelectMany(x=>x.AppliesTo).Distinct()));
             sessionReaders.Add(s=>{if(option.IsChecked==true)s.SessionRemovals.Add(id);});
         }
         var pe=Section("Windows PE · somente VM descartável");

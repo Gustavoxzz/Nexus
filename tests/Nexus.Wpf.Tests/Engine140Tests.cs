@@ -189,6 +189,48 @@ public class Engine140Tests
         AnswerFile.Validate(result,AnswerFile.Generate(JsonSerializer.Deserialize<SetupPlan>(JsonSerializer.Serialize(plan))!,image));
     }
 
+    [Theory]
+    [InlineData(false,false)]
+    [InlineData(true,false)]
+    [InlineData(false,true)]
+    [InlineData(true,true)]
+    public void ExplicitColorModeUsesUpstreamDefaultsAndModifiers(bool systemDark,bool appsDark)
+    {
+        var choices=new List<string>{"CustomColorMode"};
+        if(systemDark)choices.Add("SystemColorTheme");
+        if(appsDark)choices.Add("AppsColorTheme");
+        var p=Plan(choices.ToArray());
+        Assert.IsType<S.DefaultColorSettings>(UnattendEngine.Configure(Plan(),null).ColorSettings);
+        var original=UnattendEngine.Configure(Plan(),null) with{
+            ColorSettings=new S.CustomColorSettings(systemDark?S.ColorTheme.Dark:S.ColorTheme.Light,
+                appsDark?S.ColorTheme.Dark:S.ColorTheme.Light,true,false,false,System.Drawing.ColorTranslator.FromHtml("#0078D4"))};
+        var expected=AnswerFile.Parse(new S.UnattendGenerator().GenerateXml(original).OuterXml);
+        var xml=AnswerFile.Generate(p);
+        static string Theme(XElement x)=>x.Descendants().Single(n=>n.Name.LocalName=="File"&&
+            ((string?)n.Attribute("path"))?.EndsWith("SetColorTheme.ps1")==true).Value;
+        Assert.Equal(Theme(expected),Theme(AnswerFile.Parse(xml)));
+        Assert.Contains("#0078D4",Theme(expected));
+        Assert.DoesNotContain("SetColorTheme.ps1",AnswerFile.Generate(Plan()));
+        AnswerFile.Validate(xml,AnswerFile.Generate(JsonSerializer.Deserialize<SetupPlan>(JsonSerializer.Serialize(p))!));
+    }
+
+    [Fact]
+    public void GameAssistIsCatalogBuildOnly()
+    {
+        var session=new DeploymentSession{SessionRemovals={"RemoveGameAssist"}};
+        var image=Modern with{Version="10.0.27902.1000"};
+        var original=UnattendEngine.Catalog.Bloatwares["RemoveGameAssist"];
+        var step=Assert.IsAssignableFrom<S.SelectorBloatwareStep>(Assert.Single(original.Steps));
+        Assert.Equal("Windows "+image.Release,Assert.Single(step.AppliesTo));
+        var xml=AnswerFile.Generate(Plan(),image,false,session);
+        Assert.Contains(step.Selector,xml);
+        Assert.DoesNotContain(step.Selector,AnswerFile.Generate(Plan(),image));
+        AnswerFile.Validate(xml,AnswerFile.Generate(Plan(),image,false,session));
+        foreach(var version in new[]{"10.0.27902.999","10.0.27902.1001",Modern.Version})
+            Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(Plan(),image with{Version=version},false,session));
+        Assert.Throws<InvalidDataException>(()=>AnswerFile.Generate(Plan(),image with{Edition="ServerStandard"},false,session));
+    }
+
     [Fact]
     public void ConstrainProvisioningAndColorInput()
     {

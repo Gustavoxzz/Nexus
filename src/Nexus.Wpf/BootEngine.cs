@@ -82,7 +82,7 @@ internal sealed class BootEngine
 #endif
             status.Report(new("Analisando índices e estrutura EFI",0,0,0));
             var images=await SetupMedia.Scan(input.Iso);
-            if(images.Length==0||images.Any(x=>x.Architecture is not ("amd64" or "x64" or "9") || x.Release=="desconhecido" ||
+            if(images.Length==0||images.Any(x=>x.Architecture is not ("amd64" or "x64" or "9") || x.Release=="desconhecido" || x.CatalogPreview ||
                 !x.Name.StartsWith("Windows "+x.Release.Split(' ')[0]+" ",StringComparison.OrdinalIgnoreCase)))
                 throw new IOException("A imagem deve conter apenas edições Windows 10 ou 11 x64 reconhecidas.");
             if(input.Image!=null&&!images.Contains(input.Image))throw new IOException("O índice do projeto não corresponde à ISO.");
