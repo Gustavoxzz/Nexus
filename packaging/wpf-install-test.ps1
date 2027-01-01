@@ -57,8 +57,7 @@ if (Test-Path $root) { throw 'Destino já existe' }
 Invoke-Setup $setup clean
 Verify-Install '1.4.0'
 if ($env:RUFUS_SHA) {
-    dotnet run --file "$PSScriptRoot/wpf-installed-engine.cs" -c Release
-    if ($LASTEXITCODE) {throw 'Installed engines failed'}
+    & "$PSScriptRoot/wpf-media-vhd.ps1"
 }
 foreach ($file in Get-ChildItem artifacts/wpf-win-x64 -Recurse -File) {
     $rel = [IO.Path]::GetRelativePath((Resolve-Path artifacts/wpf-win-x64).Path,$file.FullName)
@@ -87,8 +86,7 @@ $historyHash = (Get-FileHash $historyTest).Hash
 Invoke-Setup $setup upgrade
 Verify-Install '1.4.0'
 if ($env:RUFUS_SHA) {
-    dotnet run --file "$PSScriptRoot/wpf-installed-engine.cs" -c Release
-    if ($LASTEXITCODE) {throw 'Installed engines failed'}
+    & "$PSScriptRoot/wpf-media-vhd.ps1"
 }
 if ((Get-FileHash "$root\Nexus.dll").Hash -ne (Get-FileHash artifacts/wpf-win-x64/Nexus.dll).Hash) { throw 'Atualização incompleta' }
 Start-Sleep 12

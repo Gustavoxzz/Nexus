@@ -37,7 +37,8 @@ $data=$builder.CreateResultImage()
 
 # Second, immutable Joliet input for the installed fork. Data only. No Windows binaries.
 New-Item -ItemType Directory "$stage/efi/boot","$stage/boot/grub" | Out-Null
-[IO.File]::WriteAllText("$stage/efi/boot/bootx64.efi","Nexus test data only")
+# Rufus treats files below 256 bytes here as broken links and deletes them (iso.c).
+[IO.File]::WriteAllText("$stage/efi/boot/bootx64.efi",("Nexus nonbootable data only " * 40))
 [IO.File]::WriteAllText("$stage/boot/grub/grub.cfg","# Nexus test data only")
 $media=Join-Path $env:RUNNER_TEMP 'Nexus-approved.iso'
 $image=New-Object -ComObject IMAPI2FS.MsftFileSystemImage

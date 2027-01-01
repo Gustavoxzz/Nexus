@@ -31,7 +31,7 @@ internal static class VirtualMedia
             if((flags&(FileAttributes.ReparsePoint|FileAttributes.Device))!=0||
                !(flags.HasFlag(FileAttributes.Directory)?directories:allowed).Remove(path))
                 throw new InvalidDataException("Item inesperado, duplicado ou vinculado na mídia.");
-        if(allowed.Count+directories.Count!=0)throw new InvalidDataException("Mídia incompleta.");
+        if(allowed.Count+directories.Count!=0)throw new InvalidDataException("Mídia incompleta. Faltam "+string.Join(", ",directories.Concat(allowed)));
     }
 
     static IEnumerable<(string,FileAttributes)> Tree(DirectoryInfo dir,string prefix="")

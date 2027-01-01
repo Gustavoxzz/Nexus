@@ -47,6 +47,13 @@ try {
 } finally {File.WriteAllBytes(locale,original);}
 Console.WriteLine("PASS absent and modified Rufus resources refused");
 
+var volume=Environment.GetEnvironmentVariable("NEXUS_MEDIA_VOLUME")!;
+var disk=new DriveInfo(volume);
+if(disk.RootDirectory.FullName!=volume||disk.DriveFormat!="FAT32"||disk.VolumeLabel!="NXMedia"||disk.TotalSize>268435456)
+    throw new Exception("Isolated volume unavailable");
+// Redirect only this ephemeral test process, after the SDK and DD checks.
+Environment.SetEnvironmentVariable("TMP",volume,EnvironmentVariableTarget.Process);
+if(!Path.GetTempPath().Equals(volume,StringComparison.OrdinalIgnoreCase))throw new Exception("Unexpected temporary volume");
 var iso=Environment.GetEnvironmentVariable("NEXUS_MEDIA_ISO")!;
 Task<string> Assemble(string path,string answer,CancellationToken ct)=>
     (Task<string>)Method("VirtualMedia","Assemble").Invoke(null,[path,plan,answer,null,ct])!;
