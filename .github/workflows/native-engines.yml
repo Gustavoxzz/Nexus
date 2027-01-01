@@ -80,6 +80,20 @@ jobs:
         run: |
           . ./engines/rufus-lab/invoke.ps1
           ./engines/rufus-lab/boot-test.ps1
+      - name: Assemble the internal WPF application with the isolated reader and a reverse-checked source patch
+        if: success() || failure()
+        id: reader
+        run: ./engines/rufus-lab/assemble.ps1
+      - name: Exercise Nexus.dll against the read-only adapter and reject every fixture command
+        if: always() && steps.reader.outcome == 'success'
+        run: |
+          $probe="$env:RUNNER_TEMP/probe"
+          Copy-Item "$probe/Probe.dll","$probe/Probe.runtimeconfig.json","$probe/Probe.deps.json" $env:NEXUS_READER
+          dotnet "$env:NEXUS_READER/Probe.dll" "$env:NEXUS_TEST_ISO" --wpf
+          if ($LASTEXITCODE) {throw 'Combined WPF lab client'}
+          . ./engines/rufus-lab/invoke.ps1
+          foreach ($op in 66,77,84,86,87,88) {Invoke-Native $env:NEXUS_READER '' 2 $op "$env:NEXUS_READER/Nexus.RufusLab.exe"}
+          Write-Host 'PASS no fixture endpoints in the WPF reader'
   schneegans:
     runs-on: windows-2022
     steps:

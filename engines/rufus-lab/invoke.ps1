@@ -1,5 +1,5 @@
-function Invoke-Native([string]$folder,[string]$iso,[int]$expected,[byte]$op=84) {
-    $si=[Diagnostics.ProcessStartInfo]::new("$env:RUNNER_TEMP/probe/Nexus.RufusLab.exe")
+function Invoke-Native([string]$folder,[string]$iso,[int]$expected,[byte]$op=84,[string]$executable="$env:RUNNER_TEMP/probe/Nexus.RufusLab.exe") {
+    $si=[Diagnostics.ProcessStartInfo]::new($executable)
     $si.WorkingDirectory=$folder
     $si.UseShellExecute=$false
     $si.RedirectStandardInput=$true

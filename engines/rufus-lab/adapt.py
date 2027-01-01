@@ -1,5 +1,5 @@
 """In-place patch for the disposable checkout only. Refuse a different upstream."""
-import pathlib,subprocess
+import pathlib,subprocess,sys
 if not __debug__:
     raise RuntimeError('Integrity checks must be enabled')
 def patch(name,before,after,count=1):
@@ -30,7 +30,8 @@ with open('src/hash.c','ab') as f:
  import hashlib,os
  # The test endpoint does not exist in a normal build. Pin the entire synthetic input
  # in the test executable. No arbitrary input or destination is accepted.
- if os.getenv('RUNNER_ENVIRONMENT')=='github-hosted' and os.getenv('NEXUS_JOLIET'):
+ if sys.argv[1:] not in ([],['--reader']): raise ValueError('Invalid adaptation mode')
+ if not sys.argv[1:] and os.getenv('RUNNER_ENVIRONMENT')=='github-hosted' and os.getenv('NEXUS_JOLIET'):
     synthetic=pathlib.Path(os.environ['NEXUS_JOLIET'])
     assert synthetic==pathlib.Path(os.environ['RUNNER_TEMP'])/'Joliet Nexus.iso'
     assert 0<synthetic.stat().st_size<16*1024*1024

@@ -5,21 +5,33 @@ if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'tru
 $work=New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP 'boot-test')
 $archive=Join-Path $work.FullName 'qemu.exe'
 $sha='ce9e978ccf715a9cb987c7097ce7e99eb60567af771672eb215895943e89e3e0fa86dafa21394cd4dcfcb9b3f796515c43daa3dd1bef8983917bcc0466a6d2c8'
-curl.exe -fsSL --retry 2 --max-time 120 https://qemu.weilnetz.de/w64/qemu-w64-setup-20261218.exe -o $archive
+curl.exe -fsSL --retry 1 --max-time 240 https://qemu.weilnetz.de/w64/qemu-w64-setup-20261218.exe -o $archive
 if ($LASTEXITCODE -or (Get-FileHash $archive -Algorithm SHA512).Hash -ne $sha) {throw 'QEMU integrity'}
 7z.exe x -y "-o$work/qemu" $archive | Out-Null
 if ($LASTEXITCODE) {throw 'QEMU extraction'}
 $qemu=Join-Path $work.FullName 'qemu'
 $code=Get-ChildItem $qemu -Recurse -Filter 'edk2-x86_64-code.fd' | Select-Object -First 1
-if (!$code) {throw 'Missing OVMF'}
+$vars=Get-ChildItem $qemu -Recurse -Filter 'edk2-*-vars.fd' | Where-Object {$_.Name -in 'edk2-i386-vars.fd','edk2-x86_64-vars.fd'} | Select-Object -First 1
+if (!$code -or !$vars) {throw 'Missing OVMF code or variable store'}
+Write-Host "OVMF $($code.Name) $($code.Length) + $($vars.Name) $($vars.Length)"
 function Test-Guest([string]$name,[string]$image,[int]$expected,[bool]$uefi) {
     $start=[Diagnostics.ProcessStartInfo]::new("$qemu/qemu-system-x86_64.exe")
     $start.WorkingDirectory=$qemu
     $start.UseShellExecute=$false
     $params=@('-machine','pc,accel=tcg','-smp','1','-m','256','-nodefaults','-display','none','-nic','none',
-         '-serial','none','-monitor','none','-no-reboot','-device','isa-debug-exit,iobase=0xf4,iosize=0x04',
-         '-drive',"file=$image,format=raw,if=ide,index=0,snapshot=on",'-boot','c')
-    if ($uefi) {$params+=@('-bios',$code.FullName)}
+         '-serial','none','-monitor','none','-no-reboot','-device','isa-debug-exit,iobase=0xf4,iosize=0x04')
+    if ($uefi) {
+        # EDK II ships separate code and variables. Each VM gets its own fresh
+        # store. The firmware image is immutable, and all media use snapshots.
+        $store="$image.vars.fd"
+        [IO.File]::Copy($vars.FullName,$store,$false)
+        $params+=@('-drive',"if=pflash,unit=0,format=raw,readonly=on,file=$($code.FullName)",
+            '-drive',"if=pflash,unit=1,format=raw,file=$store",'-device','VGA',
+            '-drive',"file=$image,format=raw,if=none,id=stick,snapshot=on",'-device','qemu-xhci',
+            '-device','usb-storage,drive=stick,removable=on,bootindex=1')
+    } else {
+        $params+=@('-drive',"file=$image,format=raw,if=ide,index=0,snapshot=on",'-boot','c')
+    }
     foreach ($arg in $params) {$start.ArgumentList.Add($arg)}
     $p=[Diagnostics.Process]::Start($start)
     try {
@@ -35,6 +47,7 @@ if ((Get-FileHash "$work/legacy.img").Hash -ne (Get-FileHash "$work/boot.raw").H
 Invoke-Native $work.FullName '' 50 77
 Test-Guest 'SeaBIOS + Rufus WriteMBR and WriteDrive' "$work/boot.raw" 85 $false
 
+$failed=@()
 foreach ($layout in 'GPT','MBR') {
     $image="$work/$layout.raw"
     & "$qemu/qemu-img.exe" convert -f vhdx -O raw "$env:RUNNER_TEMP/$layout-boot.vhdx" $image
@@ -58,5 +71,7 @@ foreach ($layout in 'GPT','MBR') {
             $file.Write($sector,0,512)
         } finally {$file.Dispose()}
     }
-    Test-Guest "OVMF $layout + exact XML on boot volume" $image 87 $true
+    try {Test-Guest "OVMF $layout + exact XML on boot volume" $image 87 $true}
+    catch {$failed+=$_.Exception.Message; Write-Warning $_.Exception.Message}
 }
+if ($failed.Count) {throw ($failed -join " / ")}

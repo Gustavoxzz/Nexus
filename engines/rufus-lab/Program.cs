@@ -4,6 +4,22 @@ using ResetExplode;
 static string Hex(byte[] b)=>Convert.ToHexStringLower(b);
 var data=File.ReadAllBytes(args[0]);
 string[] expected=[Hex(MD5.HashData(data)),Hex(SHA1.HashData(data)),Hex(SHA256.HashData(data)),Hex(SHA512.HashData(data))];
+if(args.Length==2&&args[1]=="--wpf")
+{
+    // Run the actual internal client compiled inside Nexus.dll, not the linked test copy.
+    var dll=System.Reflection.Assembly.LoadFrom(Path.Combine(AppContext.BaseDirectory,"Nexus.dll"));
+    var type=dll.GetType("ResetExplode.RufusProbe",true)!;
+    var flags=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
+    var call=(Task)type.GetMethod("Inspect",flags)!.Invoke(null,[args[0],CancellationToken.None])!;
+    await call;
+    var value=call.GetType().GetProperty("Result")!.GetValue(call);
+    var digests=(string[])type.GetProperty("Digests")!.GetValue(value)!;
+    if(!digests.SequenceEqual(expected))throw new InvalidDataException("Native WPF digest mismatch");
+    var entries=(Dictionary<string,string>)type.GetProperty("Entries")!.GetValue(value)!;
+    if(!entries.ContainsKey("efi")||!entries.ContainsKey("answer"))throw new InvalidDataException("Missing files in UDF");
+    Console.WriteLine("PASS Nexus.dll → isolated Rufus reader, four hashes, EFI and XML");
+    return;
+}
 var dd=Path.ChangeExtension(args[0],"img");
 File.Copy(args[0],dd);
 var both=await Task.WhenAll(RufusProbe.Inspect(args[0],default),RufusProbe.Inspect(dd,default));
