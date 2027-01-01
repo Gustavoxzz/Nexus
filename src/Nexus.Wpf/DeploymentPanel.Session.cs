@@ -127,12 +127,68 @@ public partial class DeploymentPanel
             if(confirm.Text!="APLICAR NA VM")throw new InvalidDataException("Confirme o uso exclusivo em VM.");
             s.PE=new(edition.IsChecked==true,compact.IsChecked==true,pause.IsChecked==true,Number(initial),Number(maximum));
         });
-        var accounts=Section("Contas locais · sem login automático");
+        var shortNames=Flag(controls,"Desativar e remover nomes 8.3 em W: na VM · programas antigos podem falhar");
+        sessionReaders.Add(s=>s.DisableShortNames=enabled.IsChecked==true&&shortNames.IsChecked==true);
+        var setup=Section("Windows Setup · edição e ativação");
+        Label(setup,"Escolha a imagem correspondente. A chave genérica seleciona uma edição e não ativa o Windows. O firmware e as chaves próprias exigem licença válida e compatível com a imagem.");
+        var select=Choose(setup,"Origem da edição",new[]{"Interativa","Catálogo original","Firmware","Chave própria"});
+        var options=UnattendEngine.Catalog.WindowsEditions.Values.Where(e=>e.Visible).OrderBy(e=>e.DisplayName).ToArray();
+        var catalog=Choose(setup,"Catálogo",options.Select(e=>e.DisplayName));
+        var key=Secret(setup,"Chave própria de instalação e ativação");
+        var files=Flag(setup,"Usar conjunto de configuração na mídia · o Setup poderá copiar todo o conteúdo");
+        var activate=Flag(setup,"Informar chave separada de ativação");
+        var activation=Secret(setup,"Chave para a etapa specialize");
+        void RefreshMode()
+        {
+            bool standard=enabled.IsChecked!=true;
+            select.IsEnabled=files.IsEnabled=standard;
+            catalog.IsEnabled=standard&&select.SelectedIndex==1;
+            key.IsEnabled=standard&&select.SelectedIndex==3;
+            activate.IsEnabled=!key.IsEnabled;
+            activation.IsEnabled=activate.IsEnabled&&activate.IsChecked==true;
+            if(!activation.IsEnabled)activation.Clear();
+            if(!key.IsEnabled)key.Clear();
+        }
+        enabled.Click+=(_,_)=>RefreshMode();
+        activate.Click+=(_,_)=>RefreshMode();
+        select.SelectionChanged+=(_,_)=>RefreshMode();
+        RefreshMode();
+        sessionReaders.Add(s=>{
+            if(select.IsEnabled)
+            {
+                s.Edition=(DeploymentSession.EditionMode)select.SelectedIndex;
+                if(catalog.IsEnabled)s.EditionId=options[catalog.SelectedIndex].Id;
+                if(key.IsEnabled)s.SetupKey=key.Password;
+                s.ConfigurationSet=files.IsChecked==true;
+            }
+            if(activation.IsEnabled)
+            {
+                if(activation.Password.Length==0)throw new InvalidDataException("Digite a chave de ativação.");
+                s.Activation=activation.Password;
+            }
+        });
+        var advanced=Section("Máquina virtual · ferramentas e políticas");
+        var guest=Choose(advanced,"Instalador na mídia oficial conectada à VM",new[]{"Nenhum"}.Concat(DeploymentSession.GuestTools));
+        Label(advanced,"Os scripts originais procuram instaladores nas unidades da VM. Use só imagens oficiais verificadas e desconecte todas as outras mídias. VirtualBox também importa certificados. VirtIO pode carregar drivers no WinPE.");
+        var wpbt=Flag(advanced,"Bloquear execução da tabela WPBT do firmware no destino");
+        var policy=Field(advanced,"AppLocker · XML de auditoria opcional. Substitui a política local. Use em VM limpa compatível.");
+        var trusted=Flag(advanced,"Verifiquei a origem das mídias e a política. Autorizo a configuração na VM descartável.");
+        sessionReaders.Add(s=>{
+            if(guest.SelectedIndex>0)s.Guest=DeploymentSession.GuestTools[guest.SelectedIndex-1];
+            s.Policy=policy.Text.Trim();
+            s.DisableWpbt=wpbt.IsChecked==true;
+            if((s.Guest!=""||s.Policy!=""||s.DisableWpbt||s.ConfigurationSet)&&trusted.IsChecked!=true)
+                throw new InvalidDataException("Confirme as mídias e políticas da máquina virtual.");
+        });
+        var accounts=Section("Contas locais · primeiro acesso");
         Label(accounts,"Inclua ao menos um administrador. Esta lista substitui o modo interativo de contas.");
         var obscure=Flag(accounts,"Obscurecer senhas no XML (reversível)",true);
         sessionReaders.Add(s=>s.Obscure=obscure.IsChecked==true);
         var cleanup=Flag(accounts,"Remover cópias de respostas do Panther e Wifi.xml no primeiro login da VM");
-        Label(accounts,"Requer contas interativas e primeiro acesso administrativo. O original na mídia permanece. A limpeza pode falhar, use credenciais temporárias.");
+        Label(accounts,"A limpeza exige primeiro acesso administrativo e pode falhar. O XML original permanece na mídia. Use credenciais temporárias.");
+        var once=Flag(accounts,"Solicitar um login do primeiro administrador local da lista · senha temporária de 12 ou mais caracteres");
+        var consent=Flag(accounts,"Autorizo dados sensíveis em VM isolada. Chaves e senhas são recuperáveis no XML e a conta pode ficar aberta.");
+        sessionReaders.Add(s=>{s.OneSignIn=once.IsChecked==true;s.AllowSensitive=consent.IsChecked==true;});
         sessionReaders.Add(s=>s.CleanupAfterLogon=cleanup.IsChecked==true);
         Repeat(accounts,"Conta",row=>{
             var name=Field(row,"Usuário",false);

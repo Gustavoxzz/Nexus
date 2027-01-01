@@ -60,6 +60,59 @@ internal sealed class DeploymentSession
         }
     }
     internal WinPe? PE;
+    internal enum EditionMode { Interactive, Generic, Firmware, Custom }
+    internal EditionMode Edition;
+    internal string EditionId="",SetupKey="",Activation="",Policy="";
+    internal bool ConfigurationSet,OneSignIn,DisableShortNames,DisableWpbt,AllowSensitive;
+    internal static readonly string[] GuestTools=[nameof(S.Configuration.VBoxGuestAdditions),
+        nameof(S.Configuration.VMwareTools),nameof(S.Configuration.VirtIoGuestTools),nameof(S.Configuration.ParallelsTools)];
+    internal string Guest="";
+    static S.ProductKey Key(string value)
+    {
+        // ProductKey's own exception includes the input. Do not let it escape.
+        if(value.Length!=29||value.Any(c=>!char.IsAsciiLetterOrDigit(c)&&c!='-'))
+            throw new InvalidDataException("Formato de chave inválido.");
+        try{return new(value);}
+        catch(S.ConfigurationException){throw new InvalidDataException("Confira os cinco grupos da chave.");}
+    }
+    S.Configuration Advanced(S.Configuration c,SetupImage? image,S.UnattendGenerator g)
+    {
+        if((Edition==EditionMode.Generic)!=(EditionId!="")||(Edition==EditionMode.Custom)!=(SetupKey!="")||
+            SetupKey!=""&&Activation!=""||!Enum.IsDefined(Edition))
+            throw new InvalidDataException("Revise a fonte da edição. A chave personalizada também define a ativação.");
+        if((SetupKey!=""||Activation!=""||OneSignIn)&&(!AllowSensitive||!CleanupAfterLogon||!Obscure))
+            throw new InvalidDataException("Confirme dados sensíveis, obscurecimento e limpeza no primeiro acesso.");
+        if((Edition!=EditionMode.Interactive||ConfigurationSet||Activation!=""||Guest!=""||DisableWpbt||Policy!="")&&
+           (image==null||image.Release=="desconhecido"||image.Edition.StartsWith("Server",StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("Escolha uma imagem de cliente reconhecida para as opções avançadas.");
+        if(PE!=null&&(Edition!=EditionMode.Interactive||ConfigurationSet)||PE==null&&DisableShortNames)
+            throw new InvalidDataException("A edição do Setup e o conjunto de configuração exigem Setup padrão. Nomes 8.3 exigem WinPE gerado.");
+        if(PE==null)
+        {
+            S.IEditionSettings edition=Edition switch{
+                EditionMode.Generic when g.WindowsEditions.TryGetValue(EditionId,out var e)&&e.Visible&&
+                    image!.Name=="Windows "+image.Release.Split(' ')[0]+" "+e.DisplayName=>new S.UnattendedEditionSettings(e),
+                EditionMode.Firmware=>new S.FirmwareEditionSettings(),
+                EditionMode.Custom=>new S.CustomEditionSettings(Key(SetupKey)),
+                EditionMode.Interactive=>new S.InteractiveEditionSettings(),
+                _=>throw new InvalidDataException("A edição escolhida não corresponde ao nome da imagem.")
+            };
+            c=c with{PESettings=new S.DefaultPESettings(edition,false,ConfigurationSet)};
+        }
+        if(Activation!="")c=c with{ActivationKey=Key(Activation)};
+        if(Guest!=""&&!GuestTools.Contains(Guest))throw new InvalidDataException("Ferramenta de VM desconhecida.");
+        if(Policy!="")
+        {
+            var policy=Document(Policy).Root!;
+            if(policy.Name!="AppLockerPolicy"||!policy.Elements("RuleCollection").Any()||
+               policy.Elements().Any(e=>e.Name!="RuleCollection"||(string?)e.Attribute("EnforcementMode")!="AuditOnly"))
+                throw new InvalidDataException("Use apenas coleções AppLocker de auditoria em uma VM limpa.");
+            c=c with{AppLockerSettings=new S.ConfigureAppLockerSettings(Policy)};
+        }
+        return c with{DisableWpbt=DisableWpbt,VBoxGuestAdditions=Guest==nameof(S.Configuration.VBoxGuestAdditions),
+            VMwareTools=Guest==nameof(S.Configuration.VMwareTools),VirtIoGuestTools=Guest==nameof(S.Configuration.VirtIoGuestTools),
+            ParallelsTools=Guest==nameof(S.Configuration.ParallelsTools)};
+    }
     internal bool CleanupAfterLogon,RestartExplorer,Obscure=true,PromptName,ImplicitZone;
     internal S.IProfileWifiSettings? Network;
     internal string NameScript="",Wallpaper="",LockScreen="",Pins="",Tiles="",Taskbar="";
@@ -104,11 +157,12 @@ internal sealed class DeploymentSession
     }
     internal S.Configuration Apply(S.Configuration c,SetupImage? image,S.UnattendGenerator g,bool byName=false)
     {
+        c=Advanced(c,image,g);
         if(PE!=null)
         {
             if(Markup.Keys.Any(k=>k.Pass==S.Pass.windowsPE))
                 throw new InvalidDataException("O WinPE gerado substitui os componentes desta etapa.");
-            c=c with{PESettings=PE.Build(image,byName,g)};
+            c=c with{PESettings=PE.Build(image,byName,g) with{Disable8Dot3Names=DisableShortNames}};
         }
         if(new[]{NameScript,Wallpaper,LockScreen,Pins,Tiles,Taskbar}.Concat(Markup.Values)
            .Any(x=>x.Contains("-ExecutionPolicy",StringComparison.OrdinalIgnoreCase)))
@@ -122,18 +176,21 @@ internal sealed class DeploymentSession
         if(RestartExplorer&&!Scripts.Any(s=>s.Phase==S.ScriptPhase.UserOnce))
             throw new InvalidDataException("Reiniciar o Explorer requer um script para cada usuário.");
         c=c with {ScriptSettings=new S.ScriptSettings(Scripts.ToArray(),RestartExplorer)};
+        if(OneSignIn&&(Accounts.Count==0||
+            (Accounts.FirstOrDefault(a=>a.Group==S.Constants.AdministratorsGroup)?.Password.Length??0)<12||c.DisableAutomaticRestartSignOn))
+            throw new InvalidDataException("Primeiro login exige administrador local com senha temporária de 12 ou mais caracteres e opções compatíveis.");
         if(Accounts.Count!=0)
         {
             if(Accounts.Any(a=>a.Password.Length is <1 or >127||a.Name.Length>20||a.DisplayName.Length>256||
                 (a.Group!=S.Constants.AdministratorsGroup&&a.Group!=S.Constants.UsersGroup)))
                 throw new InvalidDataException("Revise os nomes, grupos e senhas das contas.");
-            c=c with {AccountSettings=new S.UnattendedAccountSettings(Accounts.ToImmutableList(),new S.NoneAutoLogonSettings(),Obscure)};
+            c=c with {AccountSettings=new S.UnattendedAccountSettings(Accounts.ToImmutableList(),OneSignIn?new S.OwnAutoLogonSettings():new S.NoneAutoLogonSettings(),Obscure)};
         }
         if(CleanupAfterLogon)
         {
-            // DeleteModifier needs an administrator at first logon. Never enable autologon.
-            if(c.AccountSettings is S.UnattendedAccountSettings)
-                throw new InvalidDataException("A limpeza do gerador exige contas interativas com primeiro acesso administrativo.");
+            // DeleteModifier needs an administrator at first logon. An unattended account must opt in separately.
+            if(c.AccountSettings is S.UnattendedAccountSettings&&!OneSignIn)
+                throw new InvalidDataException("A limpeza do gerador exige primeiro acesso administrativo confirmado.");
             c=c with{KeepSensitiveFiles=false};
         }
         if(Network!=null)

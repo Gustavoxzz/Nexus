@@ -228,4 +228,112 @@ public class DeploymentSessionTests
             Assert.Equal(expected,Locations(AnswerFile.Parse(Emit(session))));
         }
     }
+
+    static XElement Part(string xml,string name)=>XElement.Parse(xml).Descendants().Single(x=>x.Name.LocalName==name);
+    static string Original(DeploymentSession session,SetupImage image)
+    {
+        var generator=new S.UnattendGenerator();
+        return generator.GenerateXml(session.Apply(UnattendEngine.Configure(Plan,image),image,generator)).OuterXml;
+    }
+
+    [Fact]
+    public void EveryVisibleEditionUsesTheOriginalKeyAndDoesNotAcceptTerms()
+    {
+        var editions=UnattendEngine.Catalog.WindowsEditions.Values.Where(e=>e.Visible).ToList();
+        Assert.Equal(13,editions.Count);
+        foreach(var e in editions)
+        {
+            var image=Image with{Name="Windows 11 "+e.DisplayName};
+            var session=new DeploymentSession{Edition=DeploymentSession.EditionMode.Generic,EditionId=e.Id};
+            var xml=AnswerFile.Generate(Plan,image,false,session);
+            Assert.Equal(Part(Original(session,image),"ProductKey").Value,Part(xml,"ProductKey").Value);
+            Assert.Contains(e.ProductKey,xml);
+            Assert.DoesNotContain("AcceptEula",xml);
+            if(e.Id!="pro")Assert.Throws<InvalidDataException>(()=>Emit(session));
+        }
+        var firmware=new DeploymentSession{Edition=DeploymentSession.EditionMode.Firmware,ConfigurationSet=true};
+        Assert.Equal("Never",Part(Emit(firmware),"ProductKey").Value);
+        Assert.Equal("true",Part(Emit(firmware),"UseConfigurationSet").Value);
+        firmware.PE=new(false,false,true,null,null);
+        Assert.Throws<InvalidDataException>(()=>Emit(firmware));
+    }
+
+    [Fact]
+    public void SessionKeysNeedConsentAndNeverAppearInDiagnosticsOrProfiles()
+    {
+        var s=new DeploymentSession{Edition=DeploymentSession.EditionMode.Custom,SetupKey=Guid.NewGuid().ToString()};
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+        s.AllowSensitive=s.CleanupAfterLogon=true;
+        Assert.DoesNotContain(s.SetupKey,Assert.Throws<InvalidDataException>(()=>Emit(s)).Message);
+        s.SetupKey=string.Join("-",Enumerable.Repeat("XXXXX",5));
+        var xml=Emit(s);
+        Assert.Equal(2,AnswerFile.Parse(xml).Descendants().Count(x=>x.Name.LocalName=="ProductKey"&&x.Value.Contains(s.SetupKey)));
+        Assert.DoesNotContain(s.SetupKey,JsonSerializer.Serialize(Plan));
+        s.Activation=s.SetupKey;
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+        s.Edition=DeploymentSession.EditionMode.Interactive;
+        s.SetupKey="";
+        Assert.Equal(s.Activation,Part(Emit(s),"ProductKey").Value);
+    }
+
+    [Fact]
+    public void FirstAdministratorLoginIsExplicitAndMatchesUpstream()
+    {
+        var s=new DeploymentSession{OneSignIn=true,CleanupAfterLogon=true};
+        var password=Guid.NewGuid().ToString();
+        s.Accounts.Add(new("VisitorVM","VM",password,S.Constants.UsersGroup));
+        s.Accounts.Add(new("OwnerVM","VM",password,S.Constants.AdministratorsGroup));
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+        s.AllowSensitive=true;
+        var xml=Emit(s);
+        Assert.DoesNotContain(password,xml);
+        Assert.True(XNode.DeepEquals(Part(Original(s,Image),"AutoLogon"),Part(xml,"AutoLogon")));
+        Assert.Contains("AutoLogonCount",xml);
+        Assert.Contains("unattend-original.xml",xml);
+        s.Obscure=false;
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+        s.Obscure=true;
+        s.CleanupAfterLogon=false;
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+    }
+
+    [Theory]
+    [InlineData("VMwareTools")]
+    [InlineData("ParallelsTools")]
+    [InlineData("VirtIoGuestTools")]
+    [InlineData("VBoxGuestAdditions")]
+    public void OriginalGuestResourceIsEmbeddedOnce(string id)
+    {
+        var session=new DeploymentSession{Guest=id};
+        static string Script(string xml,string name)=>AnswerFile.Parse(xml).Descendants()
+            .Single(x=>((string?)x.Attribute("path"))?.EndsWith(name+".ps1",StringComparison.OrdinalIgnoreCase)==true).Value;
+        Assert.Equal(Script(Original(session,Image),id),Script(Emit(session),id));
+        Assert.DoesNotContain(id+".ps1",Emit(new()));
+        session.Guest="unknown";
+        Assert.Throws<InvalidDataException>(()=>Emit(session));
+    }
+
+    [Fact]
+    public void OnlyValidatedAuditPolicyCanReachAppLocker()
+    {
+        var s=new DeploymentSession{Policy="""<AppLockerPolicy Version="1"><RuleCollection Type="Exe" EnforcementMode="AuditOnly"/></AppLockerPolicy>"""};
+        Assert.Contains("Set-AppLockerPolicy",Emit(s));
+        Assert.Contains("AppLockerPolicy.xml",Original(s,Image));
+        s.Policy=s.Policy.Replace("AuditOnly","Enabled");
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+        s.Policy="""<!DOCTYPE x><AppLockerPolicy/>""";
+        Assert.Throws<System.Xml.XmlException>(()=>Emit(s));
+    }
+
+    [Fact]
+    public void GuestNamingAndFirmwareChangesRequireOriginalPeModes()
+    {
+        var s=new DeploymentSession{DisableWpbt=true,DisableShortNames=true};
+        Assert.Throws<InvalidDataException>(()=>Emit(s));
+        s.PE=new(false,false,true,null,null);
+        var script=Part(Emit(s),"PEScriptCopy").Value;
+        Assert.Equal(Part(Original(s,Image),"PEScriptCopy").Value,script);
+        Assert.Contains("8dot3name",script);
+        Assert.Contains("DisableWpbtExecution",script);
+    }
 }

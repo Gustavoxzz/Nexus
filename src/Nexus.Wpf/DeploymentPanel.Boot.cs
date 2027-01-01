@@ -190,8 +190,8 @@ public partial class DeploymentPanel
         if(Targets.SelectedItem is not UsbTarget usb)throw new InvalidDataException("Selecione o pendrive.");
         if(usb.Block(int.MaxValue) is string error)throw new InvalidDataException(error);
         bool custom=MediaMode.SelectedIndex==1;
-        if(custom&&ReadSession()?.PE!=null)
-            throw new InvalidDataException("O script WinPE está restrito à exportação para VM. Não transfira para USB.");
+        if(custom&&ReadSession() is { } local&&(local.PE!=null||local.OneSignIn||local.Activation!=""||local.SetupKey!=""||local.Policy!=""||local.Guest!=""||local.ConfigurationSet||local.DisableWpbt))
+            throw new InvalidDataException("Esta sessão está restrita à exportação para VM. Não transfira para USB.");
         var xml=custom?Xml():null;
         if(xml!=null)AnswerFile.Validate(Editor.Text,xml);
         return new(isoPath,Expected.Text.Trim(),usb,xml,custom?Provisioning.Script(Plan()):"",

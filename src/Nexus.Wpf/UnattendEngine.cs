@@ -28,7 +28,7 @@ internal static class UnattendEngine
         "RemoveMediaFeatures","RemoveNotepadClassic","RemovePaint","RemoveSnippingTool",
         "RemoveWindowsTerminal","RemoveQuickAssist","RemoveBingSearch","RemoveRecall",
         "RemoveRdpClient","RemoveSpeech","RemoveInternetExplorer","RemoveNotepad",
-        "RemoveOutlook","RemoveTeams","RemoveDevHome","RemoveCopilot","RemoveXboxApps"
+        "RemoveOneDrive","RemoveOutlook","RemoveTeams","RemoveDevHome","RemoveCopilot","RemoveXboxApps"
     ];
     internal static readonly string[] RemovalIds=[..PackageIds,..Capabilities,"RemovePowerShell2",..VersionedIds];
 
@@ -154,10 +154,29 @@ internal static class UnattendEngine
         // Never authorize an empty automatic logon entry.
         if(configuration.AccountSettings is S.UnattendedAccountSettings {AutoLogonSettings:S.NoneAutoLogonSettings})
             root.Descendants(u+"AutoLogon").Where(x=>!x.HasElements&&x.Value=="").Remove();
-        // Keep acceptance and edition interactive. Only the vendor's generated text
-        // is filtered, before any user data or optional Nexus provisioning is added.
-        foreach(var name in new[]{"UserData","HideEULAPage","UseConfigurationSet"})
-            root.Descendants(u+name).Remove();
+        // Only the typed options of the current session may emit secrets.
+        var setup=configuration.PESettings as S.DefaultPESettings;
+        bool selected=setup?.EditionSettings is S.UnattendedEditionSettings or S.FirmwareEditionSettings or S.CustomEditionSettings;
+        if(!selected)root.Descendants(u+"UserData").Remove();
+        root.Descendants(u+"AcceptEula").Remove();
+        root.Descendants(u+"HideEULAPage").Remove();
+        if(setup?.UseConfigurationSet!=true)root.Descendants(u+"UseConfigurationSet").Remove();
+        var activation=configuration.ActivationKey??(setup?.EditionSettings as S.CustomEditionSettings)?.ProductKey;
+        var own=configuration.AccountSettings as S.UnattendedAccountSettings;
+        bool once=own?.AutoLogonSettings is S.OwnAutoLogonSettings;
+        var logon=root.Descendants(u+"AutoLogon").SingleOrDefault();
+        if(once)
+        {
+            var first=own!.Accounts.First(a=>a.Group==S.Constants.AdministratorsGroup);
+            if(configuration.KeepSensitiveFiles||!own.ObscurePasswords||logon?.Parent?.Attribute("name")?.Value!="Microsoft-Windows-Shell-Setup"||
+               logon.Parent.Parent?.Attribute("pass")?.Value!="oobeSystem"||(string?)logon.Element(u+"Username")!=first.Name||
+               (string?)logon.Element(u+"Enabled")!="true"||(string?)logon.Element(u+"LogonCount")!="1"||
+               (string?)logon.Element(u+"Password")?.Element(u+"PlainText")!="false"||
+               !root.Descendants(s+"File").Any(x=>x.Value.Contains("AutoLogonCount")&&x.Value.Contains("unattend-original.xml")))
+                throw new InvalidDataException("Confira a proteção do primeiro login.");
+        }
+        if(root.Descendants(u+"ProductKey").Count()!=(selected?1:0)+(activation!=null?1:0))
+            throw new InvalidDataException("A quantidade de chaves diverge da sessão.");
         foreach(var text in root.DescendantNodes().OfType<XText>().ToArray())
         {
             if(text.Ancestors().Any(x=>x.Name.LocalName=="Password"||x.Name.Namespace==s&&
@@ -170,9 +189,13 @@ internal static class UnattendEngine
             if(text.Value.Contains("-ExecutionPolicy",StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("O comando exige mudança de política. Exportação bloqueada.");
         }
-        if(root.Descendants().Any(x=>x.Name.LocalName is "AutoLogon" or "ProductKey" or "DiskConfiguration" ||
+        if(root.Descendants().Any(x=>x.Name.LocalName=="DiskConfiguration"||
+            x.Name.LocalName=="AutoLogon"&&!(once&&x==logon)||
+            x.Name.LocalName=="ProductKey"&&!(selected&&x.Parent?.Name==u+"UserData"||
+                activation!=null&&x.Parent?.Attribute("name")?.Value=="Microsoft-Windows-Shell-Setup"&&
+                x.Parent.Parent?.Attribute("pass")?.Value=="specialize"&&x.Value==activation.Value)||
             x.Name.LocalName=="Password" && !(configuration.AccountSettings is S.UnattendedAccountSettings &&
-                x.Parent?.Name==u+"LocalAccount")))
+                (x.Parent?.Name==u+"LocalAccount"||once&&x.Parent==logon))))
             throw new InvalidDataException("O perfil contém opções não autorizadas.");
         return root;
     }
