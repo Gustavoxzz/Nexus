@@ -9,21 +9,7 @@ function Confirm-Image($path) {
         $disk[0].IsBoot -ne $false -or $disk[0].IsSystem -ne $false) { throw 'Not our new VHDX' }
     return $disk[0]
 }
-function Invoke-Native([string]$folder,[string]$iso,[int]$expected,[byte]$op=84) {
-    $si=[Diagnostics.ProcessStartInfo]::new("$env:RUNNER_TEMP/probe/Nexus.RufusLab.exe")
-    $si.WorkingDirectory=$folder
-    $si.UseShellExecute=$false
-    $si.RedirectStandardInput=$true
-    $si.RedirectStandardOutput=$true
-    $si.Environment['NEXUS_LOCAL_IMAGE']=$iso
-    $p=[Diagnostics.Process]::Start($si)
-    try {
-        $p.StandardInput.BaseStream.WriteByte($op)
-        $p.StandardInput.Close()
-        if (!$p.WaitForExit(120000)) { $p.Kill(); $p.WaitForExit(); throw 'Native timeout' }
-        if ($p.ExitCode -ne $expected) { throw "Native operation $op returned $($p.ExitCode), expected $expected" }
-    } finally { $p.Dispose() }
-}
+. "$PSScriptRoot/invoke.ps1"
 $fixture=[IO.File]::Open($env:NEXUS_JOLIET,'Open','Read','Read')
 try {
 foreach ($case in 'GPT.vhdx','MBR.vhdx','MBR.vhd') {
@@ -60,11 +46,31 @@ foreach ($case in 'GPT.vhdx','MBR.vhdx','MBR.vhd') {
         [IO.File]::Copy($source,$answer,$false)
         Invoke-Native $dest $env:NEXUS_JOLIET 21
         if ((Get-FileHash $source).Hash -ne (Get-FileHash $answer).Hash) {throw 'XML digest mismatch'}
+        if ($ext -eq 'vhdx') {
+            $assembly=(New-Item -ItemType Directory (Join-Path $root 'Assembly')).FullName
+            Copy-Item "$env:RUNNER_TEMP/probe/embedded.loc" $assembly
+            Copy-Item $source "$assembly/answer.input"
+            $iso="$env:RUNNER_TEMP/firmware.iso"
+            $handles=@()
+            try {
+                foreach ($file in $iso,"$assembly/answer.input") {$handles+=[IO.File]::Open($file,'Open','Read','Read')}
+                Invoke-Native $assembly $env:NEXUS_TEST_ISO 20 66
+                Invoke-Native $assembly $iso 0 66
+                Invoke-Native $assembly $iso 21 66
+                if ((Get-Partition -DriveLetter $vol.DriveLetter).DiskNumber -ne (Confirm-Image $path).Number) {throw 'Destination changed'}
+                [IO.Directory]::Move("$assembly/Media/EFI","$root/EFI")
+                [IO.File]::Move("$assembly/Media/autounattend.xml","$root/autounattend.xml")
+                if ((Get-FileHash "$root/EFI/BOOT/BOOTX64.EFI").Hash -ne (Get-FileHash "$env:RUNNER_TEMP/efi-test/tree/EFI/BOOT/BOOTX64.EFI").Hash -or
+                    (Get-FileHash "$root/autounattend.xml").Hash -ne (Get-FileHash $source).Hash) {throw 'Boot tree verification'}
+                Write-Host "PASS native assembly, XML digest and no-clobber $layout"
+            } finally {foreach ($h in $handles) {$h.Dispose()}}
+        }
         Write-Host "::notice title=$ext $layout $fs::PASS Rufus extraction, EFI, GRUB, no answer, Schneegans answer and replay rejection"
     } finally {
         if ((Test-Path -LiteralPath $path) -and (Get-DiskImage -ImagePath $path).Attached) { Dismount-DiskImage -ImagePath $path }
     }
     if ((Get-DiskImage -ImagePath $path).Attached) { throw 'Still attached before native test' }
+    if ($ext -eq 'vhdx') {[IO.File]::Copy($path,"$env:RUNNER_TEMP/$layout-boot.vhdx",$false)}
     $before=(Get-FileHash -LiteralPath $path).Hash
     Copy-Item "$env:RUNNER_TEMP/probe/embedded.loc" $dir.FullName
     $op=if ($ext -eq 'vhdx') {88} else {86}

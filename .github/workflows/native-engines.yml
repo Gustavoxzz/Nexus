@@ -73,8 +73,13 @@ jobs:
       - name: Capture large synthetic WIM for native splitting
         run: ./packaging/wpf-large-wim.ps1
       - name: Extract trusted image through Rufus on new disposable VHDX volumes and verify split WIM
-        timeout-minutes: 5
-        run: ./engines/rufus-lab/extraction-test.ps1
+        timeout-minutes: 6
+        run: . ./engines/rufus-lab/extraction-test.ps1
+      - name: Boot native MBR and read the original XML in OVMF on disposable disk copies
+        timeout-minutes: 10
+        run: |
+          . ./engines/rufus-lab/invoke.ps1
+          ./engines/rufus-lab/boot-test.ps1
   schneegans:
     runs-on: windows-2022
     steps:

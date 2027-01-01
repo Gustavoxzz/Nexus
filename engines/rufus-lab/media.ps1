@@ -64,3 +64,25 @@ $unsafe.FileSystemsToCreate=4
 $unsafe.Root.AddTree($clean.FullName,$false)
 $bad=$unsafe.CreateResultImage()
 [FixtureStream]::Write($bad.ImageStream,$bad.TotalBlocks,$bad.BlockSize,(Join-Path $env:RUNNER_TEMP 'EmptyAnswer.iso'))
+
+# UEFI test payload is compiled here, with the exact credential-free XML as
+# the expected file. No Microsoft installation files or user media.
+$boot=New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP 'efi-test')
+$folder=New-Item -ItemType Directory (Join-Path $boot.FullName 'tree/EFI/BOOT') -Force
+$answer=[IO.File]::ReadAllBytes("$env:RUNNER_TEMP/nexus-lab-answer.xml")
+if ($answer.Length -lt 1 -or $answer.Length -gt 524288) {throw 'Unexpected fixture size'}
+$rows=for ($i=0;$i -lt $answer.Length;$i+=32) {
+    ($answer[$i..([Math]::Min($answer.Length-1,$i+31))] -join ',')+','
+}
+@('static const unsigned char expected[]={')+$rows+@('};') | Set-Content "$boot/answer.h" -Encoding Ascii
+$vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+$compiler=(Get-ChildItem "$vs/VC/Tools/MSVC/*/bin/Hostx64/x64/cl.exe" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
+$include=Join-Path (Split-Path $compiler) '../../../include'
+& $compiler /nologo /O1 /GS- /Zl "/I$include" "/I$boot" "/Fo$boot/entry.obj" "$PSScriptRoot/firmware.c" /link /subsystem:efi_application /entry:entry /nodefaultlib /machine:x64 "/out:$folder/BOOTX64.EFI"
+if ($LASTEXITCODE) {throw 'EFI payload compilation'}
+$firmware=New-Object -ComObject IMAPI2FS.MsftFileSystemImage
+$firmware.ChooseImageDefaultsForMediaType(12)
+$firmware.FileSystemsToCreate=4
+$firmware.Root.AddTree("$boot/tree",$false)
+$volume=$firmware.CreateResultImage()
+[FixtureStream]::Write($volume.ImageStream,$volume.TotalBlocks,$volume.BlockSize,"$env:RUNNER_TEMP/firmware.iso")

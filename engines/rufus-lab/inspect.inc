@@ -7,6 +7,16 @@ extern int NexusCompressed(const char* path);
 extern uint32_t NexusPlainIso(const char* path, const char* name, uint8_t** data);
 extern int NexusFamilies(HANDLE out);
 extern int NexusClusters(HANDLE out);
+#ifdef NEXUS_BOOT_SHA
+extern int NexusLegacyFixture(void);
+static BOOL AnswerDigest(const char* name) {
+    BYTE hash[64];
+    char text[65];
+    if(!HashFile(HASH_SHA256,name,hash))return FALSE;
+    for(int i=0;i<32;i++)sprintf_s(text+2*i,3,"%02x",(unsigned)hash[i]);
+    return strcmp(text,NEXUS_ANSWER_SHA)==0;
+}
+#endif
 int NexusInspect(void)
 {
     static const char hex[] = "0123456789abcdef";
@@ -24,7 +34,9 @@ int NexusInspect(void)
     if (GetFileType(in) != FILE_TYPE_PIPE || GetFileType(out) != FILE_TYPE_PIPE ||
         !ReadFile(in, op, 2, &got, NULL) || got != 1) return 2;
 #ifdef NEXUS_FIXTURE_SHA
-    BOOL extract=op[0]=='T';
+    if(op[0]=='M')return NexusLegacyFixture();
+    BOOL boot=op[0]=='B';
+    BOOL extract=op[0]=='T'||boot;
     // CI only. Inspect a disposable disk after Windows detaches it. The
     // upstream VHD path requests READ_ONLY | NO_DRIVE_LETTER and unmounts.
     if(op[0]=='V' || op[0]=='X') {
@@ -82,7 +94,7 @@ int NexusInspect(void)
     } else {
 #ifdef NEXUS_FIXTURE_SHA
         // Four newline-delimited hashes, SHA-256 begins at offset 33+41.
-        if(extract && memcmp(result+74,NEXUS_FIXTURE_SHA,64)!=0)return 20;
+        if(extract && memcmp(result+74,boot?NEXUS_BOOT_SHA:NEXUS_FIXTURE_SHA,64)!=0)return 20;
 #endif
         // Same first pass as Rufus' ISO selection thread. No extraction destination.
         image_path=path;
@@ -102,7 +114,14 @@ int NexusInspect(void)
             StrArrayCreate(&modified_files,8);
             BOOL ok=ExtractISO(image_path,"Media",FALSE);
             StrArrayDestroy(&modified_files);
-            return ok ? 0 : 22;
+            if(!ok)return 22;
+            if(!boot)return 0;
+            // Fail closed even after a clean enumeration. CopyFile's final
+            // parameter rejects a pre-existing answer, including alternate case.
+            if(!AnswerDigest("answer.input")||
+               !CopyFileW(L"answer.input",L"Media\\autounattend.xml",TRUE)||
+               !AnswerDigest("Media\\autounattend.xml"))return 31;
+            return 0;
         }
 #endif
         p+=sprintf_s(result+p,sizeof(result)-p,"scan=%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",

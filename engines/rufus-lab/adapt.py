@@ -36,6 +36,18 @@ with open('src/hash.c','ab') as f:
     assert 0<synthetic.stat().st_size<16*1024*1024
     sha=hashlib.sha256(synthetic.read_bytes()).hexdigest()
     f.write(('\n#define NEXUS_FIXTURE_SHA "'+sha+'"\n').encode('ascii'))
+    # Only this build can assemble the firmware test. It accepts neither external
+    # XML nor arbitrary boot media, and cannot open a device for writing.
+    for label,filename in [('BOOT','firmware.iso'),('ANSWER','nexus-lab-answer.xml')]:
+        path=synthetic.parent/filename
+        assert not path.is_symlink() and 0<path.stat().st_size<16*1024*1024
+        if label=='ANSWER':
+            assert b'Nexus XML transport fixture' in path.read_bytes()
+            assert not any(x in path.read_bytes() for x in (b'<Password',b'<ProductKey',b'<AutoLogon',b'<keyMaterial'))
+        digest=hashlib.sha256(path.read_bytes()).hexdigest()
+        f.write(f'#define NEXUS_{label}_SHA "{digest}"\n'.encode('ascii'))
+    with open('src/format.c','ab') as dest:
+        dest.write(b'\n'+pathlib.Path(__file__).with_name('boot-check.inc').read_bytes())
  f.write(b'\n'+pathlib.Path(__file__).with_name('inspect.inc').read_bytes())
 patch('src/rufus.manifest',b'requireAdministrator',b'asInvoker')
 patch('.vs/rufus.vcxproj',b'>RequireAdministrator<',b'>AsInvoker<',6)
