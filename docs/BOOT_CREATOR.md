@@ -7,9 +7,13 @@ Versão 1.4.0 de desenvolvimento. A operação é experimental e ainda não há 
 1. Confira o [escopo do instalador](INTEGRATION_140.md). A versão distribuída não tem o motor nativo e não emite autorização de cópia.
 2. Em laboratório, escolha uma ISO oficial e compare com o SHA-256 publicado pela fonte. O analisador Windows pode montar a ISO temporariamente para leitura. Não use o anfitrião.
 3. O destino FAT32 preexistente é analisado pelo Nexus. Confira origem, identidade, espaço, partições e indicação de WIM grande. A política de mídia bloqueia disco crítico, ambíguo ou com resposta conflitante.
-4. Selecione instalação padrão ou o projeto atual com XML revisado. O resultado é um plano. A cópia, o particionamento e a formatação estão bloqueados. Não há código para digitar nesta revisão.
-5. No laboratório com `RufusLab=true`, a análise nativa de arquivo não precisa montar a imagem. Ela indica hashes, arquivos encontrados ou marcador, conforme o tipo. O painel de regras não comprova a compatibilidade do dispositivo. Nenhum comando do protocolo escreve nele.
+4. Selecione instalação padrão ou o projeto atual com XML revisado. O resultado é um plano. A cópia para USB, o particionamento e a formatação estão bloqueados. Não há código para digitar nesta revisão.
+5. Na instalação interna com o componente separado ou no laboratório com `RufusLab=true`, a análise nativa de arquivo não precisa montar a imagem. Ela indica hashes, arquivos encontrados ou marcador, conforme o tipo. O painel de regras não comprova a compatibilidade do dispositivo. Nenhum comando do protocolo escreve nele.
 6. O ensaio com VHDX temporário usa o módulo de arquivos em CI. Não equivale a executar o motor de escrita Rufus ou a validar o boot.
+
+## Cópia DD para arquivo
+
+A compilação interna pode receber o motor nativo correspondente instalado à parte. Use **Rufus · copiar IMG para novo arquivo DD** com uma imagem IMG bruta e um caminho IMG inexistente em disco fixo local. Confira a origem e o destino antes de confirmar. O Nexus compara o SHA-256 do novo arquivo com o da origem. A operação preserva os bytes e não insere respostas XML. Uma imagem com assinatura de setor pode não ser inicializável. Sem o par de binários verificado, o recurso informa a indisponibilidade. Não use o executável de interface do Rufus como substituto.
 
 ## Estratégia de cópia anterior, atualmente bloqueada
 
