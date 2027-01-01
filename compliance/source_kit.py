@@ -43,6 +43,16 @@ def snapshot(tar,repo,name,prefix,index):
             data=cat.stdout.read(int(length))
             if len(data)!=int(length) or cat.stdout.read(1)!=b'\n':raise ValueError(filename)
             full=prefix+'/'+filename
+            if name=='Rufus':
+                # Include unmodified sources and licenses, never bootstrap payloads.
+                # All exclusions remain individually addressable at the pinned gitlink.
+                if path.suffix.lower() in {
+                    '.png','.ico','.efi','.efiauth2','.img','.iso','.bin','.exe','.com',
+                    '.cpx','.sys','.bss','.mbr','.c32'}:
+                    index['excluded'][full]=sha(data)
+                    continue
+                if b'\0' in data:raise ValueError('Non-text Rufus input '+full)
+                data.decode('latin1' if filename in ('res/mbr/msg.txt','src/rufus.rc','res/setup/setup.rc') else 'utf8')
             if ((name=='PawnIO.Modules' and filename.startswith('_pawn/')) or
                 (name=='RAMSPDToolkit-NDD' and filename.startswith('RAMSPDToolkit/Resources/') and path.suffix in {'.dll','.sys','.bin','.gz'}) or
                 (name=='LibreHardwareMonitorLib' and filename=='LibreHardwareMonitor/Resources/PawnIO_setup.exe') or
@@ -64,6 +74,17 @@ def create(folder,out):
     with tarfile.open(out,'x',format=tarfile.PAX_FORMAT) as tar:
         snapshot(tar,Path('.'),'Nexus','Nexus',index)
         snapshot(tar,Path('vendor/Schneegans'),'Schneegans','Nexus/vendor/Schneegans',index)
+        snapshot(tar,Path('vendor/Rufus'),'Rufus','Nexus/vendor/Rufus',index)
+        native='Nexus/vendor/Rufus/'
+        required=('LICENSE.txt','res/icons/license.txt','src/ext2fs/LICENSE.txt',
+                  'src/hash.c','src/format.c','src/iso.c','src/rufus.c','rufus.sln','res/loc/rufus.loc')
+        if any(native+item not in index['files'] for item in required):
+            raise ValueError('Missing Rufus sources or attribution')
+        if native+'res/uefi/uefi-ntfs.img' not in index['excluded']:
+            raise ValueError('Unexpected UEFI packaging')
+        for script in ('engines/rufus-lab/adapt.py','engines/rufus-lab/inspect.inc',
+                       'packaging/wpf-rufus.py','packaging/wpf-engine.ps1','packaging/wpf-iso-test.ps1'):
+            if 'Nexus/'+script not in index['files']:raise ValueError('Missing adaptation '+script)
         for key in libraries:
             snapshot(tar,folder/key,key,'sources/'+key,index)
         put(tar,'SOURCE-INDEX.json',json.dumps(index,sort_keys=True,indent=1).encode())
