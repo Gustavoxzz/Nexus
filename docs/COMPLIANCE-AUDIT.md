@@ -1,5 +1,9 @@
 # Nexus 1.4.0 • auditoria técnica P0
 
+## Complemento da integração instalada
+
+O conjunto de terceiros do EXE permanece separado do executável nativo. [Procedência e modificações](INTEGRATION_140.md) e [licenças por origem](UPSTREAM_LICENSES.md). O novo adaptador do componente externo é GPL-3.0-or-later. A montagem transitória no runner retém árvore, patch e licença. A exclusão desse executável do instalador não resolve as obrigações de uma distribuição conjunta. O SBOM é de referência, sem atestado de completude da futura distribuição. Os sete itens em [blockers.json](../compliance/blockers.json) continuam impeditivos, inclusive titularidade, usb.ids, módulos, componentes de boot e acesso às fontes. Não foi aplicada licença geral nem concedida autorização de redistribuição.
+
 **Publicação bloqueada.** [Condições](LICENSING.md) · [registro de impedimentos](../compliance/blockers.json) · [compilação](BUILD.md) · [errata histórica](compliance/ERRATA.md).
 
 ## Escopo verificável

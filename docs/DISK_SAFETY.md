@@ -1,5 +1,7 @@
 # Segurança dos destinos de mídia
 
+A cópia DD instalada usa somente arquivo novo pelo [contrato de handles](INTEGRATION_140.md). A exportação opcional de layout [para QEMU](DEPLOYMENT.md) gera instruções destrutivas ao convidado. Não execute em hardware físico ou com passagem de discos. A pausa do WinPE não revalida identidade após troca de dispositivo. Mantenha hotplug desligado e o XML restrito ao laboratório.
+
 **Trava da integração.** Em `compliance/gplv3-p0`, a tela não emite códigos e `BootEngine.Run` recusa qualquer tentativa com autorização, mesmo que válida. O modelo de consentimento consome inclusive falhas e expira por relógio monotônico em 120 segundos. O leitor do WPF é compilado em modo `--reader` e não aceita comandos de escrita. O executável usado para os ensaios de firmware é separado e nunca é copiado para o WPF. Os mecanismos abaixo descrevem também a implementação de cópia anterior e os testes isolados. Eles não liberam uso físico.
 
 A interface só permite planejar o destino. Não há rota de apagar, limpar atributos, formatar, mudar partições, alterar o setor de boot ou elevar privilégios. Nunca autorize testes com dados importantes. Os scripts de VHDX do laboratório não fazem parte do aplicativo.

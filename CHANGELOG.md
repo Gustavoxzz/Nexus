@@ -2,6 +2,8 @@
 
 ## 1.4.0 — Em desenvolvimento, sem release
 
+- Integração interna de Rufus por processo separado com hashes fixados, inspeção e cópia DD de IMG para arquivo novo. A gravação física permanece bloqueada.
+- Sessão Schneegans com layout GPT, MBR ou automático para disco vazio no QEMU e duas remoções por versão, sem alterar a autorização de perfis salvos.
 - Windows Deployment passou a usar as 13 edições visíveis do catálogo original, com opções de firmware, chave de instalação, ativação e primeiro acesso administrativo controlado. Chaves e senhas exigem cuidados mesmo após a limpeza da VM. O fuso pode ser definido com idioma interativo. O editor preserva comandos ordenados ao incluir campos complementares permitidos.
 - A sessão avançada incorpora scripts do Schneegans para ferramentas de VM, ajustes de WPBT, nomes 8.3, remoção do OneDrive e política AppLocker em auditoria. O Nexus não inclui os instaladores dos convidados.
 - O laboratório separa o leitor WPF dos ensaios com arquivos descartáveis. A ponte nativa usa WriteMBR, WriteDrive e ExtractISO do Rufus. O ensaio de firmware verifica o conteúdo do XML no volume de boot. Produção, gravação física e instalação automatizada continuam sem liberação.

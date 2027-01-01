@@ -2,11 +2,13 @@
 
 [Formulário](https://schneegans.de/windows/unattend-generator/) conferido em 29/12/2026, SHA-256 do HTML `29e71e0f328bb492ce52c5f9a18053498be4ec30333a43cf10688155cfa22c78`. O parser identificou 539 elementos input, select ou textarea e os mesmos **470 nomes** da revisão d399385. Mantidos os índices repetidos de usuários, scripts e componentes. Nove elementos sem nome, incluindo controles auxiliares de seleção, não entram na série histórica. O inventário do site não é uma especificação exaustiva do motor. [Listas da coleta anterior](UNATTEND_VALUES.json).
 
-**Implementação da geração por campo** · 382/470 (81,28%). 45 parciais, 22 não iniciados e 21 bloqueados. Base em 17521b7 com 368/470. Restam 88. As 34 exclusões anteriores foram reavaliadas e continuam no denominador. Não há campos declarados não aplicáveis.
+**Implementação da geração por campo** · 390/470 (82,98%). 51 parciais, 8 não iniciados e 21 bloqueados. Base em 17521b7 com 368/470. Restam 80. Em 5fb0f7e eram 382/470. As 34 exclusões anteriores foram reavaliadas e continuam no denominador. Não há campos declarados não aplicáveis.
 
 **Validação de efeito em Windows instalado** · 0/470. Paridade integral comprovada 0%, aplicável 0%. A porcentagem de geração mede cobertura de implementação, sem crédito para resultados parciais. XML indica alcance de teste estrutural ou da família de opções, sujeito ao [resultado do CI](INTEGRATION_140.md), sem alegar teste de todas as combinações. O efeito depende de SKU, build, privilégios, políticas de scripts e OOBE.
 
 [WinPE e cópias sensíveis](DEPLOYMENT.md) · [Teste de catálogo](../tests/Nexus.Wpf.Tests/DeploymentSessionTests.cs) · [Reconstrução](https://github.com/Gustavoxzz/Nexus/actions/runs/52775393891). Os 84 componentes de Component.json produzem 147 pares com sete passes. O teste compara a localização dos elementos com o gerador original nos pares disponíveis e exige recusa de substituições. Um teste separado preserva AutoLogon, UserAccounts, FirstLogonCommands, ProductKey e ImageInstall ao mesclar campos adicionais. O marcador de teste só verifica transporte e arquitetura. Mantêm-se parciais as 30 entradas de componentes e conteúdo da interface.
+
+**Acesso** · Os oito novos vínculos estão na sessão avançada do WPF. O CI testa os scripts gerados por família, sem percorrer individualmente os 470 controles no aplicativo instalado. A cobertura por campo em UI, instalador e laboratório permanece sem medição exaustiva. Nenhum item foi promovido por existir só na tela. Ver [limites da VM](DEPLOYMENT.md).
 
 ## Como ler
 
@@ -42,7 +44,7 @@
 | Windows PE stage | UseConfigurationSet | sim / não | desmarcado | Disk | D | I | Exige confirmação da origem da mídia. O Setup pode copiar o volume todo. | D | XML / VM pendente |
 | Windows PE stage | Disable8Dot3Names | sim / não | desmarcado | Disk | D | I | Apenas no WinPE gerado e confirmado para VM. Pode quebrar aplicativos antigos. | D | XML / VM pendente |
 | Windows PE stage | DisableDefender | sim / não | desmarcado | Disk | — | X | Bloqueio revisto. Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — | pendente |
-| Windows PE stage | PauseBeforeFormatting | sim / não | desmarcado | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
+| Windows PE stage | PauseBeforeFormatting | sim / não | desmarcado | Disk | D | P | GuardedGuestLayout · manual ou layout QEMU, seleção restrita, filtros e pausa obrigatórios. Sem scripts livres. | D | XML / VM pendente |
 | Windows PE stage | PauseBeforeReboot | sim / não | desmarcado | Disk | D | I | Pausa anterior à reinicialização no script PE original. | D | XML / VM pendente |
 | Windows PE stage | CompactOs | sim / não | desmarcado | Disk | D | I | Aplicação com /Compact no script PE original. | D | XML / VM pendente |
 | Windows PE stage | SkipIntegrityCheck | sim / não | desmarcado | Disk | — | X | Bloqueio revisto. Segurança, integridade, recuperação ou atualização do Windows. Preservar proteções e requisitos do fabricante. | — | pendente |
@@ -50,21 +52,21 @@
 | Windows image to install | InstallFromEdition | education, education_n, enterprise, enterprise_n, home, home_n, home_single, pro, pro_education, pro_education_n, pro_workstations, pro_n, pro_workstations_n | pro | Disk | D | I | Resolução pelo catálogo original para nome de edição correspondente em imagem de cliente. | D | XML / VM pendente |
 | Windows image to install | InstallFromName | text | Windows 11 Pro | Disk | D | P | Somente nome da imagem selecionada sem metacaracteres de CMD. | D | XML / VM pendente |
 | Windows image to install | InstallFromIndex | number min=1 | 1 | Disk | D | I | Índice positivo da imagem selecionada e validada. | D | XML / VM pendente |
-| Partitioning and formatting | PartitionMode | Unattended, Custom, Interactive | Unattended | Disk | D | P | Interactive com preparação manual de S: e W: na VM. Sem limpeza automática. | D | XML / VM pendente |
-| Select target disk | TargetDiskMode | Generated, Script, Interactive | Generated | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Select target disk | TargetDiskNoPartitions | sim / não | true | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Select target disk | TargetDiskInterfaceType | sim / não | true | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Select target disk | TargetDiskMediaType | sim / não | true | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Select target disk | TargetDiskSize | sim / não | true | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Select target disk | TargetDiskMinSize | number min=0 | 100 | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Select target disk | TargetDiskMaxSize | number min=0 | 4000 | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
+| Partitioning and formatting | PartitionMode | Unattended, Custom, Interactive | Unattended | Disk | D | P | GuardedGuestLayout · manual ou layout QEMU, seleção restrita, filtros e pausa obrigatórios. Sem scripts livres. | D | XML / VM pendente |
+| Select target disk | TargetDiskMode | Generated, Script, Interactive | Generated | Disk | D | P | GuardedGuestLayout · manual ou layout QEMU, seleção restrita, filtros e pausa obrigatórios. Sem scripts livres. | D | XML / VM pendente |
+| Select target disk | TargetDiskNoPartitions | sim / não | true | Disk | D | P | GuardedGuestLayout · manual ou layout QEMU, seleção restrita, filtros e pausa obrigatórios. Sem scripts livres. | D | XML / VM pendente |
+| Select target disk | TargetDiskInterfaceType | sim / não | true | Disk | D | P | GuardedGuestLayout · manual ou layout QEMU, seleção restrita, filtros e pausa obrigatórios. Sem scripts livres. | D | XML / VM pendente |
+| Select target disk | TargetDiskMediaType | sim / não | true | Disk | D | P | GuardedGuestLayout · manual ou layout QEMU, seleção restrita, filtros e pausa obrigatórios. Sem scripts livres. | D | XML / VM pendente |
+| Select target disk | TargetDiskSize | sim / não | true | Disk | D | P | GuardedGuestLayout · manual ou layout QEMU, seleção restrita, filtros e pausa obrigatórios. Sem scripts livres. | D | XML / VM pendente |
+| Select target disk | TargetDiskMinSize | number min=0 | 100 | Disk | D | I | GuardedGuestLayout · layout original, limites verificados, apenas disco vazio em QEMU. Ver DeploymentVmLayout.cs. | D | XML / VM pendente |
+| Select target disk | TargetDiskMaxSize | number min=0 | 4000 | Disk | D | I | GuardedGuestLayout · layout original, limites verificados, apenas disco vazio em QEMU. Ver DeploymentVmLayout.cs. | D | XML / VM pendente |
 | Select target disk | TargetDiskIndex | sim / não | true | Disk | — | X | Bloqueio revisto. Requer política de segurança, autorização ou isolamento ainda não homologado. | — | pendente |
 | Select target disk | TargetDisk | number min=0 | 0 | Disk | — | X | Bloqueio revisto. Requer política de segurança, autorização ou isolamento ainda não homologado. | — | pendente |
 | Select target disk | TargetDiskScript | textarea | vazio | Disk | — | X | Bloqueio revisto. Requer política de segurança, autorização ou isolamento ainda não homologado. | — | pendente |
-| Choose partition layout | PartitionLayout | Automatic, GPT, MBR | Automatic | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Configure system partition | SystemSize | number min=100 | 300 | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Choose how to install Windows RE | RecoveryMode | Partition, None | Partition | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
-| Choose how to install Windows RE | RecoverySize | number min=300 | 1000 | Disk | — | A | Depende de ensaio Windows PE e armazenamento descartável. | — | pendente |
+| Choose partition layout | PartitionLayout | Automatic, GPT, MBR | Automatic | Disk | D | I | GuardedGuestLayout · layout original, limites verificados, apenas disco vazio em QEMU. Ver DeploymentVmLayout.cs. | D | XML / VM pendente |
+| Configure system partition | SystemSize | number min=100 | 300 | Disk | D | I | GuardedGuestLayout · layout original, limites verificados, apenas disco vazio em QEMU. Ver DeploymentVmLayout.cs. | D | XML / VM pendente |
+| Choose how to install Windows RE | RecoveryMode | Partition, None | Partition | Disk | D | I | GuardedGuestLayout · layout original, limites verificados, apenas disco vazio em QEMU. Ver DeploymentVmLayout.cs. | D | XML / VM pendente |
+| Choose how to install Windows RE | RecoverySize | number min=300 | 1000 | Disk | D | I | GuardedGuestLayout · layout original, limites verificados, apenas disco vazio em QEMU. Ver DeploymentVmLayout.cs. | D | XML / VM pendente |
 | Partitioning and formatting | DiskpartScript | textarea | vazio | Disk | — | X | Bloqueio revisto. Requer política de segurança, autorização ou isolamento ainda não homologado. | — | pendente |
 | Paging file | PagingFileMode | Automatic, Custom, None | Automatic | Disk | D | P | Automático ou personalizado. Desativação indisponível. | D | XML / VM pendente |
 | Paging file | InitPagingFileSize | number min=0 | 2000 | Disk | D | I | WinPE personalizado exige par válido de 16 a 65536 MiB. | D | XML / VM pendente |
@@ -286,8 +288,8 @@
 | Remove bloatware | RemoveCopilot | sim / não | desmarcado | Bloatware | E | I | Etapas originais filtradas por AppliesTo e versão de cliente. Recusa sem correspondência, em Server e em caso de conflito conhecido. | E | XML / VM pendente |
 | Remove bloatware | RemoveCortana | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveDevHome | sim / não | desmarcado | Bloatware | E | I | Etapas originais filtradas por AppliesTo e versão de cliente. Recusa sem correspondência, em Server e em caso de conflito conhecido. | E | XML / VM pendente |
-| Remove bloatware | RemoveWindowsHello | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
-| Remove bloatware | RemoveFamily | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
+| Remove bloatware | RemoveWindowsHello | sim / não | desmarcado | Bloatware | D | I | ExplicitSessionPackagesRespectImage · apenas seleção local na sessão, catálogo por versão. Perfis salvos não autorizam a remoção. | D | XML / VM pendente |
+| Remove bloatware | RemoveFamily | sim / não | desmarcado | Bloatware | D | I | ExplicitSessionPackagesRespectImage · apenas seleção local na sessão, catálogo por versão. Perfis salvos não autorizam a remoção. | D | XML / VM pendente |
 | Remove bloatware | RemoveFeedbackHub | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveGameAssist | sim / não | desmarcado | Bloatware | — | A | Fora da lista auditada de etapas de pacote. Conferir dependências e impacto. | — | pendente |
 | Remove bloatware | RemoveGetHelp | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |

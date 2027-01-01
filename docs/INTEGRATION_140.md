@@ -1,5 +1,17 @@
 # Nexus 1.4.0 · checkpoint de integração
 
+## Componente separado para a instalação interna
+
+O fluxo [WPF x64](../.github/workflows/wpf-ci.yml) executa [wpf-engine.ps1](../packaging/wpf-engine.ps1) somente no ambiente descartável. Requer checkout com os submódulos fixados, MSVC x64, SDK Windows, Python e PowerShell 7. A receita verifica a árvore de bed2c336, faz um clone descartável, executa a adaptação de leitura e aplica [a extensão de arquivo](../packaging/wpf-rufus.py). A compilação mantém o código original de análise e WriteDrive. O processo não recebe um número de dispositivo e não inclui as entradas de gravação de fixtures.
+
+O diretório separado `%ProgramFiles%\Nexus Engines\Rufus-4.16.2445` recebe o EXE, embedded.loc, licença e diff binário reversível. A publicação interna grava os SHA-256 dos dois primeiros na DLL via RufusSHA e RufusLoc. A descoberta exige o par correspondente, sem procurar no PATH. Uma compilação sem esses valores recusa a operação nativa. O instalador não instala nem remove essa pasta, que é destruída com o runner. Não há download ou pacote nativo autorizado ao usuário. Publicar exigirá fechar os bloqueios, providenciar a entrega das fontes exatas e validar a instalação conjunta e a atualização dos dois hashes.
+
+No Boot Creator, a inspeção consulta o processo por pipes. A cópia DD trabalha com IMG bruto e destino novo. O pai abre um arquivo temporário exclusivo e duplica o handle no filho após o sinal de prontidão. A barra acompanha o tamanho gravado e só conclui após releitura. O pai compara tamanho e SHA-256 antes de mover sem substituir. O cancelamento interrompe o processo e tenta limpar o parcial. O arquivo não recebe XML. O fluxo ISO continua em pré-análise, com recusa de conflitos inclusive Panther. A extração com inclusão e releitura de XML em mídia inicializável ainda pertence ao ensaio isolado.
+
+[Verificação da instalação](../packaging/wpf-installed-engine.cs) carrega a DLL do destino após instalação e atualização, gera XML, solicita a análise, compara uma imagem antes/depois e exige rejeição de sobreposição e recurso alterado ou ausente. A interrupção exercitada é anterior à escrita. Ainda testar cancelamento no meio da transferência e falha de armazenamento.
+
+## Histórico anterior
+
 ## Ciclo iniciado em 17521b7
 
 A árvore do Schneegans é uma biblioteca .NET, sem o formulário do site. O WPF consulta os catálogos locais, cria tipos originais de configuração, executa os modificadores, preserva o aceite manual do contrato e valida o resultado após os ajustes do Nexus. A sessão avançada fica fora do JSON de projeto. Ver [opções e riscos](DEPLOYMENT.md) e [matriz por campo](UNATTEND_PARITY.md).

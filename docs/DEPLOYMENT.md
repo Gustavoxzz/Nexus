@@ -1,5 +1,13 @@
 # Windows Deployment · 1.4.0 em desenvolvimento
 
+## Homologação pendente em VM descartável
+
+1. Use mídia oficial Windows x64 com hash conferido, um arquivo de disco novo de 128 GiB com alocação dinâmica e uma VM QEMU sem pastas compartilhadas, hotplug, discos físicos ou credenciais reais. Comece sem rede. Registre build, SKU, hash da ISO e firmware.
+2. Teste primeiro Setup padrão com particionamento manual. Carregue a resposta na raiz da mídia de respostas, sem outro XML em sources, raiz ou Panther. Verifique em separado a inicialização da mídia, a abertura do Setup, o processamento dos passes em Panther, a edição, pt-BR, ABNT2, OOBE e chegada à área de trabalho.
+3. Em um disco novo para cada teste, compare o fluxo WinPE do Schneegans com UEFI/GPT e, para imagem compatível, BIOS/MBR. Esse fluxo usa DISM e BCDBoot. O resultado não comprova o caminho interativo do Setup. Confira o esquema, a partição de recuperação e o estado de WinRE.
+4. O modo manual é padrão. O modo opcional requer duas confirmações e pausa antes de apagar o disco. Requer WMI, VBScript, fabricante QEMU, modelo QEMU HARDDISK, disco único 0 sem partições, IDE/SCSI fixo, capacidade compatível e letras disponíveis. A identificação virtual não prova isolamento. Nunca use passthrough. Interrompa se o destino mudar. Verifique recusa com dois discos virtuais, disco já particionado e firmware incompatível. Nenhum modo permite enviar essa configuração WinPE ao USB pelo Nexus.
+5. Em outra VM descartável confira o seletor Family no Windows 11 e o reconhecimento facial conforme o catálogo do Windows 10/11. Verifique contas, teclado, aplicativos solicitados, scripts selecionados e limpeza dos segredos antes de testar com rede. Não publique XML com dados reais nem logs brutos do Panther. Registre só resultados anonimizados. Descarte a VM e as mídias após o teste.
+
 Criado e desenvolvido por Gustavo Stelzer. A versão estável permanece 1.3.0. Não há instalação de Windows homologada. Reserve as exportações para laboratório.
 
 ## Sessão avançada de teste

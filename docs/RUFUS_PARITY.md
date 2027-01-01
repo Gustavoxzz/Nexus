@@ -8,9 +8,11 @@
 
 **VHD** marca o [ensaio de mídia em ambiente descartável](https://github.com/Gustavoxzz/Nexus/actions/runs/52775603429) em [extraction-test.ps1](../engines/rufus-lab/extraction-test.ps1). Windows preparou os volumes GPT/FAT32 e MBR/NTFS. O Rufus executou a análise e a extração. A inclusão e comparação do XML foram feitas pelo teste. A entrada T só aceita a ISO sintética fixada por hash. O comando W só divide o arquivo de teste e recusa diretório de saída preexistente. Esses caminhos não são compilados no produto. [Análise ISO e marcador DD](https://github.com/Gustavoxzz/Nexus/actions/runs/52775170398).
 
+[Evidência de firmware](https://github.com/Gustavoxzz/Nexus/actions/runs/53156299686) · SeaBIOS saiu com 85. As duas rotas OVMF saíram com 87, após leitura do XML exato pelo convidado. Nenhuma iniciou o Windows Setup. A [integração instalada](INTEGRATION_140.md) usa processo separado também para DD de arquivo. R026–R029 e R037 são acessíveis via WPF com o componente correspondente. O conjunto distribuível continua vazio. A exposição de operações parciais não aumenta os cinco itens completos no laboratório.
+
 **Critério de produto** · 0/161 operações nativas do Rufus completas no instalador normal. Todas as 161 ainda exigem integração ou homologação. A coluna de estado abaixo informa o estágio de engenharia. Nenhum resultado exclusivo do laboratório recebe crédito de produção.
 
-- Implementação completa no recorte de laboratório · **5/161 (3,11%)**. 103 parciais, 13 não iniciadas, 40 bloqueadas. Em e8d3325 eram 99 parciais. Nenhuma retirada do denominador. O instalador contém zero funções nativas do Rufus.
+- Implementação completa no recorte de laboratório · **5/161 (3,11%)**. 104 parciais, 13 não iniciadas, 39 bloqueadas. Em e8d3325 eram 99 parciais. Nenhuma retirada do denominador. O instalador contém zero funções nativas do Rufus.
 - Validação final de mídia e distribuição · **0/161 (0%)**. Paridade final total e aplicável comprovada 0%. O denominador é provisório. Não atribuir esse percentual de implementação ao universo inteiro do Rufus.
 - I indica implementada no laboratório aguardando homologação. P indica parcial. A indica não iniciada. X indica bloqueada. A falta de teste mantém uma função pendente. Dependência transversal de Windows x64.
 - Código em [src/Nexus.Wpf](../src/Nexus.Wpf). R identifica RufusProbe, DeploymentPanel.Boot e [adaptação nativa](../engines/rufus-lab). B identifica BootEngine, BootStorage, BootSafety, MediaFiles, SetupMedia e DeploymentPanel.Boot. S identifica UnattendEngine. Traço indica ausência de implementação correspondente.
@@ -86,7 +88,7 @@
 | R064 | Compatibilidade | MBR | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R065 | Compatibilidade | GPT | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R066 | Compatibilidade | SFD | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
-| R067 | Compatibilidade | UEFI | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R067 | Compatibilidade | UEFI | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | N + R | V + VM | P | Seleção e boot OVMF em fixture GPT/FAT32. Faltam combinações reais. |
 | R068 | Compatibilidade | Legacy BIOS | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L + VM | P | SeaBIOS executou o MBR criado pelo Rufus e chegou ao setor de diagnóstico. Não há Windows nessa imagem. |
 | R069 | Compatibilidade | Dual | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R070 | Compatibilidade | FAT16 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
@@ -127,22 +129,22 @@
 | R105 | Modalidade | ReactOS | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
 | R106 | Modalidade | GRUB4DOS | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
 | R107 | Modalidade | GRUB 2 | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
-| R108 | Modalidade | UEFI:NTFS | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
+| R108 | Modalidade | UEFI:NTFS | rufus.c, dos.c, syslinux.c, format.c | N + R | V + VM | P | OVMF leu a resposta em MBR/NTFS com UEFI:NTFS. Sem Windows Setup. |
 | R109 | Mídia | Windows 10 | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
 | R110 | Mídia | Windows 11 | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
-| R111 | Mídia | Modo ISO com XML | iso.c / ExtractISO | B + R | VHD + VM | P | ExtractISO, CopyFile sem sobrescrita e releitura da resposta com SHA-256 pelo processo nativo. Somente a ISO e o XML de teste. |
+| R111 | Mídia | Modo ISO com XML | iso.c / ExtractISO | N + R | V + VM | P | ExtractISO, inclusão exclusiva e SHA-256 conferido no processo e no convidado EFI. ISO de teste. |
 | R112 | Mídia | Modo ISO sem XML | iso.c / ExtractISO | B + R | VHD | P | Extração em pasta vazia, sem arquivo de resposta. Segunda tentativa recusada. Sem boot. |
 | R113 | Mídia | Verificação por releitura | iso.c / ExtractISO | B + R | VHD + VM | P | Comparação de SHA-256 para EFI, GRUB, XML e cópia DD. Falta conferir toda a árvore de uma ISO real. |
 | R114 | Mídia | Windows Server | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R115 | Mídia | Linux ISO | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R116 | Mídia | Persistência Linux | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
-| R117 | Mídia | Modo DD | format.c / WriteDrive e vhd.c | N + R | V + VM | P | WriteDrive em seis vetores de 64 KiB e em imagem BIOS de 8 MiB com releitura e inicialização. Sem escrita WPF. |
+| R117 | Mídia | Modo DD | format.c / WriteDrive e vhd.c | N + R | V + VM | P | WriteDrive em seis vetores e BIOS. WPF usa arquivo IMG novo com leitura de retorno. Sem destino físico. |
 | R118 | Mídia | Windows To Go | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R119 | Mídia | Superfloppy | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R120 | Mídia | Mídia compactada | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R121 | Mídia | Recuperação após falha de escrita | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
-| R122 | UEFI | Carregador UEFI:NTFS x64 | boot.c (UEFI:NTFS), pki.c, db.h | R | L | P | Compilação do loader e hash do arquivo EFI. Não inicializado nem assinado neste ensaio. |
-| R123 | UEFI | Driver de sistema de arquivos EFI | pki.c, db.h, wue.c | — | — | X | Validar licenças, assinaturas, revogações e firmware antes de distribuição. |
+| R122 | UEFI | Carregador UEFI:NTFS x64 | boot.c (UEFI:NTFS), pki.c, db.h | N + R | V + VM | P | Carregador iniciado no OVMF. Secure Boot e redistribuição seguem pendentes. |
+| R123 | UEFI | Driver de sistema de arquivos EFI | pki.c, db.h, wue.c | N + R | V + VM | P | Driver intermediário permitiu ler NTFS no OVMF. Assinaturas, revogações, licenças e hardware pendentes. |
 | R124 | UEFI | Secure Boot | pki.c, db.h, wue.c | — | — | X | Validar licenças, assinaturas, revogações e firmware antes de distribuição. |
 | R125 | UEFI | DBX e revogações | pki.c, db.h, wue.c | — | — | X | Validar licenças, assinaturas, revogações e firmware antes de distribuição. |
 | R126 | UEFI | Bootloaders Microsoft 2023 | pki.c, db.h, wue.c | — | — | X | Validar licenças, assinaturas, revogações e firmware antes de distribuição. |
