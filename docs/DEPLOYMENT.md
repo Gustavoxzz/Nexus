@@ -8,13 +8,25 @@ O WinPE gerado usa o modificador Disk do Schneegans. Escolha uma imagem de clien
 
 Na VM descartável, sem passagem de dispositivos físicos ou pastas do anfitrião, prepare manualmente as partições do disco virtual isolado quando o script solicitar. Confira S: para o sistema e W: para o Windows antes de continuar. O script usa DISM e BCDBoot e pode substituir dados nessas unidades. Pare em caso de dúvida sobre qualquer destino. Teste separadamente paginação automática e personalizada, Compact OS e pausa antes de reiniciar. Não use esse XML em um computador físico. A transferência do modo PE pelo Boot Creator está bloqueada.
 
-A limpeza opcional do gerador inclui os arquivos unattend.xml e unattend-original.xml da pasta Panther e Wifi.xml de Setup/Scripts. Ela depende do primeiro login administrativo com contas interativas. A automação de contas sem login automático é incompatível e o Nexus rejeita a combinação. Não há garantia de remoção. Revise as cópias na VM e proteja manualmente a mídia original e a exportação. Use apenas credenciais descartáveis, nunca anexe XML, tokens ou conteúdo de scripts privados aos relatórios.
+### Edição, login e mídia de teste
+
+Para o Setup padrão, escolha uma imagem e use o modo interativo, firmware, catálogo ou chave própria. O catálogo original oferece 13 edições. A chave genérica seleciona a edição sem ativar o produto. O Nexus não aceita o contrato do Windows pelo operador. Fuso e idioma podem ser definidos separadamente.
+
+Chaves próprias e login automático exigem consentimento separado, senhas obscurecidas e a opção de limpeza. O login automático vem desligado. Ao ativá-lo, o motor solicita um acesso com o primeiro administrador local da lista e tenta zerar o contador no primeiro login. Use uma senha temporária de pelo menos 12 caracteres. Não há opção para a conta interna Administrator. O Windows pode repetir a entrada se o script falhar. Verifique a segunda inicialização e descarte a VM.
+
+A limpeza no primeiro login administrativo tenta remover unattend.xml e unattend-original.xml do Panther e Wifi.xml de Setup/Scripts. Com contas automatizadas ela exige o primeiro acesso automático autorizado. A execução depende das políticas de scripts. **Os dados continuam recuperáveis na prévia, no XML e em cópias da mídia.** Chaves de produto ficam em texto claro. Não anexe XML, credenciais nem conteúdo privado aos relatórios. Use apenas dados descartáveis.
+
+Selecione uma única ferramenta de VM. Os scripts originais procuram instaladores nas unidades do convidado e não autenticam a origem por conta própria. Use mídias oficiais verificadas, sem outras unidades ou pastas compartilhadas. O VirtualBox também importa certificados. O VirtIO pode carregar drivers. O conjunto de configuração pode copiar o volume inteiro. AppLocker aceita apenas coleções de auditoria em VM limpa e substitui a política local. As opções ficam desligadas por padrão. A desativação de nomes 8.3 em W: pode quebrar programas legados.
+
+### Componentes
+
+O editor usa o catálogo local, valida os passes e preserva a ordem dos comandos do gerador. Campos já definidos não podem ser sobrescritos. A mescla em componentes reservados aceita somente os campos e valores definidos em `DeploymentSession.CanExtend`. O catálogo x64, o XSD e a comparação com o projeto não comprovam a aplicação de uma configuração em uma SKU específica.
 
 ## As oito etapas
 
 1. **Visão geral.** Nexus Gaming sugere Steam, Discord, Visual C++ x64, extensões e Modo de Jogo. Personalizado inicia sem apps, remoções ou otimizações extras. Os dois permitem edição. Projetos antigos compatíveis preservam as seleções e migram os quatro perfis descontinuados para Personalizado. JSON não guarda o caminho da ISO nem permissões de escrita. Se um item não estiver no catálogo permitido, a importação é recusada.
 2. **Imagem.** Use mídia oficial confiável, WIM, ESD, SWM ou pasta. O DISM pode exigir privilégios. Confira build, revisão, arquitetura, edição, índice e idiomas. Um arquivo SWM isolado pode ser insuficiente. A análise de um índice não homologa o boot.
-3. **Instalação.** Confira identificação do PC, organização, região, teclado, fuso, opções do Explorer, visual e Game Boost. Disco e licença continuam interativos. Revise OOBE, rede e políticas locais. O primeiro login pode alterar HKCU. A preferência de caminhos longos usa HKLM em specialize. Não se prometem ganhos de FPS.
+3. **Instalação.** Confira identificação do PC, organização, região, teclado, fuso, opções do Explorer, visual e Game Boost. A seleção do disco e o aceite da licença continuam interativos. Revise OOBE, rede e políticas locais. O primeiro login pode alterar HKCU. A preferência de caminhos longos usa HKLM em specialize. Não se prometem ganhos de FPS.
 4. **Aplicativos.** Escolha lojas, runtimes, catálogo do Software Center e pacotes opcionais. A fila é opcional e começa desligada. O plano de energia pode elevar consumo e temperatura. O fabricante da GPU é conferido no destino, sem instalar driver.
 5. **Editor XML.** Confira as escolhas e leia a fila antes de gerar. Há numeração, prévia de sintaxe, pesquisa, formatação e comparação. CMD, REG e PS1 importados são temporários e só para revisão. Não use credenciais. Importar XML não reconstrói o formulário.
 6. **Validação.** O XML precisa corresponder ao projeto. DTD, resolução externa e instruções de processamento são bloqueadas. A verificação inclui o XSD da referência e os passes dos componentes. Ainda é necessário usar Windows SIM com a imagem exata.

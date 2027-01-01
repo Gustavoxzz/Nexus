@@ -9,6 +9,12 @@ Revisão técnica dos [dois gitlinks](../engines/upstream/lock.json), das entrad
 - **[Newtonsoft.Json 13.0.4](https://www.nuget.org/packages/Newtonsoft.Json/13.0.4)** — MIT, James Newton-King. Preservar licença e copyright. Dependência do gerador, restaurada pelo NuGet. O Windows e o SDK de build não foram redistribuídos.
 - **[Rufus v4.16](https://github.com/pbatard/rufus/tree/bed2c33669048a432c7135441d8cbcae72fd315f)** — Pete Batard e colaboradores, [GPLv3](RUFUS_GPL-3.0.txt) ou posterior nos cabeçalhos principais. Ver também LICENSE.txt, src/license.h e cada aviso de arquivo. Binário Win32 separado. A compilação instrumental temporária inclui código de teste em uma cópia de trabalho. Nunca substituir o binário original por essa variante. Separação de processos por si só não resolve a análise de obra combinada.
 
+## Alterações da ponte de teste
+
+O script `engines/rufus-lab/adapt.py` altera somente o checkout descartável. Os acréscimos em `inspect.inc` e `boot-check.inc` seguem GPL-3.0-or-later. O leitor interno registra a diferença em `rufus.patch`, fora da pasta da aplicação, com a revisão correspondente em BUILD-HOLD.json. O build que contém operações de ensaio compila também os digests das entradas sintéticas. Esses registros não substituem uma oferta completa de fontes correspondentes. O pacote interno de reconstrução da aplicação comum não inclui a árvore nativa, ausente desse instalador.
+
+Para o teste de boot utiliza-se o [pacote Windows QEMU de 18/12/2026](https://qemu.weilnetz.de/w64/qemu-w64-setup-20261218.exe), verificado contra o [SHA-512 publicado](https://qemu.weilnetz.de/w64/qemu-w64-setup-20261218.sha512). QEMU, SeaBIOS, EDK II e imagens de teste ficam no runner. A ferramenta de teste e os firmwares não são dependências do instalador. Não redistribuir as imagens, a implementação derivada nem os recursos compilados enquanto a cadeia abaixo estiver pendente.
+
 ## Componentes nativos
 
 Caminhos relativos à árvore original. As indicações abaixo descrevem os avisos encontrados e não substituem a revisão arquivo por arquivo de uma oferta de fonte.

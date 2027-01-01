@@ -8,11 +8,15 @@
 
 **VHD** marca o [ensaio de mídia em ambiente descartável](https://github.com/Gustavoxzz/Nexus/actions/runs/52775603429) em [extraction-test.ps1](../engines/rufus-lab/extraction-test.ps1). Windows preparou os volumes GPT/FAT32 e MBR/NTFS. O Rufus executou a análise e a extração. A inclusão e comparação do XML foram feitas pelo teste. A entrada T só aceita a ISO sintética fixada por hash. O comando W só divide o arquivo de teste e recusa diretório de saída preexistente. Esses caminhos não são compilados no produto. [Análise ISO e marcador DD](https://github.com/Gustavoxzz/Nexus/actions/runs/52775170398).
 
-- Implementação completa no recorte de laboratório · **5/161 (3,11%)**. 102 parciais, 13 não iniciadas, 41 bloqueadas. Em e8d3325 eram 99 parciais. Nenhuma retirada do denominador. O instalador contém zero funções nativas do Rufus.
+**Critério de produto** · 0/161 operações nativas do Rufus completas no instalador normal. Todas as 161 ainda exigem integração ou homologação. A coluna de estado abaixo informa o estágio de engenharia. Nenhum resultado exclusivo do laboratório recebe crédito de produção.
+
+- Implementação completa no recorte de laboratório · **5/161 (3,11%)**. 103 parciais, 13 não iniciadas, 40 bloqueadas. Em e8d3325 eram 99 parciais. Nenhuma retirada do denominador. O instalador contém zero funções nativas do Rufus.
 - Validação final de mídia e distribuição · **0/161 (0%)**. Paridade final total e aplicável comprovada 0%. O denominador é provisório. Não atribuir esse percentual de implementação ao universo inteiro do Rufus.
 - I indica implementada no laboratório aguardando homologação. P indica parcial. A indica não iniciada. X indica bloqueada. A falta de teste mantém uma função pendente. Dependência transversal de Windows x64.
 - Código em [src/Nexus.Wpf](../src/Nexus.Wpf). R identifica RufusProbe, DeploymentPanel.Boot e [adaptação nativa](../engines/rufus-lab). B identifica BootEngine, BootStorage, BootSafety, MediaFiles, SetupMedia e DeploymentPanel.Boot. S identifica UnattendEngine. Traço indica ausência de implementação correspondente.
 - [Evidências e resultados](INTEGRATION_140.md). L identifica o contrato em engines/rufus-lab/Program.cs, B identifica BootCreatorTests e ensaios em VHDX, E identifica Engine140Tests. A associação é por subsistema. Cada linha sem ensaio individual completo ainda precisa de homologação. Traço indica ausência de teste específico.
+
+**VM** identifica os [ensaios de firmware](INTEGRATION_140.md) em [boot-test.ps1](../engines/rufus-lab/boot-test.ps1). O [primeiro ensaio](https://github.com/Gustavoxzz/Nexus/actions/runs/53061133176) confirmou o MBR ativo, a cópia DD, a chegada ao setor de teste via SeaBIOS e a montagem nativa com resposta protegida. Falhou na carga do OVMF como BIOS. A [nova execução](https://github.com/Gustavoxzz/Nexus/actions/runs/53061963608) separa o firmware dos dados persistentes. Os resultados se limitam às imagens sintéticas indicadas.
 
 | ID | Categoria | Operação | Origem | Nexus | Testes | Estado | Dependências, evidência e limites |
 |---|---|---|---|---|---|---|---|
@@ -83,7 +87,7 @@
 | R065 | Compatibilidade | GPT | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R066 | Compatibilidade | SFD | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R067 | Compatibilidade | UEFI | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
-| R068 | Compatibilidade | Legacy BIOS | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
+| R068 | Compatibilidade | Legacy BIOS | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L + VM | P | SeaBIOS executou o MBR criado pelo Rufus e chegou ao setor de diagnóstico. Não há Windows nessa imagem. |
 | R069 | Compatibilidade | Dual | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R070 | Compatibilidade | FAT16 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R071 | Compatibilidade | FAT32 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
@@ -94,7 +98,7 @@
 | R076 | Compatibilidade | ext2 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R077 | Compatibilidade | ext3 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
 | R078 | Compatibilidade | ext4 | rufus.c / SetAllowedFileSystems, SetPartitionSchemeAndTargetSystem | R | L | P | Regras originais de família em laboratório. Faltam restrições de volume, tamanho, build e imagem. |
-| R079 | Formatação | Criar MBR | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
+| R079 | Formatação | Criar MBR | format.c, drive.c, format_fat32.c, format_ext.c | R | VM | P | WriteMBR no arquivo de teste, partição ativa, releitura e boot SeaBIOS. A tabela de teste vem do ensaio. Sem destino físico. |
 | R080 | Formatação | Criar GPT | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
 | R081 | Formatação | Alinhamento | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
 | R082 | Formatação | Criar SFD | format.c, drive.c, format_fat32.c, format_ext.c | — | — | X | Sem endpoint de escrita. Exige VHD descartável e cadeia privilegiada homologada. |
@@ -126,13 +130,13 @@
 | R108 | Modalidade | UEFI:NTFS | rufus.c, dos.c, syslinux.c, format.c | R | L | P | Consulta de regras, sem gerar mídia. Recursos e licenças por validar. |
 | R109 | Mídia | Windows 10 | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
 | R110 | Mídia | Windows 11 | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
-| R111 | Mídia | Modo ISO com XML | iso.c / ExtractISO | B + R | VHD | P | Extração nativa e inclusão sem sobrescrita de resposta gerada pelo Nexus com Schneegans. Offline em VHDX, sem boot. |
+| R111 | Mídia | Modo ISO com XML | iso.c / ExtractISO | B + R | VHD + VM | P | ExtractISO, CopyFile sem sobrescrita e releitura da resposta com SHA-256 pelo processo nativo. Somente a ISO e o XML de teste. |
 | R112 | Mídia | Modo ISO sem XML | iso.c / ExtractISO | B + R | VHD | P | Extração em pasta vazia, sem arquivo de resposta. Segunda tentativa recusada. Sem boot. |
-| R113 | Mídia | Verificação por releitura | iso.c / ExtractISO | B + R | VHD | P | SHA-256 de EFI, GRUB e resposta comparado depois da extração. Falta conferir todos os arquivos de mídia real. |
+| R113 | Mídia | Verificação por releitura | iso.c / ExtractISO | B + R | VHD + VM | P | Comparação de SHA-256 para EFI, GRUB, XML e cópia DD. Falta conferir toda a árvore de uma ISO real. |
 | R114 | Mídia | Windows Server | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R115 | Mídia | Linux ISO | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R116 | Mídia | Persistência Linux | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
-| R117 | Mídia | Modo DD | format.c / WriteDrive e vhd.c | N | V | P | WriteDrive em arquivo efêmero com releitura de 65536 bytes. Sem destino de dispositivo ou ação de escrita WPF. |
+| R117 | Mídia | Modo DD | format.c / WriteDrive e vhd.c | N + R | V + VM | P | WriteDrive em seis vetores de 64 KiB e em imagem BIOS de 8 MiB com releitura e inicialização. Sem escrita WPF. |
 | R118 | Mídia | Windows To Go | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R119 | Mídia | Superfloppy | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
 | R120 | Mídia | Mídia compactada | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |

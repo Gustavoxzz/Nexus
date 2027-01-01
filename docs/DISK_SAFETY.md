@@ -1,8 +1,8 @@
 # Segurança dos destinos de mídia
 
-**Trava da integração.** Em `feat/full-integration-140`, a tela não emite códigos e `BootEngine.Run` recusa qualquer tentativa com autorização, mesmo que válida. O modelo de consentimento consome inclusive falhas e expira por relógio monotônico em 120 segundos. O protocolo Rufus não aceita comandos de escrita. Os mecanismos abaixo descrevem também a implementação de cópia anterior e os testes isolados. Eles não liberam uso físico.
+**Trava da integração.** Em `compliance/gplv3-p0`, a tela não emite códigos e `BootEngine.Run` recusa qualquer tentativa com autorização, mesmo que válida. O modelo de consentimento consome inclusive falhas e expira por relógio monotônico em 120 segundos. O leitor do WPF é compilado em modo `--reader` e não aceita comandos de escrita. O executável usado para os ensaios de firmware é separado e nunca é copiado para o WPF. Os mecanismos abaixo descrevem também a implementação de cópia anterior e os testes isolados. Eles não liberam uso físico.
 
-O Boot Creator deste desenvolvimento só cria arquivos novos. Não há rota de apagar, limpar atributos, formatar, mudar partições, alterar o setor de boot ou elevar privilégios. Nunca autorize testes com dados importantes. Os scripts de VHDX do laboratório não fazem parte do aplicativo.
+A interface só permite planejar o destino. Não há rota de apagar, limpar atributos, formatar, mudar partições, alterar o setor de boot ou elevar privilégios. Nunca autorize testes com dados importantes. Os scripts de VHDX do laboratório não fazem parte do aplicativo.
 
 | Risco | Defesa implementada | Limite e próxima verificação |
 |---|---|---|
@@ -24,3 +24,10 @@ Referências de engenharia · [MSFT_Disk](https://learn.microsoft.com/windows-ha
 O processo filho de `packaging/wpf-vhd-worker.ps1` roda com a conta já autorizada do runner, fora do pacote distribuído. Ele cria exclusivamente um VHDX novo de 256 MiB em diretório aleatório. Não recebe caminhos de destino ou números de disco. A solicitação usa pipes anônimos herdados, desafio aleatório de 32 bytes, mensagem única, fechamento de entrada e mutex local. Falta ou duplicação de resposta cancela antes de criar o disco. O processo revalida a associação entre arquivo e dispositivo virtual antes de inicializar MBR. O ensaio GPT é separado.
 
 Este protocolo testa o isolamento do laboratório. Não autentica um cliente WPF em uma fronteira UAC. Variáveis do CI não comprovam identidade. Não distribuir esse script como serviço privilegiado. O aplicativo permanece asInvoker, sem operação de formatação. Antes de um worker físico serão necessários identidade verificável do cliente, ACL do canal e binário, instalação protegida, consentimento privilegiado, bloqueio do dispositivo e ensaios de substituição, desconexão e concorrência.
+
+
+## Limites dos ensaios de firmware
+
+O fluxo interno usa um executável descartável com entradas compiladas para o teste. A operação de BIOS cria apenas arquivos novos no diretório atual, escreve o MBR e realiza cópia DD. As operações com ISO só extraem uma imagem gerada no runner e fixada por digest, em pasta exclusiva nova. A integração de XML exige o arquivo sintético esperado e falha se o destino já existir. O runner não recebe uma imagem de usuário nem um número de disco fornecido pelo operador.
+
+A conversão para RAW ocorre depois de remover o anexo do VHDX. A partição auxiliar UEFI:NTFS é acrescentada à cópia de teste em arquivo regular. QEMU possui armazenamento efêmero e não recebe unidades reais. Os comandos adicionais do executável de ensaio **não são um serviço autenticado**. O isolamento do runner é parte do modelo. Para sair desse laboratório faltam autorização única entre processos, abertura exclusiva, revalidação da identidade pelo identificador aberto e testes de retirada, troca e cancelamento em cada etapa.

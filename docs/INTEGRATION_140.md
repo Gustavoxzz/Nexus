@@ -1,5 +1,34 @@
 # Nexus 1.4.0 · checkpoint de integração
 
+## Ciclo iniciado em 17521b7
+
+A árvore do Schneegans é uma biblioteca .NET, sem o formulário do site. O WPF consulta os catálogos locais, cria tipos originais de configuração, executa os modificadores, preserva o aceite manual do contrato e valida o resultado após os ajustes do Nexus. A sessão avançada fica fora do JSON de projeto. Ver [opções e riscos](DEPLOYMENT.md) e [matriz por campo](UNATTEND_PARITY.md).
+
+### Builds internos independentes
+
+Com os [pré-requisitos do Windows x64](BUILD.md) e submódulos fixados, o comando abaixo gera uma pasta temporária para revisão. Ele não instala nem publica. Use apenas um runner isolado.
+
+```powershell
+./engines/rufus-lab/assemble.ps1
+```
+
+O script clona localmente o gitlink em um diretório temporário, aplica `adapt.py --reader`, verifica a reversibilidade do patch, compila para x64 e reúne WPF, biblioteca, leitor e avisos. O arquivo BUILD-HOLD.json liga a compilação às revisões e hashes. O leitor derivado do Rufus executa sem elevação pedida pelo manifesto. As entradas são recebidas por pipe, com caminhos locais e formatos restritos. O leitor expõe inspeção, famílias e geometria. Os comandos de criação e montagem de arquivos de teste ficam ausentes. O instalador interno normal não inclui esse leitor.
+
+O segundo build é exclusivo do [workflow nativo](../.github/workflows/native-engines.yml). Somente esta compilação contém comandos de teste. A adaptação fixa o SHA-256 da ISO e da resposta sintética antes de compilar. A rotina C usa a varredura original do Rufus, recusa colisões na raiz, em sources ou no Panther, extrai para diretório novo e usa cópia sem substituição com releitura do XML. Os scripts do runner preparam os volumes virtuais GPT e MBR, colocam a árvore no volume, conferem hashes e desmontam. O cenário separado de BIOS emprega WriteMBR e WriteDrive sobre arquivos regulares exclusivos e compara os bytes. Não chama FormatThread em hardware.
+
+### Como interpretar o teste do firmware
+
+O QEMU usa TCG, um processador virtual, 256 MiB, rede desabilitada e snapshots sobre arquivos locais. Não há USB físico conectado. A saída 85 indica transferência de controle pelo MBR até o setor de teste. Para UEFI, o aplicativo EFI lê `autounattend.xml` no sistema de arquivos do dispositivo que o carregou. Só retorna 87 quando o comprimento e cada byte são os da resposta original. O cenário NTFS usa a partição auxiliar da revisão fixada. Não há chave, senha, instalador do Windows nem execução do XML nesse teste. Consulte o [checkpoint](PROJECT_STATUS.md) para resultados e falhas.
+
+### Homologação que ainda falta
+
+1. Em um ambiente descartável, disponibilizar a ISO oficial com hash conferido e direito de uso em teste. Validar o XML no SIM da imagem exata. Sem discos compartilhados, pass-through, dados do anfitrião ou credenciais pessoais.
+2. Com snapshot inicial e um único disco virtual vazio, testar Windows 11 x64 em UEFI/GPT e, separadamente, Windows 10 x64 em BIOS/MBR. Testar primeiro sem resposta, depois com resposta gerada. Conferir índice, edição, pt-BR, ABNT2, fuso e contas temporárias.
+3. Checar logs do Setup e do primeiro acesso no convidado, resultado da fila, limpeza do Panther e segundo login sem acesso automático. Registrar apenas resultados sem credenciais. Repetir com Secure Boot e combinações de sistemas de arquivos e WIM previstas. Descartar os volumes.
+4. Só após aprovação da cadeia privilegiada e autorização específica, testar em bancada isolada com um USB descartável conhecido. Conferir série, modelo, capacidade e disco de sistema. Cancelar se houver discrepância. Validar recusa por troca, expiração e repetição antes de qualquer gravação. Exigir confirmação individual. Ver [segurança](DISK_SAFETY.md).
+
+## Histórico anterior
+
 Criado e desenvolvido por Gustavo Stelzer. Revisão de 29/12/2026. **Experimental, incompleta e sem autorização de gravação física.** A [release estável v1.3.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.3.0) continua Latest. Não há nova release.
 
 ## Entrega

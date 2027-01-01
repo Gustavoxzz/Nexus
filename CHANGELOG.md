@@ -2,6 +2,10 @@
 
 ## 1.4.0 — Em desenvolvimento, sem release
 
+- Windows Deployment passou a usar as 13 edições visíveis do catálogo original, com opções de firmware, chave de instalação, ativação e primeiro acesso administrativo controlado. Chaves e senhas exigem cuidados mesmo após a limpeza da VM. O fuso pode ser definido com idioma interativo. O editor preserva comandos ordenados ao incluir campos complementares permitidos.
+- A sessão avançada incorpora scripts do Schneegans para ferramentas de VM, ajustes de WPBT, nomes 8.3, remoção do OneDrive e política AppLocker em auditoria. O Nexus não inclui os instaladores dos convidados.
+- O laboratório separa o leitor WPF dos ensaios com arquivos descartáveis. A ponte nativa usa WriteMBR, WriteDrive e ExtractISO do Rufus. O ensaio de firmware verifica o conteúdo do XML no volume de boot. Produção, gravação física e instalação automatizada continuam sem liberação.
+
 - A enumeração de imagens no laboratório Rufus identifica conflitos com respostas vazias, duplicadas, ilegíveis ou acima do limite. O ensaio de licenciamento compara uma base USB alternativa com a original em uma recompilação separada. O teste do Schneegans passou a conferir os recursos e o XML de exemplo também no ambiente isolado de compilação.
 
 - A sessão de implantação permite gerar WinPE para VM com particionamento manual, escolher a imagem por índice, nome ou edição, configurar paginação, Compact OS e pausa. A limpeza opcional de cópias de respostas usa o modificador original no primeiro login administrativo com contas interativas. O XML complementar rejeita novas tentativas de substituir campos protegidos.
