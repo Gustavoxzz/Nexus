@@ -119,12 +119,33 @@ public partial class DeploymentPanel
         pe.Children.Add(controls);
         enabled.Checked+=(_,_)=>controls.Visibility=Visibility.Visible;
         enabled.Unchecked+=(_,_)=>controls.Visibility=Visibility.Collapsed;
-        Label(controls,"Selecione uma imagem. O script usa o índice ou o nome escolhido. No destino, prepare manualmente S: (sistema) e W: (Windows) antes de continuar. DISM e BCDBoot alteram essas partições. Use somente mídia confiável e uma VM sem discos físicos mapeados.");
+        Label(controls,"Selecione uma imagem. O script usa o índice ou o nome escolhido. No modo manual, prepare S: (sistema) e W: (Windows) antes de continuar. DISM e BCDBoot alteram essas partições. Use somente mídia confiável e uma VM sem discos físicos mapeados.");
         var edition=Flag(controls,"Selecionar pela edição do catálogo original em vez do índice");
         var compact=Flag(controls,"Aplicar imagem comprimida · Compact OS");
         var pause=Flag(controls,"Pausar antes de reiniciar a VM",true);
         var initial=Field(controls,"Paginação inicial em MiB · deixe ambos vazios para automático",false);
         var maximum=Field(controls,"Paginação máxima em MiB",false);
+        var disk=Flag(controls,"Particionar e formatar o único disco virtual vazio do QEMU");
+        var settings=new StackPanel{Visibility=Visibility.Collapsed};
+        controls.Children.Add(settings);
+        disk.Checked+=(_,_)=>settings.Visibility=Visibility.Visible;
+        disk.Unchecked+=(_,_)=>settings.Visibility=Visibility.Collapsed;
+        Label(settings,"Apaga todo o disco 0. Use só um arquivo virtual novo, sem passagem de discos físicos, sem hotplug e sem outras unidades. Exige QEMU HARDDISK, IDE/SCSI, WMI e VBScript no WinPE. A pausa antes de formatar é obrigatória.");
+        var layout=Choose(settings,"Esquema",new[]{"Automático pelo firmware","GPT · UEFI","MBR · BIOS"});
+        var system=Field(settings,"Sistema · 300 a 4096 MiB",false);
+        system.Text="300";
+        var recovery=Flag(settings,"Criar partição de recuperação do Windows",true);
+        var size=Field(settings,"Recuperação · 1000 a 8192 MiB",false);
+        size.Text="1000";
+        recovery.Checked+=(_,_)=>size.IsEnabled=true;
+        recovery.Unchecked+=(_,_)=>size.IsEnabled=false;
+        var min=Field(settings,"Capacidade mínima · pelo menos 64 GiB",false);
+        min.Text="100";
+        var max=Field(settings,"Capacidade máxima · até 2047 GiB ou 4000 em GPT",false);
+        max.Text="2047";
+        var erase=Field(settings,"Para autorizar a perda dos dados digite APAGAR DISCO VIRTUAL",false);
+        disk.Unchecked+=(_,_)=>erase.Clear();
+        enabled.Unchecked+=(_,_)=>erase.Clear();
         var confirm=Field(controls,"Para gerar, digite APLICAR NA VM",false);
         static int? Number(TextBox box)=>box.Text.Length==0?null:
             int.TryParse(box.Text,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int value)
@@ -133,6 +154,12 @@ public partial class DeploymentPanel
             if(enabled.IsChecked!=true)return;
             if(confirm.Text!="APLICAR NA VM")throw new InvalidDataException("Confirme o uso exclusivo em VM.");
             s.PE=new(edition.IsChecked==true,compact.IsChecked==true,pause.IsChecked==true,Number(initial),Number(maximum));
+            if(disk.IsChecked==true)
+                s.PE=s.PE with{Disk=new(layout.SelectedIndex switch{
+                    0=>S.PartitionLayout.Automatic,1=>S.PartitionLayout.GPT,2=>S.PartitionLayout.MBR,
+                    _=>throw new InvalidDataException("Escolha o esquema de particionamento.")},
+                    Number(system)??0,recovery.IsChecked==true?(Number(size)??0):null,
+                    Number(min)??0,Number(max)??0,erase.Text=="APAGAR DISCO VIRTUAL")};
         });
         var shortNames=Flag(controls,"Desativar e remover nomes 8.3 em W: na VM · programas antigos podem falhar");
         sessionReaders.Add(s=>s.DisableShortNames=enabled.IsChecked==true&&shortNames.IsChecked==true);

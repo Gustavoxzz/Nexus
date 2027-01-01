@@ -40,6 +40,7 @@ internal sealed class DeploymentSession
     internal readonly Dictionary<S.ComponentAndPass,string> Markup=[];
     internal sealed record WinPe(bool ByEdition,bool Compact,bool Pause,int? Initial,int? Maximum)
     {
+        internal DeploymentVmLayout? Disk {get;init;}
         internal S.GeneratePESettings Build(SetupImage? image,bool byName,S.UnattendGenerator g)
         {
             if(image==null||image.Index<1||image.Release=="desconhecido"||
@@ -68,9 +69,8 @@ internal sealed class DeploymentSession
                     throw new InvalidDataException("Paginação em MiB requer 16 ≤ inicial ≤ máximo ≤ 65536.");
                 paging=new S.CustomPagingFileSettings(min,max);
             }
-            // No automatic target, formatting or arbitrary diskpart code. Upstream
-            // pauses for manual partition preparation in the guest before DISM.
-            return new(new S.InteractivePartitionSettings(),source,paging,false,false,true,Pause,Compact,false);
+            S.IPartitionSettings partitions=Disk is null?new S.InteractivePartitionSettings():Disk.Build();
+            return new(partitions,source,paging,false,false,true,Pause,Compact,false);
         }
     }
     internal WinPe? PE;

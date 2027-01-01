@@ -32,6 +32,32 @@ public class DeploymentSessionTests
         }
     }
 
+    [Theory]
+    [InlineData(S.PartitionLayout.Automatic,true)]
+    [InlineData(S.PartitionLayout.GPT,false)]
+    [InlineData(S.PartitionLayout.MBR,true)]
+    public void GuardedGuestLayout(S.PartitionLayout layout,bool recovery)
+    {
+        var disk=new DeploymentVmLayout(layout,512,recovery?1200:null,64,128,true);
+        var pe=new DeploymentSession.WinPe(false,false,true,null,null){Disk=disk};
+        var s=new DeploymentSession{PE=pe};
+        var xml=Emit(s);
+        AnswerFile.Validate(xml,Emit(s));
+        string Copy(string x)=>AnswerFile.Parse(x).Descendants().Single(n=>n.Name.LocalName=="PEScriptCopy").Value;
+        var script=Copy(xml);
+        var g=new S.UnattendGenerator();
+        var config=UnattendEngine.Configure(Plan,Image) with{PESettings=pe.Build(Image,false,g)};
+        Assert.Equal(Copy(g.GenerateXml(config).OuterXml),script);
+        foreach(var marker in new[]{"QEMU HARDDISK","disk.Partitions","disks.Count","capacity","pause","diskpart.exe /s","CLEAN","SIZE=512"})
+            Assert.Contains(marker,script);
+        Assert.Equal(layout!=S.PartitionLayout.MBR,script.Contains("CONVERT GPT"));
+        Assert.Equal(layout!=S.PartitionLayout.GPT,script.Contains("ACTIVE"));
+        Assert.Equal(recovery,script.Contains("MINIMUM=1200"));
+        foreach(var invalid in new[]{disk with{Confirmed=false},disk with{MinimumGiB=129},disk with{SystemMiB=-1},
+            disk with{RecoveryMiB=1},disk with{Layout=(S.PartitionLayout)123}})
+            Assert.Throws<InvalidDataException>(()=>Emit(new(){PE=pe with{Disk=invalid}}));
+    }
+
     static string Emit(DeploymentSession s)=>AnswerFile.Generate(Plan,Image,false,s);
 
     [Fact]
