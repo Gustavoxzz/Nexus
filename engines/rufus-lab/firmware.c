@@ -22,6 +22,8 @@ struct FS {U revision; U (*openVolume)(FS *,File **);};
 static Guid imageId={0x5b1b31a1,0x9562,0x11d2,{0x8e,0x3f,0x00,0xa0,0xc9,0x69,0x72,0x3b}};
 static Guid fsId={0x964e5b22,0x6459,0x11d2,{0x8e,0x39,0x00,0xa0,0xc9,0x69,0x72,0x3b}};
 static unsigned char readback[sizeof(expected)+1];
+// Retain a base relocation so the PE loader can place us in low guest RAM.
+static unsigned char *volatile buffer=readback;
 U entry(void *handle, SystemTable *table) {
     Image *image=0;
     FS *fs=0;
@@ -30,7 +32,7 @@ U entry(void *handle, SystemTable *table) {
     HandleProtocol protocol=table->boot->handle;
     if(protocol(handle,&imageId,(void**)&image)||protocol(image->device,&fsId,(void**)&fs)||
        fs->openVolume(fs,&root)||root->open(root,&file,L"\\autounattend.xml",1,0)||
-       file->read(file,&n,readback)||n!=sizeof(expected)) {
+       file->read(file,&n,buffer)||n!=sizeof(expected)) {
         __outbyte(0xf4,44);
         return 1;
     }

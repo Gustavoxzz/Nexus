@@ -10,9 +10,14 @@ if ($LASTEXITCODE -or (Get-FileHash $archive -Algorithm SHA512).Hash -ne $sha) {
 7z.exe x -y "-o$work/qemu" $archive | Out-Null
 if ($LASTEXITCODE) {throw 'QEMU extraction'}
 $qemu=Join-Path $work.FullName 'qemu'
-$code=Get-ChildItem $qemu -Recurse -Filter 'edk2-x86_64-code.fd' | Select-Object -First 1
-$vars=Get-ChildItem $qemu -Recurse -Filter 'edk2-*-vars.fd' | Where-Object {$_.Name -in 'edk2-i386-vars.fd','edk2-x86_64-vars.fd'} | Select-Object -First 1
-if (!$code -or !$vars) {throw 'Missing OVMF code or variable store'}
+# Use a matched 4 MiB OVMF pair. The Windows QEMU archive has no matching
+# uncompressed variable store. Verify both images and the whole package.
+curl.exe -fsSL --retry 2 --max-time 45 https://deb.debian.org/debian/pool/main/e/edk2/ovmf_2025.02-8+deb13u1_all.deb -o "$work/ovmf.deb"
+if ($LASTEXITCODE) {throw 'OVMF download'}
+python "$PSScriptRoot/ovmf.py" $work.FullName
+if ($LASTEXITCODE) {throw 'OVMF extraction'}
+$code=Get-Item "$work/OVMF_CODE_4M.fd"
+$vars=Get-Item "$work/OVMF_VARS_4M.fd"
 Write-Host "OVMF $($code.Name) $($code.Length) + $($vars.Name) $($vars.Length)"
 function Test-Guest([string]$name,[string]$image,[int]$expected,[bool]$uefi) {
     $start=[Diagnostics.ProcessStartInfo]::new("$qemu/qemu-system-x86_64.exe")
