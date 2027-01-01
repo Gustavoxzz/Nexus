@@ -1,3 +1,5 @@
+#:property PublishAot=false
+#:property PublishTrimmed=false
 // .NET 10 file-based check. Load the assembly installed by Inno, never a source-tree copy.
 using System.Reflection;
 using System.Security.Cryptography;

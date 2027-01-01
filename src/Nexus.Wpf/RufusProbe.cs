@@ -117,10 +117,11 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         else start.Environment.Remove("NEXUS_LOCAL_IMAGE");
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromMinutes(30));
-        using var child=Process.Start(start)??throw new IOException("Falha ao iniciar o laboratório.");
+        using var child=Process.Start(start)??throw new IOException("Falha ao iniciar o componente Rufus.");
         try
         {
             child.StandardInput.BaseStream.WriteByte((byte)kind);
+            child.StandardInput.BaseStream.Flush();
             if(target!=null)
             {
                 byte[] ready=new byte[1];
@@ -129,10 +130,11 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
                     throw new IOException("Falha ao autorizar o arquivo temporário.");
                 child.StandardInput.BaseStream.Write(BitConverter.GetBytes(copy.ToInt64()));
                 child.StandardInput.Close();
+                var exit=child.WaitForExitAsync(limit.Token);
                 while(!child.HasExited)
                 {
                     progress?.Report(Math.Min(98,98d*RandomAccess.GetLength(target.SafeFileHandle)/total));
-                    await Task.WhenAny(child.WaitForExitAsync(limit.Token),Task.Delay(200,limit.Token));
+                    await Task.WhenAny(exit,Task.Delay(200,limit.Token));
                     limit.Token.ThrowIfCancellationRequested();
                 }
             }
@@ -144,7 +146,7 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             if(child.ExitCode==30)throw new InvalidDataException("Resposta XML na ISO vazia, duplicada, ilegível ou acima de 512 KiB. Use uma origem limpa.");
             if(child.ExitCode==12)throw new InvalidDataException("O Rufus não concluiu a varredura da ISO.");
             if(child.ExitCode==11)throw new InvalidDataException("Não foi possível confirmar o marcador na imagem compactada.");
-            if(child.ExitCode!=0)throw new IOException($"Leitura Rufus falhou (código {child.ExitCode}).");
+            if(child.ExitCode!=0)throw new IOException($"Operação Rufus falhou (código {child.ExitCode}).");
             return System.Text.Encoding.ASCII.GetString(bytes,0,n);
         }
         finally {
