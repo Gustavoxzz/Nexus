@@ -246,6 +246,7 @@
        <WrapPanel><Button Click="Analyze" Tag="iso" Content="Escolher ISO"/><Button Click="OfficialIso" Content="Microsoft · Windows 11"/></WrapPanel>
        <Button Name="InspectNative" Visibility="Collapsed" Content="Rufus 4.16 · inspecionar imagem" Click="NativeRead" ToolTip="Lê hashes e procura arquivos EFI, GRUB, ISOLINUX e BOOTMGR. Não grava mídia."/>
        <Button Content="Rufus · copiar IMG para novo arquivo DD" Click="NativeCopy" ToolTip="Requer o componente separado. Sem gravação em disco físico."/>
+       <Button Content="Rufus · montar ISO com XML em pasta descartável" Click="NativeMedia" ToolTip="Somente no runner isolado com ISO autorizada e prévia do projeto. Sem gravação USB." />
        <Expander Header="Regras de boot do Rufus" Visibility="{Binding Visibility,ElementName=InspectNative}" Foreground="{DynamicResource Fg}" Expanded="LoadFamilies">
         <StackPanel>
          <TextBlock Style="{StaticResource Hint}" Text="Restrições por modalidade. A imagem, o tamanho do disco e o Windows podem impor outros limites. Consulta sem formatação."/>

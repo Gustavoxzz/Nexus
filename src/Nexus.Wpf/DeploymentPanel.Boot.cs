@@ -142,6 +142,38 @@ public partial class DeploymentPanel
         }
         catch(Exception ex){FamilyInfo.Text=ex.Message;}
     }
+    async void NativeMedia(object sender,RoutedEventArgs e)
+    {
+        if(Running||refreshing)return;
+        if(SessionActive||Images.SelectedItem!=null||Editor.Text.Length==0)
+        {
+            TransferLabel.Text="Gere a prévia de um projeto sem sessão avançada e sem edição fixa para a ISO de teste.";
+            return;
+        }
+        var from=new Microsoft.Win32.OpenFileDialog{Filter="ISO autorizada|*.iso"};
+        if(from.ShowDialog()!=true||MessageBox.Show($"Extrair {from.FileName} e incluir a resposta do projeto {profile} na pasta temporária do runner? Use só dados de teste.",
+            "Nexus · mídia virtual",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+        using var stop=new CancellationTokenSource();
+        mediaStop=stop;
+        LockMedia(true);
+        ResetPlan();
+        TransferBar.IsIndeterminate=true;
+        try
+        {
+            var plan=Plan();
+            var preview=Editor.Text;
+            var path=from.FileName;
+            var status=new Progress<string>(step=>{if(mediaStop==stop)TransferLabel.Text=step;});
+            var output=await Task.Run(()=>VirtualMedia.Assemble(path,plan,preview,status,stop.Token));
+            TransferLabel.Text="Estrutura e resposta verificadas em "+output+" · sem teste de inicialização.";
+        }
+        catch(OperationCanceledException){TransferLabel.Text="Montagem cancelada ou tempo esgotado.";}
+        catch(IOException ex){TransferLabel.Text=ex.Message;}
+        catch(InvalidDataException ex){TransferLabel.Text=ex.Message;}
+        catch(Exception){TransferLabel.Text="Falha na montagem. Confira as permissões e o projeto.";}
+        finally {mediaStop=null;LockMedia(false);TransferBar.IsIndeterminate=false;}
+    }
+
     async void NativeCopy(object sender,RoutedEventArgs e)
     {
         if(Running||refreshing)return;

@@ -34,3 +34,32 @@ int NexusFileCopy(const char *source,HANDLE destination) {
     return WriteDrive(destination,FALSE)&&FlushFileBuffers(destination)?0:65;
 }
 ''')
+
+# Keep the test-only commands absent. A distinct operation can extract only the
+# exact build input. Run the original two passes, then insert without replacement.
+import hashlib, os
+source=Path(os.environ["NEXUS_MEDIA_ISO"])
+if not 0 < source.stat().st_size < 16*1024*1024: raise ValueError("ISO size")
+digest=hashlib.sha256(source.read_bytes()).hexdigest()
+if digest.upper()!=os.environ["NEXUS_MEDIA_SHA"]:raise ValueError("ISO changed")
+raw=f.read_bytes()
+def patch(old,new):
+    global raw
+    if raw.count(old)!=1:raise ValueError(old)
+    raw=raw.replace(old,new)
+patch(marker,b"    BOOL assemble=op[0]=='K'; if(assemble)op[0]='I';\n"+marker)
+patch(b'        // Same first pass',b'        if(assemble && memcmp(result+74,"'+digest.encode()+b'",64))return 66;\n        // Same first pass')
+patch(b'        p+=sprintf_s(result+p,sizeof(result)-p,"scan=',br'''
+        if(assemble) {
+            DWORD len=GetCurrentDirectoryA(sizeof(app_data_dir),app_data_dir);
+            if(!len||len>=sizeof(app_data_dir)||img_report.has_symlinks||
+                img_report.has_panther_unattend||NexusAnswers||!CreateDirectoryW(L"Media",NULL))return 67;
+            StrArrayCreate(&modified_files,8);
+            BOOL ok=ExtractISO(image_path,"Media",FALSE);
+            StrArrayDestroy(&modified_files);
+            if(!ok)return 68;
+            if(!CopyFileW(L"answer.input",L"Media\\autounattend.xml",TRUE))return 69;
+            return 0;
+        }
+        p+=sprintf_s(result+p,sizeof(result)-p,"scan=''')
+f.write_bytes(raw)

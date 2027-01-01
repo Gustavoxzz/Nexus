@@ -46,3 +46,16 @@ try {
     }
 } finally {File.WriteAllBytes(locale,original);}
 Console.WriteLine("PASS absent and modified Rufus resources refused");
+
+var iso=Environment.GetEnvironmentVariable("NEXUS_MEDIA_ISO")!;
+Task<string> Assemble(string path,string answer,CancellationToken ct)=>
+    (Task<string>)Method("VirtualMedia","Assemble").Invoke(null,[path,plan,answer,null,ct])!;
+try{await Assemble(Environment.GetEnvironmentVariable("NEXUS_TEST_ISO")!,xml,default);throw new Exception("Unapproved ISO accepted");}
+catch(InvalidDataException){}
+try{await Assemble(iso,xml,new CancellationToken(true));throw new Exception("Cancellation ignored");}
+catch(OperationCanceledException){}
+var media=await Assemble(iso,xml,default);
+if(!File.ReadAllBytes(Path.Combine(media,"autounattend.xml")).SequenceEqual(System.Text.Encoding.UTF8.GetBytes(xml))||
+   !File.ReadAllBytes(Path.Combine(media,"sources","install.wim")).SequenceEqual(File.ReadAllBytes(Environment.GetEnvironmentVariable("NEXUS_TEST_WIM")!)))
+    throw new Exception("Readback");
+Console.WriteLine("PASS installed ISO + Schneegans + Rufus ExtractISO + verified EFI/GRUB/WIM/XML on disposable runner");

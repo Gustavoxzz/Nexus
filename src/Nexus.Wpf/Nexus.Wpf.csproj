@@ -3,6 +3,8 @@
   <ItemGroup Condition="'$(RufusSHA)' != '' and '$(RufusLoc)' != ''">
     <AssemblyMetadata Include="RufusSHA256" Value="$(RufusSHA)" />
     <AssemblyMetadata Include="RufusLocaleSHA256" Value="$(RufusLoc)" />
+    <AssemblyMetadata Include="MediaISO" Value="$(MediaISO)" />
+    <AssemblyMetadata Include="MediaWIM" Value="$(MediaWIM)" />
   </ItemGroup>
   <PropertyGroup>
     <OutputType>WinExe</OutputType>

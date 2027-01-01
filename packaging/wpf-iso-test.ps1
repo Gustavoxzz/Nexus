@@ -34,3 +34,18 @@ $builder.Root.AddTree($stage.FullName,$false)
 $data=$builder.CreateResultImage()
 [FixtureStream]::Write($data.ImageStream,$data.TotalBlocks,$data.BlockSize,$iso)
 "NEXUS_TEST_ISO=$iso" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+# Second, immutable Joliet input for the installed fork. Data only. No Windows binaries.
+New-Item -ItemType Directory "$stage/efi/boot","$stage/boot/grub" | Out-Null
+[IO.File]::WriteAllText("$stage/efi/boot/bootx64.efi","Nexus test data only")
+[IO.File]::WriteAllText("$stage/boot/grub/grub.cfg","# Nexus test data only")
+$media=Join-Path $env:RUNNER_TEMP 'Nexus-approved.iso'
+$image=New-Object -ComObject IMAPI2FS.MsftFileSystemImage
+$image.ChooseImageDefaultsForMediaType(12)
+$image.FileSystemsToCreate=3
+$image.Root.AddTree($stage.FullName,$false)
+$payload=$image.CreateResultImage()
+[FixtureStream]::Write($payload.ImageStream,$payload.TotalBlocks,$payload.BlockSize,$media)
+"NEXUS_MEDIA_ISO=$media" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+"NEXUS_MEDIA_SHA=$((Get-FileHash $media).Hash)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+"NEXUS_MEDIA_WIM=$((Get-FileHash $env:NEXUS_TEST_WIM).Hash)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append

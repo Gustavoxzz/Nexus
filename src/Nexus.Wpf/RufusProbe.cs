@@ -86,15 +86,15 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         finally {if(created)File.Delete(temp);}
     }
 
-    static async Task<string> Exchange(char kind,string? path,CancellationToken cancel,long size=0,int sector=0,
-        FileStream? target=null,IProgress<double>? progress=null,long total=0)
+    internal static async Task<string> Exchange(char kind,string? path,CancellationToken cancel,long size=0,int sector=0,
+        FileStream? target=null,IProgress<double>? progress=null,long total=0,string? stage=null)
     {
         await Exclusive.WaitAsync(cancel);
-        try {return await Execute(kind,path,cancel,size,sector,target,progress,total);}
+        try {return await Execute(kind,path,cancel,size,sector,target,progress,total,stage);}
         finally {Exclusive.Release();}
     }
     static async Task<string> Execute(char kind,string? path,CancellationToken cancel,long size,int sector,
-        FileStream? target,IProgress<double>? progress,long total)
+        FileStream? target,IProgress<double>? progress,long total,string? stage)
     {
 #if RUFUS_LAB
         string folder=AppContext.BaseDirectory,exe=Path.Combine(folder,"Nexus.RufusLab.exe");
@@ -104,8 +104,11 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         using var engine=Pin(exe,"RufusSHA256");
         using var resources=Pin(Path.Combine(folder,"embedded.loc"),"RufusLocaleSHA256");
 #endif
+        if((kind=='K')!=(stage!=null))throw new InvalidDataException("Operação de mídia inválida.");
+        if(stage!=null)File.Copy(Path.Combine(folder,"embedded.loc"),Path.Combine(stage,"embedded.loc"),false);
+        using var stagedLocale=stage==null?null:Pin(Path.Combine(stage,"embedded.loc"),"RufusLocaleSHA256");
         var start=new ProcessStartInfo(exe){
-            WorkingDirectory=folder,CreateNoWindow=true,UseShellExecute=false,
+            WorkingDirectory=stage??folder,CreateNoWindow=true,UseShellExecute=false,
             RedirectStandardInput=true,RedirectStandardOutput=true
         };
         if(kind=='G')
@@ -143,6 +146,9 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             int n=await child.StandardOutput.BaseStream.ReadAtLeastAsync(bytes,bytes.Length,false,limit.Token);
             if(n==bytes.Length)throw new InvalidDataException("Resposta muito longa.");
             await child.WaitForExitAsync(limit.Token);
+            if(child.ExitCode is 66 or 67)throw new InvalidDataException("Imagem não autorizada, destino ocupado ou conflito de resposta.");
+            if(child.ExitCode==68)throw new IOException("ExtractISO falhou. Verifique o espaço e as permissões.");
+            if(child.ExitCode==69)throw new IOException("Não foi possível inserir a resposta sem sobrescrever arquivos.");
             if(child.ExitCode==30)throw new InvalidDataException("Resposta XML na ISO vazia, duplicada, ilegível ou acima de 512 KiB. Use uma origem limpa.");
             if(child.ExitCode==12)throw new InvalidDataException("O Rufus não concluiu a varredura da ISO.");
             if(child.ExitCode==11)throw new InvalidDataException("Não foi possível confirmar o marcador na imagem compactada.");
