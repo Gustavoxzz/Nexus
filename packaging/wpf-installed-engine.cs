@@ -54,8 +54,27 @@ try{await Assemble(Environment.GetEnvironmentVariable("NEXUS_TEST_ISO")!,xml,def
 catch(InvalidDataException){}
 try{await Assemble(iso,xml,new CancellationToken(true));throw new Exception("Cancellation ignored");}
 catch(OperationCanceledException){}
+using var mid=new CancellationTokenSource();
+var stages=Directory.GetDirectories(Path.GetTempPath(),"NexusMedia-*");
+try
+{
+    await (Task<string>)Method("VirtualMedia","Assemble").Invoke(null,[iso,plan,xml,new StopAfterBlock(mid),mid.Token])!;
+    throw new Exception("Cancellation after write ignored");
+}
+catch(OperationCanceledException) when(mid.IsCancellationRequested){}
+if(Directory.GetDirectories(Path.GetTempPath(),"NexusMedia-*").Except(stages).Any())
+    throw new Exception("Incomplete stage retained");
+Console.WriteLine("PASS installed cancellation after original Rufus write and staging cleanup");
 var media=await Assemble(iso,xml,default);
 if(!File.ReadAllBytes(Path.Combine(media,"autounattend.xml")).SequenceEqual(System.Text.Encoding.UTF8.GetBytes(xml))||
    !File.ReadAllBytes(Path.Combine(media,"sources","install.wim")).SequenceEqual(File.ReadAllBytes(Environment.GetEnvironmentVariable("NEXUS_TEST_WIM")!)))
     throw new Exception("Readback");
 Console.WriteLine("PASS installed ISO + Schneegans + Rufus ExtractISO + verified EFI/GRUB/WIM/XML on disposable runner");
+
+sealed class StopAfterBlock(CancellationTokenSource stop):IProgress<string>
+{
+    public void Report(string step)
+    {
+        if(step.EndsWith(" bytes extraídos",StringComparison.Ordinal))stop.Cancel();
+    }
+}

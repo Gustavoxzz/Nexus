@@ -55,7 +55,10 @@ patch(b'        p+=sprintf_s(result+p,sizeof(result)-p,"scan=',br'''
             if(!len||len>=sizeof(app_data_dir)||img_report.has_symlinks||
                 img_report.has_panther_unattend||NexusAnswers||!CreateDirectoryW(L"Media",NULL))return 67;
             StrArrayCreate(&modified_files,8);
+            extern BOOL NexusStreaming;
+            NexusStreaming=TRUE;
             BOOL ok=ExtractISO(image_path,"Media",FALSE);
+            NexusStreaming=FALSE;
             StrArrayDestroy(&modified_files);
             if(!ok)return 68;
             if(!CopyFileW(L"answer.input",L"Media\\autounattend.xml",TRUE))return 69;
@@ -63,3 +66,23 @@ patch(b'        p+=sprintf_s(result+p,sizeof(result)-p,"scan=',br'''
         }
         p+=sprintf_s(result+p,sizeof(result)-p,"scan=''')
 f.write_bytes(raw)
+
+# Report only completed original writes, with backpressure until the parent
+# acknowledges the block. No polling of file sizes, no user-supplied file paths.
+f=Path("src/iso.c")
+raw=f.read_bytes()
+pos=b"unsigned NexusAnswers = 0;"
+patch(pos,pos+br'''
+BOOL NexusStreaming=FALSE;
+static BOOL NexusWritten(DWORD count) {
+    DWORD n;
+    BYTE ack;
+    if(!NexusStreaming)return TRUE;
+    return count && WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),&count,sizeof(count),&n,NULL)
+        && n==sizeof(count) && ReadFile(GetStdHandle(STD_INPUT_HANDLE),&ack,1,&n,NULL)
+        && n==1 && ack==1;
+}
+''')
+line=b"file_length -= wr_size;"
+if raw.count(line)!=2:raise ValueError("Rufus writer changed")
+f.write_bytes(raw.replace(line,b"if(!NexusWritten(wr_size))goto out; "+line))

@@ -104,7 +104,7 @@ internal static class VirtualMedia
             using(var held=File.OpenRead(answer))
             {
                 progress?.Report("Rufus · extraindo ISO e incorporando resposta");
-                await RufusProbe.Exchange('K',iso,ct,stage:stage.FullName);
+                await RufusProbe.Exchange('K',iso,ct,stage:stage.FullName,written:progress);
             }
             File.Delete(answer);
             File.Delete(Path.Combine(stage.FullName,"embedded.loc"));

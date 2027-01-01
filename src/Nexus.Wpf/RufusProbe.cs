@@ -87,14 +87,14 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
     }
 
     internal static async Task<string> Exchange(char kind,string? path,CancellationToken cancel,long size=0,int sector=0,
-        FileStream? target=null,IProgress<double>? progress=null,long total=0,string? stage=null)
+        FileStream? target=null,IProgress<double>? progress=null,long total=0,string? stage=null,IProgress<string>? written=null)
     {
         await Exclusive.WaitAsync(cancel);
-        try {return await Execute(kind,path,cancel,size,sector,target,progress,total,stage);}
+        try {return await Execute(kind,path,cancel,size,sector,target,progress,total,stage,written);}
         finally {Exclusive.Release();}
     }
     static async Task<string> Execute(char kind,string? path,CancellationToken cancel,long size,int sector,
-        FileStream? target,IProgress<double>? progress,long total,string? stage)
+        FileStream? target,IProgress<double>? progress,long total,string? stage,IProgress<string>? written)
     {
 #if RUFUS_LAB
         string folder=AppContext.BaseDirectory,exe=Path.Combine(folder,"Nexus.RufusLab.exe");
@@ -125,7 +125,25 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         {
             child.StandardInput.BaseStream.WriteByte((byte)kind);
             child.StandardInput.BaseStream.Flush();
-            if(target!=null)
+            long extracted=0;
+            if(stage!=null)
+            {
+                var block=new byte[4];
+                while(true)
+                {
+                    int count=await child.StandardOutput.BaseStream.ReadAtLeastAsync(block,4,false,limit.Token);
+                    if(count==0)break;
+                    int bytesWritten=BitConverter.ToInt32(block);
+                    if(count!=4||bytesWritten<=0||(extracted+=bytesWritten)>16777216)
+                        throw new InvalidDataException("Progresso nativo inválido.");
+                    written?.Report($"Rufus · {extracted} bytes extraídos");
+                    limit.Token.ThrowIfCancellationRequested();
+                    child.StandardInput.BaseStream.WriteByte(1);
+                    child.StandardInput.BaseStream.Flush();
+                }
+                child.StandardInput.Close();
+            }
+            else if(target!=null)
             {
                 byte[] ready=new byte[1];
                 await child.StandardOutput.BaseStream.ReadExactlyAsync(ready,limit.Token);
@@ -153,6 +171,7 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             if(child.ExitCode==12)throw new InvalidDataException("O Rufus não concluiu a varredura da ISO.");
             if(child.ExitCode==11)throw new InvalidDataException("Não foi possível confirmar o marcador na imagem compactada.");
             if(child.ExitCode!=0)throw new IOException($"Operação Rufus falhou (código {child.ExitCode}).");
+            if(stage!=null&&extracted==0)throw new IOException("Nenhum bloco de mídia confirmado.");
             return System.Text.Encoding.ASCII.GetString(bytes,0,n);
         }
         finally {
