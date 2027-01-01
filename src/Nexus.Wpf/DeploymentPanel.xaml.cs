@@ -27,9 +27,7 @@ public partial class DeploymentPanel:UserControl
     public DeploymentPanel()
     {
         InitializeComponent();
-#if RUFUS_LAB
         InspectNative.Visibility=Visibility.Visible;
-#endif
         InitTarget();
         for(int i=0;i<Labels.Length;i++)
         {

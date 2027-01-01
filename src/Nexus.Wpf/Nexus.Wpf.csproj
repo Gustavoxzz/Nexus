@@ -1,9 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup Condition="'$(RufusSHA)' != '' and '$(RufusLoc)' != ''">
+    <AssemblyMetadata Include="RufusSHA256" Value="$(RufusSHA)" />
+    <AssemblyMetadata Include="RufusLocaleSHA256" Value="$(RufusLoc)" />
+  </ItemGroup>
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <DefineConstants Condition="'$(RufusLab)' == 'true'">$(DefineConstants);RUFUS_LAB</DefineConstants>
+    <DefineConstants Condition="'$(RufusSHA)' != '' and '$(RufusLoc)' != ''">$(DefineConstants);RUFUS_PINNED</DefineConstants>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

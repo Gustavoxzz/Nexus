@@ -1,0 +1,46 @@
+// .NET 10 file-based check. Load the assembly installed by Inno, never a source-tree copy.
+using System.Reflection;
+using System.Security.Cryptography;
+if(Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT")!="github-hosted")throw new InvalidOperationException();
+var root=@"C:\Nexus";
+var app=Assembly.LoadFrom(Path.Combine(root,"Nexus.dll"));
+const BindingFlags flags=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
+MethodInfo Method(string type,string name)=>app.GetType("ResetExplode."+type,true)!.GetMethod(name,flags)!;
+var plan=Method("SetupPlan","Preset").Invoke(null,["Personalizado"]);
+string xml=(string)Method("AnswerFile","Generate").Invoke(null,[plan,null,false,null])!;
+Method("AnswerFile","Validate").Invoke(null,[xml,xml]);
+if(!xml.Contains("cd033fc466bf3ba68c0799eda70796cbb4b7114d")||xml.Contains("<Password")||xml.Contains("<ProductKey"))
+    throw new Exception("Unexpected answer");
+Console.WriteLine("PASS installed Schneegans XML");
+var dir=Directory.CreateTempSubdirectory("nx-installed-");
+var file=Path.Combine(dir.FullName,"input.img");
+var dest=Path.Combine(dir.FullName,"output.img");
+var data=new byte[1048576];
+data[510]=85;data[511]=170;data[^1]=0x7b;
+File.WriteAllBytes(file,data);
+Task Copy(CancellationToken token)=> (Task)Method("RufusProbe","CopyImage").Invoke(null,[file,dest,null,token])!;
+Task Inspect()=> (Task)Method("RufusProbe","Inspect").Invoke(null,[file,CancellationToken.None])!;
+var result=Inspect();
+await result;
+var record=result.GetType().GetProperty("Result")!.GetValue(result)!;
+var hashes=(string[])record.GetType().GetProperty("Digests")!.GetValue(record)!;
+if(hashes.Length!=4||hashes[2]!=Convert.ToHexStringLower(SHA256.HashData(data)))throw new Exception("Reader");
+try {await Copy(new CancellationToken(true));throw new Exception("Cancellation");}
+catch(OperationCanceledException) {}
+if(File.Exists(dest))throw new Exception("Output after cancel");
+await Copy(default);
+try {await Copy(default);throw new Exception("Overwrite");}
+catch(IOException) {}
+if(!File.ReadAllBytes(dest).SequenceEqual(data)||dir.GetFiles("*.partial").Length!=0)throw new Exception("WriteDrive");
+Console.WriteLine("PASS installed Nexus.dll native IMG analysis, original WriteDrive, readback, cancellation and replay refusal");
+var locale=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Nexus Engines","Rufus-4.16.2445","embedded.loc");
+var original=File.ReadAllBytes(locale);
+try {
+    foreach(bool missing in new[]{true,false})
+    {
+        if(missing)File.Delete(locale);else File.WriteAllBytes(locale,[0]);
+        try {await Inspect();throw new Exception("Unverified resource accepted");}
+        catch(InvalidDataException) {}
+    }
+} finally {File.WriteAllBytes(locale,original);}
+Console.WriteLine("PASS absent and modified Rufus resources refused");

@@ -80,8 +80,10 @@ jobs:
           $json
           $audit = $json | ConvertFrom-Json
           if (!$audit.projects -or $audit.logs -or ($json -match '"vulnerabilities"')) { throw 'Falha na auditoria NuGet ou vulnerabilidade encontrada.' }
+      - name: Build separate pinned Rufus component on this disposable runner only
+        run: ./packaging/wpf-engine.ps1
       - name: Publish self-contained WPF app
-        run: dotnet publish src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -warnaserror -o artifacts/wpf-win-x64
+        run: dotnet publish src/Nexus.Wpf/Nexus.Wpf.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -p:RufusSHA=$env:RUFUS_SHA -p:RufusLoc=$env:RUFUS_LOC -warnaserror -o artifacts/wpf-win-x64
       - name: Verify distribution, collect licenses and create ZIP
         shell: pwsh
         run: ./packaging/wpf-package.ps1

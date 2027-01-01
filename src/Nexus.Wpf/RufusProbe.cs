@@ -1,4 +1,3 @@
-#if RUFUS_LAB
 using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -25,10 +24,88 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         return Parse(await Exchange(kind,path,cancel),kind=='I');
     }
 
-    static async Task<string> Exchange(char kind,string? path,CancellationToken cancel,long size=0,int sector=0)
+    internal const string Version="4.16.2445";
+    private static readonly SemaphoreSlim Exclusive=new(1,1);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll",SetLastError=true)]
+    static extern bool DuplicateHandle(nint sourceProcess,Microsoft.Win32.SafeHandles.SafeFileHandle source,
+        nint targetProcess,out nint copy,uint access,bool inherit,uint options);
+    static FileStream Pin(string file,string name)
     {
-        var start=new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"Nexus.RufusLab.exe")){
-            WorkingDirectory=AppContext.BaseDirectory,CreateNoWindow=true,UseShellExecute=false,
+        string? expected=typeof(RufusProbe).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute),false)
+            .Cast<System.Reflection.AssemblyMetadataAttribute>().SingleOrDefault(x=>x.Key==name)?.Value;
+        if(expected?.Length!=64||!File.Exists(file))
+            throw new InvalidDataException($"Rufus {Version} indisponível. É necessária a instalação separada do componente verificado desta compilação.");
+        for(FileSystemInfo? f=new FileInfo(file);f!=null;f=f is FileInfo fi?fi.Directory:((DirectoryInfo)f).Parent)
+            if(f.Attributes.HasFlag(FileAttributes.ReparsePoint))throw new IOException("Link no caminho do componente.");
+        var locked=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read);
+        try
+        {
+            if(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(locked))!=expected)
+                throw new InvalidDataException("Componente Rufus incompatível ou alterado.");
+            return locked;
+        }
+        catch {locked.Dispose();throw;}
+    }
+    internal static async Task CopyImage(string input,string output,IProgress<double>? progress,CancellationToken ct)
+    {
+        input=Path.GetFullPath(input);
+        output=Path.GetFullPath(output);
+        foreach(var file in new[]{input,output})
+        {
+            if(!Regex.IsMatch(file,@"^[A-Za-z]:\\[^:]+\.[iI][mM][gG]\z")||new DriveInfo(file[..3]).DriveType!=DriveType.Fixed)
+                throw new InvalidDataException("Use dois arquivos IMG em disco fixo.");
+            for(var dir=new FileInfo(file).Directory;dir!=null;dir=dir.Parent)
+                if(dir.Attributes.HasFlag(FileAttributes.ReparsePoint))throw new IOException("Pasta vinculada.");
+        }
+        if(File.Exists(output)||Directory.Exists(output)||File.GetAttributes(input).HasFlag(FileAttributes.ReparsePoint))
+            throw new IOException("Escolha uma origem sem links e um destino novo.");
+        using var source=new FileStream(input,FileMode.Open,FileAccess.Read,FileShare.Read);
+        long length=source.Length;
+        if(length<512||length%512!=0||length>new DriveInfo(output[..3]).AvailableFreeSpace-67108864)
+            throw new IOException("Tamanho inválido ou espaço insuficiente para a cópia DD.");
+        ct.ThrowIfCancellationRequested();
+        string temp=Path.Combine(Path.GetDirectoryName(output)!,Guid.NewGuid().ToString("N")+".partial");
+        bool created=false;
+        try
+        {
+            using(var target=new FileStream(temp,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None))
+            {
+                created=true;
+                await Exchange('J',input,ct,target:target,progress:progress,total:length);
+                target.Position=0;
+                byte[] actual=await System.Security.Cryptography.SHA256.HashDataAsync(target,ct);
+                byte[] expected=await System.Security.Cryptography.SHA256.HashDataAsync(source,ct);
+                if(target.Length!=length||!actual.SequenceEqual(expected))
+                    throw new IOException("Falha de releitura DD.");
+            }
+            ct.ThrowIfCancellationRequested();
+            File.Move(temp,output,false);
+            created=false;
+            progress?.Report(100);
+        }
+        finally {if(created)File.Delete(temp);}
+    }
+
+    static async Task<string> Exchange(char kind,string? path,CancellationToken cancel,long size=0,int sector=0,
+        FileStream? target=null,IProgress<double>? progress=null,long total=0)
+    {
+        await Exclusive.WaitAsync(cancel);
+        try {return await Execute(kind,path,cancel,size,sector,target,progress,total);}
+        finally {Exclusive.Release();}
+    }
+    static async Task<string> Execute(char kind,string? path,CancellationToken cancel,long size,int sector,
+        FileStream? target,IProgress<double>? progress,long total)
+    {
+#if RUFUS_LAB
+        string folder=AppContext.BaseDirectory,exe=Path.Combine(folder,"Nexus.RufusLab.exe");
+#else
+        string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Nexus Engines","Rufus-"+Version);
+        string exe=Path.Combine(folder,"Nexus.Rufus.exe");
+        using var engine=Pin(exe,"RufusSHA256");
+        using var resources=Pin(Path.Combine(folder,"embedded.loc"),"RufusLocaleSHA256");
+#endif
+        var start=new ProcessStartInfo(exe){
+            WorkingDirectory=folder,CreateNoWindow=true,UseShellExecute=false,
             RedirectStandardInput=true,RedirectStandardOutput=true
         };
         if(kind=='G')
@@ -44,7 +121,22 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         try
         {
             child.StandardInput.BaseStream.WriteByte((byte)kind);
-            child.StandardInput.Close();
+            if(target!=null)
+            {
+                byte[] ready=new byte[1];
+                await child.StandardOutput.BaseStream.ReadExactlyAsync(ready,limit.Token);
+                if(ready[0]!='!'||!DuplicateHandle(-1,target.SafeFileHandle,child.Handle,out var copy,0,false,2))
+                    throw new IOException("Falha ao autorizar o arquivo temporário.");
+                child.StandardInput.BaseStream.Write(BitConverter.GetBytes(copy.ToInt64()));
+                child.StandardInput.Close();
+                while(!child.HasExited)
+                {
+                    progress?.Report(Math.Min(98,98d*RandomAccess.GetLength(target.SafeFileHandle)/total));
+                    await Task.WhenAny(child.WaitForExitAsync(limit.Token),Task.Delay(200,limit.Token));
+                    limit.Token.ThrowIfCancellationRequested();
+                }
+            }
+            else child.StandardInput.Close();
             var bytes=new byte[1025];
             int n=await child.StandardOutput.BaseStream.ReadAtLeastAsync(bytes,bytes.Length,false,limit.Token);
             if(n==bytes.Length)throw new InvalidDataException("Resposta muito longa.");
@@ -55,7 +147,10 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
             if(child.ExitCode!=0)throw new IOException($"Leitura Rufus falhou (código {child.ExitCode}).");
             return System.Text.Encoding.ASCII.GetString(bytes,0,n);
         }
-        finally { if(!child.HasExited)child.Kill(); }
+        finally {
+            if(!child.HasExited){child.Kill();await child.WaitForExitAsync();}
+            Trace.WriteLine($"Rufus {Version} · {kind} · código {child.ExitCode}");
+        }
     }
     internal sealed record Scan(long Projected,int Efi,int Links,int Manifest,int Large,bool Panther,
         int Syslinux,bool GrubVersion,bool Bootmgr,int WindowsImages,bool Ntfs,bool Casper,bool LongNames,bool HybridMarker)
@@ -173,4 +268,3 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
 
     }
 }
-#endif

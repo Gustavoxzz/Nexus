@@ -56,6 +56,10 @@ function Verify-Install($version) {
 if (Test-Path $root) { throw 'Destino já existe' }
 Invoke-Setup $setup clean
 Verify-Install '1.4.0'
+if ($env:RUFUS_SHA) {
+    dotnet run --file "$PSScriptRoot/wpf-installed-engine.cs" -c Release
+    if ($LASTEXITCODE) {throw 'Installed engines failed'}
+}
 foreach ($file in Get-ChildItem artifacts/wpf-win-x64 -Recurse -File) {
     $rel = [IO.Path]::GetRelativePath((Resolve-Path artifacts/wpf-win-x64).Path,$file.FullName)
     if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath (Join-Path $root $rel)).Hash) { throw "Arquivo divergente $rel" }
@@ -82,6 +86,10 @@ Set-Content -LiteralPath $historyTest -Value 'preserve'
 $historyHash = (Get-FileHash $historyTest).Hash
 Invoke-Setup $setup upgrade
 Verify-Install '1.4.0'
+if ($env:RUFUS_SHA) {
+    dotnet run --file "$PSScriptRoot/wpf-installed-engine.cs" -c Release
+    if ($LASTEXITCODE) {throw 'Installed engines failed'}
+}
 if ((Get-FileHash "$root\Nexus.dll").Hash -ne (Get-FileHash artifacts/wpf-win-x64/Nexus.dll).Hash) { throw 'Atualização incompleta' }
 Start-Sleep 12
 $p = Get-Process Nexus -ErrorAction Stop

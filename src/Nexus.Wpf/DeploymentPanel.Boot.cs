@@ -100,7 +100,6 @@ public partial class DeploymentPanel
     }
     async void LoadFamilies(object sender,RoutedEventArgs e)
     {
-#if RUFUS_LAB
         if(Families.ItemsSource!=null||!Families.IsEnabled)return;
         Families.IsEnabled=false;
         try
@@ -111,22 +110,16 @@ public partial class DeploymentPanel
         }
         catch(Exception ex){FamilyInfo.Text=ex.Message;}
         finally{Families.IsEnabled=true;}
-#else
-        await Task.CompletedTask;
-#endif
     }
     void FamilyChanged(object sender,SelectionChangedEventArgs e)
     {
-#if RUFUS_LAB
         ClusterPlans.ItemsSource=null;
         if(Families.SelectedItem is RufusProbe.Family f)
             FamilyInfo.Text=$"{f.Schemes} · {f.Firmware}\n{f.Formats}";
-#endif
     }
 
     async void LoadClusters(object sender,RoutedEventArgs e)
     {
-#if RUFUS_LAB
         ClusterPlans.ItemsSource=null;
         if(Targets.SelectedItem is not UsbTarget usb||usb.Block(int.MaxValue)!=null||
            Families.SelectedItem is not RufusProbe.Family family)
@@ -148,13 +141,32 @@ public partial class DeploymentPanel
             FamilyInfo.Text=$"{family.Schemes} · {family.Firmware} · setor {usb.LogicalSectorSize} B · "+(rows.Length==0?"sem opção compatível":"somente simulação de geometria");
         }
         catch(Exception ex){FamilyInfo.Text=ex.Message;}
-#else
-        await Task.CompletedTask;
-#endif
+    }
+    async void NativeCopy(object sender,RoutedEventArgs e)
+    {
+        if(Running||refreshing)return;
+        var from=new Microsoft.Win32.OpenFileDialog{Filter="Imagem bruta|*.img"};
+        var to=new Microsoft.Win32.SaveFileDialog{Filter="Novo arquivo IMG|*.img",DefaultExt=".img"};
+        if(from.ShowDialog()!=true||to.ShowDialog()!=true)return;
+        if(MessageBox.Show($"Copiar {from.FileName} para {to.FileName} em modo DD? O conteúdo será preservado sem incluir XML ou substituir arquivos.",
+            "Nexus · Rufus",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+        using var stop=new CancellationTokenSource();
+        mediaStop=stop;
+        LockMedia(true);
+        ResetPlan();
+        TransferBar.Value=0;
+        TransferBar.IsIndeterminate=false;
+        TransferLabel.Text="Cópia DD e conferência SHA-256…";
+        try {
+            await RufusProbe.CopyImage(from.FileName,to.FileName,new Progress<double>(x=>TransferBar.Value=x),stop.Token);
+            TransferLabel.Text="Arquivo criado e SHA-256 conferido. Inicialização não verificada.";
+        }
+        catch(OperationCanceledException){TransferLabel.Text="Cópia cancelada ou tempo esgotado.";}
+        catch(Exception ex){TransferLabel.Text=ex.Message;}
+        finally {mediaStop=null;LockMedia(false);}
     }
     async void NativeRead(object sender,RoutedEventArgs e)
     {
-#if RUFUS_LAB
         if(Running||refreshing)return;
         var dialog=new Microsoft.Win32.OpenFileDialog {Filter="Imagens locais|*.iso;*.img;*.gz;*.zip;*.xz;*.bz2;*.lzma;*.zst;*.Z;*.vtsi"};
         if(dialog.ShowDialog()!=true)return;
@@ -177,9 +189,6 @@ public partial class DeploymentPanel
         catch(OperationCanceledException){TransferLabel.Text="Leitura cancelada ou tempo esgotado.";}
         catch(Exception ex){TransferLabel.Text=ex.Message;}
         finally{mediaStop=null;LockMedia(false);TransferBar.IsIndeterminate=false;}
-#else
-        await Task.CompletedTask;
-#endif
     }
     void OfficialIso(object sender,RoutedEventArgs e)=>Run(()=>Process.Start(
         new ProcessStartInfo("https://www.microsoft.com/software-download/windows11"){UseShellExecute=true}));
