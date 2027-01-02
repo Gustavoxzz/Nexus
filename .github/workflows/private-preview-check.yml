@@ -17,4 +17,11 @@ jobs:
         with: {dotnet-version: '10.0.405'}
       - name: Rehearse the personal build script from the pinned cached trees without distribution
         shell: pwsh
-        run: ./tools/Build-NexusPreview.ps1 -Nexus $PWD.Path -OutputParent "$env:RUNNER_TEMP/nx" -PortableInno
+        working-directory: tools
+        run: |
+          pwsh -NoProfile -File .\Build-NexusPreview.ps1 -PortableInno -OwnerCopy
+          if ($LASTEXITCODE) {throw 'Preview build failed'}
+          $exe='C:\Nexus-Builds\Nexus-Setup-1.4.0-preview-x64.exe'
+          $item=Get-Item -LiteralPath $exe
+          if ((Get-FileHash $exe).Hash -ne ((Get-Content "$exe.sha256" -Raw) -split '\s+')[0]) {throw 'Hash mismatch'}
+          Write-Host "Verified $($item.Name) | $((Get-AuthenticodeSignature $exe).Status) | $($item.VersionInfo.ProductVersion)"

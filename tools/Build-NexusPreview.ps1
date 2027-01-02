@@ -6,6 +6,7 @@ param(
     [string]$UpstreamRoot='C:\Nexus-Upstream',
     [string]$OutputParent=(Join-Path $env:LOCALAPPDATA 'NexusBuilds'),
     [string]$InnoDirectory,
+    [switch]$OwnerCopy,
     [switch]$PortableInno
 )
 $ErrorActionPreference='Stop'
@@ -19,6 +20,16 @@ $revision='e0b2030307de477143ed77e5ecf4434feb127e69'
 $repoUrl='https://github.com/Gustavoxzz/Nexus.git'
 $parent=[IO.Path]::GetFullPath($OutputParent)
 if ($parent -notmatch '^[A-Za-z]:\\' -or [IO.DriveInfo]::new($parent.Substring(0,3)).DriveType -ne 'Fixed') {throw 'Use a local build folder'}
+$base='Nexus-Setup-1.4.0-preview-x64'
+if ($OwnerCopy) {
+    $folder='C:\Nexus-Builds'
+    $null=[IO.Directory]::CreateDirectory($folder)
+    if ((Get-Item -LiteralPath $folder -Force).Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)) {throw 'Linked output folder'}
+    $dest=Join-Path $folder "$base.exe"
+    foreach ($f in $dest,"$dest.sha256") {
+        if (Test-Path -LiteralPath $f) {throw "Preserve existing file before rebuilding: $f"}
+    }
+}
 $root=(New-Item -ItemType Directory -Path (Join-Path $parent ('preview-'+[guid]::NewGuid().ToString('N').Substring(0,10)))).FullName
 Write-Host "Private build folder $root"
 $work=Join-Path $root 'src'
@@ -87,8 +98,7 @@ try {
     Assert-Succeeded 'SBOM'
     & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /out:artifacts\InstallGuard.exe packaging\wpf-guard.cs
     Assert-Succeeded 'InstallGuard'
-    $base='Nexus-Setup-1.4.0-preview-x64'
-    & $iscc /Qp "/F$base" packaging/wpf-setup.iss
+    & $iscc /Qp '/DProductVersion=1.4.0-preview' "/F$base" packaging/wpf-setup.iss
     Assert-Succeeded 'Inno Setup'
     $installer=Join-Path $out "$base.exe"
     [IO.File]::Copy((Resolve-Path "artifacts/setup/$base.exe").Path,$installer,$false)
@@ -97,6 +107,14 @@ try {
     Copy-Item artifacts/wpf-win-x64/licenses/sbom.cdx.json $out
     [ordered]@{distribution='HOLD';nexus=$revision;rufus=$pins.Rufus.commit;schneegans=$pins.Schneegans.commit;dotnet=$sdk;installer=$sha;engine=$exeHash;locale=$locHash;signature=[string](Get-AuthenticodeSignature $installer).Status} |
         ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $out 'build.json')
+    if ($OwnerCopy) {
+        [IO.File]::Copy($installer,$dest,$false)
+        [IO.File]::Copy("$installer.sha256","$dest.sha256",$false)
+        $actual=(Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash
+        if ($actual -ne $sha -or (Get-Content -LiteralPath "$dest.sha256" -Raw).Trim() -cne "$sha  $base.exe") {throw 'Owner copy mismatch'}
+        Write-Host "Verified private copy $dest | $((Get-Item -LiteralPath $dest).Length) bytes | SHA256 $sha"
+        Write-Host "Separate native component and build.json: $out"
+    }
     Write-Host "PRIVATE ONLY | $installer | SHA256 $sha"
 } finally {
     Pop-Location
