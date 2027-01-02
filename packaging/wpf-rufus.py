@@ -37,7 +37,10 @@ int NexusFileCopy(const char *source,HANDLE destination) {
 
 # Keep the test-only commands absent. A distinct operation can extract only the
 # exact build input. Run the original two passes, then insert without replacement.
-import hashlib, os
+import hashlib, os, sys
+if sys.argv[1:]==["--no-extraction"]:
+    sys.exit(0)
+if sys.argv[1:]:raise ValueError("Unexpected build options")
 source=Path(os.environ["NEXUS_MEDIA_ISO"])
 if not 0 < source.stat().st_size < 16*1024*1024: raise ValueError("ISO size")
 digest=hashlib.sha256(source.read_bytes()).hexdigest()

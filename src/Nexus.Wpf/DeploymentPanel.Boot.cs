@@ -207,16 +207,20 @@ public partial class DeploymentPanel
         LockMedia(true);
         ResetPlan();
         TransferBar.IsIndeterminate=true;
-        TransferLabel.Text="Rufus · lendo em modo isolado…";
+        var digest=Expected.Text.Trim();
+        bool windows=digest.Length!=0&&Path.GetExtension(dialog.FileName).Equals(".iso",StringComparison.OrdinalIgnoreCase);
+        TransferLabel.Text=windows?"Conferindo SHA-256 antes da leitura Rufus…":"Rufus · lendo em modo isolado…";
         try
         {
-            var result=await RufusProbe.Inspect(dialog.FileName,stop.Token);
+            var result=windows?await RufusProbe.InspectWindows(dialog.FileName,digest,stop.Token):
+                await RufusProbe.Inspect(dialog.FileName,stop.Token);
             PlanText.Text=Path.GetFileName(dialog.FileName)+"\n"+string.Join("\n",new[]{"MD5","SHA-1","SHA-256","SHA-512"}.Zip(result.Digests,(k,v)=>k+"  "+v))+
                 "\nArquivos reconhecidos · "+string.Join(", ",result.Entries.Keys)+
                 (result.Report==null?"":"\n"+result.Report)+
                 (result.Marker is bool m?"\nMarcador no setor de 512 bytes · "+(m?"presente":"ausente"):"")+
                 (result.HasAnswer?"\nResposta já presente. Integração bloqueada para evitar conflito.":"");
-            TransferLabel.Text="Inspeção concluída. Os hashes não comprovam autenticidade ou boot.";
+            TransferLabel.Text=windows?"SHA-256 informado confere. EFI x64, BOOTMGR e imagem Windows detectados. Apenas leitura, sem validação de assinatura.":
+                "Inspeção concluída. Os hashes não comprovam autenticidade ou boot.";
         }
         catch(OperationCanceledException){TransferLabel.Text="Leitura cancelada ou tempo esgotado.";}
         catch(Exception ex){TransferLabel.Text=ex.Message;}

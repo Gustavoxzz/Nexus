@@ -31,6 +31,26 @@ public class VirtualMediaTests
     }
 
     [Fact]
+    public void WindowsPreflightRequiresIndependentHashWindowsPayloadAndCleanAnswerPaths()
+    {
+        var hash=new string('a',64);
+        var scan=new RufusProbe.Scan(5000000000,1,0,0,1,false,0,false,true,1,true,false,false,false);
+        var result=new RufusProbe(["","",hash,""],new(){["bootmgr"]=hash,["efi"]=hash},null){Report=scan};
+        result.CheckWindows(hash.ToUpperInvariant());
+        Assert.Throws<InvalidDataException>(()=>result.CheckWindows(new string('b',64)));
+        foreach(var bad in new[]{scan with{Links=1},scan with{Panther=true},scan with{WindowsImages=0},scan with{Bootmgr=false}})
+            Assert.Throws<InvalidDataException>(()=>(result with{Report=bad}).CheckWindows(hash));
+        foreach(var key in new[]{"answer","unattend","sources_auto","sources_unattend"})
+        {
+            result.Entries[key]=hash;
+            Assert.Throws<InvalidDataException>(()=>result.CheckWindows(hash));
+            result.Entries.Remove(key);
+        }
+        result.Entries.Remove("efi");
+        Assert.Throws<InvalidDataException>(()=>result.CheckWindows(hash));
+    }
+
+    [Fact]
     public void RequireSpaceAndCompleteOrdinaryTree()
     {
         Assert.Throws<IOException>(()=>VirtualMedia.Capacity(1,2048));

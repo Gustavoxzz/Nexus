@@ -7,6 +7,7 @@
     <AssemblyMetadata Include="MediaWIM" Value="$(MediaWIM)" />
   </ItemGroup>
   <PropertyGroup>
+    <DefineConstants Condition="'$(PrivatePreview)' == 'true'">$(DefineConstants);PRIVATE_PREVIEW</DefineConstants>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <DefineConstants Condition="'$(RufusLab)' == 'true'">$(DefineConstants);RUFUS_LAB</DefineConstants>

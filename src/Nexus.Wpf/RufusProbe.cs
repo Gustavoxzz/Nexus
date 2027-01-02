@@ -6,7 +6,11 @@ namespace ResetExplode;
 
 internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> Entries,bool? Marker)
 {
-    internal static async Task<RufusProbe> Inspect(string file,CancellationToken cancel)
+    internal static Task<RufusProbe> Inspect(string file,CancellationToken cancel)=>Read(file,cancel,null);
+    internal static Task<RufusProbe> InspectWindows(string file,string microsoftHash,CancellationToken cancel)=>
+        Read(file,cancel,microsoftHash??"");
+
+    static async Task<RufusProbe> Read(string file,CancellationToken cancel,string? expected)
     {
         cancel.ThrowIfCancellationRequested();
         var path=Path.GetFullPath(file);
@@ -21,7 +25,17 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
         for(FileSystemInfo? f=new FileInfo(path);f!=null;f=f is FileInfo fi?fi.Directory:((DirectoryInfo)f).Parent)
             if(f.Attributes.HasFlag(FileAttributes.ReparsePoint))throw new IOException("Links não são aceitos.");
         using var locked=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);
-        return Parse(await Exchange(kind,path,cancel),kind=='I');
+        if(expected!=null)
+        {
+            if(kind!='I'||expected.Length!=64||!expected.All(char.IsAsciiHexDigit))
+                throw new InvalidDataException("Selecione uma ISO e informe o SHA-256 de 64 dígitos publicado pela Microsoft.");
+            var actual=await System.Security.Cryptography.SHA256.HashDataAsync(locked,cancel);
+            if(!Convert.ToHexString(actual).Equals(expected,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("O SHA-256 não corresponde. A imagem não foi entregue ao Rufus.");
+        }
+        var result=Parse(await Exchange(kind,path,cancel),kind=='I');
+        if(expected!=null)result.CheckWindows(expected);
+        return result;
     }
 
     internal const string Version="4.16.2445";
@@ -99,7 +113,12 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
 #if RUFUS_LAB
         string folder=AppContext.BaseDirectory,exe=Path.Combine(folder,"Nexus.RufusLab.exe");
 #else
-        string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Nexus Engines","Rufus-"+Version);
+#if PRIVATE_PREVIEW
+        var basePath=Environment.SpecialFolder.LocalApplicationData;
+#else
+        var basePath=Environment.SpecialFolder.ProgramFiles;
+#endif
+        string folder=Path.Combine(Environment.GetFolderPath(basePath),"Nexus Engines","Rufus-"+Version);
         string exe=Path.Combine(folder,"Nexus.Rufus.exe");
         using var engine=Pin(exe,"RufusSHA256");
         using var resources=Pin(Path.Combine(folder,"embedded.loc"),"RufusLocaleSHA256");
@@ -284,6 +303,12 @@ internal sealed record RufusProbe(string[] Digests, Dictionary<string,string> En
                 throw new InvalidDataException("Índice de imagem inválido.");
         }
         return new(lines[..4],entries,null){Report=scan};
+    }
+    internal void CheckWindows(string expected)
+    {
+        CheckPlan(expected,null);
+        if(Report is not {Bootmgr:true,WindowsImages:>0}||!Entries.ContainsKey("bootmgr"))
+            throw new InvalidDataException("O Rufus não confirmou BOOTMGR e o contêiner do Windows.");
     }
     internal void CheckPlan(string expected,string? answer)
     {

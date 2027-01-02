@@ -1,5 +1,10 @@
+param([string]$PrivateBuildDirectory)
 # Internal combined WPF build. Never install, upload or use the fixture-enabled helper here.
 $FileEngine=$true
+if ($PrivateBuildDirectory) {
+    if ($env:GITHUB_ACTIONS -or $env:NEXUS_MEDIA_ISO -or $env:NEXUS_MEDIA_SHA) {throw 'Local private build only'}
+    $PrivateBuildDirectory=(Resolve-Path -LiteralPath $PrivateBuildDirectory -ErrorAction Stop).Path
+}
 $ErrorActionPreference='Stop'
 if (!$IsWindows -or ![Environment]::Is64BitProcess) {throw 'Use PowerShell 7 x64 on Windows'}
 $root=(Resolve-Path "$PSScriptRoot/..").Path
@@ -20,7 +25,8 @@ try {
         if ($LASTEXITCODE -or (Select-String src/hash.c -Pattern '^#define NEXUS_(FIXTURE|ANSWER|BOOT)_SHA') -or
             (Select-String src/format.c -Pattern 'NexusLegacyFixture')) {throw 'Unexpected native access'}
         if ($FileEngine) {
-            python "$root/packaging/wpf-rufus.py"
+            if ($PrivateBuildDirectory) {python "$root/packaging/wpf-rufus.py" --no-extraction}
+            else {python "$root/packaging/wpf-rufus.py"}
             if ($LASTEXITCODE) {throw 'Invalid file engine patch'}
         }
         # Keep original tree and a replayable, byte-preserving record of all changes outside the app.
@@ -34,10 +40,12 @@ try {
     & "$vs\MSBuild\Current\Bin\amd64\MSBuild.exe" "$work/rufus.sln" /m:2 /v:minimal /p:Platform=x64 /p:Configuration=Release /p:PlatformToolset=$toolset /p:ImportDirectoryBuildProps=false /p:ImportDirectoryBuildTargets=false
     if ($LASTEXITCODE) {throw 'Native reader build failed'}
     if ($FileEngine) {
-        if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') {throw 'Private runner build only'}
-        $engine=New-Item -ItemType Directory (Join-Path $env:ProgramFiles 'Nexus Engines/Rufus-4.16.2445')
+        if (!$PrivateBuildDirectory -and $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {throw 'Private runner build only'}
+        $base=if ($PrivateBuildDirectory) {$PrivateBuildDirectory} else {$env:ProgramFiles}
+        $engine=New-Item -ItemType Directory (Join-Path $base 'Nexus Engines/Rufus-4.16.2445')
         Copy-Item "$work/x64/Release/rufus.exe" "$engine/Nexus.Rufus.exe"
         Copy-Item "$work/res/loc/embedded.loc","$work/LICENSE.txt","$temp/rufus.patch" $engine.FullName
+        if ($PrivateBuildDirectory) {return}
         "RUFUS_SHA=$((Get-FileHash "$engine/Nexus.Rufus.exe").Hash)" >> $env:GITHUB_ENV
         "RUFUS_LOC=$((Get-FileHash "$engine/embedded.loc").Hash)" >> $env:GITHUB_ENV
         return
