@@ -2,7 +2,10 @@ param([string]$PrivateBuildDirectory)
 # Internal combined WPF build. Never install, upload or use the fixture-enabled helper here.
 $FileEngine=$true
 if ($PrivateBuildDirectory) {
-    if ($env:GITHUB_ACTIONS -or $env:NEXUS_MEDIA_ISO -or $env:NEXUS_MEDIA_SHA) {throw 'Local private build only'}
+    if ($env:GITHUB_ACTIONS -and ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:NEXUS_PRIVATE_REHEARSAL -ne 'build-only')) {
+        throw 'Use an isolated hosted build rehearsal'
+    }
+    if ($env:NEXUS_MEDIA_ISO -or $env:NEXUS_MEDIA_SHA) {throw 'Never include runner fixtures in private builds'}
     $PrivateBuildDirectory=(Resolve-Path -LiteralPath $PrivateBuildDirectory -ErrorAction Stop).Path
 }
 $ErrorActionPreference='Stop'
