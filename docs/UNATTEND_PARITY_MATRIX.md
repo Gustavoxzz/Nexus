@@ -11,7 +11,7 @@ A unidade principal é um parâmetro do construtor público de `Configuration` e
 | C · disponibilidade interna | 73/73, 100% das entradas principais | `Configuration` consumida diretamente pela DLL x64 no processo .NET 10. Nenhum filtro da WPF nessa via |
 | D · teste direto | 73/73, 100% dos campos com ao menos uma variação testada | Além disso, 60/60 opções de remoção, 13/13 edições, 7/7 passes, 16/16 pares fase e tipo de script, incluindo uma rejeição esperada. Sem medição de cobertura de linhas, efeitos no Windows ou produto cartesiano de valores |
 | E · instalação real | 0% | Zero famílias homologadas em instalação até o primeiro login |
-| F · cobertura WPF | [Matriz de campos](UNATTEND_PARITY.md) | Cinco preferências e nove remoções adicionadas. As alternativas não são parâmetros independentes do construtor. |
+| F · Integração | Ver matriz do Nexus | O [inventário de 470 campos](UNATTEND_PARITY.md) mede a geração por opção. O exercício dos construtores não certifica configurações aplicadas no Windows. |
 
 ## Leitura da matriz
 

@@ -9,7 +9,7 @@
 | C · disponibilidade | 1/1 aplicativo Win32 operacional, 100% do ponto de entrada | Todas as rotas da compilação original permanecem no processo. Disponibilidade do conjunto de operações depende de hardware, Windows, imagens e downloads. Não há prova de 100% operacional em cada cenário |
 | D · execução por capacidade | 39/220 (17.73%) com ensaio funcional delimitado | Limite inferior de rotas observadas. Testar uma subrotina não homologa a tarefa que a utiliza |
 | E · homologação | 0% das linhas em hardware de destino | Sem boot, formatação física ou instalação |
-| F · exposição nova | 0% | Nenhuma chamada nova pela WPF |
+| F · Integração | Ver matriz do Nexus | A exposição WPF do processo adaptado é medida na [matriz de integração](RUFUS_PARITY.md). A interface Win32 original não é incorporada. |
 
 ## Convenções
 

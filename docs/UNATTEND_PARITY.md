@@ -2,13 +2,13 @@
 
 [Formulário](https://schneegans.de/windows/unattend-generator/) conferido em 29/12/2026, SHA-256 do HTML `29e71e0f328bb492ce52c5f9a18053498be4ec30333a43cf10688155cfa22c78`. O parser identificou 539 elementos input, select ou textarea e os mesmos **470 nomes** da revisão d399385. Mantidos os índices repetidos de usuários, scripts e componentes. Nove elementos sem nome, incluindo controles auxiliares de seleção, não entram na série histórica. O inventário do site não é uma especificação exaustiva do motor. [Listas da coleta anterior](UNATTEND_VALUES.json).
 
-**Implementação da geração por campo** · 390/470 (82,98%). 51 parciais, 8 não iniciados e 21 bloqueados. Base em 17521b7 com 368/470. Restam 80. Em 5fb0f7e eram 382/470. As 34 exclusões anteriores foram reavaliadas e continuam no denominador. Não há campos declarados não aplicáveis.
+**Implementação da geração por campo** · 392/470 (83,40%). 50 parciais, 7 não iniciados e 21 bloqueados. Base em 17521b7 com 368/470. Restam 78. Em e48a331 eram 390/470. Em 5fb0f7e eram 382/470. As 34 exclusões anteriores foram reavaliadas e continuam no denominador. Não há campos declarados não aplicáveis.
 
 **Validação de efeito em Windows instalado** · 0/470. Paridade integral comprovada 0%, aplicável 0%. A porcentagem de geração mede cobertura de implementação, sem crédito para resultados parciais. XML indica alcance de teste estrutural ou da família de opções, sujeito ao [resultado do CI](INTEGRATION_140.md), sem alegar teste de todas as combinações. O efeito depende de SKU, build, privilégios, políticas de scripts e OOBE.
 
 [WinPE e cópias sensíveis](DEPLOYMENT.md) · [Teste de catálogo](../tests/Nexus.Wpf.Tests/DeploymentSessionTests.cs) · [Reconstrução](https://github.com/Gustavoxzz/Nexus/actions/runs/52775393891). Os 84 componentes de Component.json produzem 147 pares com sete passes. O teste compara a localização dos elementos com o gerador original nos pares disponíveis e exige recusa de substituições. Um teste separado preserva AutoLogon, UserAccounts, FirstLogonCommands, ProductKey e ImageInstall ao mesclar campos adicionais. O marcador de teste só verifica transporte e arquitetura. Mantêm-se parciais as 30 entradas de componentes e conteúdo da interface.
 
-**Acesso** · Os oito novos vínculos estão na sessão avançada do WPF. O CI testa os scripts gerados por família, sem percorrer individualmente os 470 controles no aplicativo instalado. A cobertura por campo em UI, instalador e laboratório permanece sem medição exaustiva. Nenhum item foi promovido por existir só na tela. Ver [limites da VM](DEPLOYMENT.md).
+**Acesso** · O modo completo de cores está nas opções pesquisáveis. A remoção do Game Assist fica na sessão avançada do WPF. O CI testa os scripts gerados por família, sem percorrer individualmente os 470 controles no aplicativo instalado. A cobertura por campo em UI, instalador e laboratório permanece sem medição exaustiva. Nenhum item foi promovido por existir só na tela. Ver [limites da VM](DEPLOYMENT.md).
 
 ## Como ler
 
@@ -267,7 +267,7 @@
 | Sticky keys | StickyKeysAudibleFeedback | sim / não | desmarcado | Optimizations | E | I | DefaultUser e .DEFAULT do motor e HKCU de compatibilidade no primeiro perfil. | F | XML / VM pendente |
 | Sticky keys | StickyKeysTriState | sim / não | desmarcado | Optimizations | E | I | DefaultUser e .DEFAULT do motor e HKCU de compatibilidade no primeiro perfil. | F | XML / VM pendente |
 | Sticky keys | StickyKeysTwoKeysOff | sim / não | desmarcado | Optimizations | E | I | DefaultUser e .DEFAULT do motor e HKCU de compatibilidade no primeiro perfil. | F | XML / VM pendente |
-| Colors | ColorMode | Default, Custom | Default | Personalization | E | P | Tema por realce ou preferências avulsas. Restrições no tema escuro. | E | XML / VM pendente |
+| Colors | ColorMode | Default, Custom | Default | Personalization | E | I | ExplicitColorModeUsesUpstreamDefaultsAndModifiers · seleção CustomColorMode com realce padrão #0078D4 ou valor explícito. Script original comparado nas quatro combinações de temas. | Engine140Tests | XML / VM pendente |
 | Colors | SystemColorTheme | Dark, Light | Light | Personalization | E | I | Cores #RRGGBB. Tema completo exige realce. Iniciar requer tema de sistema escuro. | E | XML / VM pendente |
 | Colors | AppsColorTheme | Dark, Light | Light | Personalization | E | I | Cores #RRGGBB. Tema completo exige realce. Iniciar requer tema de sistema escuro. | E | XML / VM pendente |
 | Colors | AccentColor | color | #0078D4 | Personalization | E | I | Cores #RRGGBB. Tema completo exige realce. Iniciar requer tema de sistema escuro. | E | XML / VM pendente |
@@ -291,7 +291,7 @@
 | Remove bloatware | RemoveWindowsHello | sim / não | desmarcado | Bloatware | D | I | ExplicitSessionPackagesRespectImage · apenas seleção local na sessão, catálogo por versão. Perfis salvos não autorizam a remoção. | D | XML / VM pendente |
 | Remove bloatware | RemoveFamily | sim / não | desmarcado | Bloatware | D | I | ExplicitSessionPackagesRespectImage · apenas seleção local na sessão, catálogo por versão. Perfis salvos não autorizam a remoção. | D | XML / VM pendente |
 | Remove bloatware | RemoveFeedbackHub | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
-| Remove bloatware | RemoveGameAssist | sim / não | desmarcado | Bloatware | — | A | Bloatware.json restringe Microsoft.Edge.GameAssist a Windows 11 27902.1000. Não ampliar a outras builds sem evidência. | — | pendente |
+| Remove bloatware | RemoveGameAssist | sim / não | desmarcado | Bloatware | D | I | GameAssistIsCatalogBuildOnly · remoção de sessão pelo catálogo só em Windows 11 10.0.27902.1000. Recusa builds vizinhas e Server. Imagem não homologada para boot. | Engine140Tests | XML / VM pendente |
 | Remove bloatware | RemoveGetHelp | sim / não | desmarcado | Bloatware | E | I | Pacote de provisionamento original, AllUsers. Imagem compatível, sem repetição na fila, confirmação na exportação. Risco de perda de dados. | E | XML / VM pendente |
 | Remove bloatware | RemoveHandwriting | sim / não | desmarcado | Bloatware | E | I | OriginalSystemRemoval. Seletor auditado, imagem compatível e confirmação. A remoção pode exigir reinstalação. | E | XML / VM pendente |
 | Remove bloatware | RemoveInternetExplorer | sim / não | desmarcado | Bloatware | E | I | Etapas originais filtradas por AppliesTo e versão de cliente. Recusa sem correspondência, em Server e em caso de conflito conhecido. | E | XML / VM pendente |

@@ -41,7 +41,7 @@
 | R017 | Proteções | Mudança de topologia | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
 | R018 | Proteções | Serialização de operações | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
 | R019 | Proteções | Colisão de arquivos | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
-| R020 | Proteções | Desconexão e cancelamento | drive.c, format.c, process.c | B | B | P | Regras do Nexus para análise. Revalidar em dispositivo real somente após autorização. |
+| R020 | Proteções | Desconexão e cancelamento | drive.c, format.c, process.c | B | B | P | Cancelamento por token durante extração da ISO de teste. Sem validação de troca de dispositivo real. |
 | R021 | Proteções | Desmontagem e bloqueio exclusivo | drive.c, format.c | B | B | X | Escrita desabilitada no serviço e na tela. Sem teste de autorização privilegiada em mídia. |
 | R022 | Proteções | Confirmação destrutiva final | drive.c, format.c | B | B | X | Escrita desabilitada no serviço e na tela. Sem teste de autorização privilegiada em mídia. |
 | R023 | Proteções | Revalidação imediatamente antes da escrita | drive.c, format.c | B | B | X | Escrita desabilitada no serviço e na tela. Sem teste de autorização privilegiada em mídia. |
@@ -49,10 +49,10 @@
 | R025 | Proteções | Escrita direta em unidade física | drive.c, format.c | B | B | X | Escrita desabilitada no serviço e na tela. Sem teste de autorização privilegiada em mídia. |
 | R026 | Leitura | MD5 | hash.c / HashFile | R | L | I | Arquivo local fixo sem links. MD5 e SHA-1 apenas para comparação legada. Ainda sem distribuição. |
 | R027 | Leitura | SHA-1 | hash.c / HashFile | R | L | I | Arquivo local fixo sem links. MD5 e SHA-1 apenas para comparação legada. Ainda sem distribuição. |
-| R028 | Leitura | SHA-256 | hash.c / HashFile | R | L | I | Arquivo local fixo sem links. MD5 e SHA-1 apenas para comparação legada. Ainda sem distribuição. |
+| R028 | Leitura | SHA-256 | hash.c / HashFile | R | L | I | Inspeção Windows com SHA-256 de fonte independente antes da análise. O motor recalcula o hash mantendo a origem aberta. Sem atestado de procedência. |
 | R029 | Leitura | SHA-512 | hash.c / HashFile | R | L | I | Arquivo local fixo sem links. MD5 e SHA-1 apenas para comparação legada. Ainda sem distribuição. |
 | R030 | Leitura | UDF | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
-| R031 | Leitura | ISO9660 e Joliet | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
+| R031 | Leitura | ISO9660 e Joliet | iso.c / ReadISOFileToBuffer | R | L | P | Varredura e extração de Joliet fixado no CI com conferência do manifesto. Leitura geral não autoriza extração. |
 | R032 | Leitura | EFI BOOTX64 | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
 | R033 | Leitura | GRUB | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
 | R034 | Leitura | ISOLINUX | iso.c / ReadISOFileToBuffer | R | L | P | Caminhos predefinidos, duas variantes de caixa. Não constitui análise completa do boot. |
@@ -132,7 +132,7 @@
 | R108 | Modalidade | UEFI:NTFS | rufus.c, dos.c, syslinux.c, format.c | N + R | V + VM | P | OVMF leu a resposta em MBR/NTFS com UEFI:NTFS. Sem Windows Setup. |
 | R109 | Mídia | Windows 10 | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
 | R110 | Mídia | Windows 11 | format.c, wue.c, vhd.c | B | B | P | Planejamento FAT32 para imagens x64 compatíveis. Teste de arquivos e divisão sem validar instalação. |
-| R111 | Mídia | Modo ISO com XML | iso.c / ExtractISO | N + R | V + VM | P | ExtractISO, inclusão exclusiva e SHA-256 conferido no processo e no convidado EFI. ISO de teste. |
+| R111 | Mídia | Modo ISO com XML | iso.c / ExtractISO | N + R | V + VM | P | VirtualMedia, operação K do fork e ExtractISO original. ISO de dados restrita ao runner, XML sem segredos, inclusão exclusiva e verificação de quatro arquivos. Não validado com Windows oficial. |
 | R112 | Mídia | Modo ISO sem XML | iso.c / ExtractISO | B + R | VHD | P | Extração em pasta vazia, sem arquivo de resposta. Segunda tentativa recusada. Sem boot. |
 | R113 | Mídia | Verificação por releitura | iso.c / ExtractISO | B + R | VHD + VM | P | Comparação de SHA-256 para EFI, GRUB, XML e cópia DD. Falta conferir toda a árvore de uma ISO real. |
 | R114 | Mídia | Windows Server | format.c, iso.c, vhd.c | — | — | X | Sem gravação e sem teste de boot. |
@@ -174,12 +174,12 @@
 | R150 | Exportação | Exportar VHD | iso.c, vhd.c | — | — | A | Exige leitura exclusiva e proteção de dados sensíveis. |
 | R151 | Exportação | Exportar VHDX | iso.c, vhd.c | — | — | A | Exige leitura exclusiva e proteção de dados sensíveis. |
 | R152 | Exportação | Salvar imagem comprimida | iso.c, vhd.c | — | — | A | Exige leitura exclusiva e proteção de dados sensíveis. |
-| R153 | Operação | Progresso medido | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
+| R153 | Operação | Progresso medido | ui.c, format.c, stdfn.c | B | B | P | Rufus modificado em iso.c informa bytes confirmados e aguarda reconhecimento do Nexus. Apenas extração virtual. |
 | R154 | Operação | Taxa de transferência | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
 | R155 | Operação | Tempo estimado | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
 | R156 | Operação | Registro de auditoria | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
 | R157 | Operação | Tratamento de erro | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
-| R158 | Operação | Cancelamento | ui.c, format.c, stdfn.c | B | B | P | Planejamento e laboratório de arquivos. Sem telemetria da escrita do motor original. |
+| R158 | Operação | Cancelamento | ui.c, format.c, stdfn.c | B | B | P | Interrupção após primeiro bloco original pelo cliente do runner, encerramento do subprocesso e limpeza da área parcial. Sem USB. |
 | R159 | Ambiente | Tema e idioma | localization.c, darkmode.c, rufus.c | B | — | P | WPF pt-BR e temas do Nexus. Sem replicar a janela Win32. |
 | R160 | Ambiente | Navegação por teclado | localization.c, darkmode.c, rufus.c | B | — | P | WPF pt-BR e temas do Nexus. Sem replicar a janela Win32. |
 | R161 | Ambiente | Configurações da tarefa | localization.c, darkmode.c, rufus.c | B | — | P | WPF pt-BR e temas do Nexus. Sem replicar a janela Win32. |
