@@ -23,7 +23,7 @@ try {
     $part=$disk | Initialize-Disk -PartitionStyle GPT -PassThru | New-Partition -UseMaximumSize -AssignDriveLetter
     $current=Confirm-MediaVhd
     if ($current.Number -ne $part.DiskNumber -or $current.PartitionStyle -ne 'GPT' -or !$part.DriveLetter) {throw 'VHD changed'}
-    $volume=Format-Volume -Partition $part -FileSystem FAT32 -NewFileSystemLabel NXMedia -Confirm:$false
+    $volume=Format-Volume -Partition $part -FileSystem FAT32 -NewFileSystemLabel NXMEDIA -Confirm:$false
     if ($volume.FileSystem -ne 'FAT32' -or !$volume.DriveLetter -or $volume.Size -gt 256MB -or
         (Get-Partition -DriveLetter $volume.DriveLetter).DiskNumber -ne (Confirm-MediaVhd).Number) {throw 'Unexpected volume'}
     $env:NEXUS_MEDIA_VOLUME="$($volume.DriveLetter):\"

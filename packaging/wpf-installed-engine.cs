@@ -49,7 +49,9 @@ Console.WriteLine("PASS absent and modified Rufus resources refused");
 
 var volume=Environment.GetEnvironmentVariable("NEXUS_MEDIA_VOLUME")!;
 var disk=new DriveInfo(volume);
-if(disk.RootDirectory.FullName!=volume||disk.DriveFormat!="FAT32"||disk.VolumeLabel!="NXMedia"||disk.TotalSize>268435456)
+Console.WriteLine($"VHDX {disk.RootDirectory.FullName} {disk.DriveFormat} label={disk.VolumeLabel} bytes={disk.TotalSize}");
+if(!disk.RootDirectory.FullName.Equals(volume,StringComparison.OrdinalIgnoreCase)||disk.DriveFormat!="FAT32"||
+   !disk.VolumeLabel.Equals("NXMEDIA",StringComparison.OrdinalIgnoreCase)||disk.TotalSize>268435456)
     throw new Exception("Isolated volume unavailable");
 // Redirect only this ephemeral test process, after the SDK and DD checks.
 Environment.SetEnvironmentVariable("TMP",volume,EnvironmentVariableTarget.Process);

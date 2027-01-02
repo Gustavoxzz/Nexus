@@ -15,9 +15,9 @@ $compiler = Join-Path $portable 'ISCC.exe'
 Write-Host "::notice title=Inno Setup 6.7.1::Archive $expected, license matched, ISCC SHA256 $((Get-FileHash $compiler).Hash)"
 & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /out:artifacts\InstallGuard.exe packaging\wpf-guard.cs
 if ($LASTEXITCODE) { throw 'InstallGuard' }
-& $compiler /Qp packaging\wpf-setup.iss
+& $compiler /Qp /FNexus-Setup-1.4.0-preview-x64 packaging\wpf-setup.iss
 if ($LASTEXITCODE) { throw 'Inno Setup' }
-$setup = (Resolve-Path artifacts/setup/Nexus-Setup-1.4.0-x64.exe).Path
+$setup = (Resolve-Path artifacts/setup/Nexus-Setup-1.4.0-preview-x64.exe).Path
 Write-Host "Installer signature $((Get-AuthenticodeSignature $setup).Status) / $((Get-Item $setup).Length) bytes"
 $root = 'C:\Nexus'
 $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Nexus.Windows.x64_is1'
@@ -97,7 +97,7 @@ if ($p.HasExited -or $p.MainWindowTitle -ne 'Nexus' -or !$p.Responding -or !$p.C
 Invoke-Setup "$root\unins000.exe" uninstall
 if ((Get-FileHash $historyTest).Hash -ne $historyHash -or (Get-FileHash $settings).Hash -ne $before -or !(Test-Path "$root\unrelated.txt") -or (Test-Path "$root\Nexus.exe") -or (Test-Path $key) -or (Test-Path $desktop) -or (Test-Path $menu)) { throw 'Falha na preservação ou remoção' }
 $hash = (Get-FileHash $setup).Hash.ToLowerInvariant()
-"$hash  Nexus-Setup-1.4.0-x64.exe" | Set-Content -Encoding ascii "$setup.sha256"
+"$hash  Nexus-Setup-1.4.0-preview-x64.exe" | Set-Content -Encoding ascii "$setup.sha256"
 Write-Host "SHA256 $hash"
 Write-Host "::notice title=Internal Inno x64::$hash $((Get-Item $setup).Length) bytes $((Get-AuthenticodeSignature $setup).Status)"
 "Windows x64 · instalação, ACL, atalhos, navegação, atualização com instalador oficial 1.3.0, reabertura, desinstalação e preservação OK. SHA256 $hash" >> $env:GITHUB_STEP_SUMMARY
