@@ -1,5 +1,7 @@
 # Nexus 1.4.0 • auditoria técnica P0
 
+O [ensaio de reconstrução](https://github.com/Gustavoxzz/Nexus/actions/runs/53167055791) de d2e2312 incluiu 663 arquivos de texto do Rufus e listou 177 exclusões desse submódulo. O arquivo interno completo teve 2.018 entradas incluídas e 206 exclusões. A reprodução desse conjunto não supre as exclusões nem autoriza o fornecimento de binários. O [script privado](PREVIEW_140.md) mantém executável nativo e localização fora do Inno.
+
 ## Complemento da integração instalada
 
 O conjunto de terceiros do EXE permanece separado do executável nativo. [Procedência e modificações](INTEGRATION_140.md) e [licenças por origem](UPSTREAM_LICENSES.md). O novo adaptador do componente externo é GPL-3.0-or-later. A montagem transitória no runner retém árvore, patch e licença. A exclusão desse executável do instalador não resolve as obrigações de uma distribuição conjunta. O SBOM é de referência, sem atestado de completude da futura distribuição. Os sete itens em [blockers.json](../compliance/blockers.json) continuam impeditivos, inclusive titularidade, usb.ids, módulos, componentes de boot e acesso às fontes. Não foi aplicada licença geral nem concedida autorização de redistribuição.

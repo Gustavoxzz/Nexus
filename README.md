@@ -1,5 +1,7 @@
 > **Nexus 1.4.0 em desenvolvimento.** Redistribuição suspensa para [auditoria](docs/COMPLIANCE-AUDIT.md). Consulte as [condições de licenciamento](docs/LICENSING.md).
 
+[Compilação privada do preview x64 e roteiro de homologação](docs/PREVIEW_140.md) · sem distribuição de binários.
+
 <div align="center">
 
 # N E X U S

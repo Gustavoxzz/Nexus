@@ -2,6 +2,10 @@
 
 ## 1.4.0 — Em desenvolvimento, sem release
 
+- Boot Creator compara o SHA-256 fornecido antes de analisar uma ISO Windows x64. A extração continua restrita ao ensaio instalado com imagem conhecida e VHDX descartável. Progresso por blocos e cancelamento durante extração.
+- Schneegans ganhou o modo completo de cores e a opção de remoção Game Assist para a revisão específica do catálogo.
+- [Compilação privada](docs/PREVIEW_140.md) do instalador experimental com fontes fixadas e hashes por compilação. O motor nativo fica separado.
+
 - Integração interna de Rufus por processo separado com hashes fixados, inspeção e cópia DD de IMG para arquivo novo. A gravação física permanece bloqueada.
 - Sessão Schneegans com layout GPT, MBR ou automático para disco vazio no QEMU e duas remoções por versão, sem alterar a autorização de perfis salvos.
 - Windows Deployment passou a usar as 13 edições visíveis do catálogo original, com opções de firmware, chave de instalação, ativação e primeiro acesso administrativo controlado. Chaves e senhas exigem cuidados mesmo após a limpeza da VM. O fuso pode ser definido com idioma interativo. O editor preserva comandos ordenados ao incluir campos complementares permitidos.

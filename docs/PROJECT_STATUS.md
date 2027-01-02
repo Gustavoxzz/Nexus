@@ -1,5 +1,29 @@
 # Nexus 1.4.0 • conformidade e integração
 
+## Preview privado e montagem em VHDX · 02/01/2027
+
+**Publicação bloqueada.** Retomada das duas branches em `d2e2312cc9615a1af3535b3f4a31976100e1e5ad`, posterior a e48a331. Produto fixado em `e0b2030307de477143ed77e5ecf4434feb127e69`, script em `5bdc5913bc1a867f789b4243b011f290a0700a39`. Compare os HEADs de `compliance/gplv3-p0` e `checkpoint/legal-140` antes de continuar. Não reverter a árvore ao commit do produto. [v1.3.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.3.0) permanece Latest.
+
+### Execução e limites
+
+- [Falha recuperada](https://github.com/Gustavoxzz/Nexus/actions/runs/53166927105). O Rufus trata bootx64.efi com menos de 256 bytes como possível link quebrado e pode descartá-lo. cbe59ad usa 1.120 bytes sintéticos. O teste parou depois em “Isolated volume unavailable”. a4298dd normaliza o rótulo FAT32 e aceita diferenças de caixa no caminho da unidade, mantendo a identificação pelo arquivo virtual.
+- Rufus 4.16.2445 em `bed2c33669048a432c7135441d8cbcae72fd315f`. O [processo separado](INTEGRATION_140.md) verifica executável e localização por SHA-256. O preview privado permite inspeção e cópia DD somente para novo arquivo com releitura. a7de588 acrescenta pré-análise de ISO x64 com SHA-256 informado antes de chamar o motor. Não autentica a assinatura da Microsoft. Sem extração arbitrária, acesso físico ou gravação USB.
+- [Matriz Rufus](RUFUS_PARITY.md). 5/161 completos em laboratório (3,11%), 104 parciais, 13 ausentes, 39 bloqueados. Nenhum item homologado em produção. O EXE nativo não integra o instalador.
+- Schneegans em `cd033fc466bf3ba68c0799eda70796cbb4b7114d`. [Matriz XML](UNATTEND_PARITY.md) de 390 para 392/470 (83,40%) com modo completo de cores e remoção Game Assist limitada ao build 10.0.27902.1000. Faltam 50 parciais, 7 ausentes e 21 bloqueados. Não há equivalência comprovada no Windows instalado.
+- [Regressão Windows](https://github.com/Gustavoxzz/Nexus/actions/runs/53252302396) em a7de588 com 483 aprovados, zero falhas ou saltos. 260 verificações diretas do Schneegans, contadas separadamente. e0b2030 ajustou apenas o script de preparação do componente privado. O ensaio local direcionado teve 178 aprovações e não substitui a execução Windows.
+- [Compilação privada](https://github.com/Gustavoxzz/Nexus/actions/runs/53252516785) gerou Nexus-Setup-1.4.0-preview-x64.exe e conferiu 431 arquivos de publicação. SHA-256 desse exemplar efêmero sem assinatura `786834c41417666a6fbbc290e7d45692577aadd0b1468317b3428887c5ae3e84`. Sem upload. [Guia e roteiro](PREVIEW_140.md) para obter o hash da própria compilação. A receita pessoal usa pasta por usuário, diferente do provisionamento do CI.
+- [Verificação P0](https://github.com/Gustavoxzz/Nexus/actions/runs/53252516557) e [fontes internas](https://github.com/Gustavoxzz/Nexus/actions/runs/53167055791). A reprodução em d2e2312 gerou SHA-256 `729ad70c013c03d2feaef3b311e79b2faaaf07117c34be7ab8be0fe2b32631b5`. Não representa o pacote final. Os [sete bloqueios](../compliance/blockers.json) permanecem. Não aplicar GPL global nem publicar.
+
+### Evidência instalada
+
+[Windows x64](https://github.com/Gustavoxzz/Nexus/actions/runs/53252361868/job/164912430993) em e0b2030 aprovado. Instalação limpa e atualização de 1.3.0 verificaram 431 arquivos e 150 avisos/metadados em cada passagem. Navegação e desinstalação passaram. O instalador desse ensaio tem 61.174.823 bytes, sem assinatura, SHA-256 `5e005123e9fbaccac548de631bdc4660298cc1049984dfc7f2cd1e437e017803`. É uma variante com imagem de ensaio fixada, distinta do preview privado.
+
+Em ambas as passagens a DLL instalada gerou a resposta pelo Schneegans, validou IMG/DD, rejeitou localização ausente ou adulterada, cancelou durante a extração após escrita confirmada pelo Rufus e comprovou limpeza do estágio. A nova extração com ExtractISO e inserção sem sobrescrita passou pela releitura de EFI, GRUB, WIM e XML em VHDX GPT FAT32. Isso confirma a correção do teste bootx64.efi, sem certificar o arquivo sintético como inicializável. A chamada usou a DLL instalada, sem ensaio de cada clique. [Motores fixados e firmware](https://github.com/Gustavoxzz/Nexus/actions/runs/53252302333) aprovados com saídas 85, 87 e 87.
+
+### Próxima ação
+
+Obter ISO legítima x64 e o digest específico da Microsoft para testar a inspeção somente leitura na VM. A execução atual não dispunha de ISO oficial local nem /dev/kvm. Antes de ampliar a extração, validar a lista completa de destinos reais do Rufus, aliases, links, fluxos alternativos, colisões, respostas em Panther, espaço e falha de gravação no volume isolado. O manifesto atual de quatro arquivos é exclusivo da imagem sintética. Seguir o [roteiro](DEPLOYMENT.md) para verificar separadamente mídia, Secure Boot com cadeia assinada, Setup, OOBE, primeiro login e configurações. Não liberar USB nem distribuir antes da homologação e do fechamento de P0.
+
 ## Integração instalada · 01/01/2027
 
 **Distribuição bloqueada.** As branches `compliance/gplv3-p0` e `checkpoint/legal-140` estavam em `5fb0f7e2f1bb53d4679c8b1b4829547747ae67ec`. A árvore de código avaliada é `b10bb6d1c77fd77f0ca6228331f75585d91ebd1b`. Comparar os HEADs antes de continuar. A versão [v1.3.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.3.0) continua Latest.
