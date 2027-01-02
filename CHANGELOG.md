@@ -2,6 +2,8 @@
 
 ## 1.4.0 — Em desenvolvimento, sem release
 
+- O [script de compilação privada](docs/PREVIEW_140.md) identifica o instalador como 1.4.0-preview e confere a cópia local do proprietário com SHA-256.
+
 - Boot Creator compara o SHA-256 fornecido antes de analisar uma ISO Windows x64. A extração continua restrita ao ensaio instalado com imagem conhecida e VHDX descartável. Progresso por blocos e cancelamento durante extração.
 - Schneegans ganhou o modo completo de cores e a opção de remoção Game Assist para a revisão específica do catálogo.
 - [Compilação privada](docs/PREVIEW_140.md) do instalador experimental com fontes fixadas e hashes por compilação. O motor nativo fica separado.

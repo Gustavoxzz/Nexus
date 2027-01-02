@@ -1,5 +1,9 @@
 # Nexus 1.4.0 • conformidade e integração
 
+## Instalador privado do proprietário · 02/01/2027
+
+Retomada em d891ab9. [Empacotamento 1988763](https://github.com/Gustavoxzz/Nexus/commit/1988763d804a8cbd70d9f9d2e828fd361b9b48ee), sem mudanças no produto e nas revisões fixadas. [Comando validado](PREVIEW_140.md) com os parâmetros `-PortableInno -OwnerCopy` em Windows x64. [Resultado do runner](https://github.com/Gustavoxzz/Nexus/actions/runs/53260031972/job/164936712259) com 431 arquivos de publicação conferidos, versão Inno 1.4.0-preview sem assinatura e cópia de 61.174.023 bytes em `C:\Nexus-Builds\Nexus-Setup-1.4.0-preview-x64.exe`. SHA-256 do exemplar descartável `2ad35384b62a5ce2a5e123f7f10acd77005bc28c9449e3f15c91695a85e29adc`. Nenhum instalador foi publicado ou executado. Para homologação, compilar na VM do proprietário e usar a soma gerada localmente. O motor nativo permanece separado e as restrições de montagem descritas abaixo continuam. [P0](https://github.com/Gustavoxzz/Nexus/actions/runs/53260031989) aprovado na verificação dos controles, com redistribuição bloqueada.
+
 ## Preview privado e montagem em VHDX · 02/01/2027
 
 **Publicação bloqueada.** Retomada das duas branches em `d2e2312cc9615a1af3535b3f4a31976100e1e5ad`, posterior a e48a331. Produto fixado em `e0b2030307de477143ed77e5ecf4434feb127e69`, script em `5bdc5913bc1a867f789b4243b011f290a0700a39`. Compare os HEADs de `compliance/gplv3-p0` e `checkpoint/legal-140` antes de continuar. Não reverter a árvore ao commit do produto. [v1.3.0](https://github.com/Gustavoxzz/Nexus/releases/tag/v1.3.0) permanece Latest.

@@ -19,18 +19,27 @@ Salve o script e o arquivo .sha256 na mesma pasta. No PowerShell, confira també
 $script = (Resolve-Path .\Build-NexusPreview.ps1).Path
 $expected = ((Get-Content -Raw "$script.sha256") -split '\s+')[0]
 if ((Get-FileHash $script -Algorithm SHA256).Hash -ne $expected) { throw 'Script divergente' }
-pwsh -NoProfile -File $script -PortableInno
+pwsh -NoProfile -File .\Build-NexusPreview.ps1 -PortableInno -OwnerCopy
 ```
 
 Se já tiver as ferramentas instaladas e o clone, uma alternativa é executar a partir da raiz do Nexus.
 
 ```powershell
-pwsh -NoProfile -File .\tools\Build-NexusPreview.ps1 -Nexus $PWD.Path -UpstreamRoot C:\Nexus-Upstream -InnoDirectory 'C:\Program Files (x86)\Inno Setup 6'
+pwsh -NoProfile -File .\tools\Build-NexusPreview.ps1 -Nexus $PWD.Path -UpstreamRoot C:\Nexus-Upstream -OwnerCopy -InnoDirectory 'C:\Program Files (x86)\Inno Setup 6'
 ```
 
-O resultado fica em uma pasta nova de `%LOCALAPPDATA%\NexusBuilds\preview-...\private`. Dentro dela ficam o EXE, a soma, o SBOM, o manifesto build.json e o diretório separado Nexus Engines. O ZIP produzido pela verificação interna do projeto fica na árvore de trabalho e não é uma forma de instalação. O horário, os diretórios e os hashes do componente nativo podem mudar o hash final entre compilações. Use a soma do seu próprio EXE.
+Com `-OwnerCopy`, o script cria a pasta `C:\Nexus-Builds` e confere uma cópia do instalador e da soma. Reserve os arquivos de uma compilação anterior em outra pasta antes de repetir. A opção não sobrescreve esses arquivos. O Inno identifica a versão como 1.4.0-preview. O aplicativo continua na versão interna 1.4.0.
+
+~~~text
+C:\Nexus-Builds\Nexus-Setup-1.4.0-preview-x64.exe
+C:\Nexus-Builds\Nexus-Setup-1.4.0-preview-x64.exe.sha256
+~~~
+
+O resultado completo fica em uma pasta nova de `%LOCALAPPDATA%\NexusBuilds\preview-...\private`. Dentro dela ficam o EXE, a soma, o SBOM, o manifesto build.json e o diretório separado Nexus Engines. O ZIP produzido pela verificação interna do projeto fica na árvore de trabalho e não é uma forma de instalação. O horário, os diretórios e os hashes do componente nativo podem mudar o hash final entre compilações. Use a soma do seu próprio EXE.
 
 ## Conferir e instalar somente na VM
+
+Para testar apenas o Nexus e o Autounattend, o EXE basta. Para provisionar o Rufus na mesma VM de uso privado, siga a verificação abaixo. Os arquivos nativos dependem desta compilação e não acompanham o EXE. Não use cópias de outra origem.
 
 No PowerShell da VM, entre na pasta `private` que o script informou. Não aceite substituir uma versão existente do componente. A compilação local procura o par exato em LocalAppData do usuário que executará o Nexus.
 
@@ -49,6 +58,8 @@ Copy-Item -LiteralPath $folder -Destination $dest -Recurse
 ```
 
 Após verificar o conteúdo e a procedência, abra o EXE na VM e confirme a instalação em `C:\Nexus`. Não desative o SmartScreen ou outras proteções. Se uma política impedir a execução, registre o bloqueio. Os atalhos esperados ficam na área de trabalho e no Menu Iniciar. O componente manual fica separado da desinstalação. Para limpar todo o ensaio, restaure o instantâneo da VM.
+
+Os logs do aplicativo ficam em %LOCALAPPDATA%\Nexus\Logs. Para coletar um log do Inno, ao iniciar manualmente a instalação na VM use a opção /LOG com um caminho novo. Revise os registros antes de compartilhar.
 
 ## Roteiro de testes
 
